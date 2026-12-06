@@ -2435,6 +2435,8 @@ const L = {
   by_customer_changed: ['Changed by the customer on {t}', 'ग्राहक ने {t} को बदला', 'ग्राहकाने {t} रोजी बदलले'],
   jq_st_replaced: ['Replaced by a newer request', 'नए अनुरोध से बदला गया', 'नव्या विनंतीने बदलली'],
   eq_changed: ['The person changed their details and sent again', 'व्यक्ति ने जानकारी बदलकर फिर भेजा', 'व्यक्तीने माहिती बदलून पुन्हा पाठवली'],
+  eq_c_same: ['Same customer as {n} (same app account): another lift. It is added to their existing account, no second login', 'ग्राहक {n} ही हैं (वही ऐप खाता): एक और लिफ्ट। यह उनके मौजूदा खाते में जुड़ेगी, दूसरा लॉगिन नहीं', 'ग्राहक {n} च आहेत (तेच ॲप खाते): आणखी एक लिफ्ट. ती त्यांच्या सध्याच्या खात्यात जोडली जाईल, दुसरे लॉगिन नाही'],
+  eq_c_more: ['The same customer app sent {n} other enquiry(s): another lift or site, not a repeat', 'उसी ग्राहक ऐप से {n} और पूछताछ आई: दूसरी लिफ्ट या साइट, दोहराव नहीं', 'त्याच ग्राहक ॲपमधून आणखी {n} चौकशी आली: दुसरी लिफ्ट किंवा साइट, पुनरावृत्ती नाही'],
   ev_LEAD_EDITED: ['Site details changed by the customer', 'ग्राहक ने साइट की जानकारी बदली', 'ग्राहकाने साइटची माहिती बदलली'],
   wj_quick: ['Quick steps (under 1 day)', 'जल्दी होने वाले कदम (1 दिन से कम)', 'झटपट होणारे टप्पे (1 दिवसापेक्षा कमी)'],
   wj_title: ['Where jobs wait', 'काम कहाँ रुकता है', 'काम कुठे थांबते'],
@@ -7069,6 +7071,8 @@ const RULES = {
     roles: ['field', 'sales', 'admin', 'owner', 'customer'], check: (S, ev, u) => {
       const d = ev.data;
       if (S.projects[ev.pid]) return 'err_dup_id';
+      /* the office may add a new site to an existing customer's own login (same app account); a customer never can */
+      if (d.custUid != null) { const c = S.users[d.custUid]; if (!u || !['sales', 'admin', 'owner'].includes(u.role) || !c || c.role !== 'customer' || !c.active) return 'err_access'; }
       if (d.no != null && !/^AIEC-[A-Z]{3}-\d{4}-\d{5}$/.test(d.no)) return 'err_fill';
       /* a customer may enter only their own site (with their own number); it is checked by Sales like any new lead */
       if (u && u.role === 'customer') { if (d.bySelf !== true || d.noPhone || d.enquiry) return 'err_access'; }
@@ -8513,6 +8517,7 @@ function apply(S, ev) {
       P = S.projects[ev.pid] = newProject(ev); S.order.unshift(ev.pid); if (d.copyOf) P.copyOf = d.copyOf;
       if (d.no) { let no = d.no, k = 0; while (S.jobNos[no]) no = d.no + '-' + 'BCDEFGHJKLMNPQRSTUVWXYZ'[k++]; P.no = no; S.jobNos[no] = P.id; }
       if (d.bySelf && S.users[ev.by] && S.users[ev.by].role === 'customer') { const x = S.users[ev.by]; P.customer = x.uid; if (x.projectId !== P.id) x.projects = uniq((x.projects || []).concat(P.id)); }
+      if (d.custUid && S.users[d.custUid] && S.users[d.custUid].role === 'customer') { const x = S.users[d.custUid]; P.customer = x.uid; if (x.projectId !== P.id) x.projects = uniq((x.projects || []).concat(P.id)); }
       if (d.enquiry && S.enquiries[d.enquiry] && S.enquiries[d.enquiry].open) Object.assign(S.enquiries[d.enquiry], { open: false, closedBy: ev.by, closedT: ev.t, pid: ev.pid });
       break;
     case 'LEAD_EDITED':
@@ -9445,7 +9450,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 107;
+const APP_BUILD = 108;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -14550,11 +14555,14 @@ SCREENS.joinCheck = ({ rid }) => {
     ${decide}</main>`;
 };
 /* a new lift enquiry from the app: Admin looks at the photos and the place, then accepts it as a new lead for Sales */
+const sameCust = x => x && x.kind === 'enq' && x.salt && x.pin ? Object.values(S.users).find(u => u.role === 'customer' && u.active && u.salt === x.salt && u.pin === x.pin) || null : null;
+const sameApp = x => x && x.salt ? (App.joinReqs || []).filter(y => y.kind === 'enq' && y.rid !== x.rid && y.salt === x.salt && y.pin === x.pin && y.rid !== x.prev && y.prev !== x.rid && jqStatus(y) !== 'replaced').length : 0;
 function enqCheckScreen(x) {
-  const f = App.form, st = jqStatus(x), d = S.joins[x.rid];
+  const f = App.form, st = jqStatus(x), d = S.joins[x.rid], same = sameCust(x), sib = sameApp(x);
   App.pageSay = t('eq_say');
-  const known = findDuplicates({ phone: x.phone, gps: x.gps, tower: x.tower });
-  const checks = [[validPhone(x.phone), t('jq_c_phone_ok')], [!known.length, known.length ? t('eq_c_known', { ids: known.map(P => P.id).join(', ') }) : t('eq_c_new')], [daysSince(x.got || x.t) < 3, t('jq_c_age', { n: daysSince(x.got || x.t) })]];
+  const mine = same ? custJobs(same) : [], known = findDuplicates({ phone: x.phone, gps: x.gps, tower: x.tower }).filter(P => !mine.includes(P.id) || (x.gps && P.gps && P.gps.lat === x.gps.lat && P.gps.lng === x.gps.lng));
+  const checks = [[validPhone(x.phone), t('jq_c_phone_ok')], [!known.length, known.length ? t('eq_c_known', { ids: known.map(P => P.id).join(', ') }) : t('eq_c_new')], [daysSince(x.got || x.t) < 3, t('jq_c_age', { n: daysSince(x.got || x.t) })],
+    ...(same ? [[true, t('eq_c_same', { n: esc(userName(same.uid)) })]] : []), ...(sib ? [[true, t('eq_c_more', { n: sib })]] : [])];
   const pics = (x.photos || []).filter(p => p.m).map(p => `<img data-m="${p.m}" data-a="jqZoom" data-v="${p.m}" alt="" style="width:46%;max-width:220px;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in">`).join('');
   const decide = st ? `<div class="${st === 'ok' ? 'okbox' : 'err'}">${t('jq_st_' + st)}${d && d.note ? ': ' + esc(d.note) : ''}${d ? ' · ' + esc(userName(d.by)) + ' · ' + fmtD(d.t, true) : ''}</div>
       ${st !== 'replaced' ? `<button class="btn" data-a="jqResend" data-v="${x.rid}">📨 ${t('jq_resend')}</button>` : ''}${d && d.uid && S.users[d.uid] && custJobs(S.users[d.uid])[0] ? `<button class="btn" data-a="openProject" data-v="${custJobs(S.users[d.uid])[0]}">🛗 ${esc(custJobs(S.users[d.uid])[0])}</button>` : ''}`
@@ -14562,7 +14570,7 @@ function enqCheckScreen(x) {
       <button class="btn btn-ok btn-big" data-a="jqOk" data-v="${x.rid}">✅ ${t('eq_ok')}</button>
       <button class="btn btn-bad" style="margin-top:8px" data-a="jqNo" data-v="${x.rid}">❌ ${t('eq_no')}</button>`;
   return topBar(t('jq_check_t'), { back: true }) + `<main class="wrap">
-    <div class="card"><h2 style="margin:0">${esc(x.name)}</h2><p class="muted" style="margin:4px 0">🛗 ${t('cl_new_lift')}</p>${x.prev ? `<div class="note">🔁 ${t('eq_changed')}</div>` : ''}
+    <div class="card"><h2 style="margin:0">${esc(x.name)}</h2><p class="muted" style="margin:4px 0">🛗 ${t('cl_new_lift')}</p>${x.prev ? `<div class="note">🔁 ${t('eq_changed')}</div>` : ''}${same && !st ? `<div class="okbox">👤 ${t('eq_c_same', { n: esc(userName(same.uid)) })}</div>` : ''}
       <div class="row wrapw" style="gap:8px">${pics}</div>${pics ? `<p class="small muted">${t('jq_photo_tap')}</p>` : ''}
       <div class="row wrapw"><a class="btn btn-p" href="tel:+91${esc(x.phone)}">📞 ${esc(x.phone)}</a><a class="btn" href="https://wa.me/91${esc(x.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>${x.gps ? `<a class="btn" href="${mapsLink(x.gps)}" target="_blank" rel="noopener">🗺️ ${t('open_map')}</a>` : ''}</div>
       ${kv([['sha_ref', x.ref ? esc(S.users[x.ref] ? userName(x.ref) : x.ref) : ''], ['f_address', esc(x.address || '')], ['f_landmark', esc(x.landmark || '')], ['f_tower', esc(x.tower || '')], ['q_shaft_ready', t(x.shaft === 'unknown' ? 'not_sure' : x.shaft)], ['q_floors', x.floors == null ? t('not_sure') : String(x.floors)], ['q_btype', t('bt_' + x.bType)], ['q_need', t('nd_' + x.need)]])}</div>
@@ -16470,10 +16478,10 @@ const ACT = {
   jqOk: async v => {
     const x = (App.joinReqs || []).find(y => y.rid === v), f = App.form; if (!x) return;
     if (x.kind === 'enq') {
-      const pid = newPid();
-      const uid = 'U' + x.rid.slice(1), ev = x.photos.filter(p => p.m).map(p => ({ id: 'E' + rid(10), m: p.m, kind: 'photo', label: p.label, t: p.t, gps: p.gps, hash: p.hash, dev: 'customer app', q: {} }));
+      const pid = newPid(), same = sameCust(x);
+      const uid = same ? same.uid : 'U' + x.rid.slice(1), ev = x.photos.filter(p => p.m).map(p => ({ id: 'E' + rid(10), m: p.m, kind: 'photo', label: p.label, t: p.t, gps: p.gps, hash: p.hash, dev: 'customer app', q: {} }));
       const r = await run([['LEAD_CREATED', pid, { safe: true, bySelf: true, ev, gps: x.gps, address: x.address || '', addressSource: 'typed', landmark: x.landmark || '', tower: x.tower || '', name: x.name, phone: x.phone, shaft: x.shaft, floors: x.floors, bType: x.bType, need: x.need, contactRole: 'owner',
-        consent: { call: 'yes', whatsapp: 'yes' }, ...(x.more ? { note: enqMoreNote(x.more) } : {}) }], ['USER_ADDED', null, { uid, name: x.name, role: 'customer', projectId: pid, salt: x.salt, pin: x.pin, pinLen: x.pinLen || 4 }], ['JOIN_DECIDED', null, { rid: x.rid, ok: true, uid }],
+        consent: { call: 'yes', whatsapp: 'yes' }, ...(x.more ? { note: enqMoreNote(x.more) } : {}), ...(same ? { custUid: same.uid } : {}) }], ...(same ? [] : [['USER_ADDED', null, { uid, name: x.name, role: 'customer', projectId: pid, salt: x.salt, pin: x.pin, pinLen: x.pinLen || 4 }]]), ['JOIN_DECIDED', null, { rid: x.rid, ok: true, uid }],
         ...(x.fin ? [['FIN_INTEREST', null, { fid: 'F' + rid(8), pid, want: x.fin.want, consent: true, v: FIN_CONSENT_V }]] : [])]);
       if (!r.ok) { toast(t(r.err || 'err_access'), true); return; }
       const a = await jqApproveAnswer(x, uid); x.answered = a.ok ? nowISO() : ''; await jqSave();

@@ -47,6 +47,10 @@
     car: I('<path d="M6 30l4-11c1-2 2-3 4-3h20c2 0 3 1 4 3l4 11v8H6zM6 30h36"/><circle class="g" cx="14" cy="38" r="4"/><circle class="g" cx="34" cy="38" r="4"/>'),
     dumb: I('<rect x="8" y="5" width="32" height="38" rx="2"/><rect x="14" y="15" width="20" height="18"/><path class="g" d="M16 29h16v4H16z"/><path d="M20 29v-4h8v4"/>'),
     gear: I('<circle cx="24" cy="24" r="7"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/>'),
+    sun: I('<circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/>'),
+    moon: I('<path d="M38 31A16 16 0 1 1 19 8a13 13 0 0 0 19 23z"/>'),
+    auto: I('<circle cx="24" cy="24" r="16"/><path class="f" d="M24 8a16 16 0 0 1 0 32z"/>'),
+    globe: I('<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c-7 6-7 30 0 36M24 6c7 6 7 30 0 36"/>'),
     compare: I('<rect x="4" y="10" width="17" height="28" rx="2"/><rect x="27" y="10" width="17" height="28" rx="2"/><path class="g" d="M21 24h6"/>')
   };
 

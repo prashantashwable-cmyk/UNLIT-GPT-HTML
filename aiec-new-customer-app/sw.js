@@ -1,6 +1,6 @@
 /* AIEC Lift Customer: works offline once opened. Network first, so updates arrive; the cache answers when offline.
    The company server is on another address and is never cached. */
-const CACHE = 'aiec-cust-v4';
+const CACHE = 'aiec-cust-v5';
 const SHELL = ['./', './index.html', './app.js', './i18n.js', './content.js', './art.js', './config.json', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

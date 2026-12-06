@@ -30,6 +30,17 @@ function save(now) {
 const LIDX = { en: 0, hi: 1, mr: 2 };
 function guessLang() { const l = (navigator.language || 'en').slice(0, 2); return LIDX[l] != null ? l : 'en'; }
 if (!S.lang) S.lang = guessLang();
+/* enquiries, one per building or site. Older versions kept a single one in S.sent / S.outbox: it becomes the first. */
+if (S.sent && !S.enqs) { const e = Object.assign({ id: 'E1' }, S.sent); if (S.outbox) e.outbox = S.outbox; if (!e.queued && e.rid) e.sentRid = e.rid; if (S.pack && e.ans && e.ans.st === 'ok') e.pack = S.pack; S.enqs = [e]; }
+delete S.sent; delete S.outbox;
+if (!Array.isArray(S.enqs)) S.enqs = [];
+const enqOf = id => S.enqs.find(e => e.id === id);
+const hasOut = () => S.enqs.some(e => e.outbox);
+/* light / dark: "auto" follows the phone */
+const MQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() { const th = S.theme || 'auto'; document.documentElement.dataset.theme = th === 'dark' || (th === 'auto' && MQ && MQ.matches) ? 'dark' : 'light'; }
+if (MQ && MQ.addEventListener) MQ.addEventListener('change', () => { if ((S.theme || 'auto') === 'auto') applyTheme(); });
+applyTheme();
 function t(k, v) {
   const row = window.L[k]; let s = row ? (row[LIDX[S.lang]] || row[0]) : k;
   if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);
@@ -85,7 +96,8 @@ const STEPS = [
     { k: 'loc', type: 'loc' },
     { k: 'cat', type: 'tiles', req: true, opts: [['house', 'house'], ['apt', 'apt'], ['shop', 'shop'], ['hospother', 'hosp']] },
     { k: 'age', type: 'tiles', req: true, opts: [['new', 'newb'], ['old', 'oldb']] },
-    { k: 'floors', type: 'counter', min: 0, max: 60 },
+    { k: 'count', type: 'counter', min: 1, max: 20 },
+    { k: 'floors', type: 'counter', min: 0, max: 60, dk: true },
     { k: 'when', type: 'choice', req: true, opts: ['3m', '6m', 'later'] }] },
   { k: 'sE', fields: [{ k: 'photos', type: 'photos' }] },
   { k: 'sF', fields: [{ k: 'review', type: 'review' }] }
@@ -100,7 +112,7 @@ const MORE = [
   { k: 'finok', type: 'check', label: 'fin_consent', show: d => d.fin === 'finyes' || d.fin === 'finlater' },
   { k: 'notes', type: 'area', max: 300 }];
 const LIFT_GUESS = { house: 'home', apt: 'passenger', shop: 'passenger', hospother: 'hosp' };
-const draft = () => { const d = S.draft = S.draft || { photos: [] }; if (d.floors == null || d.floors === '') d.floors = 'dk'; if (!d.shaft) d.shaft = 'dk'; return d; };
+const draft = () => { const d = S.draft = S.draft || { photos: [] }; if (d.floors == null || d.floors === '') d.floors = 'dk'; if (!d.shaft) d.shaft = 'dk'; if (!(+d.count >= 1)) d.count = 1; return d; };
 const shown = (f, d) => !f.show || f.show(d);
 function fieldErr(f, d) {
   const v = d[f.k];
@@ -199,14 +211,17 @@ function toast(msg, bad) {
   const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : '');
   clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = 'toast'; }, 4200);
 }
-const topBar = (title, back) => `<header class="top">${back ? `<button class="iconbtn" data-a="back" aria-label="${esc(t('back'))}">‹</button>` : `<img class="logo" src="icon.svg" alt="">`}<h1>${esc(title)}</h1></header>`;
+const LSHORT = { en: 'EN', hi: 'हि', mr: 'म' };
+const themeIc = () => ic(S.theme === 'dark' ? 'moon' : S.theme === 'light' ? 'sun' : 'auto');
+const tools = () => `<div class="tools"><details class="lmenu"><summary aria-label="${esc(t('lang_pick'))}">${ic('globe')}<span>${LSHORT[S.lang]}</span></summary><div class="lpop" role="group" aria-label="${esc(t('lang_pick'))}">${LANGS.map(([k, n]) => `<button data-a="lang" data-v="${k}" class="${S.lang === k ? 'on' : ''}" lang="${k}" aria-pressed="${S.lang === k}">${n}</button>`).join('')}</div></details><button class="tbtn" data-a="theme" aria-label="${esc(t('th_' + (S.theme || 'auto')))}" title="${esc(t('th_' + (S.theme || 'auto')))}">${themeIc()}</button></div>`;
+const topBar = (title, back) => `<header class="top">${back ? `<button class="iconbtn" data-a="back" aria-label="${esc(t('back'))}">‹</button>` : `<img class="logo" src="icon.svg" alt="">`}<h1>${esc(title)}</h1>${tools()}</header>`;
 const NAV = [['home', 'house', 'n_home'], ['explore', 'lift', 'n_explore'], ['track', 'track', 'n_enq'], ['quotes', 'quotes', 'n_quotes'], ['profile', 'profile', 'n_profile']];
 const nav = cur => `<nav class="nav">${NAV.map(([r, i, k]) => `<button data-a="nav" data-v="${r}" class="${cur === r ? 'on' : ''}"${cur === r ? ' aria-current="page"' : ''}><span>${ic(i)}</span>${esc(t(k))}</button>`).join('')}</nav>`;
 const langRow = () => `<div class="langs" role="group" aria-label="${esc(t('lang_pick'))}">${LANGS.map(([k, n]) => `<button data-a="lang" data-v="${k}" class="${S.lang === k ? 'on' : ''}" lang="${k}">${n}</button>`).join('')}</div>`;
 
 /* ---------- screens ---------- */
 const V = {};
-V.welcome = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo"><p class="co">${esc(t('co'))}</p><h1 class="app">${esc(t('app'))}</h1><p class="tag">${esc(t('tagline'))}</p><div class="hero-art">${ART('home')}</div>
+V.welcome = () => `<main class="hero"><div class="htools">${tools()}</div><img src="icon.svg" alt="" class="hero-logo"><p class="co">${esc(t('co'))}</p><h1 class="app">${esc(t('app'))}</h1><p class="tag">${esc(t('tagline'))}</p><div class="hero-art">${ART('home')}</div>
   <p class="lbl">${esc(t('lang_pick'))}</p>${langRow()}
   <ol class="how"><li><span>1</span>${esc(t('how1'))}</li><li><span>2</span>${esc(t('how2'))}</li><li><span>3</span>${esc(t('how3'))}</li></ol>
   <button class="btn gold big" data-a="start">${esc(t('start'))}</button>
@@ -223,30 +238,33 @@ V.reg = () => { const f = R.f || (R.f = {});
   <div class="note">${ic('info')} ${esc(t('otp_later'))}</div><div id="err" role="alert"></div>
   <button class="btn gold big" data-a="register">${esc(t('cont'))}</button></main>`; };
 
-V.unlock = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo"><h1 class="app">${esc(t('unlock_t'))}</h1><p class="tag">${esc(S.acct.name)}</p>
+V.unlock = () => `<main class="hero"><div class="htools">${tools()}</div><img src="icon.svg" alt="" class="hero-logo"><h1 class="app">${esc(t('unlock_t'))}</h1><p class="tag">${esc(S.acct.name)}</p>
   <p class="lbl">${esc(t('unlock_say'))}</p>${inp('u_pin', 'f_pin', '', { type: 'password', mode: 'numeric', max: 6, big: true, ac: 'current-password' })}<div id="err" role="alert"></div>
   <button class="btn gold big" data-a="unlock">${esc(t('cont'))}</button>${langRow()}
   <p class="small center"><button class="link" data-a="forgot">${esc(t('forgot'))}</button></p></main>`;
 
-const queuedLine = () => S.sent && ['srv_down', 'send_fail', 'no_server'].includes(S.sent.why) ? 'st1s' : 'st1q';
-function stage() {
-  const s = S.sent; if (!s) return null;
-  if (s.queued) return 'queued';
-  return s.ans ? s.ans.st : 'review';
-}
+const queuedLine = e => e && ['srv_down', 'send_fail', 'no_server'].includes(e.why) ? 'st1s' : 'st1q';
+function stage(e) { if (!e) return null; if (e.queued) return 'queued'; return e.ans ? e.ans.st : 'review'; }
+const anyOk = () => S.enqs.find(e => stage(e) === 'ok');
+const stIc = st => ic(st === 'ok' ? 'ok' : st === 'more' ? 'edit' : st === 'no' ? 'no' : st === 'queued' ? 'up' : 'clock');
+const stTxt = (st, e) => t(st === 'ok' ? 'st3' : st === 'more' ? 'st3m' : st === 'no' ? 'st3n' : st === 'queued' ? queuedLine(e) : 'st2');
+const enqCard = e => { const st = stage(e); return `<button class="card status" data-a="enq" data-v="${e.id}"><span class="ic">${stIc(st)}</span><span class="grow"><b>${esc(e.title || t('h_status'))}</b><br><span class="small">${esc(stTxt(st, e))}</span><br><span class="small muted">${esc(e.ref)}</span></span><span class="chev">›</span></button>`; };
+/* a short name for an enquiry: the first part of the address and the lift */
+const titleOf = d => { const a = String(d.addr || '').split(',')[0].trim().slice(0, 40) || t('h_status'); return d.lift ? a + ' · ' + t('c_' + d.lift) : a; };
+const newBtn = (gold, hasDraft) => `<button class="btn ${gold ? 'gold ' : ''}big" data-a="wizStart">${ic('lift')} ${esc(t(hasDraft ? (S.draft.editOf ? 'h_continue_ed' : 'h_continue') : S.enqs.length ? 'h_another' : 'h_new'))}</button>`;
+const draftStarted = () => { const d = S.draft; return !!d && (Object.keys(d).some(k => !['photos', 'floors', 'shaft', 'count', 'moreOpen'].includes(k) && d[k] !== '' && d[k] != null && d[k] !== false) || !!(d.photos && d.photos.length)); };
 V.home = () => {
-  const d = S.draft, hasDraft = d && Object.keys(d).some(k => k !== 'photos' && d[k] !== '' && d[k] != null) || (d && d.photos && d.photos.length), st = stage();
-  const stCard = st ? `<button class="card status" data-a="nav" data-v="track"><span class="ic">${ic(st === 'ok' ? 'ok' : st === 'more' ? 'edit' : st === 'no' ? 'no' : st === 'queued' ? 'up' : 'clock')}</span><span class="grow"><b>${esc(t('h_status'))}</b><br><span class="small">${esc(t(st === 'ok' ? 'st3' : st === 'more' ? 'st3m' : st === 'no' ? 'st3n' : st === 'queued' ? queuedLine() : 'st2'))}</span><br><span class="small muted">${esc(S.sent.ref)}</span></span><span class="chev">›</span></button>` : '';
+  const ok = anyOk(), hasDraft = draftStarted();
   return topBar(t('app')) + `<main class="wrap"><h2 class="hello">${esc(t('hello', { n: S.acct.name.split(' ')[0] }))}</h2><p class="say">${esc(t('home_say'))}</p>
-  ${stCard}
-  ${st === 'ok' ? `<button class="btn gold big" data-a="openOS">${ic('key')} ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">${ic('lift')} ${esc(t(hasDraft ? 'h_continue' : 'h_new'))}</button>`}
+  ${S.enqs.map(enqCard).join('')}
+  ${ok ? `<button class="btn gold big" data-a="openOS" data-v="${ok.id}">${ic('key')} ${esc(t('tr_open'))}</button>` : ''}${newBtn(!ok, hasDraft)}
   <div class="tiles">
     <button class="tile" data-a="nav" data-v="explore"><span>${ic('lift')}</span>${esc(t('h_explore'))}</button>
     <button class="tile" data-a="survey"><span>${ic('survey')}</span>${esc(t('h_survey'))}<small>${esc(t('h_survey_d'))}</small></button>
-    <button class="tile" data-a="nav" data-v="quotes"><span>${ic('quotes')}</span>${esc(t('h_quotes'))}<small>${esc(t(st === 'ok' ? 'st4d' : 'h_quotes_d'))}</small></button>
+    <button class="tile" data-a="nav" data-v="quotes"><span>${ic('quotes')}</span>${esc(t('h_quotes'))}<small>${esc(t(ok ? 'st4d' : 'h_quotes_d'))}</small></button>
     <button class="tile" data-a="go" data-v="help"><span>${ic('chat')}</span>${esc(t('h_help'))}</button>
   </div>
-  <details class="card"${S.sent ? '' : ' open'}><summary>${ic('list')} ${esc(t('j_t'))}</summary>${journey(S.sent ? (st === 'ok' ? 1 : 0) : null)}</details>
+  <details class="card"${S.enqs.length ? '' : ' open'}><summary>${ic('list')} ${esc(t('j_t'))}</summary>${journey(S.enqs.length ? (ok ? 1 : 0) : null)}</details>
   <p class="small muted center">${ic('siren')} ${esc(t('emergency'))}</p></main>` + nav('home');
 };
 
@@ -306,7 +324,7 @@ function fieldHtml(f, d, e) {
   if (f.type === 'num') return wrap(`<label for="w_${f.k}">${lab}</label><div class="row"><input class="in grow" id="w_${f.k}" data-f="${f.k}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}" value="${v === 'dk' || v == null ? '' : esc(v)}"${v === 'dk' ? ' disabled' : ''}>${f.dk ? `<button class="chip${v === 'dk' ? ' on' : ''}" data-a="dk" data-k="${f.k}" aria-pressed="${v === 'dk'}">${esc(t('dk'))}</button>` : ''}</div>`);
   if (f.type === 'choice') return wrap(`<p class="flabel">${lab}</p><div class="chips" role="group">${f.opts.concat(f.dk ? ['dk'] : []).map(o => `<button class="chip${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}">${esc(valText(f, o, LIDX[S.lang]))}</button>`).join('')}</div>${f.info ? `<button class="link small" data-a="go" data-v="${f.info}">${ic('info')} ${esc(t('sh_info'))}</button>` : ''}`);
   if (f.type === 'tiles') return wrap(`<p class="flabel">${esc(t('f_' + f.k))}${f.req ? '' : ` <span class="muted">(${esc(t('opt'))})</span>`}</p><div class="btiles${f.sm ? ' sm' : ''}" role="group">${f.opts.map(([o, i]) => `<button class="btile${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}"><span>${ic(i)}</span>${esc(t('c_' + o))}</button>`).join('')}</div>`);
-  if (f.type === 'counter') return wrap(`<p class="flabel">${esc(t('f_floors'))}</p><div class="counter"><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="-1" aria-label="−">−</button><b class="cval" id="cnt_${f.k}">${v === 'dk' ? esc(t('dk')) : esc(v)}</b><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="1" aria-label="+">+</button>${v !== 'dk' ? `<button class="chip" data-a="cntDk" data-k="${f.k}">${esc(t('dk'))}</button>` : ''}</div>`);
+  if (f.type === 'counter') return wrap(`<p class="flabel">${esc(t('f_' + f.k))}</p><div class="counter"><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="-1" aria-label="−">−</button><b class="cval" id="cnt_${f.k}">${v === 'dk' ? esc(t('dk')) : esc(v)}</b><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="1" aria-label="+">+</button>${f.dk && v !== 'dk' ? `<button class="chip" data-a="cntDk" data-k="${f.k}">${esc(t('dk'))}</button>` : ''}</div>${f.k === 'count' && +v > 1 ? `<p class="small muted">${ic('info')} ${esc(t('count_hint'))}</p>` : ''}`);
   if (f.type === 'loc') return wrap(`${d.gps ? `<div class="okbox">${ic('pin')} ${esc(t(d.addrAuto ? 'loc_filled' : 'gps_ok'))} (±${Math.round(d.gps.acc || 0)} m) <button class="link" data-a="gpsDel">${esc(t('gps_rm'))}</button></div>` : `<button class="btn gold big" data-a="gps"${R.locBusy ? ' disabled' : ''}>${ic('pin')} ${esc(t(R.locBusy ? 'loc_busy' : 'loc_use'))}</button><p class="small muted center">${esc(t('gps_why'))}</p>`}
     <label for="w_addr">${esc(t('f_addr'))}</label><textarea class="in" id="w_addr" data-f="addr" maxlength="200" rows="2" placeholder="${esc(t('addr_ph'))}">${esc(d.addr || '')}</textarea>`);
   if (f.type === 'check') return wrap(`<label class="check"><input type="checkbox" data-c="${f.k}"${v ? ' checked' : ''}> <span>${esc(t(f.label))}</span></label>`);
@@ -321,33 +339,35 @@ function fieldHtml(f, d, e) {
 }
 function reviewHtml(d) {
   const li = LIDX[S.lang], f0 = STEPS[0].fields, val = k => { const f = f0.find(x => x.k === k); return d[k] ? valText(f, d[k], li) : '—'; };
-  const rows = [[ic('pin'), d.addr || (d.gps ? t('gps_ok') : '—')], [esc(t('f_cat')), val('cat') + ' · ' + val('age')], [esc(t('f_floors')), val('floors')], [esc(t('f_when')), val('when')], [ic('camera'), String((d.photos || []).length)], [ic('profile'), S.acct.name + ' · ' + S.acct.phone]];
+  const rows = [[ic('pin'), d.addr || (d.gps ? t('gps_ok') : '—')], [esc(t('f_cat')), val('cat') + ' · ' + val('age')], [esc(t('f_count')), String(d.count || 1)], [esc(t('f_floors')), val('floors')], [esc(t('f_when')), val('when')], [ic('camera'), String((d.photos || []).length)], [ic('profile'), S.acct.name + ' · ' + S.acct.phone]];
   const mErr = moreErrs(d);
   return `<div class="card">${rows.map(r => `<div class="kv"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}<button class="chip" style="margin-top:8px" data-a="wizGo" data-v="0">${ic('edit')} ${esc(t('rv_edit'))}</button></div>
   <details class="card more"${d.moreOpen || mErr.length || R.openMore ? ' open' : ''} id="moreBox"><summary>${ic('plus')} ${esc(t('more_t'))} <span class="muted small">(${esc(t('opt'))})</span></summary><p class="small muted">${esc(t('more_say'))}</p>${MORE.map(f => fieldHtml(f, d, R.e)).join('')}</details>
-  ${S.sent && !S.sent.ans ? `<div class="warnbox">${ic('retry')} ${esc(t('tr_new_warn'))}</div>` : ''}
+  ${d.editOf && enqOf(d.editOf) ? `<div class="warnbox">${ic('edit')} ${esc(t('ed_warn', { r: enqOf(d.editOf).ref }))} <button class="link" data-a="newInstead">${esc(t('ed_new'))}</button></div>` : S.enqs.length ? `<div class="note">${ic('info')} ${esc(t('sep_note'))}</div>` : ''}
   <label class="check"><input type="checkbox" data-c="sendok"${d.sendok ? ' checked' : ''}> <span>${esc(t('consent_send'))}</span></label>${errBox('sendok', R.e)}`;
 }
 V.wiz = () => {
   const d = draft(), i = Math.min(Math.max(0, R.i || 0), STEPS.length - 1), s = STEPS[i], last = i === STEPS.length - 1;
-  return topBar(t('wz_t'), true) + `<main class="wrap"><div class="steps" aria-hidden="true">${STEPS.map((x, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
+  return topBar(t(d.editOf && enqOf(d.editOf) ? 'ed_t' : 'wz_t'), true) + `<main class="wrap"><div class="steps" aria-hidden="true">${STEPS.map((x, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
   <h2>${esc(t(s.k))} <span class="muted small">${i + 1}/${STEPS.length}</span></h2>
   ${s.fields.map(f => fieldHtml(f, d, R.e)).join('')}<div id="err" role="alert"></div></main>
   <div class="foot"><div class="foot-in">${i > 0 ? `<button class="btn" data-a="wizPrev">‹ ${esc(t('prev'))}</button>` : ''}${last ? `<button class="btn gold grow" data-a="send"${busy ? ' disabled' : ''}>${ic('send')} ${esc(t(busy ? 'sending' : 'send'))}</button>` : `<button class="btn gold grow" data-a="wizNext">${esc(t('next'))} ›</button>`}</div></div>`;
 };
 
 V.track = () => {
-  const s = S.sent, st = stage();
-  if (!s) return topBar(t('tr_t')) + `<main class="wrap"><div class="card center"><p>${esc(t('tr_none'))}</p>${S.draft && S.draft.addr ? `<p class="small muted">${esc(t('tr_draft'))}</p>` : ''}<button class="btn gold big" data-a="wizStart">${ic('lift')} ${esc(t(S.draft && S.draft.addr ? 'h_continue' : 'h_new'))}</button></div></main>` + nav('track');
-  const step = (state, title, d) => `<li class="${state}"><span class="dot">${state === 'done' ? '✓' : state === 'now' ? '●' : ''}</span><div><b>${esc(title)}</b>${d ? `<p class="small">${d}</p>` : ''}</div></li>`;
+  const es = S.enqs, s = enqOf(R.id) || (es.length === 1 ? es[0] : null);
+  if (!es.length) return topBar(t('tr_t')) + `<main class="wrap"><div class="card center"><p>${esc(t('tr_none'))}</p>${draftStarted() ? `<p class="small muted">${esc(t('tr_draft'))}</p>` : ''}${newBtn(true, draftStarted())}</div></main>` + nav('track');
+  if (!s) return topBar(t('tr_list')) + `<main class="wrap"><p class="say">${esc(t('tr_list_say'))}</p>${es.map(enqCard).join('')}${newBtn(false, draftStarted())}</main>` + nav('track');
+  const st = stage(s), step = (state, title, d) => `<li class="${state}"><span class="dot">${state === 'done' ? '✓' : state === 'now' ? '●' : ''}</span><div><b>${esc(title)}</b>${d ? `<p class="small">${d}</p>` : ''}</div></li>`;
   const a = s.ans || {};
   const out = st === 'ok' ? step('done', t('st3')) : st === 'more' ? step('now', t('st3m'), `<b>${esc(t('tr_note'))}:</b> ${esc(a.note || '')}`) : st === 'no' ? step('now', t('st3n'), a.note ? `<b>${esc(t('tr_note'))}:</b> ${esc(a.note)}` : '') : step('', t('st3'));
-  return topBar(t('tr_t')) + `<main class="wrap"><div class="card"><p class="small muted">${esc(t('tr_ref'))}</p><p class="ref">${esc(s.ref)}</p>
-    <ol class="track">${step(st === 'queued' ? 'now' : 'done', t(st === 'queued' ? queuedLine() : 'st1'), st === 'queued' ? '' : esc(fmt(s.sentAt)))}${step(st === 'review' ? 'now' : st === 'queued' ? '' : 'done', t('st2'), st === 'review' ? esc(t('st2d')) : '')}${out}${step(st === 'ok' ? 'now' : '', t('st4'), esc(t('st4d')))}</ol></div>
-  ${st === 'queued' ? `<div class="warnbox">${ic('up')} ${esc(t(R.qmsg || s.why || 'sent_queued'))}</div><button class="btn gold big" data-a="retry"${busy ? ' disabled' : ''}>${ic('retry')} ${esc(t(busy ? 'sending' : 'retry'))}</button>` : ''}
+  const canEdit = st !== 'ok' && s.form;
+  return topBar(es.length > 1 ? t('tr_one') : t('tr_t'), es.length > 1) + `<main class="wrap"><div class="card"><p class="small muted">${esc(s.title || '')}</p><p class="small muted">${esc(t('tr_ref'))}</p><p class="ref">${esc(s.ref)}</p>
+    <ol class="track">${step(st === 'queued' ? 'now' : 'done', t(st === 'queued' ? queuedLine(s) : 'st1'), st === 'queued' ? '' : esc(fmt(s.sentAt)))}${step(st === 'review' ? 'now' : st === 'queued' ? '' : 'done', t('st2'), st === 'review' ? esc(t('st2d')) : '')}${out}${step(st === 'ok' ? 'now' : '', t('st4'), esc(t('st4d')))}</ol></div>
+  ${st === 'queued' ? `<div class="warnbox">${ic('up')} ${esc(t(s.why || R.qmsg || 'sent_queued'))}</div><button class="btn gold big" data-a="retry"${busy ? ' disabled' : ''}>${ic('retry')} ${esc(t(busy ? 'sending' : 'retry'))}</button>` : ''}
   ${st === 'review' ? `<button class="btn big" data-a="check"${busy ? ' disabled' : ''}>${ic('retry')} ${esc(t('tr_check'))}</button>${s.checked ? `<p class="small muted center">${esc(t('tr_checked', { t: fmt(s.checked) }))}</p>` : ''}` : ''}
-  ${st === 'ok' ? `<div class="okbox">${ic('ok')} ${esc(t('tr_open_d'))}</div><button class="btn gold big" data-a="openOS">${ic('key')} ${esc(t('tr_open'))}</button>` : ''}
-  ${st === 'more' ? `<button class="btn gold big" data-a="fix">${ic('edit')} ${esc(t('tr_fix'))}</button>` : ''}
+  ${st === 'ok' ? `<div class="okbox">${ic('ok')} ${esc(t('tr_open_d'))}</div><button class="btn gold big" data-a="openOS" data-v="${s.id}">${ic('key')} ${esc(t('tr_open'))}</button><p class="small muted">${ic('info')} ${esc(t('tr_edit_acc'))}</p>` : ''}
+  ${canEdit ? `<button class="btn ${st === 'more' ? 'gold ' : ''}big" data-a="edit" data-v="${s.id}">${ic('edit')} ${esc(t(st === 'more' ? 'tr_fix' : 'tr_edit'))}</button>` : ''}
   ${s.survey ? `<div class="note">${ic('survey')} <b>${esc(t('tr_survey'))}</b> · ${esc(t('tr_survey_d'))}</div>` : ''}
   <div class="card"><h3>${esc(t('j_t'))}</h3>${journey(st === 'ok' ? 1 : 0, true)}</div>
   <details class="card"><summary>${ic('list')} ${esc(t('tr_sent_what'))}</summary>${(s.rows || []).map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}<div class="kv"><span>${esc(t('f_photos'))}</span><b>${s.nPhotos || 0}</b></div></details>
@@ -359,7 +379,7 @@ V.quotes = () => topBar(t('q_t')) + `<main class="wrap"><h2>${esc(t('q_how'))}</
   <div class="card"><h3>${ic('sign')} ${esc(t('q_b'))}</h3><p>${esc(t('q_b_d'))}</p><div class="note">${esc(t('q_b_note'))}</div></div>
   <div class="card"><h3>${ic('quotes')} ${esc(t('q_compare_on'))}</h3><p>${esc(t('q_list'))}</p></div>
   <div class="note">${ic('doc')} ${esc(t('q_where'))}</div>
-  ${stage() === 'ok' ? `<button class="btn gold big" data-a="openOS">${ic('key')} ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">${ic('lift')} ${esc(t('h_new'))}</button>`}</main>` + nav('quotes');
+  ${anyOk() ? `<button class="btn gold big" data-a="openOS" data-v="${anyOk().id}">${ic('key')} ${esc(t('tr_open'))}</button>` : newBtn(true, draftStarted())}</main>` + nav('quotes');
 
 V.profile = () => topBar(t('pf_t')) + `<main class="wrap"><div class="card"><b>${esc(S.acct.name)}</b><br><span class="muted">${ic('phone')} ${esc(S.acct.phone)}${S.acct.email ? ` · ${ic('mail')} ` + esc(S.acct.email) : ''}</span></div>
   <h3>${esc(t('pf_lang'))}</h3>${langRow()}
@@ -396,11 +416,12 @@ async function officeKey(url) {
   if (!/^[A-Za-z0-9_-]{80,100}$/.test(k)) throw Object.assign(new Error('srv'), { http: 500 });
   return k;
 }
-function buildEnquiry(d) {
-  const a = S.acct, rq = 'R' + rid(8), li = 0, prev = S.sent && S.sent.rid && (!S.sent.ans || S.sent.ans.st === 'more') ? S.sent.rid : undefined;
-  const ref = 'AIEC-ENQ-' + new Date().getFullYear() + '-' + rq.slice(1);
+function buildEnquiry(d, ed) {
+  const a = S.acct, rq = 'R' + rid(8), li = 0, prev = ed && ed.sentRid && stage(ed) !== 'ok' ? ed.sentRid : undefined;
+  const ref = ed ? ed.ref : 'AIEC-ENQ-' + new Date().getFullYear() + '-' + rq.slice(1);
+  const others = S.enqs.filter(e => e !== ed).map(e => e.ref).join(', ').slice(0, 200);
   const address = String(d.addr || '').trim().replace(/\s+/g, ' ').slice(0, 200);
-  const rows = rowsOf(d, li).concat(a.email ? [['Email', a.email]] : []).slice(0, 40).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 200)]);
+  const rows = rowsOf(d, li).concat(a.email ? [['Email', a.email]] : [], others ? [[window.L.f_others[0], others]] : []).slice(0, 40).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 200)]);
   const o = {
     v: 2, kind: 'enq', rid: rq, t: nowISO(), name: a.name.slice(0, 60), phone: phone10(a.phone), salt: a.salt, pin: a.pin, pinLen: a.pinLen, secret: rid(24),
     address, landmark: '', tower: '', gps: d.gps ? { lat: +d.gps.lat, lng: +d.gps.lng, acc: +d.gps.acc || 0 } : null,
@@ -414,52 +435,53 @@ function buildEnquiry(d) {
 }
 /* a failed connection: the phone is offline, or it is online and AIEC's server is not answering */
 const netWhy = () => navigator.onLine === false ? 'sent_queued' : 'srv_down';
-async function sendNow() {
-  const o = S.outbox; if (!o || busy) return;
+async function sendNow(focus) {
+  const list = S.enqs.filter(e => e.outbox); if (!list.length || busy) return;
   busy = true; render();
-  let res = 'ok';
-  try {
-    if (!CFG.server) res = 'no_server';
-    else {
-      const key = await officeKey(CFG.server);
-      const r = await fetch(CFG.server + '/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blob: await seal(key, o) }) });
-      res = r.ok ? 'ok' : r.status === 404 ? 'no_server' : 'send_fail';
-    }
-  } catch (e) { res = e && e.http ? (e.http === 404 ? 'no_server' : 'send_fail') : netWhy(); }
-  busy = false;
-  if (res === 'ok') {
-    S.sent.queued = false; delete S.sent.why; S.sent.sentAt = nowISO(); S.sent.url = CFG.server; delete S.sent.ans; delete S.outbox; save(true);
-    toast(t('sent_ok')); R.qmsg = '';
-    if (R.name === 'wiz' || R.name === 'track') go('track', { justSent: true }, true); else render();
-    return true;
+  let res = 'ok', key = null;
+  for (const e of list) {
+    try {
+      if (!CFG.server) res = 'no_server';
+      else {
+        key = key || await officeKey(CFG.server);
+        const r = await fetch(CFG.server + '/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blob: await seal(key, e.outbox) }) });
+        res = r.ok ? 'ok' : r.status === 404 ? 'no_server' : 'send_fail';
+      }
+    } catch (x) { res = x && x.http ? (x.http === 404 ? 'no_server' : 'send_fail') : netWhy(); }
+    if (res !== 'ok') { e.why = res; break; }
+    Object.assign(e, { queued: false, sentAt: nowISO(), url: CFG.server, sentRid: e.outbox.rid }); delete e.why; delete e.ans; delete e.checked; delete e.outbox;
   }
-  R.qmsg = res; if (S.sent) S.sent.why = res; save(true);
-  if (R.name === 'wiz') go('track', { qmsg: res }, true); else render();
+  busy = false; save(true);
+  const id = focus || list[0].id;
+  if (res === 'ok') { toast(t('sent_ok')); R.qmsg = ''; if (R.name === 'wiz' || R.name === 'track') go('track', { id, justSent: true }, true); else render(); return true; }
+  R.qmsg = res;
+  if (R.name === 'wiz') go('track', { id, qmsg: res }, true); else render();
   toast(t(res), true);
   return false;
 }
 /* the office's answer waits in a box only this phone can open (it is removed from the server once opened) */
 async function poll(manual) {
-  const s = S.sent; if (!s || s.queued || s.ans || busy || !s.url) return;
+  const list = S.enqs.filter(e => !e.queued && !e.ans && e.url && e.secret); if (!list.length || busy) return;
   busy = true; if (manual) render();
-  try {
-    const { id, code } = await joinIds(s.secret);
-    const r = await fetch(s.url + '/invite/' + id + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-    s.checked = nowISO();
-    if (r.ok) {
-      const a = JSON.parse(await unlock(await codeKey(code, id), (await r.json()).blob));
-      if (a.decision === 'ok' && typeof a.pack === 'string' && /^U[A-Z0-9]{8}$/.test(a.uid || '')) { s.ans = { st: 'ok', t: nowISO() }; S.pack = { pack: a.pack, uid: a.uid, url: s.url }; s.form = null; }
-      else if (['more', 'no'].includes(a.decision)) { s.ans = { st: a.decision, note: String(a.note || '').slice(0, 300), t: nowISO() }; if (a.decision === 'no') s.form = null; }
-      if (s.ans) toast(t(s.ans.st === 'ok' ? 'st3' : s.ans.st === 'more' ? 'st3m' : 'st3n'));
-    } else if (manual && r.status !== 404) toast(t('send_fail'), true);
-    save(true);
-  } catch (e) { if (manual) toast(t(netWhy() === 'srv_down' ? 'srv_down_check' : 'e_offline'), true); }
-  busy = false;
+  for (const s of list) {
+    try {
+      const { id, code } = await joinIds(s.secret);
+      const r = await fetch(s.url + '/invite/' + id + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+      s.checked = nowISO();
+      if (r.ok) {
+        const a = JSON.parse(await unlock(await codeKey(code, id), (await r.json()).blob));
+        if (a.decision === 'ok' && typeof a.pack === 'string' && /^U[A-Z0-9]{8}$/.test(a.uid || '')) { s.ans = { st: 'ok', t: nowISO() }; s.pack = S.pack = { pack: a.pack, uid: a.uid, url: s.url }; s.form = null; }
+        else if (['more', 'no'].includes(a.decision)) s.ans = { st: a.decision, note: String(a.note || '').slice(0, 300), t: nowISO() };
+        if (s.ans) toast(t(s.ans.st === 'ok' ? 'st3' : s.ans.st === 'more' ? 'st3m' : 'st3n'));
+      } else if (manual && r.status !== 404) toast(t('send_fail'), true);
+    } catch (e) { if (manual) toast(t(netWhy() === 'srv_down' ? 'srv_down_check' : 'e_offline'), true); break; }
+  }
+  save(true); busy = false;
   if (['track', 'home', 'quotes'].includes(R.name)) render();
 }
-function openOS() {
-  if (!S.pack) return;
-  try { localStorage.setItem(HANDOVER, JSON.stringify(Object.assign({ t: nowISO() }, S.pack))); } catch (e) { toast(t('e_storage'), true); return; }
+function openOS(v) {
+  const e = enqOf(v), pk = (e && e.pack) || S.pack; if (!pk) return;
+  try { localStorage.setItem(HANDOVER, JSON.stringify(Object.assign({ t: nowISO() }, pk))); } catch (e) { toast(t('e_storage'), true); return; }
   location.href = OS_URL;
 }
 
@@ -469,6 +491,10 @@ const A = {
   nav: v => go(v, {}, true),
   go: v => go(v),
   lang: v => { S.lang = v; save(true); render(); },
+  theme: () => { const th = ['auto', 'light', 'dark'], n = th[(th.indexOf(S.theme || 'auto') + 1) % 3]; S.theme = n; save(true); applyTheme(); render(); toast(t('th_' + n)); },
+  enq: v => go('track', { id: v }),
+  edit: v => { const e = enqOf(v); if (!e || !e.form || stage(e) === 'ok') return; S.draft = Object.assign({ photos: [] }, JSON.parse(JSON.stringify(e.form)), { editOf: e.id, sendok: false }); save(true); go('wiz', { i: 0 }); },
+  newInstead: () => { S.draft = { photos: [] }; save(true); go('wiz', { i: 0 }, true); },
   start: () => go('reg'),
   register: async () => {
     const name = $('#r_name').value.trim(), phone = $('#r_phone').value, email = $('#r_email').value.trim(), p1 = $('#r_pin1').value, p2 = $('#r_pin2').value;
@@ -513,7 +539,7 @@ const A = {
     if (k === 'lift') d.liftAuto = false;
     if (R.e) delete R.e[k]; save(); render();
   },
-  cnt: (v, el) => { const d = draft(), k = el.dataset.k; d[k] = d[k] === 'dk' ? (+v > 0 ? 2 : 0) : Math.max(0, Math.min(60, +d[k] + +v)); save(); render(); },
+  cnt: (v, el) => { const d = draft(), k = el.dataset.k, f = STEPS[0].fields.find(x => x.k === k) || { min: 0, max: 60 }; d[k] = d[k] === 'dk' ? (+v > 0 ? 2 : 0) : Math.max(f.min, Math.min(f.max, +d[k] + +v)); save(); render(); },
   cntDk: (v, el) => { draft()[el.dataset.k] = 'dk'; save(); render(); },
   dk: (v, el) => { const d = draft(), k = el.dataset.k; d[k] = d[k] === 'dk' ? '' : 'dk'; if (R.e) delete R.e[k]; save(); render(); },
   phDel: v => { draft().photos.splice(+v, 1); save(); render(); },
@@ -525,20 +551,24 @@ const A = {
     const me = moreErrs(d); if (me.length) { R.e = Object.fromEntries(me); d.moreOpen = true; render(); const el = $('#fld_' + me[0][0]); if (el) el.scrollIntoView({ block: 'center' }); toast(t(me[0][1]), true); return; }
     if (!d.sendok) { R.e = { sendok: 'e_consent' }; render(); toast(t('e_consent'), true); return; }
     if (busy) return;
-    const o = buildEnquiry(d);
-    S.outbox = o;
-    S.sent = { rid: o.rid, ref: o.more.ref, secret: o.secret, url: CFG.server, t: o.t, queued: true, survey: !!d.sv, rows: o.more.rows.concat(o.more.svRows), nPhotos: o.photos.length, form: JSON.parse(JSON.stringify(d)) };
+    const ed = d.editOf && enqOf(d.editOf) && stage(enqOf(d.editOf)) !== 'ok' ? enqOf(d.editOf) : null, o = buildEnquiry(d, ed), form = JSON.parse(JSON.stringify(d));
+    delete form.editOf; delete form.sendok;
+    const e = ed || { id: 'E' + rid(6) };
+    Object.assign(e, { rid: o.rid, ref: o.more.ref, secret: o.secret, url: CFG.server, t: o.t, queued: true, survey: !!d.sv, rows: o.more.rows.concat(o.more.svRows), nPhotos: o.photos.length, form, outbox: o, title: titleOf(d) });
+    delete e.ans; delete e.checked; delete e.why;
+    if (!ed) S.enqs.unshift(e);
     S.draft = { photos: [] }; save(true);
-    await sendNow();
+    await sendNow(e.id);
   },
   retry: () => sendNow(),
   check: () => poll(true),
-  fix: () => { const s = S.sent; S.draft = Object.assign({ photos: [] }, s.form || {}); S.draft.sendok = false; save(true); go('wiz', { i: 0 }); },
-  openOS
+  fix: () => { const e = enqOf(R.id) || S.enqs[0]; if (e) A.edit(e.id); },
+  openOS: v => openOS(v)
 };
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  for (const m of document.querySelectorAll('details.lmenu[open]')) if (!m.contains(e.target)) m.open = false;
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
   const f = A[el.dataset.a]; if (!f) return;
   e.preventDefault(); f(el.dataset.v, el);
@@ -569,8 +599,8 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.matches('input')) return;
   if (R.name === 'unlock') A.unlock(); else if (R.name === 'reg' && e.target.id === 'r_pin2') A.register();
 });
-window.addEventListener('online', () => { if (S.outbox) sendNow(); else poll(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && unlocked) { if (S.outbox) sendNow(); else poll(); } });
+window.addEventListener('online', () => { if (hasOut()) sendNow(); else poll(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && unlocked) { if (hasOut()) sendNow(); else poll(); } });
 
 /* ---------- start ---------- */
 (async function boot() {
@@ -578,8 +608,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && un
   history.replaceState({ r: R }, '');
   render();
   await loadConfig();
-  if (S.sent && !S.sent.url && CFG.server) { S.sent.url = CFG.server; save(); }
+  if (CFG.server) { for (const e of S.enqs) if (!e.url) e.url = CFG.server; save(); }
   if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
-  setInterval(() => { if (document.hidden || !unlocked) return; if (S.outbox) sendNow(); else poll(); }, 60000);
-  setTimeout(() => { if (!unlocked) return; if (S.outbox) sendNow(); else poll(); }, 1200);
+  setInterval(() => { if (document.hidden || !unlocked) return; if (hasOut()) sendNow(); else poll(); }, 60000);
+  setTimeout(() => { if (!unlocked) return; if (hasOut()) sendNow(); else poll(); }, 1200);
 })();

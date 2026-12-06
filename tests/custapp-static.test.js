@@ -47,4 +47,6 @@ const man = JSON.parse(read('manifest.webmanifest'));
 assert(man.name === 'AIEC Lift Customer' && man.start_url === './' && man.scope === './', 'the app installs as its own app, scoped to its folder');
 const sw = read('sw.js');
 assert(['app.js', 'i18n.js', 'content.js', 'art.js', 'index.html'].every(f => sw.includes("'./" + f + "'")), 'works offline: the service worker keeps every file');
+const ix = read('index.html');
+assert(!/prefers-color-scheme:\s*dark\)\s*\{/.test(ix) && (ix.match(/:root\[data-theme="dark"\]/g) || []).length >= 6 && /dataset\.theme/.test(ix), 'dark mode follows the theme switch (automatic, light or dark), set before the page draws');
 console.log('CUSTOMER APP STATIC PASSED');

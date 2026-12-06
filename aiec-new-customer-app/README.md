@@ -12,13 +12,28 @@ phone width · installs as its own app (and as an Android app, see `android/`).
 |---|---|
 | Welcome | Language, how it works, Get Started, "I already have an AIEC customer account" (opens AIEC Elevator OS) |
 | Your details | Name, mobile, optional email, a 4–6 digit PIN, consent. The PIN locks this app and later opens their AIEC account |
-| Home | Start / continue the enquiry, enquiry status, explore, book a survey, quotations, help, and "How it works": the six steps from enquiry to handover |
+| Top of every screen | **Language** (EN / हि / म, a small menu) and **theme** (automatic → light → dark; automatic follows the phone). The choice is remembered and applied before the page draws |
+| Home | One card per enquiry with its status, "New enquiry for another lift or building", continue a half-done form, explore, book a survey, quotations, help, and "How it works": the six steps from enquiry to handover |
 | Explore Lifts | A drawing for every lift type (passenger, home, residential, commercial, hospital, goods, car lift, dumbwaiter, external) with "how many people" sizes; picture explainers for machine room / MRL and rope / hydraulic; **Parts of a lift** (a numbered drawing: tap a number for the plain meaning of machine room, headroom, shaft, cabin, landing door, pit); **Which lift suits me?** (3 taps, then a suggestion that can start the enquiry with the answers filled in). No suitability promise: "confirmed only after AIEC checks your site" |
-| Short enquiry | **Screen 1:** 📍 "Use my location" (one tap fills the place and the address; or type it), building type (4 tiles), new or existing, floors (− / + counter, starts at "I don't know"), when the lift is needed · **Screen 2:** two photos (front, where the lift will go; a third is optional) · **Send:** a short summary, one consent tick. "Add more details (optional)" holds lift type (guessed from the building), people, shaft, budget, site visit, finance interest (own consent) and a note. Name and phone come from sign-up. Saved on the phone at every step |
-| My Enquiry | Reference `AIEC-ENQ-YYYY-XXXXXXXX`, steps (submitted → under review → accepted / more information / not proceeding), the office's message, "update and send again", what was sent |
+| Short enquiry | **Screen 1:** 📍 "Use my location" (one tap fills the place and the address; or type it), building type (4 tiles), new or existing, **how many lifts** (− / + counter, starts at 1), floors (− / + counter, starts at "I don't know"), when the lift is needed · **Screen 2:** two photos (front, where the lift will go; a third is optional) · **Send:** a short summary, one consent tick. "Add more details (optional)" holds lift type (guessed from the building), people, shaft, budget, site visit, finance interest (own consent) and a note. Name and phone come from sign-up. Saved on the phone at every step |
+| My Enquiry | A list when there is more than one enquiry (one per building or site). Each has its reference `AIEC-ENQ-YYYY-XXXXXXXX`, steps (submitted → under review → accepted / more information / not proceeding), the office's message, what was sent, and **Change my enquiry** until AIEC accepts it |
 | Compare Quotes | How AIEC Contract and the licensed-partner Marketplace differ, and that quotations arrive in the AIEC account after the survey |
 | Profile | Language, lock, privacy notice, remove my details from this phone |
 | Help | Questions and answers, call / WhatsApp / email (only when AIEC fills them in), "call 112 if someone is trapped" |
+
+## Several lifts, and changing an enquiry
+* **Several lifts in one building:** "How many lifts?" on screen 1. The office sees "Number of lifts: N".
+* **Another building or site:** a separate enquiry with its own reference. The phone keeps all of them; each one is
+  sent, checked and opened on its own, and each carries "Other enquiries from me" so the office sees the link.
+* **Changing after sending:** the same three screens open filled in. It is sent again with the **same reference** and
+  points to the earlier version, so the office sees one up-to-date request marked "changed". If the earlier version
+  never left the phone, the waiting copy is simply replaced. After AIEC accepts, changes are made with AIEC inside the
+  customer account (the enquiry has become a job).
+* **One login for several lifts:** when the office accepts a second enquiry from the same app account (the same random
+  account key and PIN, which only that phone has), AIEC Elevator OS adds the new lift to the existing customer login
+  instead of making a second one, and its checks show "Same customer: another lift" in green. The same phone number on
+  a different account is **not** linked (there is no OTP, so a number alone proves nothing).
+* An enquiry saved by the previous version of the app is kept and shown in the new list.
 
 ## Pictures and photos
 * Every icon and drawing is drawn for this app in `art.js` (inline SVG, AIEC navy and gold, about 12 KB). Nothing is

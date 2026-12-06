@@ -113,6 +113,13 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   assert(/Plot 7, Baner Road/.test(await main(pb)) && await pb.evaluate(p => custPid(App.me) === p, np), 'their page shows their new lift at the first step');
   assert(await pb.evaluate(() => Object.keys(S.projects).length) === 1, 'they see only their own lift');
 
+  /* a later enquiry is linked to this login only on the same app account (salt + PIN), never on the phone number alone */
+  const link = await pa.evaluate(() => { const u = Object.values(S.users).find(x => x.name === 'Asha Deshmukh'); const base = { kind: 'enq', rid: 'Jtest1', phone: u.phone, name: u.name };
+    return { same: (sameCust(Object.assign({}, base, { salt: u.salt, pin: u.pin })) || {}).uid === u.uid, phoneOnly: sameCust(Object.assign({}, base, { salt: 'x' + u.salt, pin: u.pin })) === null, noSalt: sameCust(base) === null }; });
+  assert(link.same && link.phoneOnly && link.noSalt, 'same app account links to the existing login; the same phone with a different account does not');
+  const bad = await pa.evaluate(() => { const u = Object.values(S.users).find(x => x.name === 'Asha Deshmukh'); return validate(S, { type: 'LEAD_CREATED', by: u.uid, data: { pid: 'PX1', custUid: u.uid, name: 'x' } }); });
+  assert(bad, 'a customer cannot attach a lead to a login themselves');
+
   for (const [pg, scr] of [[pa, () => go('joinCheck', { rid: App.joinReqs[0].rid })], [pb, () => go('home')], [pa, () => wiz('custLead', null, { guest: true })]]) {
     for (const lang of ['en', 'hi', 'mr']) {
       await pg.evaluate(([lang, f]) => { LANG = lang; App.set.lang = lang; (new Function('return ' + f))()(); }, [lang, scr.toString()]); await pg.waitForTimeout(80);

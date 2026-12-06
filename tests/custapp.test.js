@@ -41,11 +41,19 @@ function serveRepo() {
   await pc.goto(site + '/aiec-new-customer-app/'); await pc.waitForTimeout(600);
   const body = () => pc.innerText('body');
   const jpg = await pc.evaluate(() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const g = c.getContext('2d'); g.fillStyle = '#7a8'; g.fillRect(0, 0, 1600, 1200); g.fillStyle = '#123'; g.fillRect(400, 200, 500, 800); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
+  const setLang = async l => { await pc.click('.lmenu summary >> visible=true'); await pc.click(`.lpop [data-a="lang"][data-v="${l}"] >> visible=true`); };
+  const st = () => pc.evaluate(() => JSON.parse(localStorage.getItem('aiec-cust-v1')));
   const photo = { name: 'building.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpg, 'base64') };
 
   /* welcome, three languages, no staff tools */
-  for (const [lang, word] of [['hi', 'लिफ्ट'], ['mr', 'लिफ्ट'], ['en', 'Get Started']]) { await pc.click(`[data-a="lang"][data-v="${lang}"]`); assert((await body()).includes(word), 'welcome screen in ' + lang); }
+  for (const [lang, word] of [['hi', 'लिफ्ट'], ['mr', 'लिफ्ट'], ['en', 'Get Started']]) { await setLang(lang); assert((await body()).includes(word), 'welcome screen in ' + lang); }
   assert(!/Admin|Sales|Technician|Partner login|Head Quarter/i.test(await body()), 'no internal roles or tools on the welcome screen');
+  /* the theme switch: automatic -> light -> dark, remembered */
+  const theme = () => pc.evaluate(() => [document.documentElement.dataset.theme, JSON.parse(localStorage.getItem('aiec-cust-v1') || '{}').theme]);
+  await pc.click('[data-a="theme"]'); assert((await theme()).join() === 'light,light', 'the theme switch on the welcome screen: light');
+  await pc.click('[data-a="theme"]'); assert((await theme()).join() === 'dark,dark' && await pc.evaluate(() => getComputedStyle(document.body).backgroundColor !== 'rgb(255, 255, 255)'), 'then dark, and the screen really turns dark');
+  await pc.reload(); await pc.waitForTimeout(400); assert((await theme())[0] === 'dark', 'the chosen theme stays after the app is opened again');
+  await pc.click('[data-a="theme"]'); assert((await theme())[1] === 'auto', 'then back to automatic (follows the phone)');
 
   /* registration checks */
   await pc.click('[data-a="start"]');
@@ -58,6 +66,8 @@ function serveRepo() {
   await pc.check('#r_ok'); await pc.click('[data-a="register"]'); await pc.waitForTimeout(800);
   assert(/Namaste, Meera/.test(await body()) && await pc.$('.nav'), 'home shows the customer navigation');
   assert(await pc.$$eval('.nav button', b => b.map(x => x.dataset.v).join(',')) === 'home,explore,track,quotes,profile', 'only Home, Explore, My Enquiry, Compare Quotes and Profile');
+  for (const v of ['home', 'explore', 'track', 'quotes', 'profile']) { await pc.click(`.nav [data-v="${v}"]`); assert(await pc.isVisible('.top .lmenu summary') && await pc.isVisible('.top [data-a="theme"]'), 'language and theme switches at the top of ' + v); }
+  await pc.click('.nav [data-v="home"]'); await setLang('mr'); assert(/नमस्कार|मीरा|Meera/.test(await body()) && await pc.evaluate(() => S.lang === 'mr'), 'language changed from the top bar'); await setLang('en');
 
   /* explore: a drawing for every lift, the parts of a lift, and "which lift suits me?" */
   await pc.click('[data-a="nav"][data-v="explore"]');
@@ -79,6 +89,9 @@ function serveRepo() {
   await ctx.route(/nominatim\.openstreetmap\.org/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ display_name: 'Plot 12, Karve Nagar, Pune, Maharashtra, 411052, India' }) }));
   await pc.click('[data-a="wizNext"]'); assert(/Use my location" or write the address/.test(await body()) && /Please choose one/.test(await body()), 'screen 1 shows what is missing');
   assert(await pc.innerText('#cnt_floors') === "I don't know", 'floors start as "I don\'t know"');
+  assert(await pc.innerText('#cnt_count') === '1', '"How many lifts?" starts at 1');
+  await pc.click('[data-a="cnt"][data-k="count"][data-v="-1"]'); assert(await pc.innerText('#cnt_count') === '1', 'it cannot go below 1');
+  await pc.click('[data-a="cnt"][data-k="count"][data-v="1"]'); assert(await pc.innerText('#cnt_count') === '2' && /Different kinds/.test(await body()), 'two lifts in one building, with a hint for different kinds');
   await pc.click('[data-a="gps"]'); await pc.waitForTimeout(800);
   assert(await pc.inputValue('#w_addr') === 'Plot 12, Karve Nagar, Pune, Maharashtra, 411052' && /address filled in/.test(await body()), 'one tap on "Use my location" fills the location and the address');
   await pc.click('[data-a="pick"][data-k="cat"][data-v="house"]'); await pc.click('[data-a="pick"][data-k="age"][data-v="old"]');
@@ -118,33 +131,36 @@ function serveRepo() {
   await pc.waitForTimeout(1500);
   assert(/Enquiry submitted/.test(await body()) && /Under review/.test(await body()), 'online: sent, and only then shown as submitted');
   assert(/^Enquiry/.test(await pc.innerText('.jny .now')), 'the journey shows "You are here" at the enquiry');
-  const ref1 = await pc.evaluate(() => JSON.parse(localStorage.getItem('aiec-cust-v1')).sent.ref);
+  const ref1 = (await st()).enqs[0].ref;
   assert(/^AIEC-ENQ-\d{4}-[A-Z0-9]{8}$/.test(ref1) && (await body()).includes(ref1), 'the customer sees their enquiry reference');
-  assert(await pc.evaluate(() => !JSON.parse(localStorage.getItem('aiec-cust-v1')).outbox), 'nothing left waiting to send');
+  assert((await st()).enqs.length === 1 && !(await st()).enqs.some(e => e.outbox), 'nothing left waiting to send');
 
   /* the office sees it with every detail, and asks for more */
   await syncNow(pa);
   const x1 = await pa.evaluate(() => App.joinReqs.find(x => x.kind === 'enq' && x.name === 'Meera Kulkarni'));
-  assert(x1 && x1.more && x1.more.ref === ref1 && x1.fin && x1.fin.want === 'yes' && x1.bType === 'old' && x1.shaft === 'unknown' && x1.floors === null && x1.need === '3m' && x1.gps, 'the office opens the enquiry with all answers');
+  assert(x1 && x1.more && x1.more.ref === ref1 && x1.fin && x1.fin.want === 'yes' && x1.bType === 'old' && x1.shaft === 'unknown' && x1.floors === null && x1.need === '3m' && x1.gps && JSON.stringify(x1.more.rows).includes('2'), 'the office opens the enquiry with all answers');
   await pa.evaluate(r => { App.form = {}; go('joinCheck', { rid: r }); }, x1.rid); await pa.waitForTimeout(300);
   const eq = await pa.innerText('main');
   assert(/From the AIEC Lift Customer app/.test(eq) && eq.includes(ref1) && /Home lift/.test(eq) && /Site survey requested/.test(eq) && /Wants finance information/.test(eq), 'the office sees the app\'s details, survey request and finance interest');
   await pa.fill('[data-f="jcNote"]', 'Please add a photo of the staircase'); await pa.evaluate(r => ACT.jqMore(r), x1.rid); await pa.waitForTimeout(1500);
 
   await pc.click('[data-a="check"]'); await pc.waitForTimeout(1500);
+  assert(await pc.$('[data-a="edit"]'), 'a sent enquiry can be changed');
   assert(/needs more information/.test(await body()) && /staircase/.test(await body()), 'the customer sees the office\'s question');
-  await pc.click('[data-a="fix"]'); await pc.waitForTimeout(200);
-  assert(/Karve Nagar/.test(await pc.inputValue('#w_addr')), 'their answers come back filled in');
+  await pc.click('[data-a="edit"]'); await pc.waitForTimeout(200);
+  assert(/Karve Nagar/.test(await pc.inputValue('#w_addr')) && /Change enquiry/.test(await body()), 'their answers come back filled in, marked as a change');
   await pc.evaluate(() => { R.i = 1; render(); }); await pc.setInputFiles('.phIn', [Object.assign({}, photo, { name: 'stairs.jpg' })]); await pc.waitForTimeout(600);
-  await pc.click('[data-a="wizNext"]'); await pc.check('[data-c="sendok"]'); await pc.click('[data-a="send"]'); await pc.waitForTimeout(1500);
-  const ref2 = await pc.evaluate(() => JSON.parse(localStorage.getItem('aiec-cust-v1')).sent.ref);
-  assert(ref2 !== ref1 && /Under review/.test(await body()), 'the updated enquiry is sent again');
+  await pc.click('[data-a="wizNext"]'); assert((await body()).includes('You are changing ' + ref1), 'before sending: AIEC will see this in place of the earlier details');
+  await pc.check('[data-c="sendok"]'); await pc.click('[data-a="send"]'); await pc.waitForTimeout(1500);
+  const s2 = await st();
+  assert(s2.enqs.length === 1 && s2.enqs[0].ref === ref1 && /Under review/.test(await body()), 'the changed enquiry is sent again with the same reference, still one enquiry');
 
   /* the office accepts the newest one: a lead with the details, photos and finance interest, and a customer login */
   await syncNow(pa);
   const x2 = await pa.evaluate(() => App.joinReqs.find(x => x.kind === 'enq' && x.name === 'Meera Kulkarni' && x.prev));
-  assert(x2 && x2.prev === x1.rid && x2.photos.length === 3, 'the second enquiry arrives with three photos and points to the first');
+  assert(x2 && x2.prev === x1.rid && x2.photos.length === 3 && x2.more.ref === ref1, 'the changed enquiry arrives with three photos, the same reference, and points to the first');
   await pa.evaluate(r => { App.form = {}; go('joinCheck', { rid: r }); }, x2.rid); await pa.waitForTimeout(300);
+  assert(/changed their details and sent again/.test(await pa.innerText('main')), 'the office sees that the customer changed the enquiry');
   await pa.evaluate(r => ACT.jqOk(r), x2.rid); await pa.waitForTimeout(2000);
   const lead = await pa.evaluate(() => { const u = Object.values(S.users).find(x => x.name === 'Meera Kulkarni'); const P = u && S.projects[custJobs(u)[0]]; return P && { stage: P.stage, note: P.lead.note, photos: P.evidence.length, fin: Object.values(S.finance).some(f => f.pid === P.id && f.want === 'yes'), floors: P.lead.floors, bType: P.lead.bType }; });
   assert(lead && lead.stage === 'new' && lead.photos >= 3 && lead.fin && lead.floors === null && lead.bType === 'old', 'accepting makes a new lead with the photos and the finance interest');
@@ -152,6 +168,7 @@ function serveRepo() {
 
   await pc.click('[data-a="check"]'); await pc.waitForTimeout(1500);
   assert(/AIEC accepted your enquiry/.test(await body()) && await pc.$('[data-a="openOS"]'), 'the customer sees "accepted" and "Open my AIEC customer account"');
+  assert(!(await pc.$('[data-a="edit"]')) && /Any change is now made with AIEC/.test(await body()), 'after acceptance: no change button; changes go through the AIEC account');
   assert(/^Site survey/.test(await pc.innerText('.jny .now')), 'after acceptance the journey moves on to the site survey');
   await pc.click('[data-a="openOS"]'); await pc.waitForURL(/AIEC-Elevator-OS\.html/); await pc.waitForTimeout(3500);
   const me = await pc.evaluate(() => App.me && { role: App.me.role, name: App.me.name, n: Object.keys(S.projects).length });
@@ -161,6 +178,34 @@ function serveRepo() {
   /* back in the customer app: lock, unlock, phone width, all languages, no missing words */
   await pc.goto(site + '/aiec-new-customer-app/'); await pc.waitForTimeout(500);
   assert(!/Welcome back/.test(await body()), 'coming back in the same session does not ask the PIN again');
+
+  /* a second lift at another site: a separate enquiry, both listed, accepted into the SAME login */
+  await pc.evaluate(() => go('home', {}, true)); await pc.waitForTimeout(100);
+  assert(/New enquiry for another lift or building/.test(await body()), 'home offers a new enquiry for another lift or building');
+  await pc.click('[data-a="wizStart"]'); await pc.waitForTimeout(100);
+  await pc.fill('#w_addr', 'Shop 4, FC Road, Pune'); await pc.click('[data-a="pick"][data-k="cat"][data-v="shop"]').catch(async () => pc.click('[data-a="pick"][data-k="cat"] >> nth=1'));
+  await pc.click('[data-a="pick"][data-k="age"][data-v="new"]'); await pc.click('[data-a="pick"][data-k="when"][data-v="3m"]'); await pc.click('[data-a="wizNext"]');
+  await pc.setInputFiles('.phIn', [photo]); await pc.waitForTimeout(500); await pc.setInputFiles('.phIn', [Object.assign({}, photo, { name: 'c.jpg' })]); await pc.waitForTimeout(500);
+  await pc.click('[data-a="wizNext"]'); assert(/This is a separate enquiry/.test(await body()), 'the new enquiry says the others stay as they are');
+  await pc.check('[data-c="sendok"]'); await pc.click('[data-a="send"]'); await pc.waitForTimeout(1500);
+  const s3 = await st(); const ref3 = s3.enqs[0].ref;
+  assert(s3.enqs.length === 2 && ref3 !== ref1 && /Under review/.test(await body()), 'a second enquiry is sent with its own reference; the first is kept');
+  await pc.click('.nav [data-v="track"]'); assert((await pc.$$('[data-a="enq"]')).length === 2 && /My enquiries/.test(await body()), 'My Enquiry lists both');
+  await pc.click('[data-a="enq"] >> nth=1'); assert((await body()).includes(ref1) && /accepted/.test(await body()), 'tapping one opens its own progress');
+  await syncNow(pa);
+  const x3 = await pa.evaluate(r => App.joinReqs.find(x => x.kind === 'enq' && x.more && x.more.ref === r), ref3);
+  assert(x3 && JSON.stringify(x3.more.rows).includes(ref1), 'the office receives the second enquiry, with a link to the first');
+  await pa.evaluate(r => { App.form = {}; go('joinCheck', { rid: r }); }, x3.rid); await pa.waitForTimeout(300);
+  assert(/Same customer as Meera Kulkarni/.test(await pa.innerText('main')), 'the office sees "same customer: another lift", not a red duplicate');
+  await pa.evaluate(r => ACT.jqOk(r), x3.rid); await pa.waitForTimeout(2000);
+  const two = await pa.evaluate(() => { const us = Object.values(S.users).filter(x => x.name === 'Meera Kulkarni'); return { n: us.length, jobs: us[0] && custJobs(us[0]).length }; });
+  assert(two.n === 1 && two.jobs === 2, 'accepting the second lift adds it to the same customer login (one login, two jobs)');
+  await pc.click('[data-a="back"]').catch(() => {}); await pc.evaluate(() => go('track', { id: S.enqs[0].id }, true)); await pc.click('[data-a="check"]'); await pc.waitForTimeout(1500);
+  assert(/AIEC accepted your enquiry/.test(await body()), 'the customer sees the second enquiry accepted');
+  await pc.click('[data-a="openOS"]'); await pc.waitForURL(/AIEC-Elevator-OS\.html/); await pc.waitForTimeout(3500);
+  const me2 = await pc.evaluate(() => App.me && { role: App.me.role, n: custJobs(App.me).length });
+  assert(me2 && me2.role === 'customer' && me2.n === 2, 'the same AIEC customer account now shows both lifts');
+  await pc.goto(site + '/aiec-new-customer-app/'); await pc.waitForTimeout(500);
   await pc.close(); pc = await ctx.newPage(); pc.on('pageerror', e => errors.push('pageerror: ' + e.message));
   await pc.goto(site + '/aiec-new-customer-app/'); await pc.waitForTimeout(500);
   assert(/Welcome back/.test(await body()), 'a fresh start opens locked with the PIN');
@@ -178,6 +223,15 @@ function serveRepo() {
   }
   assert(!missing.size, 'every screen fits 390 px in all three languages, with no missing words' + (missing.size ? ': ' + [...missing].join(' ') : ''));
   await pc.screenshot({ path: path.join(__dirname, 'out', 'custapp-track.png') });
+
+  /* an older phone with the single enquiry saved by the previous version keeps it */
+  const pm = await ctx.newPage(); pm.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  await pm.goto(site + '/aiec-new-customer-app/manifest.webmanifest').catch(() => {});
+  await pm.evaluate(() => { const s = JSON.parse(localStorage.getItem('aiec-cust-v1')); s.sent = Object.assign({}, s.enqs[1]); delete s.sent.id; delete s.enqs; localStorage.setItem('aiec-cust-v1', JSON.stringify(s)); sessionStorage.setItem('aiec-cust-open', '1'); });
+  await pm.goto(site + '/aiec-new-customer-app/'); await pm.waitForTimeout(600);
+  const mg = await pm.evaluate(() => S.enqs && S.enqs.length === 1 && S.enqs[0].ref && !S.sent);
+  assert(mg, 'an enquiry saved by the previous version is kept after the update');
+  await pm.close();
   const m = await miss(pa); assert(!m.length, 'no missing words on the office screens' + (m.length ? ': ' + m.join(' ') : ''));
   const errs = [...A.errors, ...errors].filter(e => !/net::|Failed to fetch|ERR_|nominatim|CORS policy|internetdisconnected/.test(e));
   assert(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
