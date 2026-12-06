@@ -1,0 +1,87 @@
+name: android-customer
+# Builds the AIEC Lift Customer Android app (APK) on every change to aiec-new-customer-app/android, and on demand
+# (Actions → android-customer → Run workflow). Download it from the run page: Artifacts → AIEC-Lift-Customer-apk.
+on:
+  push:
+    paths:
+      - 'aiec-new-customer-app/android/**'
+      - '.github/workflows/android-customer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_KEY: ${{ secrets.AIEC_KEYSTORE_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      # signed with the fixed test key (aiec-new-customer-app/android/aiec-test.jks), so every new build installs over the previous one
+      - name: Build the APK
+        working-directory: aiec-new-customer-app/android
+        run: gradle assembleRelease --no-daemon
+      - name: Check the signature (a bad APK fails here, not on the phone)
+        run: |
+          cp aiec-new-customer-app/android/app/build/outputs/apk/release/app-release.apk AIEC-Lift-Customer.apk
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$SIGNER" verify --verbose --print-certs AIEC-Lift-Customer.apk | grep -E "Verified using|Signer #1 certificate SHA-256|Number of signers"
+          ls -l AIEC-Lift-Customer.apk
+      - name: Install note
+        run: |
+          cat > INSTALL.txt <<'TXT'
+          AIEC Lift Customer - Android app (build ${{ github.run_number }})
+
+          English
+          1. Unzip the downloaded file first. Install AIEC-Lift-Customer.apk (not the .zip).
+          2. If an older AIEC app is on the phone and it says "App not installed": uninstall the old app once
+             (Settings > Apps > AIEC Lift Customer > Uninstall), then install again. Later builds install over this one.
+          3. Allow "Install unknown apps" when asked. If Play Protect warns: More details > Install anyway.
+          4. Keep at least 100 MB free.
+
+          हिंदी
+          1. पहले डाउनलोड की गई फ़ाइल को अनज़िप करें। AIEC-Lift-Customer.apk इंस्टॉल करें (.zip नहीं)।
+          2. "App not installed" आए तो पुराना AIEC ऐप एक बार हटाएँ (Settings > Apps > AIEC Lift Customer > Uninstall), फिर दोबारा इंस्टॉल करें।
+          3. "Install unknown apps" की अनुमति दें। Play Protect चेतावनी दे तो: More details > Install anyway.
+          4. फ़ोन में कम से कम 100 MB जगह रखें।
+
+          मराठी
+          1. आधी डाउनलोड केलेली फाइल अनझिप करा. AIEC-Lift-Customer.apk इन्स्टॉल करा (.zip नाही).
+          2. "App not installed" आल्यास जुने AIEC ॲप एकदा काढा (Settings > Apps > AIEC Lift Customer > Uninstall), मग पुन्हा इन्स्टॉल करा.
+          3. "Install unknown apps" ला परवानगी द्या. Play Protect ने इशारा दिल्यास: More details > Install anyway.
+          4. फोनमध्ये किमान 100 MB जागा ठेवा.
+          TXT
+          sed -i 's/^          //' INSTALL.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIEC-Lift-Customer-apk
+          path: |
+            AIEC-Lift-Customer.apk
+            INSTALL.txt
+
+      # a signed Play Store build, only when the company's signing key is added as secrets
+      - name: Signed release (Play Store)
+        if: env.HAS_KEY == 'true'
+        working-directory: aiec-new-customer-app/android
+        env:
+          AIEC_KEYSTORE: ${{ runner.temp }}/aiec.jks
+          AIEC_KEYSTORE_PASSWORD: ${{ secrets.AIEC_KEYSTORE_PASSWORD }}
+          AIEC_KEY_ALIAS: ${{ secrets.AIEC_KEY_ALIAS }}
+          AIEC_KEY_PASSWORD: ${{ secrets.AIEC_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.AIEC_KEYSTORE_B64 }}" | base64 -d > "$AIEC_KEYSTORE"
+          gradle bundleRelease assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          name: AIEC-Lift-Customer-playstore
+          path: |
+            aiec-new-customer-app/android/app/build/outputs/bundle/release/*.aab
+            aiec-new-customer-app/android/app/build/outputs/apk/release/*.apk

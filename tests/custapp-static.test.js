@@ -1,0 +1,37 @@
+/* AIEC Lift Customer: static checks that need no browser.
+   Every word exists in English, Hindi and Marathi; no keys, secrets or owner name are in the app; config is valid. */
+const fs = require('fs');
+const path = require('path');
+const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('ok -', m); };
+const D = path.resolve(__dirname, '..', 'aiec-new-customer-app');
+const read = f => fs.readFileSync(path.join(D, f), 'utf8');
+global.window = {};
+new Function('window', read('i18n.js'))(global.window);
+new Function('window', read('content.js'))(global.window);
+const L = window.L, app = read('app.js');
+const bad = Object.entries(L).filter(([, v]) => !Array.isArray(v) || v.length !== 3 || v.some(s => typeof s !== 'string' || !s.trim()));
+assert(!bad.length, 'every word has English, Hindi and Marathi' + (bad.length ? ': ' + bad.map(b => b[0]).join(' ') : ''));
+const untranslated = Object.entries(L).filter(([k, v]) => v[0].length > 25 && (v[1] === v[0] || v[2] === v[0])).map(([k]) => k);
+assert(!untranslated.length, 'no long sentence is left in English in Hindi or Marathi' + (untranslated.length ? ': ' + untranslated.join(' ') : ''));
+const used = new Set([...app.matchAll(/\bt\('([a-z0-9_]+)'/g)].map(m => m[1]));
+for (const s of app.matchAll(/\bk: '(s[A-F])'/g)) used.add(s[1]);
+const missing = [...used].filter(k => !k.endsWith('_') && !L[k]);
+assert(!missing.length, 'every word the app shows exists' + (missing.length ? ': ' + missing.join(' ') : ''));
+const fieldKeys = [...app.matchAll(/\{ k: '([a-z]+)', type: '(text|area|num|choice)'/g)].map(m => 'f_' + m[1]).filter(k => !L[k]);
+assert(!fieldKeys.length, 'every question has its label' + (fieldKeys.length ? ': ' + fieldKeys.join(' ') : ''));
+const opts = [...app.matchAll(/opts: (\[[^\]]*\]|YN)/g)].flatMap(m => m[1] === 'YN' ? ['yes', 'no'] : JSON.parse(m[1].replace(/'/g, '"'))).filter(v => !/^\d+$/.test(v)).map(v => 'c_' + v).filter(k => !L[k]);
+assert(!opts.length, 'every answer choice has its words' + (opts.length ? ': ' + opts.join(' ') : ''));
+const three = a => Array.isArray(a) && a.length === 3 && a.every(s => typeof s === 'string' && s.trim());
+assert(window.LIFTS.length === 9 && window.LIFTS.every(x => ['t', 'for', 'needs', 'opts', 'note'].every(k => three(x[k]))), 'nine lift types, each explained in three languages');
+assert(window.FAQ.length >= 8 && window.FAQ.every(([q, a]) => three(q) && three(a)), 'questions and answers in three languages');
+const all = fs.readdirSync(D).filter(f => /\.(js|html|json|webmanifest)$/.test(f)).map(read).join('\n');
+assert(!/service_role|sk_live|sk_test|eyJhbGciOi|ADMIN_SECRET|SUPABASE_KEY|apikey/i.test(all), 'no keys or secrets in the app');
+assert(!/PRASHANT|WABLE/i.test(all), 'the owner\'s name is not in the app');
+assert(!/razorpay|paytm|stripe|payment gateway|api\.whatsapp|wa\.me\/\?|sms\.|textlocal|msg91/i.test(all.replace(/https:\/\/wa\.me\/\$\{/g, '')), 'no payment gateway, automatic WhatsApp or SMS service');
+const cfg = JSON.parse(read('config.json'));
+assert(['server', 'phone', 'whatsapp', 'email'].every(k => typeof cfg[k] === 'string') && (!cfg.server || /^https:\/\//.test(cfg.server)), 'config.json has the four settings, and the server is https when set');
+const man = JSON.parse(read('manifest.webmanifest'));
+assert(man.name === 'AIEC Lift Customer' && man.start_url === './' && man.scope === './', 'the app installs as its own app, scoped to its folder');
+const sw = read('sw.js');
+assert(['app.js', 'i18n.js', 'content.js', 'index.html'].every(f => sw.includes("'./" + f + "'")), 'works offline: the service worker keeps every file');
+console.log('CUSTOMER APP STATIC PASSED');

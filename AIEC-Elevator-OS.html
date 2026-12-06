@@ -4022,6 +4022,11 @@ const L = {
   cd_handed: ['Handed over on', 'हैंडओवर तारीख', 'हस्तांतरण तारीख'],
   cd_insp: ['AIEC inspection passed', 'AIEC जाँच पास', 'AIEC तपासणी पास'],
   cd_mkt_ho_note: ['The installing company is responsible for the lift, its warranty and service. AIEC inspected it once before handover.', 'लिफ्ट, उसकी वारंटी और सर्विस की ज़िम्मेदारी लगाने वाली कंपनी की है। हैंडओवर से पहले AIEC ने एक बार जाँच की।', 'लिफ्ट, तिची वॉरंटी आणि सर्व्हिस यांची जबाबदारी बसवणाऱ्या कंपनीची आहे. हस्तांतरणापूर्वी AIEC ने एकदा तपासणी केली.'],
+  ca_from: ['From the AIEC Lift Customer app', 'AIEC लिफ्ट ग्राहक ऐप से', 'AIEC लिफ्ट ग्राहक ॲपमधून'],
+  ca_ref: ['Their enquiry reference', 'उनका पूछताछ संदर्भ', 'त्यांचा चौकशी संदर्भ'],
+  ca_survey: ['Site survey requested (not booked: call to confirm the date)', 'साइट सर्वे माँगा (बुक नहीं: तारीख तय करने के लिए कॉल करें)', 'साइट सर्व्हे मागितला (बुक नाही: तारीख ठरवण्यासाठी फोन करा)'],
+  ca_fin_yes: ['Wants finance information (consent given in the app)', 'फाइनेंस जानकारी चाहिए (ऐप में सहमति दी)', 'फायनान्स माहिती हवी (ॲपमध्ये संमती दिली)'],
+  ca_fin_unsure: ['Finance: contact later (consent given in the app)', 'फाइनेंस: बाद में संपर्क करें (ऐप में सहमति दी)', 'फायनान्स: नंतर संपर्क करा (ॲपमध्ये संमती दिली)'],
   jq_photo: ['Your photo (face clearly seen)', 'आपकी फोटो (चेहरा साफ़ दिखे)', 'तुमचा फोटो (चेहरा स्पष्ट दिसावा)'],
   jq_id_photo: ['ID photo (Aadhaar, PAN or driving licence)', 'पहचान पत्र की फोटो (आधार, PAN या ड्राइविंग लाइसेंस)', 'ओळखपत्राचा फोटो (आधार, PAN किंवा वाहन परवाना)'],
   jq_id_photo_co: ['Company paper photo (GST or licence certificate)', 'कंपनी कागज़ की फोटो (GST या लाइसेंस प्रमाणपत्र)', 'कंपनी कागदाचा फोटो (GST किंवा परवाना प्रमाणपत्र)'],
@@ -9440,7 +9445,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 106;
+const APP_BUILD = 107;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -12219,10 +12224,21 @@ function enqCheck(o) {
   if (!Array.isArray(o.photos) || o.photos.length < 2 || o.photos.length > 4 || !o.photos.every(p => p && img(p.data) && str(p.label, 20) && str(p.t, 30) && gpsOk(p.gps))) return null;
   if (o.prev && !/^R[A-Z0-9]{8}$/.test(o.prev)) return null;
   if (o.ref != null && !REF_RE.test(o.ref)) return null;
+  const more = enqMore(o.more); if (o.more != null && !more) return null;
+  if (o.fin != null && !(o.fin && ['yes', 'unsure'].includes(o.fin.want) && o.fin.ok === true && +o.fin.v === FIN_CONSENT_V)) return null;
   const x = {}; for (const k of ['rid', 'name', 'phone', 'salt', 'pin', 'pinLen', 'secret', 'address', 'landmark', 'tower', 'gps', 'shaft', 'floors', 'bType', 'need', 'prev', 'ref']) if (o[k] !== undefined) x[k] = o[k];
+  if (more) x.more = more; if (o.fin) x.fin = { want: o.fin.want, v: FIN_CONSENT_V };
   x.kind = 'enq'; x.phone = phone10(o.phone); x.t = typeof o.t === 'string' ? o.t.slice(0, 30) : nowISO(); x.photos = o.photos.map(p => ({ data: p.data, label: p.label || '', t: p.t || x.t, gps: p.gps || null }));
   return x;
 }
+/* the AIEC Lift Customer app adds its answers as plain label/value rows (read by the office, never acted on automatically) */
+function enqMore(m) {
+  if (m == null) return null;
+  const rowsOk = r => Array.isArray(r) && r.length <= 40 && r.every(x => Array.isArray(x) && x.length === 2 && typeof x[0] === 'string' && x[0].length <= 60 && typeof x[1] === 'string' && x[1].length <= 200);
+  if (typeof m !== 'object' || m.src !== 'custapp' || !/^AIEC-ENQ-\d{4}-[A-Z0-9]{8}$/.test(m.ref || '') || !['en', 'hi', 'mr'].includes(m.lang) || !rowsOk(m.rows || []) || !rowsOk(m.svRows || [])) return null;
+  return { src: 'custapp', ref: m.ref, lang: m.lang, survey: m.survey === true, rows: (m.rows || []).map(r => r.slice()), svRows: (m.svRows || []).map(r => r.slice()) };
+}
+const enqMoreNote = m => m ? [m.ref, ...m.rows.map(r => r[0] + ': ' + r[1]), ...(m.survey ? ['Site survey requested: ' + m.svRows.map(r => r[0] + ': ' + r[1]).join('; ')] : [])].join(' | ').slice(0, 2000) : '';
 async function joinSend(url, o, f) {
   url = url.replace(/\/+$/, '');
   try {
@@ -14550,9 +14566,12 @@ function enqCheckScreen(x) {
       <div class="row wrapw" style="gap:8px">${pics}</div>${pics ? `<p class="small muted">${t('jq_photo_tap')}</p>` : ''}
       <div class="row wrapw"><a class="btn btn-p" href="tel:+91${esc(x.phone)}">📞 ${esc(x.phone)}</a><a class="btn" href="https://wa.me/91${esc(x.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>${x.gps ? `<a class="btn" href="${mapsLink(x.gps)}" target="_blank" rel="noopener">🗺️ ${t('open_map')}</a>` : ''}</div>
       ${kv([['sha_ref', x.ref ? esc(S.users[x.ref] ? userName(x.ref) : x.ref) : ''], ['f_address', esc(x.address || '')], ['f_landmark', esc(x.landmark || '')], ['f_tower', esc(x.tower || '')], ['q_shaft_ready', t(x.shaft === 'unknown' ? 'not_sure' : x.shaft)], ['q_floors', x.floors == null ? t('not_sure') : String(x.floors)], ['q_btype', t('bt_' + x.bType)], ['q_need', t('nd_' + x.need)]])}</div>
+    ${x.more ? `<div class="card"><h3 style="margin-top:0">📱 ${t('ca_from')}</h3><p class="small muted">${t('ca_ref')}: <b>${esc(x.more.ref)}</b></p>${kvRows(x.more.rows)}
+      ${x.more.survey ? `<div class="note">📐 <b>${t('ca_survey')}</b>${kvRows(x.more.svRows)}</div>` : ''}${x.fin ? `<div class="note">🏦 ${t('ca_fin_' + x.fin.want)}</div>` : ''}</div>` : ''}
     <div class="card"><h3 style="margin-top:0">🔎 ${t('jq_check_t')}</h3>${checks.map(([ok, txt]) => `<div style="margin:4px 0">${ok ? '✅' : '⚠️'} ${txt}</div>`).join('')}</div>
     ${decide}</main>`;
 }
+const kvRows = rows => (rows || []).map(r => `<div class="list-item"><span class="grow muted">${esc(r[0])}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join('');
 /* the private answer for the new person's phone (only that phone can open it) */
 async function jqAnswer(x, a) {
   const c = Sync.cfg(), ck = c && c.role === 'office' && await Sync.ck(); if (!ck || !x.secret) return { err: 'srv_needed' };
@@ -16454,7 +16473,8 @@ const ACT = {
       const pid = newPid();
       const uid = 'U' + x.rid.slice(1), ev = x.photos.filter(p => p.m).map(p => ({ id: 'E' + rid(10), m: p.m, kind: 'photo', label: p.label, t: p.t, gps: p.gps, hash: p.hash, dev: 'customer app', q: {} }));
       const r = await run([['LEAD_CREATED', pid, { safe: true, bySelf: true, ev, gps: x.gps, address: x.address || '', addressSource: 'typed', landmark: x.landmark || '', tower: x.tower || '', name: x.name, phone: x.phone, shaft: x.shaft, floors: x.floors, bType: x.bType, need: x.need, contactRole: 'owner',
-        consent: { call: 'yes', whatsapp: 'yes' } }], ['USER_ADDED', null, { uid, name: x.name, role: 'customer', projectId: pid, salt: x.salt, pin: x.pin, pinLen: x.pinLen || 4 }], ['JOIN_DECIDED', null, { rid: x.rid, ok: true, uid }]]);
+        consent: { call: 'yes', whatsapp: 'yes' }, ...(x.more ? { note: enqMoreNote(x.more) } : {}) }], ['USER_ADDED', null, { uid, name: x.name, role: 'customer', projectId: pid, salt: x.salt, pin: x.pin, pinLen: x.pinLen || 4 }], ['JOIN_DECIDED', null, { rid: x.rid, ok: true, uid }],
+        ...(x.fin ? [['FIN_INTEREST', null, { fid: 'F' + rid(8), pid, want: x.fin.want, consent: true, v: FIN_CONSENT_V }]] : [])]);
       if (!r.ok) { toast(t(r.err || 'err_access'), true); return; }
       const a = await jqApproveAnswer(x, uid); x.answered = a.ok ? nowISO() : ''; await jqSave();
       toast(a.ok ? t('eq_done_ok', { id: pid }) : t(a.err), !a.ok); render(); return;
@@ -17131,6 +17151,20 @@ async function seedPractice() {
 /* =====================================================================
    Boot
    ===================================================================== */
+/* the AIEC Lift Customer app (same website) received this person's account from the office: open it here once */
+async function custHandover() {
+  let h = null; try { h = JSON.parse(localStorage.getItem('aiec-cust-handover') || 'null'); } catch (e) { h = null; }
+  if (!h) return false;
+  try { localStorage.removeItem('aiec-cust-handover'); } catch (e) { /* storage blocked */ }
+  let mode = ''; try { mode = JSON.parse(h.pack).mode; } catch (e) { mode = ''; }
+  if (typeof h.pack !== 'string' || !/^U[A-Z0-9]{8}$/.test(h.uid || '') || !['real', 'practice'].includes(mode)) return false;
+  if (App.mode !== mode) await loadMode(mode);
+  const res = await importText(h.pack), u = S.users[h.uid];
+  if (!res.ok || !u || u.role !== 'customer') { toast(t('imp_bad'), true); return false; }
+  if (/^https:\/\/[^\s]+$/.test(h.url || '')) App.set.lastSrv = h.url;
+  App.set.mode = mode; App.set.introDone = true; App.set.lastUser = u.uid; await saveSettings();
+  loginAs(u); return true;
+}
 async function boot() {
   await KV.init();
   try { App.set = (await KV.get('settings')) || {}; } catch (e) { App.set = {}; }
@@ -17143,9 +17177,11 @@ async function boot() {
   history.replaceState({ aiec: 0 }, ''); history.pushState({ aiec: 1 }, '');
   await loadMode(App.set.mode === 'practice' ? 'practice' : 'real');
   await saveSettings();
+  const handed = await custHandover();
   App.qr = parseQr(location.hash); App.joinLink = parseJoin(location.hash);
   const ref = parseRef(location.hash); if (ref) { App.set.ref = ref; await saveSettings(); }
-  if (App.qr) go('qr', {}, { replace: true });
+  if (handed) { /* signed in as the customer the AIEC Lift Customer app handed over */ }
+  else if (App.qr) go('qr', {}, { replace: true });
   else if (ref && App.set.introDone && !App.me) go('door', { kind: 'cust' }, { replace: true });
   else if (App.joinLink) go('door', { kind: 'join' }, { replace: true });
   else if (App.mode === 'practice' && S.org) go('login', {}, { replace: true });

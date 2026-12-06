@@ -1,0 +1,524 @@
+/* AIEC Lift Customer: the new-customer app.
+   It never talks to AIEC's database directly. An enquiry is locked on this phone with the AIEC office's public key and
+   left in the company server's request box; only an office phone can open it. AIEC's answer comes back in a private box
+   that only this phone can open. Nothing here can change a job, a price or a payment. */
+'use strict';
+const VER = '1.0.0';
+const KEY = 'aiec-cust-v1', HANDOVER = 'aiec-cust-handover', OS_URL = '../AIEC-Elevator-OS.html';
+const LANGS = [['en', 'English'], ['hi', 'हिंदी'], ['mr', 'मराठी']];
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const rid = (n = 8) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPH[b % ALPH.length]).join('');
+const digits = s => String(s || '').replace(/\D/g, '');
+const phone10 = s => digits(s).slice(-10);
+const validPhone = s => /^[6-9]\d{9}$/.test(phone10(s)) && digits(s).length >= 10;
+const nowISO = () => new Date().toISOString();
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+/* ---------- saved state (this phone only) ---------- */
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+const S = load();
+let saveT = null;
+function save(now) {
+  clearTimeout(saveT);
+  const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast(t('e_storage'), true); } };
+  if (now) w(); else saveT = setTimeout(w, 250);
+}
+const LIDX = { en: 0, hi: 1, mr: 2 };
+function guessLang() { const l = (navigator.language || 'en').slice(0, 2); return LIDX[l] != null ? l : 'en'; }
+if (!S.lang) S.lang = guessLang();
+function t(k, v) {
+  const row = window.L[k]; let s = row ? (row[LIDX[S.lang]] || row[0]) : k;
+  if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);
+  return s;
+}
+const tx = arr => esc(arr[LIDX[S.lang]] || arr[0]);
+
+/* ---------- crypto: the same formats the AIEC office app reads ---------- */
+const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+const hex = buf => Array.from(new Uint8Array(buf), x => x.toString(16).padStart(2, '0')).join('');
+const enc = s => new TextEncoder().encode(s);
+async function sha256(str) { return hex(await crypto.subtle.digest('SHA-256', enc(str))); }
+async function pinHash(pin, salt) {
+  const k = await crypto.subtle.importKey('raw', enc(String(pin)), 'PBKDF2', false, ['deriveBits']);
+  return 'p2$' + hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc('aiec-pin2:' + salt), iterations: 150000 }, k, 256));
+}
+async function seal(pub, obj) {
+  const office = await crypto.subtle.importKey('raw', unb64(pub.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((pub.length + 3) % 4)), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const mine = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: office }, mine.privateKey, 256);
+  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', bits), 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc(JSON.stringify(obj)));
+  return b64(await crypto.subtle.exportKey('raw', mine.publicKey)) + '.' + b64(iv) + '.' + b64(ct);
+}
+async function joinIds(secret) { const h = await sha256('aiec-join-code|' + secret); return { id: await sha256('aiec-join|' + secret), code: String(100000 + parseInt(h.slice(0, 8), 16) % 900000) }; }
+async function codeKey(code, id) {
+  const k = await crypto.subtle.importKey('raw', enc(String(code)), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc(id), iterations: 150000, hash: 'SHA-256' }, k, 256));
+}
+async function unlock(raw, blob) {
+  const [iv, ct] = String(blob).split('.'), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, k, unb64(ct)));
+}
+
+/* ---------- configuration: AIEC fills config.json; the server address falls back to the main app's ---------- */
+const CFG = { server: '', phone: '', whatsapp: '', email: '' };
+async function loadConfig() {
+  try { const r = await fetch('config.json', { cache: 'no-store' }); if (r.ok) Object.assign(CFG, await r.json()); } catch (e) { /* offline: last known */ }
+  if (!CFG.server) { try { const r = await fetch('../server.json', { cache: 'no-store' }); if (r.ok) CFG.server = ((await r.json()) || {}).url || ''; } catch (e) { /* offline */ } }
+  try { const o = localStorage.getItem('aiec-cust-srv'); if (o) CFG.server = o; } catch (e) { /* no storage */ }
+  CFG.server = /^https?:\/\/[^\s]+$/.test(CFG.server || '') ? CFG.server.replace(/\/+$/, '') : '';
+  if (CFG.server) { S.srv = CFG.server; save(); } else if (S.srv) CFG.server = S.srv;
+}
+
+/* ---------- the guided enquiry: steps A to F ---------- */
+const YN = ['yes', 'no'];
+const STEPS = [
+  { k: 'sA', fields: [
+    { k: 'bname', type: 'text', max: 40 },
+    { k: 'addr', type: 'text', max: 150, req: true },
+    { k: 'city', type: 'text', max: 40, req: true },
+    { k: 'pinc', type: 'text', max: 20 },
+    { k: 'cat', type: 'choice', req: true, opts: ['house', 'apartment', 'society', 'builder', 'commercial', 'hospital', 'hotel', 'industrial', 'public'] },
+    { k: 'age', type: 'choice', req: true, opts: ['new', 'old'] },
+    { k: 'cons', type: 'choice', dk: true, opts: ['planning', 'building', 'ready'] },
+    { k: 'floors', type: 'num', req: true, dk: true, min: 0, max: 60 },
+    { k: 'base', type: 'num', min: 0, max: 10 }] },
+  { k: 'sB', fields: [
+    { k: 'lift', type: 'choice', req: true, opts: ['passenger', 'home', 'goods', 'hosp', 'other'] },
+    { k: 'cap', type: 'choice', dk: true, opts: ['4', '6', '8', '10', '13'] },
+    { k: 'count', type: 'choice', opts: ['1', '2', '3'] },
+    { k: 'usage', type: 'choice', dk: true, opts: ['low', 'mid', 'high'] },
+    { k: 'place', type: 'choice', dk: true, opts: ['inside', 'outside'] },
+    { k: 'doors', type: 'choice', dk: true, opts: ['auto', 'manual'] },
+    { k: 'repl', type: 'choice', opts: ['fresh', 'replace'], show: d => d.age === 'old' }] },
+  { k: 'sC', fields: [
+    { k: 'shaft', type: 'choice', req: true, dk: true, opts: YN },
+    { k: 'sw', type: 'num', min: 500, max: 5000, show: d => d.shaft === 'yes' },
+    { k: 'sd', type: 'num', min: 500, max: 5000, show: d => d.shaft === 'yes' },
+    { k: 'pit', type: 'choice', dk: true, opts: YN },
+    { k: 'head', type: 'choice', dk: true, opts: YN },
+    { k: 'mroom', type: 'choice', dk: true, opts: YN },
+    { k: 'civil', type: 'choice', dk: true, opts: ['done', 'partial', 'notyet'] },
+    { k: 'elec', type: 'choice', dk: true, opts: ['3phase', '1phase'] }] },
+  { k: 'sD', fields: [
+    { k: 'budget', type: 'choice', opts: ['b1', 'b2', 'b3', 'b4', 'bskip'] },
+    { k: 'when', type: 'choice', req: true, opts: ['3m', '6m', 'later'] },
+    { k: 'urgent', type: 'choice', opts: ['urgent', 'normal'] },
+    { k: 'fin', type: 'choice', opts: ['finyes', 'finno', 'finlater'] },
+    { k: 'finok', type: 'check', label: 'fin_consent', show: d => d.fin === 'finyes' || d.fin === 'finlater' },
+    { k: 'sv', type: 'survey' },
+    { k: 'notes', type: 'area', max: 300 }] },
+  { k: 'sE', fields: [{ k: 'photos', type: 'photos' }, { k: 'gps', type: 'gps' }] },
+  { k: 'sF', fields: [{ k: 'review', type: 'review' }] }
+];
+const draft = () => (S.draft = S.draft || { photos: [] });
+const shown = (f, d) => !f.show || f.show(d);
+function fieldErr(f, d) {
+  const v = d[f.k];
+  if (!shown(f, d)) return '';
+  if (f.type === 'text' || f.type === 'area') return f.req && !String(v || '').trim() ? 'e_fill' : '';
+  if (f.type === 'num') { if (v === 'dk' && f.dk) return ''; if (v === '' || v == null) return f.req ? 'e_fill' : ''; return !(+v >= f.min && +v <= f.max) ? 'e_num' : ''; }
+  if (f.type === 'choice') return f.req && !v ? 'e_choose' : '';
+  if (f.type === 'check') return f.k === 'finok' && v !== true ? 'e_fin_consent' : '';
+  if (f.type === 'photos') return (d.photos || []).length < 2 ? 'e_photos' : '';
+  if (f.type === 'survey') return !d.sv ? '' : !(d.svd || []).some(Boolean) ? 'e_sv_date' : (d.svd || []).some(x => x && x < today()) ? 'e_sv_past' : '';
+  return '';
+}
+const stepErrs = (i, d) => STEPS[i].fields.map(f => [f.k, fieldErr(f, d)]).filter(x => x[1]);
+
+/* plain values for the review and for the office (the office reads them in English) */
+function valText(f, v, li) {
+  const w = k => { const r = window.L[k]; return r ? (r[li] || r[0]) : k; };
+  if (v === 'dk') return w('dk');
+  if (f.type === 'choice') return /^\d+$/.test(v) ? (f.k === 'count' && v === '3' ? '3+' : v) : w('c_' + v);
+  if (f.type === 'check') return v ? w('c_yes') : '';
+  return String(v);
+}
+function rowsOf(d, li) {
+  const w = k => { const r = window.L[k]; return r ? (r[li] || r[0]) : k; }, out = [];
+  for (const s of STEPS) for (const f of s.fields) {
+    if (!['text', 'area', 'num', 'choice'].includes(f.type) || !shown(f, d)) continue;
+    const v = d[f.k]; if (v == null || v === '' || (typeof v === 'string' && !v.trim())) continue;
+    out.push([w('f_' + f.k), valText(f, typeof v === 'string' ? v.trim() : v, li)]);
+  }
+  return out;
+}
+function surveyRows(d, li) {
+  if (!d.sv) return [];
+  const w = k => { const r = window.L[k]; return r ? (r[li] || r[0]) : k; };
+  return [[w('sv_t'), (d.svd || []).filter(Boolean).join(', ')], [w('sv_slot'), d.svslot ? w('c_' + d.svslot) : ''], [w('sv_who'), d.svwho || ''], [w('sv_whoph'), d.svph || ''], [w('sv_access'), d.svacc || '']].filter(r => String(r[1]).trim());
+}
+
+/* ---------- photos: made small on the phone so the whole enquiry fits in one locked message ---------- */
+function shrink(file) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      let out = '';
+      for (const [max, q] of [[640, 0.6], [560, 0.5], [460, 0.45], [380, 0.4]]) {
+        const sc = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q);
+        if (out.length < 65000) break;
+      }
+      URL.revokeObjectURL(url);
+      res(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(out) && out.length < 120000 ? out : '');
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); res(''); };
+    im.src = url;
+  });
+}
+
+/* ---------- routing ---------- */
+let R = { name: 'boot' }, unlocked = false, busy = false;
+try { unlocked = sessionStorage.getItem('aiec-cust-open') === '1'; } catch (e) { unlocked = false; }
+function go(name, p = {}, replace) {
+  R = Object.assign({ name }, p); const st = { r: R };
+  if (replace) history.replaceState(st, ''); else history.pushState(st, '');
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', e => { if (e.state && e.state.r) { R = e.state.r; if (!S.acct && !['welcome', 'reg', 'privacy'].includes(R.name)) R = { name: 'welcome' }; render(); } });
+
+function toast(msg, bad) {
+  const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = 'toast'; }, 4200);
+}
+const topBar = (title, back) => `<header class="top">${back ? `<button class="iconbtn" data-a="back" aria-label="${esc(t('back'))}">‹</button>` : `<img class="logo" src="icon.svg" alt="">`}<h1>${esc(title)}</h1></header>`;
+const NAV = [['home', '🏠', 'n_home'], ['explore', '🛗', 'n_explore'], ['track', '📨', 'n_enq'], ['quotes', '⚖️', 'n_quotes'], ['profile', '👤', 'n_profile']];
+const nav = cur => `<nav class="nav">${NAV.map(([r, i, k]) => `<button data-a="nav" data-v="${r}" class="${cur === r ? 'on' : ''}"${cur === r ? ' aria-current="page"' : ''}><span>${i}</span>${esc(t(k))}</button>`).join('')}</nav>`;
+const langRow = () => `<div class="langs" role="group" aria-label="${esc(t('lang_pick'))}">${LANGS.map(([k, n]) => `<button data-a="lang" data-v="${k}" class="${S.lang === k ? 'on' : ''}" lang="${k}">${n}</button>`).join('')}</div>`;
+
+/* ---------- screens ---------- */
+const V = {};
+V.welcome = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo"><p class="co">${esc(t('co'))}</p><h1 class="app">${esc(t('app'))}</h1><p class="tag">${esc(t('tagline'))}</p>
+  <p class="lbl">${esc(t('lang_pick'))}</p>${langRow()}
+  <ol class="how"><li><span>1</span>${esc(t('how1'))}</li><li><span>2</span>${esc(t('how2'))}</li><li><span>3</span>${esc(t('how3'))}</li></ol>
+  <button class="btn gold big" data-a="start">${esc(t('start'))}</button>
+  <a class="btn ghost" href="${OS_URL}">${esc(t('have_acc'))}</a>
+  <p class="small center"><button class="link" data-a="go" data-v="privacy">${esc(t('privacy_read'))}</button></p></main>`;
+
+V.reg = () => { const f = R.f || (R.f = {});
+  return topBar(t('reg_t'), true) + `<main class="wrap"><p class="say">${esc(t('reg_say'))}</p>
+  ${inp('r_name', 'f_name', f.name, { max: 60, ac: 'name' })}${inp('r_phone', 'f_phone', f.phone, { type: 'tel', mode: 'tel', max: 13, ac: 'tel' })}${inp('r_email', 'f_email', f.email, { type: 'email', max: 80, ac: 'email' })}
+  ${inp('r_pin1', 'f_pin1', '', { type: 'password', mode: 'numeric', max: 6, ac: 'new-password' })}${inp('r_pin2', 'f_pin2', '', { type: 'password', mode: 'numeric', max: 6, ac: 'new-password' })}
+  <p class="small muted">🔒 ${esc(t('pin_why'))}</p>
+  <label class="check"><input type="checkbox" id="r_ok"> <span>${esc(t('consent_data'))}</span></label>
+  <p class="small"><button class="link" data-a="go" data-v="privacy">${esc(t('privacy_read'))}</button></p>
+  <div class="note">ℹ️ ${esc(t('otp_later'))}</div><div id="err" role="alert"></div>
+  <button class="btn gold big" data-a="register">${esc(t('cont'))}</button></main>`; };
+
+V.unlock = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo"><h1 class="app">${esc(t('unlock_t'))}</h1><p class="tag">${esc(S.acct.name)}</p>
+  <p class="lbl">${esc(t('unlock_say'))}</p>${inp('u_pin', 'f_pin', '', { type: 'password', mode: 'numeric', max: 6, big: true, ac: 'current-password' })}<div id="err" role="alert"></div>
+  <button class="btn gold big" data-a="unlock">${esc(t('cont'))}</button>${langRow()}
+  <p class="small center"><button class="link" data-a="forgot">${esc(t('forgot'))}</button></p></main>`;
+
+function stage() {
+  const s = S.sent; if (!s) return null;
+  if (s.queued) return 'queued';
+  return s.ans ? s.ans.st : 'review';
+}
+V.home = () => {
+  const d = S.draft, hasDraft = d && Object.keys(d).some(k => k !== 'photos' && d[k] !== '' && d[k] != null) || (d && d.photos && d.photos.length), st = stage();
+  const stCard = st ? `<button class="card status" data-a="nav" data-v="track"><span class="ic">${st === 'ok' ? '✅' : st === 'more' ? '📝' : st === 'no' ? '❌' : st === 'queued' ? '📤' : '⏳'}</span><span class="grow"><b>${esc(t('h_status'))}</b><br><span class="small">${esc(t(st === 'ok' ? 'st3' : st === 'more' ? 'st3m' : st === 'no' ? 'st3n' : st === 'queued' ? 'st1q' : 'st2'))}</span><br><span class="small muted">${esc(S.sent.ref)}</span></span><span class="chev">›</span></button>` : '';
+  return topBar(t('app')) + `<main class="wrap"><h2 class="hello">${esc(t('hello', { n: S.acct.name.split(' ')[0] }))}</h2><p class="say">${esc(t('home_say'))}</p>
+  ${stCard}
+  ${st === 'ok' ? `<button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">🛗 ${esc(t(hasDraft ? 'h_continue' : 'h_new'))}</button>`}
+  <div class="tiles">
+    <button class="tile" data-a="nav" data-v="explore"><span>🏢</span>${esc(t('h_explore'))}</button>
+    <button class="tile" data-a="survey"><span>📐</span>${esc(t('h_survey'))}<small>${esc(t('h_survey_d'))}</small></button>
+    <button class="tile" data-a="nav" data-v="quotes"><span>⚖️</span>${esc(t('h_quotes'))}<small>${esc(t(st === 'ok' ? 'st4d' : 'h_quotes_d'))}</small></button>
+    <button class="tile" data-a="go" data-v="help"><span>💬</span>${esc(t('h_help'))}</button>
+  </div>
+  <p class="small muted center">🚨 ${esc(t('emergency'))}</p></main>` + nav('home');
+};
+
+V.explore = () => topBar(t('ex_t')) + `<main class="wrap"><p class="say">${esc(t('ex_say'))}</p><div class="list">${window.LIFTS.map(x => `<button class="card row" data-a="lift" data-v="${x.k}"><span class="ic">${x.i}</span><span class="grow"><b>${tx(x.t)}</b><br><span class="small muted">${tx(x.for)}</span></span><span class="chev">›</span></button>`).join('')}</div></main>` + nav('explore');
+V.lift = () => { const x = window.LIFTS.find(y => y.k === R.k) || window.LIFTS[0];
+  return topBar(x.t[LIDX[S.lang]], true) + `<main class="wrap"><div class="card"><div class="big-ic">${x.i}</div>
+  <h3>${esc(t('ex_for'))}</h3><p>${tx(x.for)}</p><h3>${esc(t('ex_needs'))}</h3><p>${tx(x.needs)}</p><h3>${esc(t('ex_opts'))}</h3><p>${tx(x.opts)}</p><h3>${esc(t('ex_note'))}</h3><p>${tx(x.note)}</p></div>
+  <div class="note">🔎 ${esc(t('ex_check'))}</div><button class="btn gold big" data-a="liftAsk" data-v="${x.k}">${esc(t('ex_ask'))}</button></main>`; };
+
+function inp(id, label, val, o = {}) {
+  return `<div class="field"><label for="${id}">${esc(t(label))}${o.opt ? ` <span class="muted">(${esc(t('opt'))})</span>` : ''}</label><input class="in${o.big ? ' big' : ''}" id="${id}" type="${o.type || 'text'}"${o.mode ? ` inputmode="${o.mode}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.ac ? ` autocomplete="${o.ac}"` : ''}${o.f ? ` data-f="${o.f}"` : ''}${o.min != null ? ` min="${o.min}"` : ''}${o.maxv != null ? ` max="${o.maxv}"` : ''} value="${esc(val == null ? '' : val)}"></div>`;
+}
+const errBox = (k, e) => e && e[k] ? `<p class="ferr" role="alert">⚠️ ${esc(t(e[k]))}</p>` : '';
+function fieldHtml(f, d, e) {
+  if (!shown(f, d)) return '';
+  const v = d[f.k], lab = `${esc(t(f.label || 'f_' + f.k))}${!f.req && ['text', 'num', 'area', 'choice'].includes(f.type) && f.k !== 'sw' && f.k !== 'sd' ? ` <span class="muted">(${esc(t('opt'))})</span>` : ''}`;
+  const wrap = h => `<div class="field" id="fld_${f.k}">${h}${errBox(f.k, e)}</div>`;
+  if (f.type === 'text') return wrap(`<label for="w_${f.k}">${lab}</label><input class="in" id="w_${f.k}" data-f="${f.k}" maxlength="${f.max}" value="${esc(v || '')}">`);
+  if (f.type === 'area') return wrap(`<label for="w_${f.k}">${lab}</label><textarea class="in" id="w_${f.k}" data-f="${f.k}" maxlength="${f.max}" rows="3">${esc(v || '')}</textarea>`);
+  if (f.type === 'num') return wrap(`<label for="w_${f.k}">${lab}</label><div class="row"><input class="in grow" id="w_${f.k}" data-f="${f.k}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}" value="${v === 'dk' || v == null ? '' : esc(v)}"${v === 'dk' ? ' disabled' : ''}>${f.dk ? `<button class="chip${v === 'dk' ? ' on' : ''}" data-a="dk" data-k="${f.k}" aria-pressed="${v === 'dk'}">${esc(t('dk'))}</button>` : ''}</div>`);
+  if (f.type === 'choice') return wrap(`<p class="flabel">${lab}</p><div class="chips" role="group">${f.opts.concat(f.dk ? ['dk'] : []).map(o => `<button class="chip${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}">${esc(valText(f, o, LIDX[S.lang]))}</button>`).join('')}</div>`);
+  if (f.type === 'check') return wrap(`<label class="check"><input type="checkbox" data-c="${f.k}"${v ? ' checked' : ''}> <span>${esc(t(f.label))}</span></label>`);
+  if (f.type === 'survey') return `<div class="card sub" id="fld_sv"><h3>📐 ${esc(t('sv_t'))}</h3><p class="small muted">${esc(t('sv_say'))}</p>
+    <label class="check"><input type="checkbox" data-c="sv"${d.sv ? ' checked' : ''}> <span>${esc(t('sv_want'))}</span></label>
+    ${d.sv ? `${[0, 1, 2].map(i => inp('w_svd' + i, '', (d.svd || [])[i] || '', { type: 'date', f: 'svd.' + i, min: today() }).replace('<label for="w_svd' + i + '"></label>', `<label for="w_svd${i}">${esc(t('sv_d', { n: i + 1 }))}</label>`)).join('')}
+      <p class="flabel">${esc(t('sv_slot'))}</p><div class="chips">${['morning', 'afternoon', 'evening', 'any'].map(o => `<button class="chip${d.svslot === o ? ' on' : ''}" data-a="pick" data-k="svslot" data-v="${o}" aria-pressed="${d.svslot === o}">${esc(t('c_' + o))}</button>`).join('')}</div>
+      ${inp('w_svwho', 'sv_who', d.svwho, { f: 'svwho', max: 60 })}${inp('w_svph', 'sv_whoph', d.svph, { f: 'svph', type: 'tel', mode: 'tel', max: 13 })}${inp('w_svacc', 'sv_access', d.svacc, { f: 'svacc', max: 150 })}` : ''}${errBox('sv', e)}</div>`;
+  if (f.type === 'photos') return wrap(`<p class="flabel">${esc(t('f_photos'))}</p><p class="small muted">${esc(t('ph_why'))}</p><div class="photos">${(d.photos || []).map((p, i) => `<div class="ph"><img src="${p.data}" alt="${esc(t('f_photos'))} ${i + 1}"><button class="chip" data-a="phDel" data-v="${i}">✕ ${esc(t('ph_del'))}</button></div>`).join('')}</div>
+    ${(d.photos || []).length < 4 ? `<label class="btn"><input type="file" accept="image/*" id="phIn" hidden multiple> 📷 ${esc(t('ph_add'))}</label>` : ''}`);
+  if (f.type === 'gps') return wrap(`<p class="flabel">📍 ${esc(t('gps_ask'))} <span class="muted">(${esc(t('opt'))})</span></p><p class="small muted">${esc(t('gps_why'))}</p>
+    ${d.gps ? `<div class="okbox">✅ ${esc(t('gps_ok'))} (±${Math.round(d.gps.acc || 0)} m)</div><button class="chip" data-a="gpsDel">✕ ${esc(t('gps_rm'))}</button>` : `<button class="btn" data-a="gps">📍 ${esc(t('gps_ask'))}</button>`}`);
+  if (f.type === 'review') return reviewHtml(d);
+  return '';
+}
+function reviewHtml(d) {
+  const li = LIDX[S.lang];
+  return `<p class="say">${esc(t('rv_t'))}</p>${STEPS.slice(0, 5).map((s, i) => {
+    let rows = s.fields.filter(f => ['text', 'area', 'num', 'choice'].includes(f.type) && shown(f, d) && d[f.k] != null && String(d[f.k]).trim() !== '').map(f => [t('f_' + f.k), valText(f, d[f.k], li)]);
+    if (i === 3) rows = rows.concat(surveyRows(d, li)).concat(d.finok && shown(STEPS[3].fields[4], d) ? [[t('f_fin'), '✅']] : []);
+    if (i === 4) rows = [[t('f_photos'), String((d.photos || []).length)], ['📍', d.gps ? t('gps_ok') : '—']];
+    const bad = stepErrs(i, d).length;
+    return `<div class="card sub"><div class="row"><h3 class="grow">${bad ? '⚠️' : '✅'} ${esc(t(s.k))}</h3><button class="chip" data-a="wizGo" data-v="${i}">✏️ ${esc(t('rv_edit'))}</button></div>${rows.map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`;
+  }).join('')}${S.sent && !S.sent.ans ? `<div class="warnbox">🔁 ${esc(t('tr_new_warn'))}</div>` : ''}
+  <label class="check"><input type="checkbox" data-c="sendok"${d.sendok ? ' checked' : ''}> <span>${esc(t('consent_send'))}</span></label>${errBox('sendok', R.e)}`;
+}
+V.wiz = () => {
+  const d = draft(), i = R.i || 0, s = STEPS[i], last = i === STEPS.length - 1;
+  return topBar(t('wz_t'), true) + `<main class="wrap"><div class="steps" aria-hidden="true">${STEPS.map((x, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
+  <p class="small muted">${esc(t('wz_step', { a: i + 1, b: STEPS.length }))} · 💾 ${esc(t('wz_saved'))}</p><h2>${esc(t(s.k))}</h2>
+  ${s.fields.map(f => fieldHtml(f, d, R.e)).join('')}<div id="err" role="alert"></div></main>
+  <div class="foot"><div class="foot-in">${i > 0 ? `<button class="btn" data-a="wizPrev">‹ ${esc(t('prev'))}</button>` : ''}${last ? `<button class="btn gold grow" data-a="send"${busy ? ' disabled' : ''}>📨 ${esc(t(busy ? 'sending' : 'send'))}</button>` : `<button class="btn gold grow" data-a="wizNext">${esc(t('next'))} ›</button>`}</div></div>`;
+};
+
+V.track = () => {
+  const s = S.sent, st = stage();
+  if (!s) return topBar(t('tr_t')) + `<main class="wrap"><div class="card center"><p>${esc(t('tr_none'))}</p>${S.draft && S.draft.addr ? `<p class="small muted">${esc(t('tr_draft'))}</p>` : ''}<button class="btn gold big" data-a="wizStart">🛗 ${esc(t(S.draft && S.draft.addr ? 'h_continue' : 'h_new'))}</button></div></main>` + nav('track');
+  const step = (state, title, d) => `<li class="${state}"><span class="dot">${state === 'done' ? '✓' : state === 'now' ? '●' : ''}</span><div><b>${esc(title)}</b>${d ? `<p class="small">${d}</p>` : ''}</div></li>`;
+  const a = s.ans || {};
+  const out = st === 'ok' ? step('done', t('st3')) : st === 'more' ? step('now', t('st3m'), `<b>${esc(t('tr_note'))}:</b> ${esc(a.note || '')}`) : st === 'no' ? step('now', t('st3n'), a.note ? `<b>${esc(t('tr_note'))}:</b> ${esc(a.note)}` : '') : step('', t('st3'));
+  return topBar(t('tr_t')) + `<main class="wrap"><div class="card"><p class="small muted">${esc(t('tr_ref'))}</p><p class="ref">${esc(s.ref)}</p>
+    <ol class="track">${step(st === 'queued' ? 'now' : 'done', t(st === 'queued' ? 'st1q' : 'st1'), st === 'queued' ? '' : esc(fmt(s.sentAt)))}${step(st === 'review' ? 'now' : st === 'queued' ? '' : 'done', t('st2'), st === 'review' ? esc(t('st2d')) : '')}${out}${step(st === 'ok' ? 'now' : '', t('st4'), esc(t('st4d')))}</ol></div>
+  ${st === 'queued' ? `<div class="warnbox">📤 ${esc(t(R.qmsg || 'sent_queued'))}</div><button class="btn gold big" data-a="retry"${busy ? ' disabled' : ''}>🔄 ${esc(t(busy ? 'sending' : 'retry'))}</button>` : ''}
+  ${st === 'review' ? `<button class="btn big" data-a="check"${busy ? ' disabled' : ''}>🔄 ${esc(t('tr_check'))}</button>${s.checked ? `<p class="small muted center">${esc(t('tr_checked', { t: fmt(s.checked) }))}</p>` : ''}` : ''}
+  ${st === 'ok' ? `<div class="okbox">🎉 ${esc(t('tr_open_d'))}</div><button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : ''}
+  ${st === 'more' ? `<button class="btn gold big" data-a="fix">✏️ ${esc(t('tr_fix'))}</button>` : ''}
+  ${s.survey ? `<div class="note">📐 <b>${esc(t('tr_survey'))}</b> · ${esc(t('tr_survey_d'))}</div>` : ''}
+  <details class="card"><summary>📋 ${esc(t('tr_sent_what'))}</summary>${(s.rows || []).map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}<div class="kv"><span>${esc(t('f_photos'))}</span><b>${s.nPhotos || 0}</b></div></details>
+  <p class="small muted center">🚨 ${esc(t('emergency'))}</p></main>` + nav('track');
+};
+
+V.quotes = () => topBar(t('q_t')) + `<main class="wrap"><h2>${esc(t('q_how'))}</h2>
+  <div class="card"><h3>🏢 ${esc(t('q_a'))}</h3><p>${esc(t('q_a_d'))}</p></div>
+  <div class="card"><h3>🤝 ${esc(t('q_b'))}</h3><p>${esc(t('q_b_d'))}</p><div class="note">${esc(t('q_b_note'))}</div></div>
+  <div class="card"><h3>⚖️ ${esc(t('q_compare_on'))}</h3><p>${esc(t('q_list'))}</p></div>
+  <div class="note">📄 ${esc(t('q_where'))}</div>
+  ${stage() === 'ok' ? `<button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">🛗 ${esc(t('h_new'))}</button>`}</main>` + nav('quotes');
+
+V.profile = () => topBar(t('pf_t')) + `<main class="wrap"><div class="card"><b>${esc(S.acct.name)}</b><br><span class="muted">📱 ${esc(S.acct.phone)}${S.acct.email ? ' · ✉️ ' + esc(S.acct.email) : ''}</span></div>
+  <h3>${esc(t('pf_lang'))}</h3>${langRow()}
+  <div class="list"><button class="card row" data-a="go" data-v="help"><span class="ic">💬</span><span class="grow">${esc(t('hp_t'))}</span><span class="chev">›</span></button>
+  <button class="card row" data-a="go" data-v="privacy"><span class="ic">🔒</span><span class="grow">${esc(t('privacy_t'))}</span><span class="chev">›</span></button>
+  <button class="card row" data-a="lock"><span class="ic">🔐</span><span class="grow">${esc(t('pf_lock'))}</span><span class="chev">›</span></button></div>
+  <div class="card"><h3>${esc(t('pf_data'))}</h3><p class="small">${esc(t('pf_data_d'))}</p>
+  ${R.del ? `<div class="warnbox">${esc(t('pf_delete_q'))}</div><div class="row"><button class="btn bad" data-a="wipe">${esc(t('yes_remove'))}</button><button class="btn" data-a="delNo">${esc(t('cancel'))}</button></div>` : `<button class="btn bad" data-a="delAsk">🗑️ ${esc(t('pf_delete'))}</button>`}</div>
+  <p class="small muted center">${esc(t('version', { v: VER }))}</p></main>` + nav('profile');
+
+V.help = () => { const ph = digits(CFG.phone), wa = digits(CFG.whatsapp);
+  return topBar(t('hp_t'), true) + `<main class="wrap">
+  <div class="card">${ph || wa || CFG.email ? `<div class="row wrapw">${ph ? `<a class="btn gold" href="tel:+${ph.length === 10 ? '91' + ph : ph}">📞 ${esc(t('call'))}</a>` : ''}${wa ? `<a class="btn" href="https://wa.me/${wa.length === 10 ? '91' + wa : wa}" target="_blank" rel="noopener">💬 ${esc(t('wa'))}</a>` : ''}${CFG.email ? `<a class="btn" href="mailto:${esc(CFG.email)}">✉️ ${esc(t('mail'))}</a>` : ''}</div>` : `<p class="small muted">${esc(t('no_contact'))}</p>`}</div>
+  ${window.FAQ.map(([q, a]) => `<details class="card"><summary>${tx(q)}</summary><p>${tx(a)}</p></details>`).join('')}
+  <div class="warnbox">🚨 ${esc(t('emergency'))}</div></main>`; };
+V.privacy = () => topBar(t('privacy_t'), true) + `<main class="wrap"><div class="card prose">${esc(t('privacy_body')).replace(/\n/g, '<br>')}</div></main>`;
+
+function fmt(iso) { if (!iso) return ''; try { return new Date(iso).toLocaleString(S.lang === 'en' ? 'en-IN' : S.lang + '-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso.slice(0, 16).replace('T', ' '); } }
+
+function render() {
+  document.documentElement.lang = S.lang;
+  if (!S.acct && !['welcome', 'reg', 'privacy'].includes(R.name)) R = { name: 'welcome' };
+  if (S.acct && !unlocked && R.name !== 'unlock') R = { name: 'unlock', next: R.name === 'boot' ? 'home' : R.name };
+  const v = V[R.name] || V.home;
+  $('#app').innerHTML = v();
+  document.title = t('app');
+}
+
+/* ---------- sending: locked for the office, success only when the server says so ---------- */
+async function officeKey(url) {
+  const r = await fetch(url + '/pubkey', { cache: 'no-store' });
+  if (!r.ok) throw Object.assign(new Error('srv'), { http: r.status });
+  const k = ((await r.json()) || {}).key || '';
+  if (!/^[A-Za-z0-9_-]{80,100}$/.test(k)) throw Object.assign(new Error('srv'), { http: 500 });
+  return k;
+}
+function buildEnquiry(d) {
+  const a = S.acct, rq = 'R' + rid(8), li = 0, prev = S.sent && S.sent.rid && (!S.sent.ans || S.sent.ans.st === 'more') ? S.sent.rid : undefined;
+  const ref = 'AIEC-ENQ-' + new Date().getFullYear() + '-' + rq.slice(1);
+  const address = [d.addr, d.city, d.pinc].map(x => String(x || '').trim()).filter(Boolean).join(', ').slice(0, 200);
+  const rows = rowsOf(d, li).concat(a.email ? [['Email', a.email]] : []).slice(0, 40).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 200)]);
+  const o = {
+    v: 2, kind: 'enq', rid: rq, t: nowISO(), name: a.name.slice(0, 60), phone: phone10(a.phone), salt: a.salt, pin: a.pin, pinLen: a.pinLen, secret: rid(24),
+    address, landmark: '', tower: String(d.bname || '').trim().slice(0, 40), gps: d.gps ? { lat: +d.gps.lat, lng: +d.gps.lng, acc: +d.gps.acc || 0 } : null,
+    shaft: d.shaft === 'dk' ? 'unknown' : d.shaft, floors: d.floors === 'dk' || d.floors === '' || d.floors == null ? null : +d.floors, bType: d.age, need: d.when,
+    photos: (d.photos || []).slice(0, 4).map((p, i) => ({ data: p.data, label: 'photo ' + (i + 1), t: p.t || nowISO(), gps: null })),
+    more: { src: 'custapp', ref, lang: S.lang, survey: !!d.sv, rows, svRows: surveyRows(d, li).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 200)]) }
+  };
+  if (prev) o.prev = prev;
+  if (d.fin === 'finyes' || d.fin === 'finlater') o.fin = { want: d.fin === 'finyes' ? 'yes' : 'unsure', ok: true, v: 1 };
+  return o;
+}
+async function sendNow() {
+  const o = S.outbox; if (!o || busy) return;
+  busy = true; render();
+  let res = 'ok';
+  try {
+    if (!CFG.server) res = 'no_server';
+    else {
+      const key = await officeKey(CFG.server);
+      const r = await fetch(CFG.server + '/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blob: await seal(key, o) }) });
+      res = r.ok ? 'ok' : r.status === 404 ? 'no_server' : 'send_fail';
+    }
+  } catch (e) { res = e && e.http ? (e.http === 404 ? 'no_server' : 'send_fail') : 'sent_queued'; }
+  busy = false;
+  if (res === 'ok') {
+    S.sent.queued = false; S.sent.sentAt = nowISO(); S.sent.url = CFG.server; delete S.sent.ans; delete S.outbox; save(true);
+    toast(t('sent_ok')); R.qmsg = '';
+    if (R.name === 'wiz' || R.name === 'track') go('track', { justSent: true }, true); else render();
+    return true;
+  }
+  R.qmsg = res; save(true);
+  if (R.name === 'wiz') go('track', { qmsg: res }, true); else render();
+  toast(t(res), true);
+  return false;
+}
+/* the office's answer waits in a box only this phone can open (it is removed from the server once opened) */
+async function poll(manual) {
+  const s = S.sent; if (!s || s.queued || s.ans || busy || !s.url) return;
+  busy = true; if (manual) render();
+  try {
+    const { id, code } = await joinIds(s.secret);
+    const r = await fetch(s.url + '/invite/' + id + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    s.checked = nowISO();
+    if (r.ok) {
+      const a = JSON.parse(await unlock(await codeKey(code, id), (await r.json()).blob));
+      if (a.decision === 'ok' && typeof a.pack === 'string' && /^U[A-Z0-9]{8}$/.test(a.uid || '')) { s.ans = { st: 'ok', t: nowISO() }; S.pack = { pack: a.pack, uid: a.uid, url: s.url }; s.form = null; }
+      else if (['more', 'no'].includes(a.decision)) { s.ans = { st: a.decision, note: String(a.note || '').slice(0, 300), t: nowISO() }; if (a.decision === 'no') s.form = null; }
+      if (s.ans) toast(t(s.ans.st === 'ok' ? 'st3' : s.ans.st === 'more' ? 'st3m' : 'st3n'));
+    } else if (manual && r.status !== 404) toast(t('send_fail'), true);
+    save(true);
+  } catch (e) { if (manual) toast(t('e_offline'), true); }
+  busy = false;
+  if (['track', 'home', 'quotes'].includes(R.name)) render();
+}
+function openOS() {
+  if (!S.pack) return;
+  try { localStorage.setItem(HANDOVER, JSON.stringify(Object.assign({ t: nowISO() }, S.pack))); } catch (e) { toast(t('e_storage'), true); return; }
+  location.href = OS_URL;
+}
+
+/* ---------- actions ---------- */
+const A = {
+  back: () => history.length > 1 ? history.back() : go('home', {}, true),
+  nav: v => go(v, {}, true),
+  go: v => go(v),
+  lang: v => { S.lang = v; save(true); render(); },
+  start: () => go('reg'),
+  register: async () => {
+    const name = $('#r_name').value.trim(), phone = $('#r_phone').value, email = $('#r_email').value.trim(), p1 = $('#r_pin1').value, p2 = $('#r_pin2').value;
+    R.f = { name, phone, email };
+    const e = !name || name.length > 60 ? 'e_name' : !validPhone(phone) ? 'e_phone' : email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'e_email' : !/^\d{4,6}$/.test(p1) ? 'e_pin' : p1 !== p2 ? 'e_pin2' : !$('#r_ok').checked ? 'e_consent' : '';
+    if (e) { $('#err').innerHTML = `<p class="err">⚠️ ${esc(t(e))}</p>`; return; }
+    const salt = rid(16);
+    S.acct = { name, phone: phone10(phone), email, salt, pin: await pinHash(p1, salt), pinLen: p1.length, consentT: nowISO() };
+    save(true); unlocked = true; try { sessionStorage.setItem('aiec-cust-open', '1'); } catch (x) { /* private mode */ }
+    go('home', {}, true);
+  },
+  unlock: async () => {
+    const p = $('#u_pin').value;
+    if (/^\d{4,6}$/.test(p) && await pinHash(p, S.acct.salt) === S.acct.pin) {
+      unlocked = true; try { sessionStorage.setItem('aiec-cust-open', '1'); } catch (x) { /* private mode */ }
+      go(R.next && V[R.next] && R.next !== 'unlock' ? R.next : 'home', {}, true);
+    } else { $('#err').innerHTML = `<p class="err">⚠️ ${esc(t('e_pin_bad'))}</p>`; $('#u_pin').value = ''; }
+  },
+  forgot: () => go('profile', { del: true }, true),
+  lock: () => { unlocked = false; try { sessionStorage.removeItem('aiec-cust-open'); } catch (x) { /* */ } R = { name: 'home' }; render(); },
+  delAsk: () => { R.del = true; render(); },
+  delNo: () => { R.del = false; render(); },
+  wipe: () => { try { localStorage.removeItem(KEY); localStorage.removeItem(HANDOVER); sessionStorage.removeItem('aiec-cust-open'); } catch (x) { /* */ } for (const k of Object.keys(S)) delete S[k]; S.lang = guessLang(); unlocked = false; go('welcome', {}, true); },
+  lift: v => go('lift', { k: v }),
+  liftAsk: v => { const x = window.LIFTS.find(y => y.k === v), d = draft(); if (x) { d.lift = x.lift; if (v === 'external') d.place = 'outside'; save(); } go('wiz', { i: 0 }); },
+  wizStart: () => go('wiz', { i: 0 }),
+  survey: () => { draft().sv = true; save(); go('wiz', { i: 3 }); setTimeout(() => { const el = $('#fld_sv'); if (el) el.scrollIntoView({ block: 'start' }); }, 50); },
+  wizGo: v => go('wiz', { i: +v }),
+  wizPrev: () => { R.e = null; R.i = Math.max(0, (R.i || 0) - 1); history.replaceState({ r: R }, ''); render(); window.scrollTo(0, 0); },
+  wizNext: () => {
+    const errs = stepErrs(R.i || 0, draft());
+    if (errs.length) { R.e = Object.fromEntries(errs); render(); const el = $('#fld_' + errs[0][0]); if (el) el.scrollIntoView({ block: 'center' }); toast(t(errs[0][1]), true); return; }
+    R.e = null; R.i = (R.i || 0) + 1; history.replaceState({ r: R }, ''); render(); window.scrollTo(0, 0);
+  },
+  pick: (v, el) => { const d = draft(), k = el.dataset.k; d[k] = d[k] === v && !STEPS.some(s => s.fields.some(f => f.k === k && f.req)) ? '' : v; if (R.e) delete R.e[k]; save(); render(); },
+  dk: (v, el) => { const d = draft(), k = el.dataset.k; d[k] = d[k] === 'dk' ? '' : 'dk'; if (R.e) delete R.e[k]; save(); render(); },
+  phDel: v => { draft().photos.splice(+v, 1); save(); render(); },
+  gps: () => {
+    if (!navigator.geolocation) { toast(t('gps_fail'), true); return; }
+    navigator.geolocation.getCurrentPosition(p => { draft().gps = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy || 0) }; save(); render(); toast(t('gps_ok')); },
+      () => toast(t('gps_fail'), true), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  },
+  gpsDel: () => { delete draft().gps; save(); render(); },
+  send: async () => {
+    const d = draft();
+    for (let i = 0; i < 5; i++) { const errs = stepErrs(i, d); if (errs.length) { go('wiz', { i, e: Object.fromEntries(errs) }, true); toast(t(errs[0][1]), true); return; } }
+    if (!d.sendok) { R.e = { sendok: 'e_consent' }; render(); toast(t('e_consent'), true); return; }
+    if (busy) return;
+    const o = buildEnquiry(d);
+    S.outbox = o;
+    S.sent = { rid: o.rid, ref: o.more.ref, secret: o.secret, url: CFG.server, t: o.t, queued: true, survey: !!d.sv, rows: o.more.rows.concat(o.more.svRows), nPhotos: o.photos.length, form: JSON.parse(JSON.stringify(d)) };
+    S.draft = { photos: [] }; save(true);
+    await sendNow();
+  },
+  retry: () => sendNow(),
+  check: () => poll(true),
+  fix: () => { const s = S.sent; S.draft = Object.assign({ photos: [] }, s.form || {}); S.draft.sendok = false; save(true); go('wiz', { i: 0 }); },
+  openOS
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const f = A[el.dataset.a]; if (!f) return;
+  e.preventDefault(); f(el.dataset.v, el);
+});
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.f; if (!k || R.name !== 'wiz') return;
+  const d = draft();
+  if (k.startsWith('svd.')) { d.svd = d.svd || ['', '', '']; d.svd[+k.slice(4)] = el.value; }
+  else d[k] = el.value;
+  if (R.e && R.e[k]) { delete R.e[k]; const b = el.closest('.field'), x = b && b.querySelector('.ferr'); if (x) x.remove(); }
+  save();
+});
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.c) { draft()[el.dataset.c] = el.checked; if (R.e) delete R.e[el.dataset.c]; save(); if (['sv', 'finok'].includes(el.dataset.c)) render(); return; }
+  if (el.id === 'phIn' && el.files && el.files.length) {
+    const d = draft();
+    for (const file of Array.from(el.files)) {
+      if (d.photos.length >= 4) break;
+      const data = await shrink(file);
+      if (data) d.photos.push({ data, t: nowISO() }); else toast(t('ph_fail'), true);
+    }
+    if (R.e) delete R.e.photos; save(true); render();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input')) return;
+  if (R.name === 'unlock') A.unlock(); else if (R.name === 'reg' && e.target.id === 'r_pin2') A.register();
+});
+window.addEventListener('online', () => { if (S.outbox) sendNow(); else poll(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && unlocked) { if (S.outbox) sendNow(); else poll(); } });
+
+/* ---------- start ---------- */
+(async function boot() {
+  R = { name: S.acct ? 'home' : 'welcome' };
+  history.replaceState({ r: R }, '');
+  render();
+  await loadConfig();
+  if (S.sent && !S.sent.url && CFG.server) { S.sent.url = CFG.server; save(); }
+  if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  setInterval(() => { if (document.hidden || !unlocked) return; if (S.outbox) sendNow(); else poll(); }, 60000);
+  setTimeout(() => { if (!unlocked) return; if (S.outbox) sendNow(); else poll(); }, 1200);
+})();
