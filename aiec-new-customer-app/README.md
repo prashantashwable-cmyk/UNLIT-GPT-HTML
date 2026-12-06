@@ -12,13 +12,22 @@ phone width · installs as its own app (and as an Android app, see `android/`).
 |---|---|
 | Welcome | Language, how it works, Get Started, "I already have an AIEC customer account" (opens AIEC Elevator OS) |
 | Your details | Name, mobile, optional email, a 4–6 digit PIN, consent. The PIN locks this app and later opens their AIEC account |
-| Home | Start / continue the enquiry, enquiry status, explore, book a survey, quotations, help |
-| Explore Lifts | Nine lift types in plain words. No suitability promise: "confirmed only after AIEC checks your site" |
+| Home | Start / continue the enquiry, enquiry status, explore, book a survey, quotations, help, and "How it works": the six steps from enquiry to handover |
+| Explore Lifts | A drawing for every lift type (passenger, home, residential, commercial, hospital, goods, car lift, dumbwaiter, external) with "how many people" sizes; picture explainers for machine room / MRL and rope / hydraulic; **Parts of a lift** (a numbered drawing: tap a number for the plain meaning of machine room, headroom, shaft, cabin, landing door, pit); **Which lift suits me?** (3 taps, then a suggestion that can start the enquiry with the answers filled in). No suitability promise: "confirmed only after AIEC checks your site" |
 | Short enquiry | **Screen 1:** 📍 "Use my location" (one tap fills the place and the address; or type it), building type (4 tiles), new or existing, floors (− / + counter, starts at "I don't know"), when the lift is needed · **Screen 2:** two photos (front, where the lift will go; a third is optional) · **Send:** a short summary, one consent tick. "Add more details (optional)" holds lift type (guessed from the building), people, shaft, budget, site visit, finance interest (own consent) and a note. Name and phone come from sign-up. Saved on the phone at every step |
 | My Enquiry | Reference `AIEC-ENQ-YYYY-XXXXXXXX`, steps (submitted → under review → accepted / more information / not proceeding), the office's message, "update and send again", what was sent |
 | Compare Quotes | How AIEC Contract and the licensed-partner Marketplace differ, and that quotations arrive in the AIEC account after the survey |
 | Profile | Language, lock, privacy notice, remove my details from this phone |
 | Help | Questions and answers, call / WhatsApp / email (only when AIEC fills them in), "call 112 if someone is trapped" |
+
+## Pictures and photos
+* Every icon and drawing is drawn for this app in `art.js` (inline SVG, AIEC navy and gold, about 12 KB). Nothing is
+  copied from the internet, nothing is downloaded, and the pictures look the same on every phone and work offline.
+  There are no emoji, because they look different on every phone and show as empty boxes on some.
+* **AIEC's own photos:** put a photo of a real AIEC installation in `photos/` (landscape, under 150 KB) and add a line
+  to `window.PHOTOS` in `content.js`, for example
+  `{ file: 'photos/pune-home-lift.jpg', lift: 'home', t: ['Home lift, Pune', 'होम लिफ्ट, पुणे', 'होम लिफ्ट, पुणे'] }`.
+  It then appears in Explore and on that lift's page. Use real AIEC jobs only, never stock photos.
 
 ## How it connects to AIEC (real, nothing simulated)
 1. **Send.** The enquiry is locked on the phone with the AIEC office's public key and left in the company server's

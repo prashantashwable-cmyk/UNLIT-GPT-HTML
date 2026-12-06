@@ -36,6 +36,7 @@ function t(k, v) {
   return s;
 }
 const tx = arr => esc(arr[LIDX[S.lang]] || arr[0]);
+const ic = n => (window.ICONS && window.ICONS[n]) || '';
 
 /* ---------- crypto: the same formats the AIEC office app reads ---------- */
 const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -82,17 +83,17 @@ const YN = ['yes', 'no'];
 const STEPS = [
   { k: 'sA', fields: [
     { k: 'loc', type: 'loc' },
-    { k: 'cat', type: 'tiles', req: true, opts: [['house', '🏠'], ['apt', '🏢'], ['shop', '🏬'], ['hospother', '🏥']] },
-    { k: 'age', type: 'tiles', req: true, opts: [['new', '🏗️'], ['old', '🏘️']] },
+    { k: 'cat', type: 'tiles', req: true, opts: [['house', 'house'], ['apt', 'apt'], ['shop', 'shop'], ['hospother', 'hosp']] },
+    { k: 'age', type: 'tiles', req: true, opts: [['new', 'newb'], ['old', 'oldb']] },
     { k: 'floors', type: 'counter', min: 0, max: 60 },
     { k: 'when', type: 'choice', req: true, opts: ['3m', '6m', 'later'] }] },
   { k: 'sE', fields: [{ k: 'photos', type: 'photos' }] },
   { k: 'sF', fields: [{ k: 'review', type: 'review' }] }
 ];
 const MORE = [
-  { k: 'lift', type: 'choice', opts: ['passenger', 'home', 'goods', 'hosp', 'other'] },
+  { k: 'lift', type: 'tiles', sm: true, opts: [['passenger', 'lift'], ['home', 'house'], ['hosp', 'bed'], ['goods', 'crate'], ['car', 'car'], ['dumb', 'dumb'], ['other', 'info']] },
   { k: 'cap', type: 'choice', dk: true, opts: ['4', '6', '8', '10', '13'] },
-  { k: 'shaft', type: 'choice', dk: true, opts: YN },
+  { k: 'shaft', type: 'choice', dk: true, opts: YN, info: 'parts' },
   { k: 'budget', type: 'choice', opts: ['b1', 'b2', 'b3', 'b4', 'bskip'] },
   { k: 'sv', type: 'survey' },
   { k: 'fin', type: 'choice', opts: ['finyes', 'finno', 'finlater'] },
@@ -199,13 +200,13 @@ function toast(msg, bad) {
   clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = 'toast'; }, 4200);
 }
 const topBar = (title, back) => `<header class="top">${back ? `<button class="iconbtn" data-a="back" aria-label="${esc(t('back'))}">‹</button>` : `<img class="logo" src="icon.svg" alt="">`}<h1>${esc(title)}</h1></header>`;
-const NAV = [['home', '🏠', 'n_home'], ['explore', '🛗', 'n_explore'], ['track', '📨', 'n_enq'], ['quotes', '⚖️', 'n_quotes'], ['profile', '👤', 'n_profile']];
-const nav = cur => `<nav class="nav">${NAV.map(([r, i, k]) => `<button data-a="nav" data-v="${r}" class="${cur === r ? 'on' : ''}"${cur === r ? ' aria-current="page"' : ''}><span>${i}</span>${esc(t(k))}</button>`).join('')}</nav>`;
+const NAV = [['home', 'house', 'n_home'], ['explore', 'lift', 'n_explore'], ['track', 'track', 'n_enq'], ['quotes', 'quotes', 'n_quotes'], ['profile', 'profile', 'n_profile']];
+const nav = cur => `<nav class="nav">${NAV.map(([r, i, k]) => `<button data-a="nav" data-v="${r}" class="${cur === r ? 'on' : ''}"${cur === r ? ' aria-current="page"' : ''}><span>${ic(i)}</span>${esc(t(k))}</button>`).join('')}</nav>`;
 const langRow = () => `<div class="langs" role="group" aria-label="${esc(t('lang_pick'))}">${LANGS.map(([k, n]) => `<button data-a="lang" data-v="${k}" class="${S.lang === k ? 'on' : ''}" lang="${k}">${n}</button>`).join('')}</div>`;
 
 /* ---------- screens ---------- */
 const V = {};
-V.welcome = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo"><p class="co">${esc(t('co'))}</p><h1 class="app">${esc(t('app'))}</h1><p class="tag">${esc(t('tagline'))}</p>
+V.welcome = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo"><p class="co">${esc(t('co'))}</p><h1 class="app">${esc(t('app'))}</h1><p class="tag">${esc(t('tagline'))}</p><div class="hero-art">${ART('home')}</div>
   <p class="lbl">${esc(t('lang_pick'))}</p>${langRow()}
   <ol class="how"><li><span>1</span>${esc(t('how1'))}</li><li><span>2</span>${esc(t('how2'))}</li><li><span>3</span>${esc(t('how3'))}</li></ol>
   <button class="btn gold big" data-a="start">${esc(t('start'))}</button>
@@ -216,10 +217,10 @@ V.reg = () => { const f = R.f || (R.f = {});
   return topBar(t('reg_t'), true) + `<main class="wrap"><p class="say">${esc(t('reg_say'))}</p>
   ${inp('r_name', 'f_name', f.name, { max: 60, ac: 'name' })}${inp('r_phone', 'f_phone', f.phone, { type: 'tel', mode: 'tel', max: 13, ac: 'tel' })}${inp('r_email', 'f_email', f.email, { type: 'email', max: 80, ac: 'email' })}
   ${inp('r_pin1', 'f_pin1', '', { type: 'password', mode: 'numeric', max: 6, ac: 'new-password' })}${inp('r_pin2', 'f_pin2', '', { type: 'password', mode: 'numeric', max: 6, ac: 'new-password' })}
-  <p class="small muted">🔒 ${esc(t('pin_why'))}</p>
+  <p class="small muted">${ic('lock')} ${esc(t('pin_why'))}</p>
   <label class="check"><input type="checkbox" id="r_ok"> <span>${esc(t('consent_data'))}</span></label>
   <p class="small"><button class="link" data-a="go" data-v="privacy">${esc(t('privacy_read'))}</button></p>
-  <div class="note">ℹ️ ${esc(t('otp_later'))}</div><div id="err" role="alert"></div>
+  <div class="note">${ic('info')} ${esc(t('otp_later'))}</div><div id="err" role="alert"></div>
   <button class="btn gold big" data-a="register">${esc(t('cont'))}</button></main>`; };
 
 V.unlock = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo"><h1 class="app">${esc(t('unlock_t'))}</h1><p class="tag">${esc(S.acct.name)}</p>
@@ -235,29 +236,67 @@ function stage() {
 }
 V.home = () => {
   const d = S.draft, hasDraft = d && Object.keys(d).some(k => k !== 'photos' && d[k] !== '' && d[k] != null) || (d && d.photos && d.photos.length), st = stage();
-  const stCard = st ? `<button class="card status" data-a="nav" data-v="track"><span class="ic">${st === 'ok' ? '✅' : st === 'more' ? '📝' : st === 'no' ? '❌' : st === 'queued' ? '📤' : '⏳'}</span><span class="grow"><b>${esc(t('h_status'))}</b><br><span class="small">${esc(t(st === 'ok' ? 'st3' : st === 'more' ? 'st3m' : st === 'no' ? 'st3n' : st === 'queued' ? queuedLine() : 'st2'))}</span><br><span class="small muted">${esc(S.sent.ref)}</span></span><span class="chev">›</span></button>` : '';
+  const stCard = st ? `<button class="card status" data-a="nav" data-v="track"><span class="ic">${ic(st === 'ok' ? 'ok' : st === 'more' ? 'edit' : st === 'no' ? 'no' : st === 'queued' ? 'up' : 'clock')}</span><span class="grow"><b>${esc(t('h_status'))}</b><br><span class="small">${esc(t(st === 'ok' ? 'st3' : st === 'more' ? 'st3m' : st === 'no' ? 'st3n' : st === 'queued' ? queuedLine() : 'st2'))}</span><br><span class="small muted">${esc(S.sent.ref)}</span></span><span class="chev">›</span></button>` : '';
   return topBar(t('app')) + `<main class="wrap"><h2 class="hello">${esc(t('hello', { n: S.acct.name.split(' ')[0] }))}</h2><p class="say">${esc(t('home_say'))}</p>
   ${stCard}
-  ${st === 'ok' ? `<button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">🛗 ${esc(t(hasDraft ? 'h_continue' : 'h_new'))}</button>`}
+  ${st === 'ok' ? `<button class="btn gold big" data-a="openOS">${ic('key')} ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">${ic('lift')} ${esc(t(hasDraft ? 'h_continue' : 'h_new'))}</button>`}
   <div class="tiles">
-    <button class="tile" data-a="nav" data-v="explore"><span>🏢</span>${esc(t('h_explore'))}</button>
-    <button class="tile" data-a="survey"><span>📐</span>${esc(t('h_survey'))}<small>${esc(t('h_survey_d'))}</small></button>
-    <button class="tile" data-a="nav" data-v="quotes"><span>⚖️</span>${esc(t('h_quotes'))}<small>${esc(t(st === 'ok' ? 'st4d' : 'h_quotes_d'))}</small></button>
-    <button class="tile" data-a="go" data-v="help"><span>💬</span>${esc(t('h_help'))}</button>
+    <button class="tile" data-a="nav" data-v="explore"><span>${ic('lift')}</span>${esc(t('h_explore'))}</button>
+    <button class="tile" data-a="survey"><span>${ic('survey')}</span>${esc(t('h_survey'))}<small>${esc(t('h_survey_d'))}</small></button>
+    <button class="tile" data-a="nav" data-v="quotes"><span>${ic('quotes')}</span>${esc(t('h_quotes'))}<small>${esc(t(st === 'ok' ? 'st4d' : 'h_quotes_d'))}</small></button>
+    <button class="tile" data-a="go" data-v="help"><span>${ic('chat')}</span>${esc(t('h_help'))}</button>
   </div>
-  <p class="small muted center">🚨 ${esc(t('emergency'))}</p></main>` + nav('home');
+  <details class="card"${S.sent ? '' : ' open'}><summary>${ic('list')} ${esc(t('j_t'))}</summary>${journey(S.sent ? (st === 'ok' ? 1 : 0) : null)}</details>
+  <p class="small muted center">${ic('siren')} ${esc(t('emergency'))}</p></main>` + nav('home');
 };
 
-V.explore = () => topBar(t('ex_t')) + `<main class="wrap"><p class="say">${esc(t('ex_say'))}</p><div class="list">${window.LIFTS.map(x => `<button class="card row" data-a="lift" data-v="${x.k}"><span class="ic">${x.i}</span><span class="grow"><b>${tx(x.t)}</b><br><span class="small muted">${tx(x.for)}</span></span><span class="chev">›</span></button>`).join('')}</div></main>` + nav('explore');
-V.lift = () => { const x = window.LIFTS.find(y => y.k === R.k) || window.LIFTS[0];
-  return topBar(x.t[LIDX[S.lang]], true) + `<main class="wrap"><div class="card"><div class="big-ic">${x.i}</div>
-  <h3>${esc(t('ex_for'))}</h3><p>${tx(x.for)}</p><h3>${esc(t('ex_needs'))}</h3><p>${tx(x.needs)}</p><h3>${esc(t('ex_opts'))}</h3><p>${tx(x.opts)}</p><h3>${esc(t('ex_note'))}</h3><p>${tx(x.note)}</p></div>
-  <div class="note">🔎 ${esc(t('ex_check'))}</div><button class="btn gold big" data-a="liftAsk" data-v="${x.k}">${esc(t('ex_ask'))}</button></main>`; };
+const ART = k => (window.ART && window.ART[k]) || '';
+const liftOf = k => window.LIFTS.find(y => y.k === k) || window.LIFTS[0];
+/* AIEC's own photos, shown only when AIEC has added some to content.js */
+function photosHtml(k) {
+  const ph = (window.PHOTOS || []).filter(p => p && /^photos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(p.file || '') && (!k || p.lift === k));
+  return ph.length ? `<h2>${esc(t('ph_t'))}</h2><div class="pgrid">${ph.map(p => `<figure class="pcard"><img src="${esc(p.file)}" alt="${tx(p.t)}" loading="lazy"><figcaption>${tx(p.t)}</figcaption></figure>`).join('')}</div>` : '';
+}
+const pcard = x => `<button class="pcard" data-a="lift" data-v="${x.k}">${ART(x.k)}<b>${tx(x.t)}</b></button>`;
+V.explore = () => topBar(t('ex_t')) + `<main class="wrap"><p class="say">${esc(t('ex_say'))}</p>
+  <div class="duo"><button class="card feat" data-a="go" data-v="suggest">${ic('search')}<b>${esc(t('sg_t'))}</b><span class="small muted">${esc(t('sg_d'))}</span></button><button class="card feat" data-a="go" data-v="parts">${ic('info')}<b>${esc(t('pa_t'))}</b><span class="small muted">${esc(t('pa_d'))}</span></button></div>
+  <h2>${esc(t('ex_types'))}</h2><div class="pgrid">${window.LIFTS.filter(x => !x.info).map(pcard).join('')}</div>
+  <h2>${esc(t('ex_learn'))}</h2><div class="pgrid">${window.LIFTS.filter(x => x.info).map(pcard).join('')}<button class="pcard" data-a="go" data-v="parts">${window.PARTS_ART || ''}<b>${esc(t('pa_t'))}</b></button></div>
+  ${photosHtml()}</main>` + nav('explore');
+V.lift = () => { const x = liftOf(R.k);
+  const ppl = x.ppl ? `<h3>${esc(t('ex_ppl'))}</h3><div class="ppl">${x.ppl.map(n => `<span class="pp">${ic('person')}${esc(t('ppl_n', { n }))}</span>`).join('')}</div>${x.wc ? `<p class="small">${ic('wheel')} ${esc(t('ppl_wc'))}</p>` : ''}`
+    : x.bed ? `<h3>${esc(t('ex_ppl'))}</h3><p class="small">${ic('bed')} ${esc(t('ppl_bed'))}</p>` : '';
+  return topBar(x.t[LIDX[S.lang]], true) + `<main class="wrap"><div class="card"><div class="hero-pic">${ART(x.k)}</div>${x.cap ? `<p class="small muted center">${tx(x.cap)}</p>` : ''}
+  <h3>${esc(t('ex_for'))}</h3><p>${tx(x.for)}</p><h3>${esc(t('ex_needs'))}</h3><p>${tx(x.needs)}</p><button class="link small" data-a="go" data-v="parts">${ic('info')} ${esc(t('pa_t'))}</button>
+  <h3>${esc(t('ex_opts'))}</h3><p>${tx(x.opts)}</p>${ppl}<h3>${esc(t('ex_note'))}</h3><p>${tx(x.note)}</p></div>
+  ${photosHtml(x.k)}<div class="note">${ic('search')} ${esc(t('ex_check'))}</div><button class="btn gold big" data-a="liftAsk" data-v="${x.k}">${esc(t('ex_ask'))}</button></main>`; };
+V.parts = () => topBar(t('pa_t'), true) + `<main class="wrap"><p class="say">${esc(t('pa_say'))}</p><div class="card">${window.PARTS_ART || ''}</div>
+  ${window.PARTS.map((p, i) => `<details class="card part" id="pt_${p.k}"><summary><span class="pn">${i + 1}</span>${tx(p.t)}</summary><p>${tx(p.d)}</p></details>`).join('')}
+  <div class="note">${ic('search')} ${esc(t('ex_check'))}</div></main>`;
+
+/* "Which lift suits me?": three taps, then a suggestion that can start the enquiry with the answers filled in */
+const USES = [['family', 'house'], ['people', 'apt'], ['patients', 'bed'], ['goods', 'crate'], ['cars', 'car'], ['food', 'dumb']];
+function suggest(q) {
+  const k = { patients: 'hospital', goods: 'goods', cars: 'car', food: 'dumb' }[q.use] || { house: 'home', apt: 'residential', shop: 'commercial' }[q.cat] || 'passenger';
+  return [k, q.age === 'old' && ['home', 'residential', 'passenger', 'commercial'].includes(k) ? 'external' : null];
+}
+V.suggest = () => { const q = R.sg || (R.sg = {});
+  const ask = (key, label, opts, pre) => `<div class="field"><p class="flabel">${esc(label)}</p><div class="btiles${opts.length > 4 ? ' sm' : ''}" role="group">${opts.map(([o, i]) => `<button class="btile${q[key] === o ? ' on' : ''}" data-a="sg" data-k="${key}" data-v="${o}" aria-pressed="${q[key] === o}"><span>${ic(i)}</span>${esc(t(pre + o))}</button>`).join('')}</div></div>`;
+  const card = k => { const x = liftOf(k); return `<div class="card sres">${ART(k)}<b>${tx(x.t)}</b><p class="small muted">${tx(x.for)}</p><div class="row wrapw"><button class="btn gold" data-a="sgGo" data-v="${k}">${esc(t('sg_go'))}</button><button class="btn" data-a="lift" data-v="${k}">${esc(t('sg_more'))}</button></div></div>`; };
+  let h = ask('use', t('sg_q1'), USES, 'c_u_');
+  if (q.use) h += ask('cat', t('f_cat'), STEPS[0].fields[1].opts, 'c_');
+  if (q.use && q.cat) h += ask('age', t('f_age'), STEPS[0].fields[2].opts, 'c_');
+  if (q.use && q.cat && q.age) { const [k, also] = suggest(q);
+    h += `<h2 id="sgRes">${esc(t('sg_res'))}</h2>${card(k)}${also ? `<h3>${esc(t('sg_also'))}</h3>${card(also)}` : ''}<div class="note">${ic('info')} ${esc(t('sg_only'))}</div><p class="center"><button class="link" data-a="sgAgain">${esc(t('sg_again'))}</button></p>`; }
+  return topBar(t('sg_t'), true) + `<main class="wrap"><p class="say">${esc(t('sg_d'))}</p>${h}</main>`; };
+
+/* the whole journey; "cur" lights the step the customer is at (compact: only that step is explained) */
+const journey = (cur, compact) => `<ol class="jny">${window.JOURNEY.map((j, i) => `<li class="${cur == null ? '' : i < cur ? 'done' : i === cur ? 'now' : ''}"><span class="jic">${ic(j.ic)}</span><div><b>${tx(j.t)}</b>${i === cur ? ` <span class="here">${esc(t('j_here'))}</span>` : ''}${!compact || i === cur ? `<p class="small muted">${tx(j.d)}</p>` : ''}</div></li>`).join('')}</ol>`;
 
 function inp(id, label, val, o = {}) {
   return `<div class="field"><label for="${id}">${esc(t(label))}${o.opt ? ` <span class="muted">(${esc(t('opt'))})</span>` : ''}</label><input class="in${o.big ? ' big' : ''}" id="${id}" type="${o.type || 'text'}"${o.mode ? ` inputmode="${o.mode}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.ac ? ` autocomplete="${o.ac}"` : ''}${o.f ? ` data-f="${o.f}"` : ''}${o.min != null ? ` min="${o.min}"` : ''}${o.maxv != null ? ` max="${o.maxv}"` : ''} value="${esc(val == null ? '' : val)}"></div>`;
 }
-const errBox = (k, e) => e && e[k] ? `<p class="ferr" role="alert">⚠️ ${esc(t(e[k]))}</p>` : '';
+const errBox = (k, e) => e && e[k] ? `<p class="ferr" role="alert">${ic('warn')} ${esc(t(e[k]))}</p>` : '';
 function fieldHtml(f, d, e) {
   if (!shown(f, d)) return '';
   const v = d[f.k], lab = `${esc(t(f.label || 'f_' + f.k))}${!f.req && ['text', 'num', 'area', 'choice'].includes(f.type) && f.k !== 'sw' && f.k !== 'sd' ? ` <span class="muted">(${esc(t('opt'))})</span>` : ''}`;
@@ -265,28 +304,28 @@ function fieldHtml(f, d, e) {
   if (f.type === 'text') return wrap(`<label for="w_${f.k}">${lab}</label><input class="in" id="w_${f.k}" data-f="${f.k}" maxlength="${f.max}" value="${esc(v || '')}">`);
   if (f.type === 'area') return wrap(`<label for="w_${f.k}">${lab}</label><textarea class="in" id="w_${f.k}" data-f="${f.k}" maxlength="${f.max}" rows="3">${esc(v || '')}</textarea>`);
   if (f.type === 'num') return wrap(`<label for="w_${f.k}">${lab}</label><div class="row"><input class="in grow" id="w_${f.k}" data-f="${f.k}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}" value="${v === 'dk' || v == null ? '' : esc(v)}"${v === 'dk' ? ' disabled' : ''}>${f.dk ? `<button class="chip${v === 'dk' ? ' on' : ''}" data-a="dk" data-k="${f.k}" aria-pressed="${v === 'dk'}">${esc(t('dk'))}</button>` : ''}</div>`);
-  if (f.type === 'choice') return wrap(`<p class="flabel">${lab}</p><div class="chips" role="group">${f.opts.concat(f.dk ? ['dk'] : []).map(o => `<button class="chip${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}">${esc(valText(f, o, LIDX[S.lang]))}</button>`).join('')}</div>`);
-  if (f.type === 'tiles') return wrap(`<p class="flabel">${esc(t('f_' + f.k))}</p><div class="btiles" role="group">${f.opts.map(([o, ic]) => `<button class="btile${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}"><span>${ic}</span>${esc(t('c_' + o))}</button>`).join('')}</div>`);
+  if (f.type === 'choice') return wrap(`<p class="flabel">${lab}</p><div class="chips" role="group">${f.opts.concat(f.dk ? ['dk'] : []).map(o => `<button class="chip${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}">${esc(valText(f, o, LIDX[S.lang]))}</button>`).join('')}</div>${f.info ? `<button class="link small" data-a="go" data-v="${f.info}">${ic('info')} ${esc(t('sh_info'))}</button>` : ''}`);
+  if (f.type === 'tiles') return wrap(`<p class="flabel">${esc(t('f_' + f.k))}${f.req ? '' : ` <span class="muted">(${esc(t('opt'))})</span>`}</p><div class="btiles${f.sm ? ' sm' : ''}" role="group">${f.opts.map(([o, i]) => `<button class="btile${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}"><span>${ic(i)}</span>${esc(t('c_' + o))}</button>`).join('')}</div>`);
   if (f.type === 'counter') return wrap(`<p class="flabel">${esc(t('f_floors'))}</p><div class="counter"><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="-1" aria-label="−">−</button><b class="cval" id="cnt_${f.k}">${v === 'dk' ? esc(t('dk')) : esc(v)}</b><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="1" aria-label="+">+</button>${v !== 'dk' ? `<button class="chip" data-a="cntDk" data-k="${f.k}">${esc(t('dk'))}</button>` : ''}</div>`);
-  if (f.type === 'loc') return wrap(`${d.gps ? `<div class="okbox">📍 ${esc(t(d.addrAuto ? 'loc_filled' : 'gps_ok'))} (±${Math.round(d.gps.acc || 0)} m) <button class="link" data-a="gpsDel">${esc(t('gps_rm'))}</button></div>` : `<button class="btn gold big" data-a="gps"${R.locBusy ? ' disabled' : ''}>📍 ${esc(t(R.locBusy ? 'loc_busy' : 'loc_use'))}</button><p class="small muted center">${esc(t('gps_why'))}</p>`}
+  if (f.type === 'loc') return wrap(`${d.gps ? `<div class="okbox">${ic('pin')} ${esc(t(d.addrAuto ? 'loc_filled' : 'gps_ok'))} (±${Math.round(d.gps.acc || 0)} m) <button class="link" data-a="gpsDel">${esc(t('gps_rm'))}</button></div>` : `<button class="btn gold big" data-a="gps"${R.locBusy ? ' disabled' : ''}>${ic('pin')} ${esc(t(R.locBusy ? 'loc_busy' : 'loc_use'))}</button><p class="small muted center">${esc(t('gps_why'))}</p>`}
     <label for="w_addr">${esc(t('f_addr'))}</label><textarea class="in" id="w_addr" data-f="addr" maxlength="200" rows="2" placeholder="${esc(t('addr_ph'))}">${esc(d.addr || '')}</textarea>`);
   if (f.type === 'check') return wrap(`<label class="check"><input type="checkbox" data-c="${f.k}"${v ? ' checked' : ''}> <span>${esc(t(f.label))}</span></label>`);
-  if (f.type === 'survey') return `<div class="field" id="fld_sv"><label class="check switch"><input type="checkbox" data-c="sv"${d.sv ? ' checked' : ''}> <span><b>📐 ${esc(t('sv_want'))}</b><br><span class="small muted">${esc(t('sv_say'))}</span></span></label>
+  if (f.type === 'survey') return `<div class="field" id="fld_sv"><label class="check switch"><input type="checkbox" data-c="sv"${d.sv ? ' checked' : ''}> <span><b>${ic('survey')} ${esc(t('sv_want'))}</b><br><span class="small muted">${esc(t('sv_say'))}</span></span></label>
     ${d.sv ? `${inp('w_svd0', 'sv_d1', (d.svd || [])[0] || '', { type: 'date', f: 'svd.0', min: today(), opt: true })}<div class="chips">${['morning', 'afternoon', 'evening', 'any'].map(o => `<button class="chip${d.svslot === o ? ' on' : ''}" data-a="pick" data-k="svslot" data-v="${o}" aria-pressed="${d.svslot === o}">${esc(t('c_' + o))}</button>`).join('')}</div>` : ''}${errBox('sv', e)}</div>`;
-  if (f.type === 'photos') { const ph = d.photos || [], box = (n, k) => ph[n] ? `<div class="ph"><img src="${ph[n].data}" alt="${esc(t(k))}"><button class="chip" data-a="phDel" data-v="${n}">✕ ${esc(t('ph_del'))}</button></div>` : `<label class="phbox"><input type="file" accept="image/*" class="phIn" hidden${n >= 2 ? ' multiple' : ''}><span>📷</span>${esc(t(k))}</label>`;
+  if (f.type === 'photos') { const ph = d.photos || [], box = (n, k) => ph[n] ? `<div class="ph"><img src="${ph[n].data}" alt="${esc(t(k))}"><button class="chip" data-a="phDel" data-v="${n}">✕ ${esc(t('ph_del'))}</button></div>` : `<label class="phbox"><input type="file" accept="image/*" class="phIn" hidden${n >= 2 ? ' multiple' : ''}><span>${ic('camera')}</span>${esc(t(k))}</label>`;
     return wrap(`<p class="small muted">${esc(t('ph_why'))}</p><div class="photos">${box(0, 'ph_front')}${box(1, 'ph_place')}${ph.length >= 2 ? box(2, 'ph_more') : ''}${ph[3] ? box(3, 'ph_more') : ''}</div>`); }
-  if (f.type === 'gps') return wrap(`<p class="flabel">📍 ${esc(t('gps_ask'))} <span class="muted">(${esc(t('opt'))})</span></p><p class="small muted">${esc(t('gps_why'))}</p>
-    ${d.gps ? `<div class="okbox">✅ ${esc(t('gps_ok'))} (±${Math.round(d.gps.acc || 0)} m)</div><button class="chip" data-a="gpsDel">✕ ${esc(t('gps_rm'))}</button>` : `<button class="btn" data-a="gps">📍 ${esc(t('gps_ask'))}</button>`}`);
+  if (f.type === 'gps') return wrap(`<p class="flabel">${ic('pin')} ${esc(t('gps_ask'))} <span class="muted">(${esc(t('opt'))})</span></p><p class="small muted">${esc(t('gps_why'))}</p>
+    ${d.gps ? `<div class="okbox">${ic('ok')} ${esc(t('gps_ok'))} (±${Math.round(d.gps.acc || 0)} m)</div><button class="chip" data-a="gpsDel">✕ ${esc(t('gps_rm'))}</button>` : `<button class="btn" data-a="gps">${ic('pin')} ${esc(t('gps_ask'))}</button>`}`);
   if (f.type === 'review') return reviewHtml(d);
   return '';
 }
 function reviewHtml(d) {
   const li = LIDX[S.lang], f0 = STEPS[0].fields, val = k => { const f = f0.find(x => x.k === k); return d[k] ? valText(f, d[k], li) : '—'; };
-  const rows = [['📍', d.addr || (d.gps ? t('gps_ok') : '—')], [t('f_cat'), val('cat') + ' · ' + val('age')], [t('f_floors'), val('floors')], [t('f_when'), val('when')], ['📷', String((d.photos || []).length)], ['👤', S.acct.name + ' · ' + S.acct.phone]];
+  const rows = [[ic('pin'), d.addr || (d.gps ? t('gps_ok') : '—')], [esc(t('f_cat')), val('cat') + ' · ' + val('age')], [esc(t('f_floors')), val('floors')], [esc(t('f_when')), val('when')], [ic('camera'), String((d.photos || []).length)], [ic('profile'), S.acct.name + ' · ' + S.acct.phone]];
   const mErr = moreErrs(d);
-  return `<div class="card">${rows.map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}<button class="chip" style="margin-top:8px" data-a="wizGo" data-v="0">✏️ ${esc(t('rv_edit'))}</button></div>
-  <details class="card more"${d.moreOpen || mErr.length || R.openMore ? ' open' : ''} id="moreBox"><summary>➕ ${esc(t('more_t'))} <span class="muted small">(${esc(t('opt'))})</span></summary><p class="small muted">${esc(t('more_say'))}</p>${MORE.map(f => fieldHtml(f, d, R.e)).join('')}</details>
-  ${S.sent && !S.sent.ans ? `<div class="warnbox">🔁 ${esc(t('tr_new_warn'))}</div>` : ''}
+  return `<div class="card">${rows.map(r => `<div class="kv"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}<button class="chip" style="margin-top:8px" data-a="wizGo" data-v="0">${ic('edit')} ${esc(t('rv_edit'))}</button></div>
+  <details class="card more"${d.moreOpen || mErr.length || R.openMore ? ' open' : ''} id="moreBox"><summary>${ic('plus')} ${esc(t('more_t'))} <span class="muted small">(${esc(t('opt'))})</span></summary><p class="small muted">${esc(t('more_say'))}</p>${MORE.map(f => fieldHtml(f, d, R.e)).join('')}</details>
+  ${S.sent && !S.sent.ans ? `<div class="warnbox">${ic('retry')} ${esc(t('tr_new_warn'))}</div>` : ''}
   <label class="check"><input type="checkbox" data-c="sendok"${d.sendok ? ' checked' : ''}> <span>${esc(t('consent_send'))}</span></label>${errBox('sendok', R.e)}`;
 }
 V.wiz = () => {
@@ -294,47 +333,48 @@ V.wiz = () => {
   return topBar(t('wz_t'), true) + `<main class="wrap"><div class="steps" aria-hidden="true">${STEPS.map((x, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
   <h2>${esc(t(s.k))} <span class="muted small">${i + 1}/${STEPS.length}</span></h2>
   ${s.fields.map(f => fieldHtml(f, d, R.e)).join('')}<div id="err" role="alert"></div></main>
-  <div class="foot"><div class="foot-in">${i > 0 ? `<button class="btn" data-a="wizPrev">‹ ${esc(t('prev'))}</button>` : ''}${last ? `<button class="btn gold grow" data-a="send"${busy ? ' disabled' : ''}>📨 ${esc(t(busy ? 'sending' : 'send'))}</button>` : `<button class="btn gold grow" data-a="wizNext">${esc(t('next'))} ›</button>`}</div></div>`;
+  <div class="foot"><div class="foot-in">${i > 0 ? `<button class="btn" data-a="wizPrev">‹ ${esc(t('prev'))}</button>` : ''}${last ? `<button class="btn gold grow" data-a="send"${busy ? ' disabled' : ''}>${ic('send')} ${esc(t(busy ? 'sending' : 'send'))}</button>` : `<button class="btn gold grow" data-a="wizNext">${esc(t('next'))} ›</button>`}</div></div>`;
 };
 
 V.track = () => {
   const s = S.sent, st = stage();
-  if (!s) return topBar(t('tr_t')) + `<main class="wrap"><div class="card center"><p>${esc(t('tr_none'))}</p>${S.draft && S.draft.addr ? `<p class="small muted">${esc(t('tr_draft'))}</p>` : ''}<button class="btn gold big" data-a="wizStart">🛗 ${esc(t(S.draft && S.draft.addr ? 'h_continue' : 'h_new'))}</button></div></main>` + nav('track');
+  if (!s) return topBar(t('tr_t')) + `<main class="wrap"><div class="card center"><p>${esc(t('tr_none'))}</p>${S.draft && S.draft.addr ? `<p class="small muted">${esc(t('tr_draft'))}</p>` : ''}<button class="btn gold big" data-a="wizStart">${ic('lift')} ${esc(t(S.draft && S.draft.addr ? 'h_continue' : 'h_new'))}</button></div></main>` + nav('track');
   const step = (state, title, d) => `<li class="${state}"><span class="dot">${state === 'done' ? '✓' : state === 'now' ? '●' : ''}</span><div><b>${esc(title)}</b>${d ? `<p class="small">${d}</p>` : ''}</div></li>`;
   const a = s.ans || {};
   const out = st === 'ok' ? step('done', t('st3')) : st === 'more' ? step('now', t('st3m'), `<b>${esc(t('tr_note'))}:</b> ${esc(a.note || '')}`) : st === 'no' ? step('now', t('st3n'), a.note ? `<b>${esc(t('tr_note'))}:</b> ${esc(a.note)}` : '') : step('', t('st3'));
   return topBar(t('tr_t')) + `<main class="wrap"><div class="card"><p class="small muted">${esc(t('tr_ref'))}</p><p class="ref">${esc(s.ref)}</p>
     <ol class="track">${step(st === 'queued' ? 'now' : 'done', t(st === 'queued' ? queuedLine() : 'st1'), st === 'queued' ? '' : esc(fmt(s.sentAt)))}${step(st === 'review' ? 'now' : st === 'queued' ? '' : 'done', t('st2'), st === 'review' ? esc(t('st2d')) : '')}${out}${step(st === 'ok' ? 'now' : '', t('st4'), esc(t('st4d')))}</ol></div>
-  ${st === 'queued' ? `<div class="warnbox">📤 ${esc(t(R.qmsg || s.why || 'sent_queued'))}</div><button class="btn gold big" data-a="retry"${busy ? ' disabled' : ''}>🔄 ${esc(t(busy ? 'sending' : 'retry'))}</button>` : ''}
-  ${st === 'review' ? `<button class="btn big" data-a="check"${busy ? ' disabled' : ''}>🔄 ${esc(t('tr_check'))}</button>${s.checked ? `<p class="small muted center">${esc(t('tr_checked', { t: fmt(s.checked) }))}</p>` : ''}` : ''}
-  ${st === 'ok' ? `<div class="okbox">🎉 ${esc(t('tr_open_d'))}</div><button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : ''}
-  ${st === 'more' ? `<button class="btn gold big" data-a="fix">✏️ ${esc(t('tr_fix'))}</button>` : ''}
-  ${s.survey ? `<div class="note">📐 <b>${esc(t('tr_survey'))}</b> · ${esc(t('tr_survey_d'))}</div>` : ''}
-  <details class="card"><summary>📋 ${esc(t('tr_sent_what'))}</summary>${(s.rows || []).map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}<div class="kv"><span>${esc(t('f_photos'))}</span><b>${s.nPhotos || 0}</b></div></details>
-  <p class="small muted center">🚨 ${esc(t('emergency'))}</p></main>` + nav('track');
+  ${st === 'queued' ? `<div class="warnbox">${ic('up')} ${esc(t(R.qmsg || s.why || 'sent_queued'))}</div><button class="btn gold big" data-a="retry"${busy ? ' disabled' : ''}>${ic('retry')} ${esc(t(busy ? 'sending' : 'retry'))}</button>` : ''}
+  ${st === 'review' ? `<button class="btn big" data-a="check"${busy ? ' disabled' : ''}>${ic('retry')} ${esc(t('tr_check'))}</button>${s.checked ? `<p class="small muted center">${esc(t('tr_checked', { t: fmt(s.checked) }))}</p>` : ''}` : ''}
+  ${st === 'ok' ? `<div class="okbox">${ic('ok')} ${esc(t('tr_open_d'))}</div><button class="btn gold big" data-a="openOS">${ic('key')} ${esc(t('tr_open'))}</button>` : ''}
+  ${st === 'more' ? `<button class="btn gold big" data-a="fix">${ic('edit')} ${esc(t('tr_fix'))}</button>` : ''}
+  ${s.survey ? `<div class="note">${ic('survey')} <b>${esc(t('tr_survey'))}</b> · ${esc(t('tr_survey_d'))}</div>` : ''}
+  <div class="card"><h3>${esc(t('j_t'))}</h3>${journey(st === 'ok' ? 1 : 0, true)}</div>
+  <details class="card"><summary>${ic('list')} ${esc(t('tr_sent_what'))}</summary>${(s.rows || []).map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}<div class="kv"><span>${esc(t('f_photos'))}</span><b>${s.nPhotos || 0}</b></div></details>
+  <p class="small muted center">${ic('siren')} ${esc(t('emergency'))}</p></main>` + nav('track');
 };
 
 V.quotes = () => topBar(t('q_t')) + `<main class="wrap"><h2>${esc(t('q_how'))}</h2>
-  <div class="card"><h3>🏢 ${esc(t('q_a'))}</h3><p>${esc(t('q_a_d'))}</p></div>
-  <div class="card"><h3>🤝 ${esc(t('q_b'))}</h3><p>${esc(t('q_b_d'))}</p><div class="note">${esc(t('q_b_note'))}</div></div>
-  <div class="card"><h3>⚖️ ${esc(t('q_compare_on'))}</h3><p>${esc(t('q_list'))}</p></div>
-  <div class="note">📄 ${esc(t('q_where'))}</div>
-  ${stage() === 'ok' ? `<button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">🛗 ${esc(t('h_new'))}</button>`}</main>` + nav('quotes');
+  <div class="card"><h3>${ic('apt')} ${esc(t('q_a'))}</h3><p>${esc(t('q_a_d'))}</p></div>
+  <div class="card"><h3>${ic('sign')} ${esc(t('q_b'))}</h3><p>${esc(t('q_b_d'))}</p><div class="note">${esc(t('q_b_note'))}</div></div>
+  <div class="card"><h3>${ic('quotes')} ${esc(t('q_compare_on'))}</h3><p>${esc(t('q_list'))}</p></div>
+  <div class="note">${ic('doc')} ${esc(t('q_where'))}</div>
+  ${stage() === 'ok' ? `<button class="btn gold big" data-a="openOS">${ic('key')} ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">${ic('lift')} ${esc(t('h_new'))}</button>`}</main>` + nav('quotes');
 
-V.profile = () => topBar(t('pf_t')) + `<main class="wrap"><div class="card"><b>${esc(S.acct.name)}</b><br><span class="muted">📱 ${esc(S.acct.phone)}${S.acct.email ? ' · ✉️ ' + esc(S.acct.email) : ''}</span></div>
+V.profile = () => topBar(t('pf_t')) + `<main class="wrap"><div class="card"><b>${esc(S.acct.name)}</b><br><span class="muted">${ic('phone')} ${esc(S.acct.phone)}${S.acct.email ? ` · ${ic('mail')} ` + esc(S.acct.email) : ''}</span></div>
   <h3>${esc(t('pf_lang'))}</h3>${langRow()}
-  <div class="list"><button class="card row" data-a="go" data-v="help"><span class="ic">💬</span><span class="grow">${esc(t('hp_t'))}</span><span class="chev">›</span></button>
-  <button class="card row" data-a="go" data-v="privacy"><span class="ic">🔒</span><span class="grow">${esc(t('privacy_t'))}</span><span class="chev">›</span></button>
-  <button class="card row" data-a="lock"><span class="ic">🔐</span><span class="grow">${esc(t('pf_lock'))}</span><span class="chev">›</span></button></div>
+  <div class="list"><button class="card row" data-a="go" data-v="help"><span class="ic">${ic('chat')}</span><span class="grow">${esc(t('hp_t'))}</span><span class="chev">›</span></button>
+  <button class="card row" data-a="go" data-v="privacy"><span class="ic">${ic('lock')}</span><span class="grow">${esc(t('privacy_t'))}</span><span class="chev">›</span></button>
+  <button class="card row" data-a="lock"><span class="ic">${ic('key')}</span><span class="grow">${esc(t('pf_lock'))}</span><span class="chev">›</span></button></div>
   <div class="card"><h3>${esc(t('pf_data'))}</h3><p class="small">${esc(t('pf_data_d'))}</p>
-  ${R.del ? `<div class="warnbox">${esc(t('pf_delete_q'))}</div><div class="row"><button class="btn bad" data-a="wipe">${esc(t('yes_remove'))}</button><button class="btn" data-a="delNo">${esc(t('cancel'))}</button></div>` : `<button class="btn bad" data-a="delAsk">🗑️ ${esc(t('pf_delete'))}</button>`}</div>
+  ${R.del ? `<div class="warnbox">${esc(t('pf_delete_q'))}</div><div class="row"><button class="btn bad" data-a="wipe">${esc(t('yes_remove'))}</button><button class="btn" data-a="delNo">${esc(t('cancel'))}</button></div>` : `<button class="btn bad" data-a="delAsk">${ic('trash')} ${esc(t('pf_delete'))}</button>`}</div>
   <p class="small muted center">${esc(t('version', { v: VER }))}</p></main>` + nav('profile');
 
 V.help = () => { const ph = digits(CFG.phone), wa = digits(CFG.whatsapp);
   return topBar(t('hp_t'), true) + `<main class="wrap">
-  <div class="card">${ph || wa || CFG.email ? `<div class="row wrapw">${ph ? `<a class="btn gold" href="tel:+${ph.length === 10 ? '91' + ph : ph}">📞 ${esc(t('call'))}</a>` : ''}${wa ? `<a class="btn" href="https://wa.me/${wa.length === 10 ? '91' + wa : wa}" target="_blank" rel="noopener">💬 ${esc(t('wa'))}</a>` : ''}${CFG.email ? `<a class="btn" href="mailto:${esc(CFG.email)}">✉️ ${esc(t('mail'))}</a>` : ''}</div>` : `<p class="small muted">${esc(t('no_contact'))}</p>`}</div>
+  <div class="card">${ph || wa || CFG.email ? `<div class="row wrapw">${ph ? `<a class="btn gold" href="tel:+${ph.length === 10 ? '91' + ph : ph}">${ic('phone')} ${esc(t('call'))}</a>` : ''}${wa ? `<a class="btn" href="https://wa.me/${wa.length === 10 ? '91' + wa : wa}" target="_blank" rel="noopener">${ic('chat')} ${esc(t('wa'))}</a>` : ''}${CFG.email ? `<a class="btn" href="mailto:${esc(CFG.email)}">${ic('mail')} ${esc(t('mail'))}</a>` : ''}</div>` : `<p class="small muted">${esc(t('no_contact'))}</p>`}</div>
   ${window.FAQ.map(([q, a]) => `<details class="card"><summary>${tx(q)}</summary><p>${tx(a)}</p></details>`).join('')}
-  <div class="warnbox">🚨 ${esc(t('emergency'))}</div></main>`; };
+  <div class="warnbox">${ic('siren')} ${esc(t('emergency'))}</div></main>`; };
 V.privacy = () => topBar(t('privacy_t'), true) + `<main class="wrap"><div class="card prose">${esc(t('privacy_body')).replace(/\n/g, '<br>')}</div></main>`;
 
 function fmt(iso) { if (!iso) return ''; try { return new Date(iso).toLocaleString(S.lang === 'en' ? 'en-IN' : S.lang + '-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso.slice(0, 16).replace('T', ' '); } }
@@ -434,7 +474,7 @@ const A = {
     const name = $('#r_name').value.trim(), phone = $('#r_phone').value, email = $('#r_email').value.trim(), p1 = $('#r_pin1').value, p2 = $('#r_pin2').value;
     R.f = { name, phone, email };
     const e = !name || name.length > 60 ? 'e_name' : !validPhone(phone) ? 'e_phone' : email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'e_email' : !/^\d{4,6}$/.test(p1) ? 'e_pin' : p1 !== p2 ? 'e_pin2' : !$('#r_ok').checked ? 'e_consent' : '';
-    if (e) { $('#err').innerHTML = `<p class="err">⚠️ ${esc(t(e))}</p>`; return; }
+    if (e) { $('#err').innerHTML = `<p class="err">${ic('warn')} ${esc(t(e))}</p>`; return; }
     const salt = rid(16);
     S.acct = { name, phone: phone10(phone), email, salt, pin: await pinHash(p1, salt), pinLen: p1.length, consentT: nowISO() };
     save(true); unlocked = true; try { sessionStorage.setItem('aiec-cust-open', '1'); } catch (x) { /* private mode */ }
@@ -445,7 +485,7 @@ const A = {
     if (/^\d{4,6}$/.test(p) && await pinHash(p, S.acct.salt) === S.acct.pin) {
       unlocked = true; try { sessionStorage.setItem('aiec-cust-open', '1'); } catch (x) { /* private mode */ }
       go(R.next && V[R.next] && R.next !== 'unlock' ? R.next : 'home', {}, true);
-    } else { $('#err').innerHTML = `<p class="err">⚠️ ${esc(t('e_pin_bad'))}</p>`; $('#u_pin').value = ''; }
+    } else { $('#err').innerHTML = `<p class="err">${ic('warn')} ${esc(t('e_pin_bad'))}</p>`; $('#u_pin').value = ''; }
   },
   forgot: () => go('profile', { del: true }, true),
   lock: () => { unlocked = false; try { sessionStorage.removeItem('aiec-cust-open'); } catch (x) { /* */ } R = { name: 'home' }; render(); },
@@ -455,6 +495,10 @@ const A = {
   lift: v => go('lift', { k: v }),
   liftAsk: v => { const x = window.LIFTS.find(y => y.k === v), d = draft(); if (x) { d.lift = x.lift; d.liftAuto = false; if (v === 'external') d.notes = d.notes || window.LIFTS.find(y => y.k === 'external').t[0]; save(); } go('wiz', { i: 0 }); },
   wizStart: () => go('wiz', { i: 0 }),
+  part: v => { const el = document.querySelectorAll('.part')[+v - 1]; if (el) { el.open = true; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } },
+  sg: (v, el) => { R.sg = Object.assign({}, R.sg, { [el.dataset.k]: v }); history.replaceState({ r: R }, ''); render(); const r = $('#sgRes'); if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+  sgAgain: () => { R.sg = {}; history.replaceState({ r: R }, ''); render(); window.scrollTo(0, 0); },
+  sgGo: v => { const d = draft(), q = R.sg || {}; if (q.cat) d.cat = q.cat; if (q.age) d.age = q.age; A.liftAsk(v); },
   survey: () => { const d = draft(); d.sv = true; d.moreOpen = true; save(); go('wiz', { i: 0 }); },
   wizGo: v => go('wiz', { i: +v }),
   wizPrev: () => { R.e = null; R.i = Math.max(0, (R.i || 0) - 1); history.replaceState({ r: R }, ''); render(); window.scrollTo(0, 0); },

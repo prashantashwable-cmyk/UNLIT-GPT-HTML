@@ -59,8 +59,20 @@ function serveRepo() {
   assert(/Namaste, Meera/.test(await body()) && await pc.$('.nav'), 'home shows the customer navigation');
   assert(await pc.$$eval('.nav button', b => b.map(x => x.dataset.v).join(',')) === 'home,explore,track,quotes,profile', 'only Home, Explore, My Enquiry, Compare Quotes and Profile');
 
+  /* explore: a drawing for every lift, the parts of a lift, and "which lift suits me?" */
+  await pc.click('[data-a="nav"][data-v="explore"]');
+  assert((await pc.$$('[data-a="lift"]')).length === 11 && (await pc.$$('.pcard svg.art')).length >= 11, 'eleven lift types and explainers, each with a drawing');
+  await pc.click('.feat[data-v="parts"]'); await pc.click('.pnum[data-v="6"]'); await pc.waitForTimeout(400);
+  assert(await pc.isVisible('text=A dry space below the lowest floor'), 'tapping 6 on the drawing explains the pit in plain words');
+  await pc.click('[data-a="back"]'); await pc.waitForTimeout(100); await pc.click('.feat[data-v="suggest"]');
+  await pc.click('[data-a="sg"][data-k="use"][data-v="family"]'); await pc.click('[data-a="sg"][data-k="cat"][data-v="house"]'); await pc.click('[data-a="sg"][data-k="age"][data-v="old"]');
+  assert(/Suggested for you/.test(await body()) && await pc.$('[data-a="sgGo"][data-v="home"]') && await pc.$('[data-a="sgGo"][data-v="external"]') && /suggestion only/i.test(await body()), 'a house that already stands: home lift, or an external lift if there is no space inside; only a suggestion');
+  await pc.click('[data-a="sgGo"][data-v="home"]'); await pc.waitForTimeout(200);
+  assert(await pc.evaluate(() => S.draft.cat === 'house' && S.draft.age === 'old' && S.draft.lift === 'home') && await pc.$('[data-a="pick"][data-k="cat"][data-v="house"].on'), 'the suggestion starts the enquiry with the building, its age and the lift filled in');
+  await pc.evaluate(() => { S.draft = { photos: [] }; save(true); go('home', {}, true); });
+  assert(/How it works/.test(await body()) && (await pc.$$('.jny li')).length === 6, 'home explains the six steps from enquiry to handover');
   /* explore → ask for this lift → the guided steps with the choice already made */
-  await pc.click('[data-a="nav"][data-v="explore"]'); assert((await pc.$$('[data-a="lift"]')).length === 9, 'nine lift types to explore');
+  await pc.click('[data-a="nav"][data-v="explore"]');
   await pc.click('[data-a="lift"][data-v="home"]'); assert(/Suitability is confirmed only after/.test(await body()), 'no suitability promise');
   await pc.click('[data-a="liftAsk"]'); await pc.waitForTimeout(200);
   /* screen 1: one tap fills the place; the rest is a few taps */
@@ -105,6 +117,7 @@ function serveRepo() {
   const retry = await pc.$('[data-a="retry"]:not([disabled])'); if (retry) await retry.click(); /* the app also sends by itself when the phone is back online */
   await pc.waitForTimeout(1500);
   assert(/Enquiry submitted/.test(await body()) && /Under review/.test(await body()), 'online: sent, and only then shown as submitted');
+  assert(/^Enquiry/.test(await pc.innerText('.jny .now')), 'the journey shows "You are here" at the enquiry');
   const ref1 = await pc.evaluate(() => JSON.parse(localStorage.getItem('aiec-cust-v1')).sent.ref);
   assert(/^AIEC-ENQ-\d{4}-[A-Z0-9]{8}$/.test(ref1) && (await body()).includes(ref1), 'the customer sees their enquiry reference');
   assert(await pc.evaluate(() => !JSON.parse(localStorage.getItem('aiec-cust-v1')).outbox), 'nothing left waiting to send');
@@ -139,6 +152,7 @@ function serveRepo() {
 
   await pc.click('[data-a="check"]'); await pc.waitForTimeout(1500);
   assert(/AIEC accepted your enquiry/.test(await body()) && await pc.$('[data-a="openOS"]'), 'the customer sees "accepted" and "Open my AIEC customer account"');
+  assert(/^Site survey/.test(await pc.innerText('.jny .now')), 'after acceptance the journey moves on to the site survey');
   await pc.click('[data-a="openOS"]'); await pc.waitForURL(/AIEC-Elevator-OS\.html/); await pc.waitForTimeout(3500);
   const me = await pc.evaluate(() => App.me && { role: App.me.role, name: App.me.name, n: Object.keys(S.projects).length });
   assert(me && me.role === 'customer' && me.name === 'Meera Kulkarni' && me.n === 1, 'their AIEC customer account opens on the same phone, with only their own lift');
@@ -156,8 +170,8 @@ function serveRepo() {
   const missing = new Set();
   for (const lang of ['en', 'hi', 'mr']) {
     await pc.evaluate(l => { S.lang = l; }, lang);
-    for (const r of ['home', 'explore', 'track', 'quotes', 'profile', 'help', 'privacy', 'wiz']) {
-      await pc.evaluate(r => go(r, r === 'wiz' ? { i: 2 } : {}, true), r); await pc.waitForTimeout(60);
+    for (const r of ['home', 'explore', 'track', 'quotes', 'profile', 'help', 'privacy', 'wiz', 'parts', 'suggest', 'lift']) {
+      await pc.evaluate(r => go(r, r === 'wiz' ? { i: 2 } : r === 'suggest' ? { sg: { use: 'people', cat: 'apt', age: 'old' } } : r === 'lift' ? { k: 'car' } : {}, true), r); await pc.waitForTimeout(60);
       if (await pc.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('sideways scroll: ' + r + ' ' + lang);
       for (const k of await pc.evaluate(() => (document.body.innerText.match(/\b[a-z]{1,3}_[a-z0-9_]+\b/g) || []))) missing.add(k);
     }

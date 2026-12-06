@@ -1,46 +1,56 @@
 /* Explore and Help content, in plain words: [en, hi, mr]. Nothing here promises suitability; AIEC checks the site first. */
 window.LIFTS = [
-  { k: 'passenger', i: '🛗', lift: 'passenger', t: ['Passenger lift', 'यात्री लिफ्ट', 'प्रवासी लिफ्ट'],
+  { k: 'passenger', ppl: [4, 6, 8, 13], wc: true, lift: 'passenger', t: ['Passenger lift', 'यात्री लिफ्ट', 'प्रवासी लिफ्ट'],
     for: ['Apartments, offices and shops where people go up and down every day.', 'अपार्टमेंट, ऑफिस और दुकानें जहाँ लोग रोज़ ऊपर-नीचे जाते हैं।', 'अपार्टमेंट, ऑफिस आणि दुकाने जिथे लोक रोज वर-खाली जातात.'],
     needs: ['A lift shaft, a pit below the lowest floor and space above the top floor; 3-phase power.', 'लिफ्ट शाफ़्ट, सबसे नीचे गड्ढा और सबसे ऊपर जगह; 3-फ़ेज़ बिजली।', 'लिफ्ट शाफ्ट, खाली खड्डा आणि वर जागा; 3-फेज वीज.'],
     opts: ['4 to 13 people · automatic doors · stainless steel or painted cabin.', '4 से 13 लोग · ऑटोमैटिक दरवाज़े · स्टेनलेस स्टील या पेंटेड केबिन।', '4 ते 13 लोक · ऑटोमॅटिक दरवाजे · स्टेनलेस स्टील किंवा रंगवलेली केबिन.'],
     note: ['The shaft size decides the cabin size. Measure before buying.', 'शाफ़्ट का आकार केबिन का आकार तय करता है। खरीदने से पहले नाप लें।', 'शाफ्टचा आकार केबिनचा आकार ठरवतो. खरेदीपूर्वी मोजा.'] },
-  { k: 'home', i: '🏠', lift: 'home', t: ['Home lift', 'होम लिफ्ट', 'होम लिफ्ट'],
+  { k: 'home', ppl: [2, 4, 6], lift: 'home', t: ['Home lift', 'होम लिफ्ट', 'होम लिफ्ट'],
     for: ['Bungalows and row houses, for elders and family comfort.', 'बंगले और रो-हाउस, बुज़ुर्गों और परिवार की सुविधा के लिए।', 'बंगले आणि रो-हाऊस, ज्येष्ठ आणि कुटुंबाच्या सोयीसाठी.'],
     needs: ['A small shaft or a corner inside the house; sometimes a shallow pit.', 'छोटा शाफ़्ट या घर का एक कोना; कभी-कभी कम गहरा गड्ढा।', 'लहान शाफ्ट किंवा घरातला कोपरा; कधी कधी उथळ खड्डा.'],
     opts: ['2 to 6 people · compact cabin · glass or steel finish.', '2 से 6 लोग · छोटी केबिन · काँच या स्टील फ़िनिश।', '2 ते 6 लोक · लहान केबिन · काच किंवा स्टील फिनिश.'],
     note: ['Home lifts still need safety devices and the licence the law asks for.', 'होम लिफ्ट को भी सुरक्षा उपकरण और कानून के अनुसार लाइसेंस चाहिए।', 'होम लिफ्टलाही सुरक्षा उपकरणे आणि कायद्यानुसार परवाना लागतो.'] },
-  { k: 'residential', i: '🏢', lift: 'passenger', t: ['Residential building lift', 'आवासीय इमारत लिफ्ट', 'निवासी इमारत लिफ्ट'],
+  { k: 'residential', ppl: [6, 8, 10], wc: true, lift: 'passenger', t: ['Residential building lift', 'आवासीय इमारत लिफ्ट', 'निवासी इमारत लिफ्ट'],
     for: ['Housing societies and apartment buildings, new or existing.', 'हाउसिंग सोसायटी और अपार्टमेंट, नई या पुरानी।', 'हाउसिंग सोसायटी आणि अपार्टमेंट, नवीन किंवा जुने.'],
     needs: ['Society approval for existing buildings; a shaft inside or outside.', 'पुरानी इमारत में सोसायटी की मंज़ूरी; अंदर या बाहर शाफ़्ट।', 'जुन्या इमारतीत सोसायटीची मंजुरी; आत किंवा बाहेर शाफ्ट.'],
     opts: ['6 to 10 people · automatic doors · rescue device for power cuts.', '6 से 10 लोग · ऑटोमैटिक दरवाज़े · बिजली जाने पर बचाव उपकरण।', '6 ते 10 लोक · ऑटोमॅटिक दरवाजे · वीज गेल्यास बचाव उपकरण.'],
     note: ['AIEC can share a simple comparison paper for the society committee.', 'AIEC सोसायटी कमेटी के लिए आसान तुलना पत्र दे सकता है।', 'AIEC सोसायटी समितीसाठी सोपे तुलना पत्र देऊ शकते.'] },
-  { k: 'commercial', i: '🏬', lift: 'passenger', t: ['Commercial lift', 'वाणिज्यिक लिफ्ट', 'व्यावसायिक लिफ्ट'],
+  { k: 'commercial', ppl: [8, 13, 20], wc: true, lift: 'passenger', t: ['Commercial lift', 'वाणिज्यिक लिफ्ट', 'व्यावसायिक लिफ्ट'],
     for: ['Offices, malls, shops and mixed-use buildings.', 'ऑफिस, मॉल, दुकानें और मिश्रित इमारतें।', 'ऑफिस, मॉल, दुकाने आणि मिश्र इमारती.'],
     needs: ['More trips per day; often more than one lift.', 'दिन में ज़्यादा फेरे; अक्सर एक से ज़्यादा लिफ्ट।', 'दिवसाला जास्त फेऱ्या; अनेकदा एकापेक्षा जास्त लिफ्ट.'],
     opts: ['8 to 20 people · faster speeds · group control.', '8 से 20 लोग · ज़्यादा गति · समूह नियंत्रण।', '8 ते 20 लोक · जास्त वेग · समूह नियंत्रण.'],
     note: ['Traffic in busy hours decides how many lifts you need.', 'व्यस्त समय की भीड़ तय करती है कि कितनी लिफ्ट चाहिए।', 'गर्दीच्या वेळची वर्दळ किती लिफ्ट लागतील ते ठरवते.'] },
-  { k: 'hospital', i: '🏥', lift: 'hosp', t: ['Hospital lift', 'अस्पताल लिफ्ट', 'रुग्णालय लिफ्ट'],
+  { k: 'hospital', bed: true, lift: 'hosp', t: ['Hospital lift', 'अस्पताल लिफ्ट', 'रुग्णालय लिफ्ट'],
     for: ['Hospitals and clinics that move patients on stretchers or beds.', 'अस्पताल और क्लिनिक जहाँ मरीज़ स्ट्रेचर या बेड पर जाते हैं।', 'रुग्णालये आणि क्लिनिक जिथे रुग्ण स्ट्रेचर किंवा बेडवर नेले जातात.'],
     needs: ['A deep cabin and shaft; smooth, accurate stops.', 'गहरी केबिन और शाफ़्ट; आराम से और सटीक रुकना।', 'खोल केबिन आणि शाफ्ट; हळुवार आणि अचूक थांबे.'],
     opts: ['Stretcher or bed size · wide doors · backup power.', 'स्ट्रेचर या बेड आकार · चौड़े दरवाज़े · बैकअप बिजली।', 'स्ट्रेचर किंवा बेड आकार · रुंद दरवाजे · बॅकअप वीज.'],
     note: ['Hospital rules may ask for extra features; AIEC checks them with you.', 'अस्पताल नियम अतिरिक्त सुविधा माँग सकते हैं; AIEC आपके साथ जाँचेगा।', 'रुग्णालय नियम अधिक सुविधा मागू शकतात; AIEC तुमच्यासोबत तपासेल.'] },
-  { k: 'goods', i: '📦', lift: 'goods', t: ['Goods lift', 'सामान लिफ्ट', 'माल लिफ्ट'],
+  { k: 'goods', lift: 'goods', t: ['Goods lift', 'सामान लिफ्ट', 'माल लिफ्ट'],
     for: ['Shops, warehouses and factories that move goods between floors.', 'दुकानें, गोदाम और फ़ैक्टरियाँ जहाँ सामान मंज़िलों के बीच जाता है।', 'दुकाने, गोदामे आणि कारखाने जिथे माल मजल्यांमध्ये नेला जातो.'],
     needs: ['A strong shaft and floor; loading space at each floor.', 'मज़बूत शाफ़्ट और फ़र्श; हर मंज़िल पर लोडिंग की जगह।', 'मजबूत शाफ्ट आणि फरशी; प्रत्येक मजल्यावर लोडिंगची जागा.'],
     opts: ['500 kg to several tonnes · manual or automatic doors.', '500 किलो से कई टन · मैनुअल या ऑटोमैटिक दरवाज़े।', '500 किलो ते अनेक टन · मॅन्युअल किंवा ऑटोमॅटिक दरवाजे.'],
     note: ['Goods lifts are not for people unless designed and licensed for both.', 'सामान लिफ्ट लोगों के लिए नहीं, जब तक दोनों के लिए बनी और लाइसेंस न हो।', 'माल लिफ्ट लोकांसाठी नाही, दोन्हींसाठी बनवलेली आणि परवाना असलेली असल्याशिवाय.'] },
-  { k: 'mrl', i: '⚙️', lift: 'passenger', t: ['With or without a machine room', 'मशीन रूम के साथ या बिना', 'मशीन रूमसह किंवा शिवाय'],
+  { k: 'car', lift: 'car', t: ['Car lift', 'कार लिफ्ट', 'कार लिफ्ट'],
+    for: ['Parking in basements or upper levels where a ramp does not fit.', 'बेसमेंट या ऊपरी मंज़िल की पार्किंग, जहाँ रैम्प नहीं बन सकता।', 'बेसमेंट किंवा वरच्या मजल्यावरील पार्किंग, जिथे रॅम्प बसत नाही.'],
+    needs: ['A wide, deep shaft for a car, a deeper pit and 3-phase power.', 'कार के लिए चौड़ा-गहरा शाफ़्ट, ज़्यादा गहरा पिट और 3-फ़ेज़ बिजली।', 'कारसाठी रुंद व खोल शाफ्ट, जास्त खोल पिट आणि 3-फेज वीज.'],
+    opts: ['One car at a time · rope or hydraulic drive · strong steel platform and doors.', 'एक बार में एक कार · रस्सी या हाइड्रोलिक · मज़बूत स्टील प्लेटफ़ॉर्म और दरवाज़े।', 'एका वेळी एक कार · दोरी किंवा हायड्रॉलिक · मजबूत स्टील प्लॅटफॉर्म आणि दरवाजे.'],
+    note: ['Measure your largest car (length, width, height) before the survey.', 'सर्वे से पहले अपनी सबसे बड़ी कार की लंबाई, चौड़ाई, ऊँचाई नाप लें।', 'सर्व्हेपूर्वी तुमच्या सर्वात मोठ्या कारची लांबी, रुंदी, उंची मोजा.'] },
+  { k: 'dumb', lift: 'dumb', t: ['Dumbwaiter (service lift)', 'डम्बवेटर (सर्विस लिफ्ट)', 'डंबवेटर (सर्व्हिस लिफ्ट)'],
+    for: ['Kitchens, hotels, restaurants, hospitals and shops: food, files or small goods between floors.', 'किचन, होटल, रेस्टोरेंट, अस्पताल और दुकानें: मंज़िलों के बीच खाना, फ़ाइलें या छोटा सामान।', 'किचन, हॉटेल, रेस्टॉरंट, रुग्णालय आणि दुकाने: मजल्यांमध्ये जेवण, फाइल्स किंवा लहान सामान.'],
+    needs: ['A small shaft with an opening at counter height on each floor.', 'छोटा शाफ़्ट और हर मंज़िल पर काउंटर की ऊँचाई पर खिड़की।', 'लहान शाफ्ट आणि प्रत्येक मजल्यावर काउंटरच्या उंचीवर खिडकी.'],
+    opts: ['Usually 50 to 250 kg · stainless steel box · call buttons on every floor.', 'आम तौर पर 50 से 250 किलो · स्टेनलेस स्टील बॉक्स · हर मंज़िल पर बटन।', 'साधारण 50 ते 250 किलो · स्टेनलेस स्टील बॉक्स · प्रत्येक मजल्यावर बटण.'],
+    note: ['Not for people. Nobody may ride in it.', 'लोगों के लिए नहीं। इसमें कोई सवारी न करे।', 'लोकांसाठी नाही. यातून कोणीही प्रवास करू नये.'] },
+  { k: 'mrl', info: true, cap: ['With machine room · Without (MRL)', 'मशीन रूम के साथ · बिना (MRL)', 'मशीन रूम सह · शिवाय (MRL)'], lift: 'passenger', t: ['With or without a machine room', 'मशीन रूम के साथ या बिना', 'मशीन रूमसह किंवा शिवाय'],
     for: ['Buildings where the roof room is or is not possible.', 'जिन इमारतों में छत पर कमरा संभव है या नहीं।', 'ज्या इमारतींत छतावर खोली शक्य आहे किंवा नाही.'],
     needs: ['Without a machine room the machine sits inside the shaft.', 'मशीन रूम के बिना मशीन शाफ़्ट में ही रहती है।', 'मशीन रूमशिवाय मशीन शाफ्टमध्येच असते.'],
     opts: ['Machine room above · machine inside the shaft (MRL).', 'ऊपर मशीन रूम · शाफ़्ट में मशीन (MRL)।', 'वर मशीन रूम · शाफ्टमध्ये मशीन (MRL).'],
     note: ['Which one fits depends on headroom and shaft size; AIEC measures it.', 'कौन सा ठीक है यह हेडरूम और शाफ़्ट आकार पर निर्भर है; AIEC नापेगा।', 'कोणते योग्य हे हेडरूम आणि शाफ्ट आकारावर अवलंबून; AIEC मोजेल.'] },
-  { k: 'drive', i: '🔧', lift: 'passenger', t: ['Rope (traction) or hydraulic', 'रस्सी (ट्रैक्शन) या हाइड्रोलिक', 'दोरी (ट्रॅक्शन) किंवा हायड्रॉलिक'],
+  { k: 'drive', info: true, cap: ['Rope (traction) · Hydraulic', 'रस्सी (ट्रैक्शन) · हाइड्रोलिक', 'दोरी (ट्रॅक्शन) · हायड्रॉलिक'], lift: 'passenger', t: ['Rope (traction) or hydraulic', 'रस्सी (ट्रैक्शन) या हाइड्रोलिक', 'दोरी (ट्रॅक्शन) किंवा हायड्रॉलिक'],
     for: ['Traction suits most buildings; hydraulic suits a few low-rise or heavy-load cases.', 'ट्रैक्शन ज़्यादातर इमारतों के लिए; हाइड्रोलिक कुछ कम ऊँची या भारी लोड वाली जगहों के लिए।', 'ट्रॅक्शन बहुतेक इमारतींसाठी; हायड्रॉलिक काही कमी उंचीच्या किंवा जड भाराच्या ठिकाणी.'],
     needs: ['Hydraulic needs a pump room near the shaft.', 'हाइड्रोलिक को शाफ़्ट के पास पंप रूम चाहिए।', 'हायड्रॉलिकला शाफ्टजवळ पंप रूम लागते.'],
     opts: ['Traction with gearless machine · hydraulic with pump unit.', 'गियरलेस मशीन वाला ट्रैक्शन · पंप यूनिट वाला हाइड्रोलिक।', 'गिअरलेस मशीनसह ट्रॅक्शन · पंप युनिटसह हायड्रॉलिक.'],
     note: ['AIEC suggests the type after seeing floors, use and space.', 'मंज़िलें, उपयोग और जगह देखकर AIEC प्रकार सुझाएगा।', 'मजले, वापर आणि जागा पाहून AIEC प्रकार सुचवेल.'] },
-  { k: 'external', i: '🏗️', lift: 'passenger', t: ['External lift', 'बाहरी लिफ्ट', 'बाहेरची लिफ्ट'],
+  { k: 'external', lift: 'passenger', t: ['External lift', 'बाहरी लिफ्ट', 'बाहेरची लिफ्ट'],
     for: ['Existing buildings with no space inside for a shaft.', 'पुरानी इमारतें जिनमें अंदर शाफ़्ट की जगह नहीं।', 'जुन्या इमारती ज्यांत आत शाफ्टसाठी जागा नाही.'],
     needs: ['Open space next to the building and a steel or concrete structure.', 'इमारत के पास खुली जगह और स्टील या कंक्रीट ढाँचा।', 'इमारतीजवळ मोकळी जागा आणि स्टील किंवा काँक्रीट रचना.'],
     opts: ['Glass or panel-covered structure · stops at landings or mid-landings.', 'काँच या पैनल ढका ढाँचा · लैंडिंग या बीच की लैंडिंग पर रुकना।', 'काच किंवा पॅनेलने झाकलेली रचना · लँडिंग किंवा मधल्या लँडिंगवर थांबे.'],
@@ -57,3 +67,25 @@ window.FAQ = [
   [['Lift safety basics', 'लिफ्ट सुरक्षा की बातें', 'लिफ्ट सुरक्षेच्या गोष्टी'], ['Never force lift doors. Do not use a lift during a fire. A new lift may be used only after the Lift Inspector\'s licence is issued.', 'लिफ्ट के दरवाज़े ज़बरदस्ती न खोलें। आग में लिफ्ट न चलाएँ। नई लिफ्ट लिफ्ट इंस्पेक्टर का लाइसेंस मिलने के बाद ही चलाएँ।', 'लिफ्टचे दरवाजे जबरदस्तीने उघडू नका. आगीत लिफ्ट वापरू नका. नवीन लिफ्ट लिफ्ट इन्स्पेक्टरचा परवाना मिळाल्यानंतरच वापरा.']],
   [['How long does installation take?', 'इंस्टॉलेशन में कितना समय लगता है?', 'इन्स्टॉलेशनला किती वेळ लागतो?'], ['It depends on the site. AIEC aims for about 14 days of work on site once the site is ready, the material has arrived and approvals are in place. This is an estimate, not a promise, unless your agreement says so.', 'यह साइट पर निर्भर है। साइट तैयार, मटेरियल आने और मंज़ूरी के बाद AIEC लगभग 14 दिन का साइट काम रखता है। यह अनुमान है, वादा नहीं, जब तक अनुबंध में न लिखा हो।', 'हे साइटवर अवलंबून आहे. साइट तयार, मटेरियल आल्यावर आणि मंजुरी मिळाल्यावर AIEC सुमारे 14 दिवसांचे साइट काम ठेवते. हा अंदाज आहे, वचन नाही, करारात लिहिले नसल्यास.']]
 ];
+
+/* the parts of a lift, numbered as in the drawing */
+window.PARTS = [
+  { k: 'machine', t: ['Machine room', 'मशीन रूम', 'मशीन रूम'], d: ['A small room above the shaft for the motor and controls. Many new lifts (MRL) need no machine room.', 'शाफ़्ट के ऊपर मोटर और कंट्रोल के लिए छोटा कमरा। कई नई लिफ्टों (MRL) को मशीन रूम नहीं चाहिए।', 'शाफ्टच्या वर मोटर आणि कंट्रोलसाठी लहान खोली. अनेक नवीन लिफ्टना (MRL) मशीन रूम लागत नाही.'] },
+  { k: 'headroom', t: ['Headroom', 'हेडरूम', 'हेडरूम'], d: ['The empty height in the shaft above the top floor, so the cabin can stop safely.', 'सबसे ऊपरी मंज़िल के ऊपर शाफ़्ट में खाली ऊँचाई, ताकि केबिन सुरक्षित रुके।', 'सर्वात वरच्या मजल्याच्या वर शाफ्टमधील रिकामी उंची, म्हणजे केबिन सुरक्षित थांबते.'] },
+  { k: 'shaft', t: ['Lift shaft', 'लिफ्ट शाफ़्ट', 'लिफ्ट शाफ्ट'], d: ['The tall, straight, closed space from bottom to top in which the lift runs. Usually concrete or brick; steel for external lifts.', 'नीचे से ऊपर तक लंबी, सीधी, बंद जगह जिसमें लिफ्ट चलती है। आम तौर पर कंक्रीट या ईंट; बाहरी लिफ्ट में स्टील।', 'खालपासून वरपर्यंत उंच, सरळ, बंद जागा ज्यात लिफ्ट चालते. साधारण काँक्रीट किंवा वीट; बाहेरच्या लिफ्टसाठी स्टील.'] },
+  { k: 'cabin', t: ['Cabin', 'केबिन', 'केबिन'], d: ['The box people stand in. Its size depends on the size of the shaft.', 'वह डिब्बा जिसमें लोग खड़े होते हैं। इसका आकार शाफ़्ट के आकार पर निर्भर है।', 'ज्या डब्यात लोक उभे राहतात. त्याचा आकार शाफ्टच्या आकारावर अवलंबून असतो.'] },
+  { k: 'door', t: ['Landing door', 'लैंडिंग दरवाज़ा', 'लँडिंग दरवाजा'], d: ['The lift door on each floor. It opens only when the cabin is there.', 'हर मंज़िल पर लिफ्ट का दरवाज़ा। यह तभी खुलता है जब केबिन वहाँ हो।', 'प्रत्येक मजल्यावरील लिफ्टचा दरवाजा. केबिन तिथे असेल तेव्हाच तो उघडतो.'] },
+  { k: 'pit', t: ['Pit', 'पिट (गड्ढा)', 'पिट (खड्डा)'], d: ['A dry space below the lowest floor, at the bottom of the shaft, for the safety buffers. A home lift may need only a shallow pit.', 'शाफ़्ट के नीचे, सबसे निचली मंज़िल से नीचे सूखी जगह, सुरक्षा बफ़र के लिए। होम लिफ्ट में कम गहरा पिट भी चल सकता है।', 'शाफ्टच्या तळाशी, सर्वात खालच्या मजल्याखाली कोरडी जागा, सुरक्षा बफरसाठी. होम लिफ्टसाठी उथळ पिटही चालू शकतो.'] }
+];
+/* what happens, from the first message to the finished lift */
+window.JOURNEY = [
+  { ic: 'send', t: ['Enquiry', 'पूछताछ', 'चौकशी'], d: ['You send your building details and two photos from this app.', 'आप इस ऐप से इमारत की जानकारी और दो फ़ोटो भेजते हैं।', 'तुम्ही या ॲपमधून इमारतीची माहिती आणि दोन फोटो पाठवता.'] },
+  { ic: 'survey', t: ['Site survey', 'साइट सर्वे', 'साइट सर्व्हे'], d: ['AIEC calls you and a technician measures the site.', 'AIEC आपको फ़ोन करता है और तकनीशियन साइट नापता है।', 'AIEC तुम्हाला फोन करते आणि तंत्रज्ञ साइट मोजतो.'] },
+  { ic: 'doc', t: ['Quotation', 'कोटेशन', 'कोटेशन'], d: ['You get a written quotation for the lift that fits.', 'सही लिफ्ट का लिखित कोटेशन मिलता है।', 'योग्य लिफ्टचे लेखी कोटेशन मिळते.'] },
+  { ic: 'sign', t: ['Agreement', 'अनुबंध', 'करार'], d: ['You sign, and the site is made ready (shaft, pit, power).', 'आप हस्ताक्षर करते हैं और साइट तैयार होती है (शाफ़्ट, पिट, बिजली)।', 'तुम्ही सही करता आणि साइट तयार होते (शाफ्ट, पिट, वीज).'] },
+  { ic: 'tools', t: ['Installation', 'इंस्टॉलेशन', 'इन्स्टॉलेशन'], d: ['AIEC fits the lift and tests every safety device.', 'AIEC लिफ्ट लगाता है और हर सुरक्षा उपकरण जाँचता है।', 'AIEC लिफ्ट बसवते आणि प्रत्येक सुरक्षा उपकरण तपासते.'] },
+  { ic: 'key', t: ['Handover', 'हैंडओवर', 'हस्तांतरण'], d: ['You get the lift, its papers and yearly service (AMC).', 'आपको लिफ्ट, कागज़ात और सालाना सर्विस (AMC) मिलती है।', 'तुम्हाला लिफ्ट, कागदपत्रे आणि वार्षिक सर्व्हिस (AMC) मिळते.'] }
+];
+/* AIEC's own installation photos only (never stock photos). Put the file in photos/ and add a line, for example:
+   { file: 'photos/pune-home-lift.jpg', lift: 'home', t: ['Home lift, Pune', 'होम लिफ्ट, पुणे', 'होम लिफ्ट, पुणे'] } */
+window.PHOTOS = [];
