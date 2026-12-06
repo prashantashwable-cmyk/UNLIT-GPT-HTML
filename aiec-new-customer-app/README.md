@@ -14,7 +14,7 @@ phone width · installs as its own app (and as an Android app, see `android/`).
 | Your details | Name, mobile, optional email, a 4–6 digit PIN, consent. The PIN locks this app and later opens their AIEC account |
 | Home | Start / continue the enquiry, enquiry status, explore, book a survey, quotations, help |
 | Explore Lifts | Nine lift types in plain words. No suitability promise: "confirmed only after AIEC checks your site" |
-| Guided enquiry | A Building · B Lift · C Site · D Budget, timing, finance interest (own consent), survey request · E Photos (2–4) and optional location · F Check and send. "I don't know" is accepted where it makes sense. Saved on the phone at every step |
+| Short enquiry | **Screen 1:** 📍 "Use my location" (one tap fills the place and the address; or type it), building type (4 tiles), new or existing, floors (− / + counter, starts at "I don't know"), when the lift is needed · **Screen 2:** two photos (front, where the lift will go; a third is optional) · **Send:** a short summary, one consent tick. "Add more details (optional)" holds lift type (guessed from the building), people, shaft, budget, site visit, finance interest (own consent) and a note. Name and phone come from sign-up. Saved on the phone at every step |
 | My Enquiry | Reference `AIEC-ENQ-YYYY-XXXXXXXX`, steps (submitted → under review → accepted / more information / not proceeding), the office's message, "update and send again", what was sent |
 | Compare Quotes | How AIEC Contract and the licensed-partner Marketplace differ, and that quotations arrive in the AIEC account after the survey |
 | Profile | Language, lock, privacy notice, remove my details from this phone |
@@ -46,6 +46,10 @@ Edit `config.json` (then push; the live site updates in about a minute):
   says that they will appear later (it never shows a made-up number).
 * The office must have the company server switched on in AIEC Elevator OS (Me → Company server) so the public key is
   published; otherwise the app says the server is not set up and keeps the enquiry on the phone.
+* **Server pausing.** On the Supabase free plan an unused project is paused; the app then says "AIEC server not
+  answering" (not "no internet") and keeps the enquiry on the phone, retrying every minute. The workflow
+  `.github/workflows/keepalive.yml` calls the server every two days and fails (GitHub emails the owner) if it does not
+  answer; then restore the project in the Supabase dashboard. A paid Supabase plan never pauses.
 
 ## Tests
 `node tests/custapp-static.test.js` (words, secrets, config) and `node tests/custapp.test.js` (end to end with a real

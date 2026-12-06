@@ -63,35 +63,43 @@ function serveRepo() {
   await pc.click('[data-a="nav"][data-v="explore"]'); assert((await pc.$$('[data-a="lift"]')).length === 9, 'nine lift types to explore');
   await pc.click('[data-a="lift"][data-v="home"]'); assert(/Suitability is confirmed only after/.test(await body()), 'no suitability promise');
   await pc.click('[data-a="liftAsk"]'); await pc.waitForTimeout(200);
-  /* step A: required answers are checked */
-  await pc.click('[data-a="wizNext"]'); assert(/Please fill this in/.test(await body()) && /Please choose one/.test(await body()), 'step A shows what is missing');
-  await pc.fill('#w_bname', 'Kulkarni Bungalow'); await pc.fill('#w_addr', 'Plot 12, Karve Nagar'); await pc.fill('#w_city', 'Pune'); await pc.fill('#w_pinc', '411052');
-  await pc.click('[data-a="pick"][data-k="cat"][data-v="house"]'); await pc.click('[data-a="pick"][data-k="age"][data-v="old"]'); await pc.click('[data-a="dk"][data-k="floors"]');
+  /* screen 1: one tap fills the place; the rest is a few taps */
+  await ctx.route(/nominatim\.openstreetmap\.org/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ display_name: 'Plot 12, Karve Nagar, Pune, Maharashtra, 411052, India' }) }));
+  await pc.click('[data-a="wizNext"]'); assert(/Use my location" or write the address/.test(await body()) && /Please choose one/.test(await body()), 'screen 1 shows what is missing');
+  assert(await pc.innerText('#cnt_floors') === "I don't know", 'floors start as "I don\'t know"');
+  await pc.click('[data-a="gps"]'); await pc.waitForTimeout(800);
+  assert(await pc.inputValue('#w_addr') === 'Plot 12, Karve Nagar, Pune, Maharashtra, 411052' && /address filled in/.test(await body()), 'one tap on "Use my location" fills the location and the address');
+  await pc.click('[data-a="pick"][data-k="cat"][data-v="house"]'); await pc.click('[data-a="pick"][data-k="age"][data-v="old"]');
+  await pc.click('[data-a="cnt"][data-k="floors"][data-v="1"]'); assert(await pc.innerText('#cnt_floors') === '2', 'the floor counter counts');
+  await pc.click('[data-a="cntDk"][data-k="floors"]'); await pc.click('[data-a="pick"][data-k="when"][data-v="3m"]');
   await pc.click('[data-a="wizNext"]');
-  /* step B: the lift chosen in Explore is already picked; "I don't know" is accepted */
-  assert(await pc.$('[data-a="pick"][data-k="lift"][data-v="home"].on'), 'the home lift from Explore is already chosen');
-  await pc.click('[data-a="pick"][data-k="cap"][data-v="dk"]'); await pc.click('[data-a="pick"][data-k="repl"][data-v="fresh"]'); await pc.click('[data-a="wizNext"]');
-  /* step C */
-  await pc.click('[data-a="pick"][data-k="shaft"][data-v="dk"]'); await pc.click('[data-a="pick"][data-k="elec"][data-v="3phase"]'); await pc.click('[data-a="wizNext"]');
-  /* step D: finance needs its own consent; survey request */
-  await pc.click('[data-a="pick"][data-k="when"][data-v="3m"]'); await pc.click('[data-a="pick"][data-k="fin"][data-v="finyes"]'); await pc.click('[data-a="wizNext"]');
-  assert(/finance consent/.test(await body()), 'finance interest needs its own consent');
-  await pc.check('[data-c="finok"]'); await pc.check('[data-c="sv"]'); await pc.waitForTimeout(100); await pc.click('[data-a="wizNext"]');
-  assert(/preferred date/.test(await body()), 'a survey request needs a date');
-  await pc.fill('#w_svd0', '2020-01-15'); await pc.click('[data-a="wizNext"]'); assert(/in the past/.test(await body()), 'a survey date in the past is refused');
-  await pc.fill('#w_svd0', await pc.evaluate(() => new Date(Date.now() + 7 * 864e5 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10))); await pc.click('[data-a="pick"][data-k="svslot"][data-v="morning"]'); await pc.fill('#w_svwho', 'Mr Kulkarni'); await pc.click('[data-a="wizNext"]');
-  /* step E: photos and location */
+  /* screen 2: two photo boxes */
   await pc.click('[data-a="wizNext"]'); assert(/at least 2 photos/.test(await body()), 'two photos are required');
-  await pc.setInputFiles('#phIn', [photo, Object.assign({}, photo, { name: 'b.jpg' })]); await pc.waitForTimeout(800);
+  await pc.setInputFiles('.phIn', [photo]); await pc.waitForTimeout(600); await pc.setInputFiles('.phIn', [Object.assign({}, photo, { name: 'b.jpg' })]); await pc.waitForTimeout(600);
   assert((await pc.$$('.ph img')).length === 2, 'two photos added');
   assert(await pc.evaluate(() => JSON.parse(localStorage.getItem('aiec-cust-v1')).draft.photos.every(p => p.data.length < 65000)), 'photos are made small on the phone');
-  await pc.click('[data-a="gps"]'); await pc.waitForTimeout(500); assert(/Location added/.test(await body()), 'location only when asked');
   await pc.click('[data-a="wizNext"]');
-  /* step F: review, consent, offline queue */
-  assert(/Kulkarni Bungalow/.test(await body()) && /I don't know/.test(await body()) && /Within 3 months/.test(await body()), 'the review shows the answers');
-  await pc.click('[data-a="send"]'); assert(/tick the box/.test(await body()), 'sending needs consent');
+  /* send screen: a short summary; extra details are optional and closed */
+  const rv = await body();
+  assert(/Karve Nagar/.test(rv) && /I don't know/.test(rv) && /Within 3 months/.test(rv) && /Meera Kulkarni/.test(rv), 'the summary shows the answers and the name from sign-up');
+  assert(!(await pc.$('#moreBox[open]')), '"Add more details" is closed and optional');
+  assert(await pc.evaluate(() => STEPS.length === 3), 'the enquiry is two screens plus send');
+  await pc.click('#moreBox summary'); await pc.waitForTimeout(100);
+  assert(await pc.$('[data-a="pick"][data-k="lift"][data-v="home"].on') && await pc.$('[data-a="pick"][data-k="shaft"][data-v="dk"].on'), 'the home lift from Explore and "I don\'t know" for the shaft are filled in');
+  await pc.click('[data-a="pick"][data-k="fin"][data-v="finyes"]'); await pc.check('[data-c="sendok"]'); await pc.click('[data-a="send"]');
+  assert(/finance consent/.test(await body()), 'finance interest needs its own consent');
+  await pc.check('[data-c="finok"]'); await pc.check('[data-c="sv"]'); await pc.waitForTimeout(100);
+  await pc.fill('#w_svd0', '2020-01-15'); await pc.click('[data-a="send"]'); assert(/in the past/.test(await body()), 'a site visit date in the past is refused');
+  await pc.fill('#w_svd0', await pc.evaluate(() => new Date(Date.now() + 7 * 864e5 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10))); await pc.click('[data-a="pick"][data-k="svslot"][data-v="morning"]');
+  await pc.uncheck('[data-c="sendok"]'); await pc.click('[data-a="send"]'); assert(/tick the box/.test(await body()), 'sending needs consent');
   await pc.check('[data-c="sendok"]');
-  await ctx.setOffline(true); await pc.click('[data-a="send"]'); await pc.waitForTimeout(800);
+  /* online, but the company server is not answering (for example a paused server): say so, not "no internet" */
+  const down = r => r.abort('connectionrefused');
+  await ctx.route(url + '/**', down);
+  await pc.click('[data-a="send"]'); await pc.waitForTimeout(800);
+  const bd = await body(); assert(/AIEC server not answering/.test(bd) && /not sent yet/.test(bd) && !/No internet/.test(bd), 'server down while online: says the server is not answering, not "no internet"');
+  await ctx.unroute(url + '/**', down);
+  await ctx.setOffline(true); await pc.click('[data-a="retry"]'); await pc.waitForTimeout(800);
   assert(/Waiting to send/.test(await body()) && /not sent yet/.test(await body()) && !/submitted successfully/.test(await body()), 'offline: saved and clearly not sent');
   await ctx.setOffline(false); await pc.waitForTimeout(400);
   const retry = await pc.$('[data-a="retry"]:not([disabled])'); if (retry) await retry.click(); /* the app also sends by itself when the phone is back online */
@@ -113,8 +121,8 @@ function serveRepo() {
   await pc.click('[data-a="check"]'); await pc.waitForTimeout(1500);
   assert(/needs more information/.test(await body()) && /staircase/.test(await body()), 'the customer sees the office\'s question');
   await pc.click('[data-a="fix"]'); await pc.waitForTimeout(200);
-  assert(await pc.inputValue('#w_addr') === 'Plot 12, Karve Nagar', 'their answers come back filled in');
-  await pc.evaluate(() => { R.i = 4; render(); }); await pc.setInputFiles('#phIn', [Object.assign({}, photo, { name: 'stairs.jpg' })]); await pc.waitForTimeout(600);
+  assert(/Karve Nagar/.test(await pc.inputValue('#w_addr')), 'their answers come back filled in');
+  await pc.evaluate(() => { R.i = 1; render(); }); await pc.setInputFiles('.phIn', [Object.assign({}, photo, { name: 'stairs.jpg' })]); await pc.waitForTimeout(600);
   await pc.click('[data-a="wizNext"]'); await pc.check('[data-c="sendok"]'); await pc.click('[data-a="send"]'); await pc.waitForTimeout(1500);
   const ref2 = await pc.evaluate(() => JSON.parse(localStorage.getItem('aiec-cust-v1')).sent.ref);
   assert(ref2 !== ref1 && /Under review/.test(await body()), 'the updated enquiry is sent again');
@@ -149,7 +157,7 @@ function serveRepo() {
   for (const lang of ['en', 'hi', 'mr']) {
     await pc.evaluate(l => { S.lang = l; }, lang);
     for (const r of ['home', 'explore', 'track', 'quotes', 'profile', 'help', 'privacy', 'wiz']) {
-      await pc.evaluate(r => go(r, r === 'wiz' ? { i: 5 } : {}, true), r); await pc.waitForTimeout(60);
+      await pc.evaluate(r => go(r, r === 'wiz' ? { i: 2 } : {}, true), r); await pc.waitForTimeout(60);
       if (await pc.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('sideways scroll: ' + r + ' ' + lang);
       for (const k of await pc.evaluate(() => (document.body.innerText.match(/\b[a-z]{1,3}_[a-z0-9_]+\b/g) || []))) missing.add(k);
     }

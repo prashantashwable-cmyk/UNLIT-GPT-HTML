@@ -77,46 +77,29 @@ async function loadConfig() {
 
 /* ---------- the guided enquiry: steps A to F ---------- */
 const YN = ['yes', 'no'];
+/* the short enquiry: one screen about the building, one for photos, then check and send. Everything else is
+   optional, inside "Add more details", because the survey measures it anyway. */
 const STEPS = [
   { k: 'sA', fields: [
-    { k: 'bname', type: 'text', max: 40 },
-    { k: 'addr', type: 'text', max: 150, req: true },
-    { k: 'city', type: 'text', max: 40, req: true },
-    { k: 'pinc', type: 'text', max: 20 },
-    { k: 'cat', type: 'choice', req: true, opts: ['house', 'apartment', 'society', 'builder', 'commercial', 'hospital', 'hotel', 'industrial', 'public'] },
-    { k: 'age', type: 'choice', req: true, opts: ['new', 'old'] },
-    { k: 'cons', type: 'choice', dk: true, opts: ['planning', 'building', 'ready'] },
-    { k: 'floors', type: 'num', req: true, dk: true, min: 0, max: 60 },
-    { k: 'base', type: 'num', min: 0, max: 10 }] },
-  { k: 'sB', fields: [
-    { k: 'lift', type: 'choice', req: true, opts: ['passenger', 'home', 'goods', 'hosp', 'other'] },
-    { k: 'cap', type: 'choice', dk: true, opts: ['4', '6', '8', '10', '13'] },
-    { k: 'count', type: 'choice', opts: ['1', '2', '3'] },
-    { k: 'usage', type: 'choice', dk: true, opts: ['low', 'mid', 'high'] },
-    { k: 'place', type: 'choice', dk: true, opts: ['inside', 'outside'] },
-    { k: 'doors', type: 'choice', dk: true, opts: ['auto', 'manual'] },
-    { k: 'repl', type: 'choice', opts: ['fresh', 'replace'], show: d => d.age === 'old' }] },
-  { k: 'sC', fields: [
-    { k: 'shaft', type: 'choice', req: true, dk: true, opts: YN },
-    { k: 'sw', type: 'num', min: 500, max: 5000, show: d => d.shaft === 'yes' },
-    { k: 'sd', type: 'num', min: 500, max: 5000, show: d => d.shaft === 'yes' },
-    { k: 'pit', type: 'choice', dk: true, opts: YN },
-    { k: 'head', type: 'choice', dk: true, opts: YN },
-    { k: 'mroom', type: 'choice', dk: true, opts: YN },
-    { k: 'civil', type: 'choice', dk: true, opts: ['done', 'partial', 'notyet'] },
-    { k: 'elec', type: 'choice', dk: true, opts: ['3phase', '1phase'] }] },
-  { k: 'sD', fields: [
-    { k: 'budget', type: 'choice', opts: ['b1', 'b2', 'b3', 'b4', 'bskip'] },
-    { k: 'when', type: 'choice', req: true, opts: ['3m', '6m', 'later'] },
-    { k: 'urgent', type: 'choice', opts: ['urgent', 'normal'] },
-    { k: 'fin', type: 'choice', opts: ['finyes', 'finno', 'finlater'] },
-    { k: 'finok', type: 'check', label: 'fin_consent', show: d => d.fin === 'finyes' || d.fin === 'finlater' },
-    { k: 'sv', type: 'survey' },
-    { k: 'notes', type: 'area', max: 300 }] },
-  { k: 'sE', fields: [{ k: 'photos', type: 'photos' }, { k: 'gps', type: 'gps' }] },
+    { k: 'loc', type: 'loc' },
+    { k: 'cat', type: 'tiles', req: true, opts: [['house', '🏠'], ['apt', '🏢'], ['shop', '🏬'], ['hospother', '🏥']] },
+    { k: 'age', type: 'tiles', req: true, opts: [['new', '🏗️'], ['old', '🏘️']] },
+    { k: 'floors', type: 'counter', min: 0, max: 60 },
+    { k: 'when', type: 'choice', req: true, opts: ['3m', '6m', 'later'] }] },
+  { k: 'sE', fields: [{ k: 'photos', type: 'photos' }] },
   { k: 'sF', fields: [{ k: 'review', type: 'review' }] }
 ];
-const draft = () => (S.draft = S.draft || { photos: [] });
+const MORE = [
+  { k: 'lift', type: 'choice', opts: ['passenger', 'home', 'goods', 'hosp', 'other'] },
+  { k: 'cap', type: 'choice', dk: true, opts: ['4', '6', '8', '10', '13'] },
+  { k: 'shaft', type: 'choice', dk: true, opts: YN },
+  { k: 'budget', type: 'choice', opts: ['b1', 'b2', 'b3', 'b4', 'bskip'] },
+  { k: 'sv', type: 'survey' },
+  { k: 'fin', type: 'choice', opts: ['finyes', 'finno', 'finlater'] },
+  { k: 'finok', type: 'check', label: 'fin_consent', show: d => d.fin === 'finyes' || d.fin === 'finlater' },
+  { k: 'notes', type: 'area', max: 300 }];
+const LIFT_GUESS = { house: 'home', apt: 'passenger', shop: 'passenger', hospother: 'hosp' };
+const draft = () => { const d = S.draft = S.draft || { photos: [] }; if (d.floors == null || d.floors === '') d.floors = 'dk'; if (!d.shaft) d.shaft = 'dk'; return d; };
 const shown = (f, d) => !f.show || f.show(d);
 function fieldErr(f, d) {
   const v = d[f.k];
@@ -125,24 +108,30 @@ function fieldErr(f, d) {
   if (f.type === 'num') { if (v === 'dk' && f.dk) return ''; if (v === '' || v == null) return f.req ? 'e_fill' : ''; return !(+v >= f.min && +v <= f.max) ? 'e_num' : ''; }
   if (f.type === 'choice') return f.req && !v ? 'e_choose' : '';
   if (f.type === 'check') return f.k === 'finok' && v !== true ? 'e_fin_consent' : '';
+  if (f.type === 'tiles') return f.req && !v ? 'e_choose' : '';
+  if (f.type === 'loc') return !d.gps && !String(d.addr || '').trim() ? 'e_place' : '';
   if (f.type === 'photos') return (d.photos || []).length < 2 ? 'e_photos' : '';
-  if (f.type === 'survey') return !d.sv ? '' : !(d.svd || []).some(Boolean) ? 'e_sv_date' : (d.svd || []).some(x => x && x < today()) ? 'e_sv_past' : '';
+  if (f.type === 'survey') return d.sv && (d.svd || []).some(x => x && x < today()) ? 'e_sv_past' : '';
   return '';
 }
 const stepErrs = (i, d) => STEPS[i].fields.map(f => [f.k, fieldErr(f, d)]).filter(x => x[1]);
+const moreErrs = d => MORE.map(f => [f.k, fieldErr(f, d)]).filter(x => x[1]);
 
 /* plain values for the review and for the office (the office reads them in English) */
 function valText(f, v, li) {
   const w = k => { const r = window.L[k]; return r ? (r[li] || r[0]) : k; };
   if (v === 'dk') return w('dk');
+  if (f.type === 'counter') return String(v);
+  if (f.type === 'tiles') return w('c_' + v);
   if (f.type === 'choice') return /^\d+$/.test(v) ? (f.k === 'count' && v === '3' ? '3+' : v) : w('c_' + v);
   if (f.type === 'check') return v ? w('c_yes') : '';
   return String(v);
 }
 function rowsOf(d, li) {
   const w = k => { const r = window.L[k]; return r ? (r[li] || r[0]) : k; }, out = [];
-  for (const s of STEPS) for (const f of s.fields) {
-    if (!['text', 'area', 'num', 'choice'].includes(f.type) || !shown(f, d)) continue;
+  if (String(d.addr || '').trim()) out.push([w('f_addr'), d.addr.trim()]);
+  for (const f of STEPS[0].fields.concat(MORE)) {
+    if (!['text', 'area', 'num', 'choice', 'tiles', 'counter'].includes(f.type) || !shown(f, d)) continue;
     const v = d[f.k]; if (v == null || v === '' || (typeof v === 'string' && !v.trim())) continue;
     out.push([w('f_' + f.k), valText(f, typeof v === 'string' ? v.trim() : v, li)]);
   }
@@ -151,7 +140,7 @@ function rowsOf(d, li) {
 function surveyRows(d, li) {
   if (!d.sv) return [];
   const w = k => { const r = window.L[k]; return r ? (r[li] || r[0]) : k; };
-  return [[w('sv_t'), (d.svd || []).filter(Boolean).join(', ')], [w('sv_slot'), d.svslot ? w('c_' + d.svslot) : ''], [w('sv_who'), d.svwho || ''], [w('sv_whoph'), d.svph || ''], [w('sv_access'), d.svacc || '']].filter(r => String(r[1]).trim());
+  return [[w('sv_want'), w('c_yes')], [w('sv_d', { n: '' }).replace(/\s+$/, ''), (d.svd || []).filter(Boolean).join(', ')], [w('sv_slot'), d.svslot ? w('c_' + d.svslot) : ''], [w('sv_who'), d.svwho || ''], [w('sv_whoph'), d.svph || ''], [w('sv_access'), d.svacc || '']].filter(r => String(r[1]).trim());
 }
 
 /* ---------- photos: made small on the phone so the whole enquiry fits in one locked message ---------- */
@@ -172,6 +161,27 @@ function shrink(file) {
     im.onerror = () => { URL.revokeObjectURL(url); res(''); };
     im.src = url;
   });
+}
+
+/* ---------- one tap fills the place: the phone's location, then the address for it from OpenStreetMap ---------- */
+async function fillFromGps() {
+  if (!navigator.geolocation) { toast(t('gps_fail'), true); return; }
+  R.locBusy = true; render();
+  const pos = await new Promise(res => navigator.geolocation.getCurrentPosition(p => res(p), () => res(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }));
+  const d = draft();
+  if (!pos) { R.locBusy = false; render(); toast(t('gps_fail'), true); return; }
+  d.gps = { lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6), acc: Math.round(pos.coords.accuracy || 0) };
+  if (R.e) delete R.e.loc;
+  if (!String(d.addr || '').trim() || d.addrAuto) {
+    try {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${d.gps.lat}&lon=${d.gps.lng}&zoom=18&addressdetails=0&accept-language=${S.lang}`, { signal: ctl.signal });
+      clearTimeout(tm);
+      const name = r.ok ? String(((await r.json()) || {}).display_name || '').replace(/,\s*India$/i, '').trim() : '';
+      if (name) { d.addr = name.slice(0, 200); d.addrAuto = true; } else toast(t('loc_noaddr'));
+    } catch (e) { toast(t('loc_noaddr')); }
+  }
+  R.locBusy = false; save(true); render();
 }
 
 /* ---------- routing ---------- */
@@ -217,6 +227,7 @@ V.unlock = () => `<main class="hero"><img src="icon.svg" alt="" class="hero-logo
   <button class="btn gold big" data-a="unlock">${esc(t('cont'))}</button>${langRow()}
   <p class="small center"><button class="link" data-a="forgot">${esc(t('forgot'))}</button></p></main>`;
 
+const queuedLine = () => S.sent && ['srv_down', 'send_fail', 'no_server'].includes(S.sent.why) ? 'st1s' : 'st1q';
 function stage() {
   const s = S.sent; if (!s) return null;
   if (s.queued) return 'queued';
@@ -224,7 +235,7 @@ function stage() {
 }
 V.home = () => {
   const d = S.draft, hasDraft = d && Object.keys(d).some(k => k !== 'photos' && d[k] !== '' && d[k] != null) || (d && d.photos && d.photos.length), st = stage();
-  const stCard = st ? `<button class="card status" data-a="nav" data-v="track"><span class="ic">${st === 'ok' ? '✅' : st === 'more' ? '📝' : st === 'no' ? '❌' : st === 'queued' ? '📤' : '⏳'}</span><span class="grow"><b>${esc(t('h_status'))}</b><br><span class="small">${esc(t(st === 'ok' ? 'st3' : st === 'more' ? 'st3m' : st === 'no' ? 'st3n' : st === 'queued' ? 'st1q' : 'st2'))}</span><br><span class="small muted">${esc(S.sent.ref)}</span></span><span class="chev">›</span></button>` : '';
+  const stCard = st ? `<button class="card status" data-a="nav" data-v="track"><span class="ic">${st === 'ok' ? '✅' : st === 'more' ? '📝' : st === 'no' ? '❌' : st === 'queued' ? '📤' : '⏳'}</span><span class="grow"><b>${esc(t('h_status'))}</b><br><span class="small">${esc(t(st === 'ok' ? 'st3' : st === 'more' ? 'st3m' : st === 'no' ? 'st3n' : st === 'queued' ? queuedLine() : 'st2'))}</span><br><span class="small muted">${esc(S.sent.ref)}</span></span><span class="chev">›</span></button>` : '';
   return topBar(t('app')) + `<main class="wrap"><h2 class="hello">${esc(t('hello', { n: S.acct.name.split(' ')[0] }))}</h2><p class="say">${esc(t('home_say'))}</p>
   ${stCard}
   ${st === 'ok' ? `<button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : `<button class="btn gold big" data-a="wizStart">🛗 ${esc(t(hasDraft ? 'h_continue' : 'h_new'))}</button>`}
@@ -255,34 +266,33 @@ function fieldHtml(f, d, e) {
   if (f.type === 'area') return wrap(`<label for="w_${f.k}">${lab}</label><textarea class="in" id="w_${f.k}" data-f="${f.k}" maxlength="${f.max}" rows="3">${esc(v || '')}</textarea>`);
   if (f.type === 'num') return wrap(`<label for="w_${f.k}">${lab}</label><div class="row"><input class="in grow" id="w_${f.k}" data-f="${f.k}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}" value="${v === 'dk' || v == null ? '' : esc(v)}"${v === 'dk' ? ' disabled' : ''}>${f.dk ? `<button class="chip${v === 'dk' ? ' on' : ''}" data-a="dk" data-k="${f.k}" aria-pressed="${v === 'dk'}">${esc(t('dk'))}</button>` : ''}</div>`);
   if (f.type === 'choice') return wrap(`<p class="flabel">${lab}</p><div class="chips" role="group">${f.opts.concat(f.dk ? ['dk'] : []).map(o => `<button class="chip${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}">${esc(valText(f, o, LIDX[S.lang]))}</button>`).join('')}</div>`);
+  if (f.type === 'tiles') return wrap(`<p class="flabel">${esc(t('f_' + f.k))}</p><div class="btiles" role="group">${f.opts.map(([o, ic]) => `<button class="btile${v === o ? ' on' : ''}" data-a="pick" data-k="${f.k}" data-v="${o}" aria-pressed="${v === o}"><span>${ic}</span>${esc(t('c_' + o))}</button>`).join('')}</div>`);
+  if (f.type === 'counter') return wrap(`<p class="flabel">${esc(t('f_floors'))}</p><div class="counter"><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="-1" aria-label="−">−</button><b class="cval" id="cnt_${f.k}">${v === 'dk' ? esc(t('dk')) : esc(v)}</b><button class="cbtn" data-a="cnt" data-k="${f.k}" data-v="1" aria-label="+">+</button>${v !== 'dk' ? `<button class="chip" data-a="cntDk" data-k="${f.k}">${esc(t('dk'))}</button>` : ''}</div>`);
+  if (f.type === 'loc') return wrap(`${d.gps ? `<div class="okbox">📍 ${esc(t(d.addrAuto ? 'loc_filled' : 'gps_ok'))} (±${Math.round(d.gps.acc || 0)} m) <button class="link" data-a="gpsDel">${esc(t('gps_rm'))}</button></div>` : `<button class="btn gold big" data-a="gps"${R.locBusy ? ' disabled' : ''}>📍 ${esc(t(R.locBusy ? 'loc_busy' : 'loc_use'))}</button><p class="small muted center">${esc(t('gps_why'))}</p>`}
+    <label for="w_addr">${esc(t('f_addr'))}</label><textarea class="in" id="w_addr" data-f="addr" maxlength="200" rows="2" placeholder="${esc(t('addr_ph'))}">${esc(d.addr || '')}</textarea>`);
   if (f.type === 'check') return wrap(`<label class="check"><input type="checkbox" data-c="${f.k}"${v ? ' checked' : ''}> <span>${esc(t(f.label))}</span></label>`);
-  if (f.type === 'survey') return `<div class="card sub" id="fld_sv"><h3>📐 ${esc(t('sv_t'))}</h3><p class="small muted">${esc(t('sv_say'))}</p>
-    <label class="check"><input type="checkbox" data-c="sv"${d.sv ? ' checked' : ''}> <span>${esc(t('sv_want'))}</span></label>
-    ${d.sv ? `${[0, 1, 2].map(i => inp('w_svd' + i, '', (d.svd || [])[i] || '', { type: 'date', f: 'svd.' + i, min: today() }).replace('<label for="w_svd' + i + '"></label>', `<label for="w_svd${i}">${esc(t('sv_d', { n: i + 1 }))}</label>`)).join('')}
-      <p class="flabel">${esc(t('sv_slot'))}</p><div class="chips">${['morning', 'afternoon', 'evening', 'any'].map(o => `<button class="chip${d.svslot === o ? ' on' : ''}" data-a="pick" data-k="svslot" data-v="${o}" aria-pressed="${d.svslot === o}">${esc(t('c_' + o))}</button>`).join('')}</div>
-      ${inp('w_svwho', 'sv_who', d.svwho, { f: 'svwho', max: 60 })}${inp('w_svph', 'sv_whoph', d.svph, { f: 'svph', type: 'tel', mode: 'tel', max: 13 })}${inp('w_svacc', 'sv_access', d.svacc, { f: 'svacc', max: 150 })}` : ''}${errBox('sv', e)}</div>`;
-  if (f.type === 'photos') return wrap(`<p class="flabel">${esc(t('f_photos'))}</p><p class="small muted">${esc(t('ph_why'))}</p><div class="photos">${(d.photos || []).map((p, i) => `<div class="ph"><img src="${p.data}" alt="${esc(t('f_photos'))} ${i + 1}"><button class="chip" data-a="phDel" data-v="${i}">✕ ${esc(t('ph_del'))}</button></div>`).join('')}</div>
-    ${(d.photos || []).length < 4 ? `<label class="btn"><input type="file" accept="image/*" id="phIn" hidden multiple> 📷 ${esc(t('ph_add'))}</label>` : ''}`);
+  if (f.type === 'survey') return `<div class="field" id="fld_sv"><label class="check switch"><input type="checkbox" data-c="sv"${d.sv ? ' checked' : ''}> <span><b>📐 ${esc(t('sv_want'))}</b><br><span class="small muted">${esc(t('sv_say'))}</span></span></label>
+    ${d.sv ? `${inp('w_svd0', 'sv_d1', (d.svd || [])[0] || '', { type: 'date', f: 'svd.0', min: today(), opt: true })}<div class="chips">${['morning', 'afternoon', 'evening', 'any'].map(o => `<button class="chip${d.svslot === o ? ' on' : ''}" data-a="pick" data-k="svslot" data-v="${o}" aria-pressed="${d.svslot === o}">${esc(t('c_' + o))}</button>`).join('')}</div>` : ''}${errBox('sv', e)}</div>`;
+  if (f.type === 'photos') { const ph = d.photos || [], box = (n, k) => ph[n] ? `<div class="ph"><img src="${ph[n].data}" alt="${esc(t(k))}"><button class="chip" data-a="phDel" data-v="${n}">✕ ${esc(t('ph_del'))}</button></div>` : `<label class="phbox"><input type="file" accept="image/*" class="phIn" hidden${n >= 2 ? ' multiple' : ''}><span>📷</span>${esc(t(k))}</label>`;
+    return wrap(`<p class="small muted">${esc(t('ph_why'))}</p><div class="photos">${box(0, 'ph_front')}${box(1, 'ph_place')}${ph.length >= 2 ? box(2, 'ph_more') : ''}${ph[3] ? box(3, 'ph_more') : ''}</div>`); }
   if (f.type === 'gps') return wrap(`<p class="flabel">📍 ${esc(t('gps_ask'))} <span class="muted">(${esc(t('opt'))})</span></p><p class="small muted">${esc(t('gps_why'))}</p>
     ${d.gps ? `<div class="okbox">✅ ${esc(t('gps_ok'))} (±${Math.round(d.gps.acc || 0)} m)</div><button class="chip" data-a="gpsDel">✕ ${esc(t('gps_rm'))}</button>` : `<button class="btn" data-a="gps">📍 ${esc(t('gps_ask'))}</button>`}`);
   if (f.type === 'review') return reviewHtml(d);
   return '';
 }
 function reviewHtml(d) {
-  const li = LIDX[S.lang];
-  return `<p class="say">${esc(t('rv_t'))}</p>${STEPS.slice(0, 5).map((s, i) => {
-    let rows = s.fields.filter(f => ['text', 'area', 'num', 'choice'].includes(f.type) && shown(f, d) && d[f.k] != null && String(d[f.k]).trim() !== '').map(f => [t('f_' + f.k), valText(f, d[f.k], li)]);
-    if (i === 3) rows = rows.concat(surveyRows(d, li)).concat(d.finok && shown(STEPS[3].fields[4], d) ? [[t('f_fin'), '✅']] : []);
-    if (i === 4) rows = [[t('f_photos'), String((d.photos || []).length)], ['📍', d.gps ? t('gps_ok') : '—']];
-    const bad = stepErrs(i, d).length;
-    return `<div class="card sub"><div class="row"><h3 class="grow">${bad ? '⚠️' : '✅'} ${esc(t(s.k))}</h3><button class="chip" data-a="wizGo" data-v="${i}">✏️ ${esc(t('rv_edit'))}</button></div>${rows.map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`;
-  }).join('')}${S.sent && !S.sent.ans ? `<div class="warnbox">🔁 ${esc(t('tr_new_warn'))}</div>` : ''}
+  const li = LIDX[S.lang], f0 = STEPS[0].fields, val = k => { const f = f0.find(x => x.k === k); return d[k] ? valText(f, d[k], li) : '—'; };
+  const rows = [['📍', d.addr || (d.gps ? t('gps_ok') : '—')], [t('f_cat'), val('cat') + ' · ' + val('age')], [t('f_floors'), val('floors')], [t('f_when'), val('when')], ['📷', String((d.photos || []).length)], ['👤', S.acct.name + ' · ' + S.acct.phone]];
+  const mErr = moreErrs(d);
+  return `<div class="card">${rows.map(r => `<div class="kv"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}<button class="chip" style="margin-top:8px" data-a="wizGo" data-v="0">✏️ ${esc(t('rv_edit'))}</button></div>
+  <details class="card more"${d.moreOpen || mErr.length || R.openMore ? ' open' : ''} id="moreBox"><summary>➕ ${esc(t('more_t'))} <span class="muted small">(${esc(t('opt'))})</span></summary><p class="small muted">${esc(t('more_say'))}</p>${MORE.map(f => fieldHtml(f, d, R.e)).join('')}</details>
+  ${S.sent && !S.sent.ans ? `<div class="warnbox">🔁 ${esc(t('tr_new_warn'))}</div>` : ''}
   <label class="check"><input type="checkbox" data-c="sendok"${d.sendok ? ' checked' : ''}> <span>${esc(t('consent_send'))}</span></label>${errBox('sendok', R.e)}`;
 }
 V.wiz = () => {
-  const d = draft(), i = R.i || 0, s = STEPS[i], last = i === STEPS.length - 1;
+  const d = draft(), i = Math.min(Math.max(0, R.i || 0), STEPS.length - 1), s = STEPS[i], last = i === STEPS.length - 1;
   return topBar(t('wz_t'), true) + `<main class="wrap"><div class="steps" aria-hidden="true">${STEPS.map((x, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
-  <p class="small muted">${esc(t('wz_step', { a: i + 1, b: STEPS.length }))} · 💾 ${esc(t('wz_saved'))}</p><h2>${esc(t(s.k))}</h2>
+  <h2>${esc(t(s.k))} <span class="muted small">${i + 1}/${STEPS.length}</span></h2>
   ${s.fields.map(f => fieldHtml(f, d, R.e)).join('')}<div id="err" role="alert"></div></main>
   <div class="foot"><div class="foot-in">${i > 0 ? `<button class="btn" data-a="wizPrev">‹ ${esc(t('prev'))}</button>` : ''}${last ? `<button class="btn gold grow" data-a="send"${busy ? ' disabled' : ''}>📨 ${esc(t(busy ? 'sending' : 'send'))}</button>` : `<button class="btn gold grow" data-a="wizNext">${esc(t('next'))} ›</button>`}</div></div>`;
 };
@@ -294,8 +304,8 @@ V.track = () => {
   const a = s.ans || {};
   const out = st === 'ok' ? step('done', t('st3')) : st === 'more' ? step('now', t('st3m'), `<b>${esc(t('tr_note'))}:</b> ${esc(a.note || '')}`) : st === 'no' ? step('now', t('st3n'), a.note ? `<b>${esc(t('tr_note'))}:</b> ${esc(a.note)}` : '') : step('', t('st3'));
   return topBar(t('tr_t')) + `<main class="wrap"><div class="card"><p class="small muted">${esc(t('tr_ref'))}</p><p class="ref">${esc(s.ref)}</p>
-    <ol class="track">${step(st === 'queued' ? 'now' : 'done', t(st === 'queued' ? 'st1q' : 'st1'), st === 'queued' ? '' : esc(fmt(s.sentAt)))}${step(st === 'review' ? 'now' : st === 'queued' ? '' : 'done', t('st2'), st === 'review' ? esc(t('st2d')) : '')}${out}${step(st === 'ok' ? 'now' : '', t('st4'), esc(t('st4d')))}</ol></div>
-  ${st === 'queued' ? `<div class="warnbox">📤 ${esc(t(R.qmsg || 'sent_queued'))}</div><button class="btn gold big" data-a="retry"${busy ? ' disabled' : ''}>🔄 ${esc(t(busy ? 'sending' : 'retry'))}</button>` : ''}
+    <ol class="track">${step(st === 'queued' ? 'now' : 'done', t(st === 'queued' ? queuedLine() : 'st1'), st === 'queued' ? '' : esc(fmt(s.sentAt)))}${step(st === 'review' ? 'now' : st === 'queued' ? '' : 'done', t('st2'), st === 'review' ? esc(t('st2d')) : '')}${out}${step(st === 'ok' ? 'now' : '', t('st4'), esc(t('st4d')))}</ol></div>
+  ${st === 'queued' ? `<div class="warnbox">📤 ${esc(t(R.qmsg || s.why || 'sent_queued'))}</div><button class="btn gold big" data-a="retry"${busy ? ' disabled' : ''}>🔄 ${esc(t(busy ? 'sending' : 'retry'))}</button>` : ''}
   ${st === 'review' ? `<button class="btn big" data-a="check"${busy ? ' disabled' : ''}>🔄 ${esc(t('tr_check'))}</button>${s.checked ? `<p class="small muted center">${esc(t('tr_checked', { t: fmt(s.checked) }))}</p>` : ''}` : ''}
   ${st === 'ok' ? `<div class="okbox">🎉 ${esc(t('tr_open_d'))}</div><button class="btn gold big" data-a="openOS">🔑 ${esc(t('tr_open'))}</button>` : ''}
   ${st === 'more' ? `<button class="btn gold big" data-a="fix">✏️ ${esc(t('tr_fix'))}</button>` : ''}
@@ -349,11 +359,11 @@ async function officeKey(url) {
 function buildEnquiry(d) {
   const a = S.acct, rq = 'R' + rid(8), li = 0, prev = S.sent && S.sent.rid && (!S.sent.ans || S.sent.ans.st === 'more') ? S.sent.rid : undefined;
   const ref = 'AIEC-ENQ-' + new Date().getFullYear() + '-' + rq.slice(1);
-  const address = [d.addr, d.city, d.pinc].map(x => String(x || '').trim()).filter(Boolean).join(', ').slice(0, 200);
+  const address = String(d.addr || '').trim().replace(/\s+/g, ' ').slice(0, 200);
   const rows = rowsOf(d, li).concat(a.email ? [['Email', a.email]] : []).slice(0, 40).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 200)]);
   const o = {
     v: 2, kind: 'enq', rid: rq, t: nowISO(), name: a.name.slice(0, 60), phone: phone10(a.phone), salt: a.salt, pin: a.pin, pinLen: a.pinLen, secret: rid(24),
-    address, landmark: '', tower: String(d.bname || '').trim().slice(0, 40), gps: d.gps ? { lat: +d.gps.lat, lng: +d.gps.lng, acc: +d.gps.acc || 0 } : null,
+    address, landmark: '', tower: '', gps: d.gps ? { lat: +d.gps.lat, lng: +d.gps.lng, acc: +d.gps.acc || 0 } : null,
     shaft: d.shaft === 'dk' ? 'unknown' : d.shaft, floors: d.floors === 'dk' || d.floors === '' || d.floors == null ? null : +d.floors, bType: d.age, need: d.when,
     photos: (d.photos || []).slice(0, 4).map((p, i) => ({ data: p.data, label: 'photo ' + (i + 1), t: p.t || nowISO(), gps: null })),
     more: { src: 'custapp', ref, lang: S.lang, survey: !!d.sv, rows, svRows: surveyRows(d, li).map(r => [String(r[0]).slice(0, 60), String(r[1]).slice(0, 200)]) }
@@ -362,6 +372,8 @@ function buildEnquiry(d) {
   if (d.fin === 'finyes' || d.fin === 'finlater') o.fin = { want: d.fin === 'finyes' ? 'yes' : 'unsure', ok: true, v: 1 };
   return o;
 }
+/* a failed connection: the phone is offline, or it is online and AIEC's server is not answering */
+const netWhy = () => navigator.onLine === false ? 'sent_queued' : 'srv_down';
 async function sendNow() {
   const o = S.outbox; if (!o || busy) return;
   busy = true; render();
@@ -373,15 +385,15 @@ async function sendNow() {
       const r = await fetch(CFG.server + '/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blob: await seal(key, o) }) });
       res = r.ok ? 'ok' : r.status === 404 ? 'no_server' : 'send_fail';
     }
-  } catch (e) { res = e && e.http ? (e.http === 404 ? 'no_server' : 'send_fail') : 'sent_queued'; }
+  } catch (e) { res = e && e.http ? (e.http === 404 ? 'no_server' : 'send_fail') : netWhy(); }
   busy = false;
   if (res === 'ok') {
-    S.sent.queued = false; S.sent.sentAt = nowISO(); S.sent.url = CFG.server; delete S.sent.ans; delete S.outbox; save(true);
+    S.sent.queued = false; delete S.sent.why; S.sent.sentAt = nowISO(); S.sent.url = CFG.server; delete S.sent.ans; delete S.outbox; save(true);
     toast(t('sent_ok')); R.qmsg = '';
     if (R.name === 'wiz' || R.name === 'track') go('track', { justSent: true }, true); else render();
     return true;
   }
-  R.qmsg = res; save(true);
+  R.qmsg = res; if (S.sent) S.sent.why = res; save(true);
   if (R.name === 'wiz') go('track', { qmsg: res }, true); else render();
   toast(t(res), true);
   return false;
@@ -401,7 +413,7 @@ async function poll(manual) {
       if (s.ans) toast(t(s.ans.st === 'ok' ? 'st3' : s.ans.st === 'more' ? 'st3m' : 'st3n'));
     } else if (manual && r.status !== 404) toast(t('send_fail'), true);
     save(true);
-  } catch (e) { if (manual) toast(t('e_offline'), true); }
+  } catch (e) { if (manual) toast(t(netWhy() === 'srv_down' ? 'srv_down_check' : 'e_offline'), true); }
   busy = false;
   if (['track', 'home', 'quotes'].includes(R.name)) render();
 }
@@ -441,9 +453,9 @@ const A = {
   delNo: () => { R.del = false; render(); },
   wipe: () => { try { localStorage.removeItem(KEY); localStorage.removeItem(HANDOVER); sessionStorage.removeItem('aiec-cust-open'); } catch (x) { /* */ } for (const k of Object.keys(S)) delete S[k]; S.lang = guessLang(); unlocked = false; go('welcome', {}, true); },
   lift: v => go('lift', { k: v }),
-  liftAsk: v => { const x = window.LIFTS.find(y => y.k === v), d = draft(); if (x) { d.lift = x.lift; if (v === 'external') d.place = 'outside'; save(); } go('wiz', { i: 0 }); },
+  liftAsk: v => { const x = window.LIFTS.find(y => y.k === v), d = draft(); if (x) { d.lift = x.lift; d.liftAuto = false; if (v === 'external') d.notes = d.notes || window.LIFTS.find(y => y.k === 'external').t[0]; save(); } go('wiz', { i: 0 }); },
   wizStart: () => go('wiz', { i: 0 }),
-  survey: () => { draft().sv = true; save(); go('wiz', { i: 3 }); setTimeout(() => { const el = $('#fld_sv'); if (el) el.scrollIntoView({ block: 'start' }); }, 50); },
+  survey: () => { const d = draft(); d.sv = true; d.moreOpen = true; save(); go('wiz', { i: 0 }); },
   wizGo: v => go('wiz', { i: +v }),
   wizPrev: () => { R.e = null; R.i = Math.max(0, (R.i || 0) - 1); history.replaceState({ r: R }, ''); render(); window.scrollTo(0, 0); },
   wizNext: () => {
@@ -451,18 +463,22 @@ const A = {
     if (errs.length) { R.e = Object.fromEntries(errs); render(); const el = $('#fld_' + errs[0][0]); if (el) el.scrollIntoView({ block: 'center' }); toast(t(errs[0][1]), true); return; }
     R.e = null; R.i = (R.i || 0) + 1; history.replaceState({ r: R }, ''); render(); window.scrollTo(0, 0);
   },
-  pick: (v, el) => { const d = draft(), k = el.dataset.k; d[k] = d[k] === v && !STEPS.some(s => s.fields.some(f => f.k === k && f.req)) ? '' : v; if (R.e) delete R.e[k]; save(); render(); },
+  pick: (v, el) => {
+    const d = draft(), k = el.dataset.k; d[k] = d[k] === v && !STEPS.some(s => s.fields.some(f => f.k === k && f.req)) ? '' : v;
+    if (k === 'cat' && (!d.lift || d.liftAuto)) { d.lift = LIFT_GUESS[v] || 'passenger'; d.liftAuto = true; }
+    if (k === 'lift') d.liftAuto = false;
+    if (R.e) delete R.e[k]; save(); render();
+  },
+  cnt: (v, el) => { const d = draft(), k = el.dataset.k; d[k] = d[k] === 'dk' ? (+v > 0 ? 2 : 0) : Math.max(0, Math.min(60, +d[k] + +v)); save(); render(); },
+  cntDk: (v, el) => { draft()[el.dataset.k] = 'dk'; save(); render(); },
   dk: (v, el) => { const d = draft(), k = el.dataset.k; d[k] = d[k] === 'dk' ? '' : 'dk'; if (R.e) delete R.e[k]; save(); render(); },
   phDel: v => { draft().photos.splice(+v, 1); save(); render(); },
-  gps: () => {
-    if (!navigator.geolocation) { toast(t('gps_fail'), true); return; }
-    navigator.geolocation.getCurrentPosition(p => { draft().gps = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy || 0) }; save(); render(); toast(t('gps_ok')); },
-      () => toast(t('gps_fail'), true), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
-  },
-  gpsDel: () => { delete draft().gps; save(); render(); },
+  gps: () => fillFromGps(),
+  gpsDel: () => { const d = draft(); delete d.gps; if (d.addrAuto) { d.addr = ''; d.addrAuto = false; } save(); render(); },
   send: async () => {
     const d = draft();
-    for (let i = 0; i < 5; i++) { const errs = stepErrs(i, d); if (errs.length) { go('wiz', { i, e: Object.fromEntries(errs) }, true); toast(t(errs[0][1]), true); return; } }
+    for (let i = 0; i < STEPS.length - 1; i++) { const errs = stepErrs(i, d); if (errs.length) { go('wiz', { i, e: Object.fromEntries(errs) }, true); toast(t(errs[0][1]), true); return; } }
+    const me = moreErrs(d); if (me.length) { R.e = Object.fromEntries(me); d.moreOpen = true; render(); const el = $('#fld_' + me[0][0]); if (el) el.scrollIntoView({ block: 'center' }); toast(t(me[0][1]), true); return; }
     if (!d.sendok) { R.e = { sendok: 'e_consent' }; render(); toast(t('e_consent'), true); return; }
     if (busy) return;
     const o = buildEnquiry(d);
@@ -487,14 +503,14 @@ document.addEventListener('input', e => {
   const el = e.target, k = el.dataset && el.dataset.f; if (!k || R.name !== 'wiz') return;
   const d = draft();
   if (k.startsWith('svd.')) { d.svd = d.svd || ['', '', '']; d.svd[+k.slice(4)] = el.value; }
-  else d[k] = el.value;
+  else { d[k] = el.value; if (k === 'addr') d.addrAuto = false; }
   if (R.e && R.e[k]) { delete R.e[k]; const b = el.closest('.field'), x = b && b.querySelector('.ferr'); if (x) x.remove(); }
   save();
 });
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.dataset && el.dataset.c) { draft()[el.dataset.c] = el.checked; if (R.e) delete R.e[el.dataset.c]; save(); if (['sv', 'finok'].includes(el.dataset.c)) render(); return; }
-  if (el.id === 'phIn' && el.files && el.files.length) {
+  if (el.classList && el.classList.contains('phIn') && el.files && el.files.length) {
     const d = draft();
     for (const file of Array.from(el.files)) {
       if (d.photos.length >= 4) break;
@@ -504,6 +520,7 @@ document.addEventListener('change', async e => {
     if (R.e) delete R.e.photos; save(true); render();
   }
 });
+document.addEventListener('toggle', e => { if (e.target.id === 'moreBox' && R.name === 'wiz') { draft().moreOpen = e.target.open; save(); } }, true);
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.matches('input')) return;
   if (R.name === 'unlock') A.unlock(); else if (R.name === 'reg' && e.target.id === 'r_pin2') A.register();

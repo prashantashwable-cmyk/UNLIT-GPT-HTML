@@ -1,0 +1,27 @@
+name: keepalive
+# The free Supabase plan pauses a project after about a week with little use; then every phone stops syncing and
+# the customer app cannot send. This asks the company server for its public key every 2 days so it counts as used.
+# If the server does not answer, this run fails and GitHub emails the owner: restore the project in Supabase.
+on:
+  schedule:
+    - cron: '17 3 */2 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the company server for its public key
+        run: |
+          URL=$(python3 -c "import json;print(json.load(open('server.json'))['url'].rstrip('/'))")
+          for i in 1 2 3; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$URL/pubkey")
+            echo "attempt $i: HTTP $CODE"
+            [ "$CODE" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::The company server is not answering (HTTP $CODE). Open Supabase and restore the project, then run this again."
+          exit 1
