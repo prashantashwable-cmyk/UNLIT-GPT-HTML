@@ -108,6 +108,14 @@ h2.sec{font-size:1.05rem;margin:18px 2px 8px}
 .ph .i{display:block;font-size:1.25rem}
 .ph.done{background:var(--ok-bg);color:var(--ok)}
 .ph.now{background:var(--gold-l);color:#3d2f00;outline:2px solid var(--gold)}
+.jr .js{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:10px;margin:2px 0}
+.jr .js small,.cdd small,.list-item small{display:block;font-size:.78rem;line-height:1.25;margin-top:2px}
+.jr .js.done{color:var(--ok)}.jr .js.done small{color:#555}
+.jr .js.now{background:var(--gold-l);outline:2px solid var(--gold);color:#3d2f00}
+.jr .js.next{color:#777}
+.ji{font-size:1.25rem;width:1.6em;text-align:center;flex:none}
+.jbar{height:8px;border-radius:6px;background:#eeebe4;overflow:hidden;margin:4px 0 8px}.jbar i{display:block;height:100%;background:var(--ok)}
+.cdts{grid-template-columns:repeat(3,minmax(0,1fr))}.cdt{min-height:0;padding:10px 4px;gap:2px}.cdt b{font-size:.95rem}.cdt small{display:block;font-size:.72rem;line-height:1.2;overflow-wrap:anywhere}
 .big-i{font-size:3.6rem;text-align:center;line-height:1.1;margin:4px 0}
 .say{font-size:1.15rem;font-weight:700;text-align:center;margin:6px 0 14px}
 .field{display:block;margin:0 0 14px}
@@ -3945,6 +3953,75 @@ const L = {
   fn_withdraw_office: ['Withdraw at the person\'s request', 'व्यक्ति के कहने पर वापस लें', 'व्यक्तीच्या सांगण्यावरून मागे घ्या'],
   fn_withdraw_q_office: ['Use this when the person asks AIEC to stop sharing their details for finance. Their name and phone are removed from this list.', 'जब व्यक्ति कहे कि AIEC फाइनेंस के लिए उनका विवरण देना बंद करे तब करें। उनका नाम और फ़ोन इस सूची से हट जाएगा।', 'व्यक्तीने AIEC ला फायनान्ससाठी त्यांचा तपशील देणे थांबवायला सांगितल्यावर वापरा. त्यांचे नाव आणि फोन या यादीतून काढले जातील.'],
   app_version: ['Version {n}', 'वर्ज़न {n}', 'आवृत्ती {n}'],
+  cd_aiec: ['AIEC contract', 'AIEC अनुबंध', 'AIEC करार'],
+  cd_mkt: ['Marketplace', 'मार्केटप्लेस', 'मार्केटप्लेस'],
+  cd_pct: ['{p}% of the way', '{p}% पूरा', '{p}% पूर्ण'],
+  cd_s_enq: ['Enquiry', 'पूछताछ', 'चौकशी'],
+  cd_s_enq_d: ['AIEC accepts your enquiry and calls you', 'AIEC आपकी पूछताछ लेकर आपको फ़ोन करेगा', 'AIEC तुमची चौकशी घेऊन तुम्हाला फोन करेल'],
+  cd_s_price: ['Price', 'कीमत', 'किंमत'],
+  cd_s_price_d: ['You get a clear quotation (or 2-3 to compare)', 'आपको साफ़ कोटेशन मिलेगा (या तुलना के लिए 2-3)', 'तुम्हाला स्पष्ट कोटेशन मिळेल (किंवा तुलनेसाठी 2-3)'],
+  cd_s_agree: ['Agreement', 'अनुबंध', 'करार'],
+  cd_s_agree_d: ['You sign and the work is booked', 'आप सही करते हैं और काम बुक होता है', 'तुम्ही सही करता आणि काम बुक होते'],
+  cd_s_site: ['Site ready', 'साइट तैयार', 'साइट तयार'],
+  cd_s_site_d: ['The shaft and power are checked before material is sent', 'मटेरियल भेजने से पहले शाफ़्ट और बिजली जाँची जाती है', 'मटेरियल पाठवण्यापूर्वी शाफ्ट आणि वीज तपासली जाते'],
+  cd_s_mat: ['Material at site', 'साइट पर मटेरियल', 'साइटवर मटेरियल'],
+  cd_s_mat_d: ['Lift parts arrive and are checked with you', 'लिफ्ट के पुर्ज़े आते हैं और आपके साथ जाँचे जाते हैं', 'लिफ्टचे भाग येतात आणि तुमच्यासोबत तपासले जातात'],
+  cd_s_inst: ['Installation', 'इंस्टॉलेशन', 'इन्स्टॉलेशन'],
+  cd_s_inst_d: ['Trained technicians install it step by step, with photos', 'प्रशिक्षित तकनीशियन फ़ोटो के साथ क्रम से लगाते हैं', 'प्रशिक्षित तंत्रज्ञ फोटोंसह टप्प्याटप्प्याने बसवतात'],
+  cd_s_check: ['Safety check', 'सुरक्षा जाँच', 'सुरक्षा तपासणी'],
+  cd_s_check_d: ['AIEC checks every safety point before handover', 'हैंडओवर से पहले AIEC हर सुरक्षा बिंदु जाँचता है', 'हस्तांतरणापूर्वी AIEC प्रत्येक सुरक्षा मुद्दा तपासते'],
+  cd_s_hand: ['Handover', 'हैंडओवर', 'हस्तांतरण'],
+  cd_s_hand_d: ['Keys, papers, warranty and licence to you', 'चाबियाँ, कागज़, वारंटी और लाइसेंस आपको', 'चाव्या, कागदपत्रे, वॉरंटी आणि परवाना तुम्हाला'],
+  cd_service: ['Service and warranty', 'सर्विस और वारंटी', 'सर्व्हिस आणि वॉरंटी'],
+  cd_service_d: ['Regular service visits; report any problem from this page', 'नियमित सर्विस; कोई भी समस्या इसी पेज से बताएँ', 'नियमित सर्व्हिस; कोणतीही समस्या याच पेजवरून कळवा'],
+  cd_plan: ['Planned finish: {d}', 'तय पूरा होने की तारीख: {d}', 'ठरलेली पूर्ण होण्याची तारीख: {d}'],
+  cd_mkt_note: ['Material and installation are shown as the chosen company records its payments; AIEC inspects before handover.', 'मटेरियल और इंस्टॉलेशन चुनी गई कंपनी के भुगतान रिकॉर्ड से दिखते हैं; हैंडओवर से पहले AIEC जाँच करता है।', 'मटेरियल आणि इन्स्टॉलेशन निवडलेल्या कंपनीच्या पेमेंट नोंदीनुसार दिसतात; हस्तांतरणापूर्वी AIEC तपासते.'],
+  cd_t_money: ['Money', 'पैसे', 'पैसे'],
+  cd_t_money_d: ['{p} paid of {t}', '{t} में से {p} भरे', '{t} पैकी {p} भरले'],
+  cd_t_next: ['Next: {m}', 'अगला: {m}', 'पुढचे: {m}'],
+  cd_t_docs: ['Papers', 'कागज़', 'कागदपत्रे'],
+  cd_t_docs_d: ['{n} ready', '{n} तैयार', '{n} तयार'],
+  cd_t_help: ['Help', 'मदद', 'मदत'],
+  cd_t_help_d: ['Ask AIEC', 'AIEC से पूछें', 'AIEC ला विचारा'],
+  cd_money: ['Your payments', 'आपके भुगतान', 'तुमची पेमेंट'],
+  cd_total: ['Contract price', 'अनुबंध कीमत', 'कराराची किंमत'],
+  cd_paid: ['Paid and confirmed', 'भरा और पक्का', 'भरले आणि पक्के'],
+  cd_wait: ['Sent, waiting for check', 'भेजा, जाँच बाकी', 'पाठवले, तपासणी बाकी'],
+  cd_left: ['Still to pay', 'अभी देना बाकी', 'अजून द्यायचे'],
+  cd_plan_t: ['Payment plan', 'भुगतान योजना', 'पेमेंट योजना'],
+  cd_st_paid: ['Paid', 'भरा', 'भरले'],
+  cd_st_wait: ['Being checked', 'जाँच में', 'तपासणीत'],
+  cd_st_due: ['Due now', 'अभी देय', 'आता देय'],
+  cd_st_later: ['Later', 'बाद में', 'नंतर'],
+  cd_pay_wait: ['Your payment plan appears here when your order is confirmed.', 'ऑर्डर पक्का होने पर आपकी भुगतान योजना यहाँ दिखेगी।', 'ऑर्डर पक्की झाल्यावर तुमची पेमेंट योजना येथे दिसेल.'],
+  cd_pay_mkt_wait: ['Each company\'s payment parts are in its quotation. Your plan appears here after you pick a company.', 'हर कंपनी के भुगतान हिस्से उसके कोटेशन में हैं। कंपनी चुनने के बाद आपकी योजना यहाँ दिखेगी।', 'प्रत्येक कंपनीचे पेमेंट भाग तिच्या कोटेशनमध्ये आहेत. कंपनी निवडल्यावर तुमची योजना येथे दिसेल.'],
+  cd_mkt_money: ['You pay the company you chose, directly. AIEC never takes the lift money.', 'आप चुनी हुई कंपनी को सीधे भुगतान करते हैं। AIEC लिफ्ट के पैसे कभी नहीं लेता।', 'तुम्ही निवडलेल्या कंपनीला थेट पैसे देता. AIEC लिफ्टचे पैसे कधीही घेत नाही.'],
+  cd_mkt_paynote: ['Paid {c}? Record it here with the UTR or receipt number; the company confirms it.', '{c} को भुगतान किया? UTR या रसीद नंबर के साथ यहाँ दर्ज करें; कंपनी पुष्टि करेगी।', '{c} ला पैसे दिले? UTR किंवा पावती क्रमांकासह येथे नोंदवा; कंपनी पुष्टी करेल.'],
+  cd_g_before: ['Before work', 'काम से पहले', 'कामापूर्वी'],
+  cd_g_during: ['During work', 'काम के दौरान', 'कामादरम्यान'],
+  cd_g_after: ['After handover', 'हैंडओवर के बाद', 'हस्तांतरणानंतर'],
+  cd_ready: ['Ready to open', 'खोलने को तैयार', 'उघडण्यासाठी तयार'],
+  cd_comes: ['Comes at step {n}: {s}', 'चरण {n} पर मिलेगा: {s}', 'टप्पा {n} वर मिळेल: {s}'],
+  cd_after_pay: ['Comes after your first confirmed payment', 'पहले पक्के भुगतान के बाद मिलेगा', 'पहिल्या पक्क्या पेमेंटनंतर मिळेल'],
+  cd_d_compare: ['Quote comparison', 'कोटेशन तुलना', 'कोटेशन तुलना'],
+  cd_d_quote: ['Quotation', 'कोटेशन', 'कोटेशन'],
+  cd_d_agreement: ['Agreement', 'अनुबंध', 'करार'],
+  cd_d_gad: ['Signed layout and civil promises', 'हस्ताक्षरित लेआउट और सिविल वादे', 'सही केलेला लेआउट आणि सिव्हिल आश्वासने'],
+  cd_d_grn: ['Material receipt', 'मटेरियल रसीद', 'मटेरियल पावती'],
+  cd_d_payrec: ['Payment record', 'भुगतान रिकॉर्ड', 'पेमेंट नोंद'],
+  cd_d_handover: ['Handover certificate', 'हैंडओवर प्रमाणपत्र', 'हस्तांतरण प्रमाणपत्र'],
+  cd_d_cert: ['Safety check certificate', 'सुरक्षा जाँच प्रमाणपत्र', 'सुरक्षा तपासणी प्रमाणपत्र'],
+  cd_d_warranty: ['Warranty card', 'वारंटी कार्ड', 'वॉरंटी कार्ड'],
+  cd_d_bundle: ['All papers in one file', 'सभी कागज़ एक फ़ाइल में', 'सर्व कागदपत्रे एका फाइलमध्ये'],
+  cd_payrec_note: ['Payment record from the app. This is not a tax invoice.', 'ऐप से भुगतान रिकॉर्ड। यह टैक्स इनवॉइस नहीं है।', 'अ‍ॅपमधील पेमेंट नोंद. हे टॅक्स इनव्हॉइस नाही.'],
+  cd_payrec_mkt: ['Payments made directly to {c} and confirmed in the app.', '{c} को सीधे किए और ऐप में पक्के भुगतान।', '{c} ला थेट केलेली आणि अ‍ॅपमध्ये पक्की पेमेंट.'],
+  doc_payrec: ['Payment record', 'भुगतान रिकॉर्ड', 'पेमेंट नोंद'],
+  cd_date: ['Date', 'तारीख', 'तारीख'],
+  cd_ref: ['Reference', 'संदर्भ', 'संदर्भ'],
+  cd_company: ['Installed by', 'लगाने वाली कंपनी', 'बसवणारी कंपनी'],
+  cd_handed: ['Handed over on', 'हैंडओवर तारीख', 'हस्तांतरण तारीख'],
+  cd_insp: ['AIEC inspection passed', 'AIEC जाँच पास', 'AIEC तपासणी पास'],
+  cd_mkt_ho_note: ['The installing company is responsible for the lift, its warranty and service. AIEC inspected it once before handover.', 'लिफ्ट, उसकी वारंटी और सर्विस की ज़िम्मेदारी लगाने वाली कंपनी की है। हैंडओवर से पहले AIEC ने एक बार जाँच की।', 'लिफ्ट, तिची वॉरंटी आणि सर्व्हिस यांची जबाबदारी बसवणाऱ्या कंपनीची आहे. हस्तांतरणापूर्वी AIEC ने एकदा तपासणी केली.'],
   jq_photo: ['Your photo (face clearly seen)', 'आपकी फोटो (चेहरा साफ़ दिखे)', 'तुमचा फोटो (चेहरा स्पष्ट दिसावा)'],
   jq_id_photo: ['ID photo (Aadhaar, PAN or driving licence)', 'पहचान पत्र की फोटो (आधार, PAN या ड्राइविंग लाइसेंस)', 'ओळखपत्राचा फोटो (आधार, PAN किंवा वाहन परवाना)'],
   jq_id_photo_co: ['Company paper photo (GST or licence certificate)', 'कंपनी कागज़ की फोटो (GST या लाइसेंस प्रमाणपत्र)', 'कंपनी कागदाचा फोटो (GST किंवा परवाना प्रमाणपत्र)'],
@@ -9363,7 +9440,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 105;
+const APP_BUILD = 106;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -12911,6 +12988,108 @@ function lateCard(P) {
   const you = (n.roles || []).includes('customer');
   return `<div class="warnbox"><b>⏰ ${t('late_title', { n: late })}</b><br>${t('late_why', { what: t('tk_' + n.k), who: you ? t('late_with_you') : rolesTxt((n.roles || []).filter(r => r !== 'customer')) })}<br><span class="small">${t(you ? 'late_you' : 'late_office')}</span></div>`;
 }
+/* ---------- the customer's view: one tracker for both ways of buying, the money and the papers in one place ---------- */
+const CD_STEPS = [['enq', '📍'], ['price', '🧾'], ['agree', '✍️'], ['site', '🏗️'], ['mat', '🚚'], ['inst', '🔧'], ['check', '🔍'], ['hand', '🔑']];
+/* the first time the job reached a stage (or a later one), from its history */
+const reachedAt = (P, s) => { const i = stageIdx(s), h = P.hist.find(x => x.s !== 'lost' && stageIdx(x.s) >= i); return h ? h.t : null; };
+const lastVerified = (P, i) => { const ps = P.mkt.pays.filter(p => p.ms === i && p.status === 'verified'); return ps.length ? ps[ps.length - 1].vT : null; };
+function journey(P) {
+  let at;
+  if (isMkt(P)) {
+    const m = P.mkt, q = Object.values(m.quotes).map(x => x.t).sort(), insp = m.insp.filter(x => x.outcome === 'pass').pop();
+    at = [reachedAt(P, 'accepted'), m.accepted ? (q[1] || q[0] || m.accepted.t) : q[1] || null, m.accepted && m.accepted.t,
+      m.accepted && mktMsDone(P, 0) ? lastVerified(P, 0) : null, m.accepted && mktMsDone(P, 1) ? lastVerified(P, 1) : null,
+      m.accepted && mktMsDone(P, 2) ? lastVerified(P, 2) : m.ready ? m.ready.t : insp ? insp.t : null, insp ? insp.t : null, P.done ? P.done.t : null];
+  } else at = ['accepted', 'quoted', 'signed', 'site_ok', 'installing', 'qc_final', 'final_pay', 'amc'].map(s => reachedAt(P, s));
+  /* a later step done means the earlier ones are done too */
+  for (let i = at.length - 2; i >= 0; i--) if (!at[i] && at[i + 1]) at[i] = at[i + 1];
+  const cur = at.findIndex(x => !x);
+  return CD_STEPS.map(([k, i], n) => ({ k, i, t: at[n], st: at[n] ? 'done' : n === cur && P.stage !== 'lost' ? 'now' : 'next' }));
+}
+function journeyCard(P) {
+  const js = journey(P), done = js.filter(s => s.st === 'done').length, pct = Math.round(done / js.length * 100), mk = isMkt(P);
+  const plan = !mk && P.mhand && !lastPass(P) && +S.config.installDays ? addDays(+S.config.installDays, new Date(P.mhand.t)) : null;
+  const co = mk && P.mkt.accepted ? userName(P.mkt.accepted.by) : '';
+  return `<div class="jr" aria-label="${t('progress')}"><div class="row wrapw" style="gap:6px;margin-bottom:6px"><span class="chip ${mk ? 'c-info' : 'c-mute'}">${mk ? '🛒 ' + t('cd_mkt') + (co ? ' · ' + esc(co) : '') : '🏢 ' + t('cd_aiec')}</span>${P.stage === 'lost' ? `<span class="chip c-bad">❌ ${t('st_lost')}</span>` : `<span class="chip ${pct === 100 ? 'c-ok' : 'c-info'}">${t('cd_pct', { p: pct })}</span>`}</div>
+    <div class="jbar"><i style="width:${pct}%"></i></div>
+    ${js.map((s, n) => `<div class="js ${s.st}"><span class="ji">${s.st === 'done' ? '✅' : s.i}</span><span class="grow"><b>${n + 1}. ${t('cd_s_' + s.k)}</b><small>${s.st === 'done' ? fmtD(s.t) : s.st === 'now' ? '👉 ' + esc(nextLine(P)) : t('cd_s_' + s.k + '_d')}</small></span></div>`).join('')}
+    ${P.done ? `<div class="js now"><span class="ji">🛠️</span><span class="grow"><b>${t('cd_service')}</b><small>${t('cd_service_d')}</small></span></div>` : ''}
+    ${plan ? `<p class="small" style="margin:6px 0 0">📅 ${t('cd_plan', { d: fmtD(plan) })}</p>` : ''}${mk && P.mkt.accepted && !P.done ? `<p class="small muted" style="margin:6px 0 0">${t('cd_mkt_note')}</p>` : ''}</div>`;
+}
+/* money: what the contract is, what is confirmed, what waits for a check, what is left, part by part */
+function moneyRows(P) {
+  if (isMkt(P)) {
+    const m = P.mkt; if (!m.terms || m.terms.cut) return null;
+    const nx = mktNextMs(P);
+    return m.terms.ms.map((pc, i) => +pc ? { label: t('mkt_ms_' + MKT_MS[i]) + ' · ' + pc + '%', amount: mktMsDue(P, i), paid: mktMsPaid(P, i), wait: sum(m.pays.filter(p => p.ms === i && p.status === 'pending').map(p => p.amount)),
+      st: mktMsDone(P, i) ? 'paid' : mktMsWait(P, i) ? 'wait' : i === nx ? 'due' : 'later', t: lastVerified(P, i) } : null).filter(Boolean);
+  }
+  if (!P.schedule) return null;
+  const due = payDue(P);
+  return PURPOSES.filter(k => +P.schedule[k] > 0).map(k => { const p = activePay(P, k);
+    return { label: t('pay_' + k), amount: P.schedule[k], paid: p && p.status === 'confirmed' ? p.amount : 0, wait: p && p.status === 'pending' ? p.amount : 0, st: p && p.status === 'confirmed' ? 'paid' : p ? 'wait' : due && due.purpose === k ? 'due' : 'later', t: p && p.status === 'confirmed' ? (p.hist.filter(h => h.status === 'confirmed').pop() || p).t : null, ref: p && p.ref }; });
+}
+function moneySum(P) {
+  const rows = moneyRows(P); if (!rows) return null;
+  const total = sum(rows.map(r => r.amount)), paid = sum(rows.map(r => r.paid)), wait = sum(rows.map(r => r.wait)), next = rows.find(r => r.st === 'due');
+  return { rows, total, paid, wait, left: Math.max(0, total - paid), next };
+}
+/* papers: every paper the customer will get, ready or the step that brings it */
+function docItems(P) {
+  const mk = isMkt(P), u = App.me, money = seeF(u, 'money'), paid = (moneySum(P) || { paid: 0 }).paid > 0, out = [];
+  const add = (g, k, i, ready, step, a) => out.push({ g, k, i, ready: !!ready, step, a: a || 'openDocP', v: a ? P.id : P.id + '|' + k });
+  if (mk) { if (Object.keys(P.mkt.quotes).length) add('before', 'compare', '⚖️', true, 2, 'nav2'); }
+  else {
+    if (money) add('before', 'quote', '📄', P.quotes.some(q => q.sent), 2);
+    if (money) add('before', 'agreement', '✍️', !!P.agreement, 3);
+    if (gadNeeded(P) || P.gad) add('before', 'gad', '📐', !!P.gad, 4);
+    add('during', 'grn', '📦', !!P.mhand, 5);
+  }
+  if (money) add('during', 'payrec', '🧾', paid, 0);
+  add('after', 'handover', '🔑', !!P.done, 8);
+  if (!mk) add('after', 'cert', '📜', !!lastPass(P), 7);
+  add('after', 'warranty', '🛡️', !!P.done, 8);
+  add('after', 'bundle', '🗂️', !!P.done, 8);
+  return out;
+}
+const docOpenAttr = d => d.a === 'nav2' ? `data-a="nav2" data-v="mktCompare|${d.v}"` : `data-a="openDocP" data-v="${d.v}"`;
+function docCentre(P) {
+  const items = docItems(P), dw = P.drawings ? `<button class="list-item" style="width:100%;background:none;border:0;text-align:left" data-a="openDrawings" data-v="${P.id}"><span class="ji">📐</span><span class="grow"><b>${t('dwg_title')}</b><small>${drawLock(P, App.me) ? '🔒 ' + t(drawLock(P, App.me)) : '✅ ' + t('cd_ready')}</small></span></button>` : '';
+  const row = d => d.ready ? `<button class="list-item cdd" style="width:100%;background:none;border:0;text-align:left" ${docOpenAttr(d)}><span class="ji">${d.i}</span><span class="grow"><b>${t('cd_d_' + d.k)}</b><small>✅ ${t('cd_ready')}</small></span><span class="go">▶</span></button>`
+    : `<div class="list-item cdd muted"><span class="ji" style="opacity:.5">${d.i}</span><span class="grow"><b>${t('cd_d_' + d.k)}</b><small>⏳ ${d.step ? t('cd_comes', { n: d.step, s: t('cd_s_' + CD_STEPS[d.step - 1][0]) }) : t('cd_after_pay')}</small></span></div>`;
+  return ['before', 'during', 'after'].map(g => { const xs = items.filter(d => d.g === g); return xs.length || (g === 'during' && dw) ? `<div class="card"><h3>${t('cd_g_' + g)}</h3>${xs.map(row).join('')}${g === 'during' ? dw : ''}</div>` : ''; }).join('');
+}
+function payCentre(P) {
+  const ms = moneySum(P), mk = isMkt(P), st = { paid: ['c-ok', '✅'], wait: ['c-warn', '⏳'], due: ['c-bad', '👉'], later: ['c-mute', '🕒'] };
+  if (!ms) return `<div class="card center">${t(mk ? 'cd_pay_mkt_wait' : 'cd_pay_wait')}</div>`;
+  const how = mk ? (allowed('MK_PAY_RECORDED', P) && mktNextMs(P) >= 0 && !mktMsWait(P, mktNextMs(P)) ? `<div class="card"><h3>💳 ${t('pay_title')}</h3><p class="small">${t('cd_mkt_paynote', { c: esc(userName(P.mkt.accepted.by)) })}</p><button class="btn btn-p btn-big" data-a="wizOpen" data-v="mktPay|${P.id}|ms|${mktNextMs(P)}">🧾 ${t('mkt_i_paid')}</button></div>` : '') : payCard(P, true);
+  return `<div class="card"><h3>💰 ${t('cd_money')}</h3>${kv([['cd_total', `<b>${money(ms.total)}</b>`], ['cd_paid', `<b style="color:var(--ok)">${money(ms.paid)}</b>`], ['cd_wait', ms.wait ? money(ms.wait) : ''], ['cd_left', `<b>${money(ms.left)}</b>`]])}
+    <div class="jbar"><i style="width:${ms.total ? Math.round(ms.paid / ms.total * 100) : 0}%"></i></div>${mk ? `<p class="small muted">🤝 ${t('cd_mkt_money')}</p>` : ''}</div>
+    ${how}<div class="card"><h3>📋 ${t('cd_plan_t')}</h3>${ms.rows.map(r => `<div class="list-item"><span class="grow"><b>${esc(r.label)}</b><small>${money(r.amount)}${r.t ? ' · ' + fmtD(r.t) : ''}${r.ref ? ' · ' + esc(r.ref) : ''}</small></span><span class="chip ${st[r.st][0]}">${st[r.st][1]} ${t('cd_st_' + r.st)}</span></div>`).join('')}
+    ${ms.paid ? `<button class="btn" style="margin-top:8px" data-a="openDocP" data-v="${P.id}|payrec">🧾 ${t('cd_d_payrec')}</button>` : ''}</div>`;
+}
+function docPayRec(P) {
+  const ms = moneySum(P) || { rows: [], total: 0, paid: 0 }, mk = isMkt(P);
+  const list = mk ? P.mkt.pays.filter(p => p.status === 'verified').map(p => [p.vT, t('mkt_ms_' + MKT_MS[p.ms]), p.amount, p.utr])
+    : P.payments.filter(p => p.status === 'confirmed').map(p => [(p.hist.filter(h => h.status === 'confirmed').pop() || p).t, t('pay_' + p.purpose), p.amount, (p.method ? (L['pm_' + p.method] ? t('pm_' + p.method) : p.method) + ' · ' : '') + (p.ref || '')]);
+  return docHead(P, t('cd_d_payrec'), `${jobNo(P)}-PR`) + `<p><b>${t('cd_payrec_note')}</b></p>${mk && P.mkt.accepted ? `<p>${t('cd_payrec_mkt', { c: esc(userName(P.mkt.accepted.by)) })}</p>` : ''}
+    <table><tr><th>#</th><th>${t('cd_date')}</th><th>${t('pay_for')}</th><th>${t('amount')}</th><th>${t('cd_ref')}</th></tr>${list.map((r, i) => `<tr><td>${i + 1}</td><td>${fmtD(r[0])}</td><td>${esc(r[1])}</td><td>${money(r[2])}</td><td>${esc(r[3] || '')}</td></tr>`).join('')}</table>
+    ${kv([['cd_total', money(ms.total)], ['cd_paid', money(ms.paid)], ['cd_left', money(Math.max(0, ms.total - ms.paid))]])}`;
+}
+/* the Marketplace handover paper: from the chosen company's records and AIEC's inspection */
+function docMktHandover(P) {
+  const m = P.mkt, x = m.insp.filter(i => i.outcome === 'pass').pop(), st = statOf(P), l = m.log.filter(e => e.k === 'done').pop();
+  return docHead(P, t('doc_handover'), `${jobNo(P)}-HO`) + kv([['f_address', esc(P.site.address)], ['cd_company', esc(userName(m.accepted.by))], ['cd_handed', fmtD(P.done.t)], ['cd_insp', x ? '✅ ' + fmtD(x.t) : '—'],
+    ['stat_inspection', st.inspection ? (st.inspection.result === 'pass' ? '✅ ' : '❌ ') + fmtD(st.inspection.date) : '—'], ['stat_licence', st.licence ? esc(st.licence.no) + ' · ' + fmtD(st.licence.expiry) : '—'], ['lift_qr', P.lift ? esc(P.lift.code) : ''], ['f_note', l && l.note ? esc(l.note) : '']])
+    + `<p class="small">${t('cd_mkt_ho_note')}</p>`;
+}
+/* three tiles on the customer's home: money, papers, help */
+function custTiles(P) {
+  const ms = seeF(App.me, 'money') ? moneySum(P) : null, ds = docItems(P), ready = ds.filter(d => d.ready).length + (P.drawings && !drawLock(P, App.me) ? 1 : 0), nx = ds.find(d => !d.ready);
+  const tile = (v, i, h, l1, l2) => `<button class="tile cdt" data-a="nav" data-v="${v}"><span class="i">${i}</span><b>${h}</b><small>${l1}</small>${l2 ? `<small class="muted">${l2}</small>` : ''}</button>`;
+  return `<div class="tiles cdts">${tile('mypay', '💳', t('cd_t_money'), ms ? t('cd_t_money_d', { p: money(ms.paid), t: money(ms.total) }) : t('cd_st_later'), ms && ms.next ? t('cd_t_next', { m: money(ms.next.amount - ms.next.paid) }) : '')}
+    ${tile('docs', '📄', t('cd_t_docs'), t('cd_t_docs_d', { n: ready }), nx ? t('cd_t_next', { m: t('cd_d_' + nx.k) }) : '')}${tile('chat', '💬', t('cd_t_help'), t('cd_t_help_d'), S.config.officeNumber ? '📞 ' + esc(S.config.officeNumber) : '')}</div>`;
+}
 function customerHome() {
   const u = App.me, P = S.projects[custPid(u)], js = custJobs(u);
   if (!P) {
@@ -12926,8 +13105,8 @@ function customerHome() {
   App.pageSay = t('cust_say', { stage: stName(P.stage), next: nextLine(P) });
   const q = [...P.quotes].reverse().find(x => x.sent);
   const tile = (a, v, i, l) => `<button class="tile" data-a="${a}" data-v="${v}"><span class="i">${i}</span>${t(l)}</button>`;
-  return topBar(t('nav_mylift')) + `<main class="wrap">${hero(u)}${tourCard(u)}${js.length > 1 ? `<div class="card"><h3>🏗️ ${t('builder_sites')}</h3><div class="row wrapw">${js.map(id => `<button class="btn btn-sm ${id === P.id ? 'btn-p' : ''}" data-a="custSite" data-v="${id}" aria-pressed="${id === P.id}">${esc(id)} · ${esc(S.projects[id].site.address.slice(0, 24))}</button>`).join('')}</div></div>` : ''}${noLicBanner(P)}<div class="card"><b>${esc(jobNo(P))}</b> · ${esc(P.site.address)}${isMkt(P) && !P.done ? '' : `<div style="margin:8px 0">${phaseBar(P)}${jobBars(P)}</div>`}${custPause(P)}${isMkt(P) && !P.done ? '' : stageChip(P)}<p style="margin:8px 0 0">👉 ${esc(nextLine(P))}</p>${P.tech ? `<p class="small" style="margin:8px 0 0">🔧 ${t('your_tech')}: <b>${esc(userName(P.tech))}</b> ${gradeChip(P.tech)} ${starChip(P.tech)}</p>` : ''}</div>
-    ${tasks.length ? `<button class="btn btn-p btn-big" data-a="openTask" data-v="0"><span class="i">▶</span>${t('start_next')}</button>` + homeMapCard(u) + tasks.map((n, i) => taskCard(n, i)).join('') : homeMapCard(u)}
+  return topBar(t('nav_mylift')) + `<main class="wrap">${hero(u)}${tourCard(u)}${js.length > 1 ? `<div class="card"><h3>🏗️ ${t('builder_sites')}</h3><div class="row wrapw">${js.map(id => `<button class="btn btn-sm ${id === P.id ? 'btn-p' : ''}" data-a="custSite" data-v="${id}" aria-pressed="${id === P.id}">${esc(id)} · ${esc(S.projects[id].site.address.slice(0, 24))}</button>`).join('')}</div></div>` : ''}${noLicBanner(P)}<div class="card"><b>${esc(jobNo(P))}</b> · ${esc(P.site.address)}<div style="margin:8px 0">${journeyCard(P)}</div>${custPause(P)}${P.tech ? `<p class="small" style="margin:8px 0 0">🔧 ${t('your_tech')}: <b>${esc(userName(P.tech))}</b> ${gradeChip(P.tech)} ${starChip(P.tech)}</p>` : ''}</div>
+    ${tasks.length ? `<button class="btn btn-p btn-big" data-a="openTask" data-v="0"><span class="i">▶</span>${t('start_next')}</button>` + tasks.map((n, i) => taskCard(n, i)).join('') : ''}${custTiles(P)}${homeMapCard(u)}
     ${isMkt(P) ? mktCard(P) : ''}${payCard(P)}
     ${P.stage === 'quoted' && allowed('COUNTER_OFFER', P) ? `<button class="btn btn-big" style="margin-top:12px" data-a="wizOpen" data-v="counter|${P.id}">💬 ${t('counter_offer')}</button>` : ''}
     ${lateCard(P)}${P.done ? warrantyLine(P) : ''}${P.society && !P.done ? socCard(P) : ''}${custRefCard(P)}
@@ -13351,7 +13530,7 @@ SCREENS.project = ({ pid, tab }) => {
   App.pageSay = `${P.id}. ${stName(P.stage)}. ${nextLine(P)}`;
   App.tasks = mine;
   const body = { info: projInfo, timeline: projTimeline, chat: projChat, photos: projPhotos, money: projMoney, docs: projDocs }[tab] || projInfo;
-  return topBar(jobNo(P) + ' · ' + projTitle(P), { back: true }) + `<div class="wrap" style="padding-bottom:0">${noLicBanner(P)}<div class="card">${phaseBar(P)}${jobBars(P)}<div style="margin-top:8px">${stageChip(P)} <span class="chip c-mute">🕒 ${t('days_n', { n: daysSince(P.since) })}</span></div>
+  return topBar(jobNo(P) + ' · ' + projTitle(P), { back: true }) + `<div class="wrap" style="padding-bottom:0">${noLicBanner(P)}<div class="card">${App.me.role === 'customer' || isMkt(P) ? journeyCard(P) : phaseBar(P) + jobBars(P)}<div style="margin-top:8px">${stageChip(P)} <span class="chip c-mute">🕒 ${t('days_n', { n: daysSince(P.since) })}</span></div>
     <p style="margin:8px 0 0">👉 ${esc(nextLine(P))}</p>${waits.map(n => `<span class="chip c-info" style="margin-top:8px">⏳ ${esc(t('tk_' + n.k))}</span>`).join(' ')}${mine.map((n, i) => `<button class="btn btn-p" style="margin-top:8px" data-a="openTask" data-v="${i}">▶ ${esc(t('tk_' + n.k))}${n.slot ? ' · ' + t('slot_' + n.slot) : ''}</button>`).join('')}</div></div>
     <div class="tabs">${tabs.map(([k, i, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${i} ${t(l)}</button>`).join('')}</div>
     <main class="wrap" style="padding-top:4px">${body(P)}</main>` + nav('projects');
@@ -13589,7 +13768,7 @@ function projDocs(P) {
 SCREENS.docs = () => {
   const P = S.projects[custPid(App.me)];
   App.route.p.pid = P && P.id;
-  return topBar(t('nav_docs')) + `<main class="wrap">${P ? projDocs(P) : t('no_project')}</main>` + nav('docs');
+  return topBar(t('nav_docs')) + `<main class="wrap">${P ? (App.me.role === 'customer' ? docCentre(P) : projDocs(P)) : t('no_project')}</main>` + nav('docs');
 };
 
 /* ---------- checklists (site prep, corrections, SOP, handover) ---------- */
@@ -13929,6 +14108,7 @@ function docCert(P) {
     <p class="small">📎 ${t('cert_use')}</p>`;
 }
 function docHandover(P) {
+  if (isMkt(P) && P.mkt.accepted) return docMktHandover(P);
   const sigs = SLOTS.map(s => P.hand[s] ? `<td style="width:33%"><img class="sigimg" data-m="${S.evidence[P.hand[s].sig].m}" alt=""><br><b>${esc(P.hand[s].signer)}</b><br><span class="small">${t('slot_' + s)} · ${fmtD(P.hand[s].t)}${s === 'customer' && P.hand[s].inPerson ? '<br>📱 ' + t('hs_on_tech') + (P.hand[s].why ? ' · ' + t('hsw_' + P.hand[s].why) : '') : ''}</span></td>` : `<td>${t('slot_' + s)}: —</td>`).join('');
   return docHead(P, t('doc_handover'), `${jobNo(P)}-HO`) + handoverSummary(P) +
     `<h3>${t('checks_done')}</h3><ul style="padding-left:20px">${QC_FINAL_CHECKS.map(k => `<li>${t('qcf_' + k)}: ${(([...P.qcFinal].reverse()[0] || {}).checks || {})[k] === 'pass' ? '✅' : '—'}</li>`).join('')}</ul>
@@ -14145,12 +14325,13 @@ SCREENS.doc = ({ pid, kind, v }) => {
   if (!P || !canSee(App.me, P)) return SCREENS.home();
   if ((kind === 'quote' || kind === 'agreement' || kind === 'committee') && !seeF(App.me, 'money')) return SCREENS.home();
   if (kind === 'po' && !['owner', 'admin', 'supplier'].includes(App.me.role)) return SCREENS.home();
-  if (kind === 'grn' && !['owner', 'admin', 'supplier', 'finance', 'tech'].includes(App.me.role)) return SCREENS.home();
+  if (kind === 'grn' && !['owner', 'admin', 'supplier', 'finance', 'tech', 'customer'].includes(App.me.role)) return SCREENS.home();
+  if (kind === 'payrec' && (!seeF(App.me, 'money') || !['owner', 'admin', 'finance', 'sales', 'customer'].includes(App.me.role))) return SCREENS.home();
   if (['cert', 'bundle'].includes(kind) && !['owner', 'admin', 'qc', 'customer'].includes(App.me.role) && App.me.uid !== statLead()) return SCREENS.home();
-  const ready = { quote: P.quotes.length > 0, agreement: !!P.agreement, handover: !!P.done, po: !!P.po, cert: !!lastPass(P), warranty: !!P.done, bundle: !!P.done, resolution: !!P.society, committee: !!P.society && P.quotes.some(q => q.sent), notice: true, nolicence: unlicensed(P), amcoffer: !!P.done && +S.config.amcCompPrice > 0, grn: !!P.mhand, charge: (P.charges || []).length > 0, gad: !!P.gad || P.stage === 'site_ok' }[kind];
+  const ready = { quote: P.quotes.length > 0, agreement: !!P.agreement, handover: !!P.done, po: !!P.po, cert: !!lastPass(P), warranty: !!P.done, bundle: !!P.done, resolution: !!P.society, committee: !!P.society && P.quotes.some(q => q.sent), notice: true, nolicence: unlicensed(P), amcoffer: !!P.done && +S.config.amcCompPrice > 0, grn: !!P.mhand, charge: (P.charges || []).length > 0, gad: !!P.gad || P.stage === 'site_ok', payrec: !!moneySum(P) }[kind];
   if (!ready) return topBar(t('doc_' + kind), { back: true }) + `<main class="wrap"><div class="card center">${t('no_docs_yet')}</div></main>`;
   if (kind === 'quote' && App.me.role === 'customer') { const sent = P.quotes.filter(q => q.sent); if (!sent.length) return SCREENS.home(); if (!sent.some(q => q.v === +v)) v = sent[sent.length - 1].v; }
-  const html = kind === 'quote' ? docQuote(P, v) : kind === 'agreement' ? docAgreement(P) : kind === 'po' ? docPO(P) : kind === 'cert' ? docCert(P) : kind === 'warranty' ? docWarranty(P) : kind === 'resolution' ? docResolution(P) : kind === 'committee' ? docCommittee(P) : kind === 'grn' ? docGrn(P) : kind === 'gad' ? docGad(P) : kind === 'nolicence' ? docNoLicence(P) : kind === 'amcoffer' ? docAmcOffer(P) : kind === 'charge' ? docCharge(P) : kind === 'notice' ? docNotice(P) : kind === 'bundle' ? docBundle(P) : docHandover(P);
+  const html = kind === 'quote' ? docQuote(P, v) : kind === 'agreement' ? docAgreement(P) : kind === 'po' ? docPO(P) : kind === 'cert' ? docCert(P) : kind === 'warranty' ? docWarranty(P) : kind === 'resolution' ? docResolution(P) : kind === 'committee' ? docCommittee(P) : kind === 'grn' ? docGrn(P) : kind === 'gad' ? docGad(P) : kind === 'nolicence' ? docNoLicence(P) : kind === 'amcoffer' ? docAmcOffer(P) : kind === 'charge' ? docCharge(P) : kind === 'notice' ? docNotice(P) : kind === 'bundle' ? docBundle(P) : kind === 'payrec' ? docPayRec(P) : docHandover(P);
   return topBar(t('doc_' + kind), { back: true }) + `<main class="wrap"><div class="row noprint" style="margin-bottom:10px"><button class="btn" data-a="print">🖨️ ${t('print_pdf')}</button><button class="btn" data-a="sayDoc">🔊 ${t('listen')}</button></div><div class="doc" id="docbody">${html}</div></main>`;
 };
 
@@ -16008,7 +16189,7 @@ SCREENS.mywork = () => {
 SCREENS.mypay = () => {
   const u = App.me, P = S.projects[custPid(u)];
   if (u.role !== 'customer') return SCREENS.home();
-  if (P && seeF(u, 'money')) return SCREENS.pay({ pid: P.id }).replace(/<header class="top">[\s\S]*?<\/header>/, topBar(t('pay_title')));
+  if (P && seeF(u, 'money')) { App.pageSay = t('cd_money'); return topBar(t('pay_title')) + `<main class="wrap">${payCentre(P)}</main>` + nav('mypay'); }
   return topBar(t('pay_title')) + `<main class="wrap"><div class="card center">${t(P ? 'pay_nothing_due' : 'no_project')}</div></main>` + nav('mypay');
 };
 SCREENS.callnext = () => {
