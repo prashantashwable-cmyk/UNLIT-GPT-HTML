@@ -1,0 +1,10 @@
+# Vercel serves only the two apps; code for the server, tests, Android builds and docs stay in the repository
+server/
+tests/
+docs/
+android/
+aiec-new-customer-app/android/
+node_modules/
+*.md
+package.json
+package-lock.json

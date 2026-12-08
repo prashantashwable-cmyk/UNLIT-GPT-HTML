@@ -37,5 +37,7 @@ try {
   const asked = new Set([...code.matchAll(/\bt\('([a-z][A-Za-z0-9_]*)'[,)]/g)].map(m => m[1]));
   const missing = [...asked].filter(k => !(k in L));
   assert(!missing.length, `every word the code asks for by name exists (${asked.size} checked)` + (missing.length ? ': ' + missing.slice(0, 15).join(', ') : ''));
-  console.log('STATIC PASSED');
+  { const vi = fs.readFileSync(path.join(__dirname, '..', '.vercelignore'), 'utf8').split('\n').map(l => l.trim());
+  assert(!['server.json', 'manifest.webmanifest', 'sw.js', 'aiec-new-customer-app/', '*.html', 'icon.svg'].some(f => vi.includes(f)), 'Vercel still serves every file the apps load (server.json, manifest, service worker)'); }
+console.log('STATIC PASSED');
 } catch (e) { console.error('FAILED', e.message); process.exit(1); }

@@ -9450,7 +9450,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 108;
+const APP_BUILD = 109;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -9582,7 +9582,7 @@ window.addEventListener('popstate', () => {
 /* closing or reloading the browser tab while signed in: the browser's own "Leave site?" question */
 window.addEventListener('beforeunload', e => { if (App.me && !App.exiting && App.mode === 'real') { e.preventDefault(); e.returnValue = ''; } });
 /* real company use only inside the installed app; practice mode works anywhere */
-const APP_URL = 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/';
+const APP_URL = (h => /^https:\/\/(prashantashwable-cmyk\.github\.io\/UNLIT-GPT-HTML|aiec-elevator-os\.vercel\.app)\//.test(h) ? h.replace(/[?#].*$/, '').replace(/[^/]*$/, '') : 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/')(String(location.href)); /* share the copy the person uses (GitHub Pages or Vercel): each keeps its own data on the phone */
 /* inside the AIEC Android app (a WebView wrapper): it counts as installed, and files and printing go through the app */
 const inAndroidApp = () => /AIECAndroid\//.test(navigator.userAgent || '') && !!window.AIECAndroid;
 function androidSave(blob, name, type) {
