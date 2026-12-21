@@ -525,6 +525,25 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 * The training lessons, quiz answers and pay amounts are starting templates. The Head Quarter must check them with a qualified lift engineer and with labour and accounting rules.
 * Personal data stays on the phone until deleted. The Head Quarter must set a keep-and-delete policy that follows the Digital Personal Data Protection Act, 2023.
 
+## Live sites and production safeguards
+* **Two public copies of the same version:** GitHub Pages (`https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/`) and
+  Vercel (`https://aiec-elevator-os.vercel.app/`). A push to `main` updates both. Each phone keeps its data under the
+  address it was opened from, so give each person one link; share links in the app point to the copy in use.
+* **Security headers (Vercel, `vercel.json`):** the pages cannot be put inside another site's frame (clickjacking),
+  files are not content-sniffed, referrers are limited, and only the camera, microphone and location are allowed.
+  The customer app also has a strict content security policy: it runs only its own scripts and talks only to https
+  servers (the same policy is in its page, so it holds on GitHub Pages too). GitHub Pages cannot send headers; there
+  the page's own policy and the HTTPS that GitHub enforces apply.
+* **Crash safety net:** an unexpected error shows a bar "Something went wrong. Your saved work is safe" (3 languages)
+  with Reload, instead of a blank or frozen screen. The last 20 errors are kept on that phone (`aiec-errlog` in
+  local storage) for support. Nothing is sent anywhere. Failed background requests (no internet) do not raise the bar.
+* **Server:** every public box on the company server is limited per network (too many requests get "try later", and
+  the customer app keeps the enquiry and sends it again). The `keepalive` workflow stops the free Supabase project
+  from pausing and emails the owner if the server stops answering.
+* **Speed:** the customer app scores 100 for performance, accessibility, best practices and SEO in Lighthouse
+  (mobile). AIEC Elevator OS is one 2.4 MB file (650 KB compressed): the first visit on a slow mobile connection takes
+  about 4 seconds behind a loading screen; after that it opens from the phone's offline copy.
+
 ---
 
 ## Files
@@ -533,6 +552,7 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 | `AIEC-Elevator-OS.html` | **The whole app** — download and open this file |
 | `index.html` | Redirects to the app (for web hosting) |
 | `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` | "Add to Home screen" and offline support when hosted over https |
+| `vercel.json`, `.vercelignore` | Vercel: security headers, and only the apps are published |
 | `tests/` | Automated browser tests |
 
 ## For developers

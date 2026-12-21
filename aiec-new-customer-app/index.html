@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b1f3a">
 <script>try{var a=JSON.parse(localStorage.getItem("aiec-cust-v1")||"{}").theme||"auto";document.documentElement.dataset.theme=a==="dark"||(a==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}</script>
 <meta name="description" content="AIEC Lift Customer: tell ALL INDIA ELEVATORS COMPANY about your building and get lift options and quotations.">
@@ -136,6 +138,13 @@ details.more summary{font-size:1.02rem}
 <div id="app" aria-live="polite"><main class="hero"><p class="app">AIEC Lift Customer</p></main></div>
 <div id="toast" class="toast" role="status"></div>
 <noscript><p style="padding:16px">Please turn on JavaScript to use AIEC Lift Customer.</p></noscript>
+<script>/* safety net: an unexpected error shows a calm bar with Reload (saved work stays on the phone) and is kept in a small local log for support */
+(function(){var n=0,K='aiec-errlog';function log(m){try{var a=JSON.parse(localStorage.getItem(K)||'[]');a.unshift({t:new Date().toISOString(),m:String(m).slice(0,300),p:location.pathname});localStorage.setItem(K,JSON.stringify(a.slice(0,20)))}catch(x){}}
+function bar(){if(n++||document.getElementById('crashbar'))return;var d=document.createElement('div');d.id='crashbar';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483647;background:#7a1c14;color:#fff;padding:10px 12px;border-radius:12px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px #0006;display:flex;gap:8px;align-items:center';
+d.innerHTML='<span style="flex:1">Something went wrong. Your saved work is safe on this phone.<br>कुछ गड़बड़ हुई, आपका काम फ़ोन में सुरक्षित है। · काहीतरी चुकले, तुमचे काम फोनमध्ये सुरक्षित आहे.</span><button type="button" data-r style="min-height:44px;padding:0 14px;border-radius:10px;border:0;font:700 15px system-ui,sans-serif;background:#fff;color:#7a1c14;cursor:pointer">Reload</button><button type="button" aria-label="Close" data-x style="min-height:44px;min-width:44px;border-radius:10px;border:1px solid #fff8;background:none;color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer">×</button>';
+d.querySelector('[data-r]').onclick=function(){location.reload()};d.querySelector('[data-x]').onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}
+addEventListener('error',function(e){var m=e&&e.message||'';if(!m||m==='Script error.'||/ResizeObserver loop/.test(m))return;log(m+' @'+(e.lineno||0)+':'+(e.colno||0));bar()});
+addEventListener('unhandledrejection',function(e){var r=e&&e.reason;log('async: '+(r&&r.message||r))})})();</script>
 <script src="i18n.js"></script>
 <script src="content.js"></script>
 <script src="art.js"></script>
