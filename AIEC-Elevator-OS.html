@@ -9334,7 +9334,6 @@ function mainNeed(P) { const n = needs(P); return n.find(x => !CHAT_TASKS.includ
    ===================================================================== */
 const LANGS = ['en', 'hi', 'mr'];
 /* the Head Quarter (owner of this app and company) */
-const APP_OWNER = 'MR PRASHANT VASANT WABLE';
 const hqCard = () => `<div class="card" style="border:2px solid var(--gold)"><div class="row"><span style="font-size:2rem">🏛️</span><div class="grow"><b style="font-size:1.15rem">${t('r_owner')}</b></div></div><p class="small muted" style="margin:6px 0 0">${t('hq_note')}</p></div>`;
 const LANG_NAME = { en: 'English', hi: 'हिंदी', mr: 'मराठी' };
 const LANG_SHORT = { en: 'EN', hi: 'हि', mr: 'म' };
@@ -10083,11 +10082,12 @@ function timeOf(n, P) {
   return { pct: d / lim * 100, label: t('tb_day', { d: day, m: lim }) + ' · ' + (who ? t('tb_then', { who }) : t('tb_then_late')) };
 }
 /* two bars on every responsibility, always together: progress above (work done), deadline below (time used against the
-   limit). Work behind the clock shows "behind time"; past the limit "late"; blocked or on-hold work is grey "Paused", never red. */
+   limit). Work behind the clock, once more than half the time is used, shows "behind time" (a ticket an hour into 72 is not
+   behind); a single dated visit is on time until its date; past the limit "late"; blocked or on-hold work is grey "Paused", never red. */
 function paceBar(wp, wtxt, tm) {
   if (tm && tm.fin) tm = { pct: 0, label: tm.fin, fin: 1 };
   const tp = tm && !tm.paused ? Math.max(0, Math.min(100, tm.pct)) : 0;
-  const pace = tm && tm.fin ? 'fin' : tm && tm.paused ? 'pause' : tm && tm.pct >= 100 ? 'bad' : tm && wp < tp ? 'warn' : 'ok';
+  const pace = tm && tm.fin ? 'fin' : tm && tm.paused ? 'pause' : tm && tm.pct >= 100 ? 'bad' : tm && !tm.noPace && tp >= 50 && wp < tp ? 'warn' : 'ok';
   const ttxt = !tm ? t('tb_nolimit') : tm.paused ? '⏸ ' + esc(tm.paused) : esc(tm.label);
   const ptxt = { ok: tm ? t('tb_on_pace') : '', warn: t('tb_behind'), bad: t('tb_late'), pause: '', fin: '' }[pace];
   const bar = (cls, pct, label) => `<span class="tb ${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, pct))}" aria-label="${esc(label)}"><i style="width:${Math.max(pct > 0 ? 3 : 0, Math.min(100, pct))}%"></i></span>`;
@@ -10126,7 +10126,7 @@ function amcBars(P) {
   const v = P.done.amc.visits, done = v.filter((d, i) => P.service[i]).length, i = v.findIndex((d, j) => !P.service[j]);
   if (i < 0) return paceBar(100, t('tb_visits', { a: done, b: v.length }), { fin: '✅ ' + t('tb_finished') });
   const a = Date.parse((i ? v[i - 1] : safeDay(P.done.t || P.since)) + 'T12:00:00'), b = Date.parse(v[i] + 'T23:59:00'), dd = Math.ceil((b - Date.now()) / 864e5);
-  return paceBar(Math.round(done / v.length * 100), t('tb_visits', { a: done, b: v.length }), { pct: (Date.now() - a) / Math.max(1, b - a) * 100, label: dd >= 0 ? t('tb_next_visit', { d: fmtD(v[i]), n: dd }) : t('tb_over_late', { n: -dd }) });
+  return paceBar(Math.round(done / v.length * 100), t('tb_visits', { a: done, b: v.length }), { pct: (Date.now() - a) / Math.max(1, b - a) * 100, noPace: true, label: dd >= 0 ? t('tb_next_visit', { d: fmtD(v[i]), n: dd }) : t('tb_over_late', { n: -dd }) });
 }
 /* legal papers: permit, inspection, licence recorded, against the licence expiry */
 function statBars(P) {
@@ -14371,7 +14371,7 @@ SCREENS.me = () => {
   /* picture tiles in groups: my work first, then office, settings and the app itself */
   const tile = (a, v, i, l, on) => on === false ? '' : `<button class="tile" data-a="${a}" data-v="${v || ''}"><span class="i" aria-hidden="true">${i}</span>${t(l)}</button>`;
   const group = (icon, l, body) => !body.trim() ? '' : l === 'me_app' ? fold('me_app', t(l), `<div class="tiles">${body}</div>`, { icon, sub: t('fold_tap') }) : `<h2 class="sec">${icon} ${t(l)}</h2><div class="tiles">${body}</div>`;
-  return topBar(t('me')) + `<main class="wrap"><div class="hero"><div class="row"><span style="font-size:2.4rem">${ROLE_ICON[r]}</span><div class="grow"><b>${esc(r === 'owner' ? (u.realName || APP_OWNER) : u.name)}</b><br><span class="muted">${t('r_' + r)}</span></div></div><p class="small muted" style="margin:8px 0 0">${t('role_note')}</p></div>
+  return topBar(t('me')) + `<main class="wrap"><div class="hero"><div class="row"><span style="font-size:2.4rem">${ROLE_ICON[r]}</span><div class="grow"><b>${esc(r === 'owner' ? (u.realName || HQ_NAME) : u.name)}</b><br><span class="muted">${t('r_' + r)}</span></div></div><p class="small muted" style="margin:8px 0 0">${t('role_note')}</p></div>
     ${group('🧰', 'me_work', tile('nav', 'jobs', '🧰', 'jobs_title', ['partner', 'qc'].includes(r)) + tile('nav2', 'worker|' + u.uid, '🏢', 'my_company', r === 'partner') + tile('nav2', 'ladder|' + u.uid, '🪜', 'my_ladder', !!gradeOf(u.uid)) + tile('nav2', 'worker|' + u.uid, '🪪', 'my_profile', staff) + tile('nav', 'faults', '🧯', 'fg_title', ['tech', 'qc', 'admin', 'owner'].includes(r)) + tile('nav', 'stock', '📦', 'sk_my_van', r === 'tech') + tile('nav', 'training', '🎓', 'training', staff) + tile('nav2', 'earn|' + u.uid, '💰', 'earnings', ['qc', 'partner', 'field'].includes(r))
       + tile('nav2', 'leaders|', '🏆', 'leaderboard', staff) + tile('nav', 'templates', '💬', 'templates', ['owner', 'admin', 'sales', 'finance'].includes(r)) + tile('nav', 'helper', '🙋', 'helper') + tile('nav', 'chat', '💬', 'chat', !navHas('chat')))}
     ${group('🏢', 'me_office', tile('nav', 'lifts', '🛗', 'lr_title', adm || r === 'sales') + tile('nav', 'stock', '📦', 'sk_title', adm || r === 'finance') + tile('nav', 'ageing', '⏳', 'ag_title', adm || r === 'finance') + tile('nav', 'posts', '📣', 'posts_title', adm) + tile('nav', 'escalations', '⏫', 'esc_title', adm) + tile('nav', 'workers', '🪪', 'workers', adm) + tile('nav', 'users', '👥', 'users', adm)

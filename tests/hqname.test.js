@@ -8,7 +8,7 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
 (async () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'AIEC-Elevator-OS.html'), 'utf8');
   const hits = src.split('\n').filter(l => /prashant|wable/i.test(l));
-  assert(hits.length === 2 && hits.some(l => /^const APP_OWNER/.test(l)) && hits.some(l => /^const APP_URL/.test(l)), 'the name is in the app file only for the Owner\'s own Me card (and the web address)');
+  assert(hits.length === 1 && hits.some(l => /^const APP_URL/.test(l)), 'no person\'s name is built into the app file (only the web address)');
   const { page, browser, errors } = await launch();
   const NAME = 'Ravindra Q Testowner';
   await page.evaluate(async n => { App.set.lang = 'en'; LANG = 'en'; App.set.introDone = true; App.set.guide = false; App.set.mode = 'real'; await loadMode('real');
@@ -42,6 +42,9 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   /* practice company too */
   await page.evaluate(() => enterPractice()); await page.waitForTimeout(6000);
   assert(await page.evaluate(() => S.users.POWNER.name === 'HEAD QUARTER'), 'the practice Owner is HEAD QUARTER');
+  /* a Head Quarter that never typed a name sees HEAD QUARTER on its own Me card, never someone else's name */
+  await page.evaluate(() => { loginAs(S.users.POWNER); ACT.permsDone(); Notify.hide(); go('me'); }); await page.waitForTimeout(250);
+  assert(await page.evaluate(() => { const h = document.querySelector('main .hero').innerText; return /HEAD QUARTER/.test(h) && !/PRASHANT|WABLE/i.test(h); }), 'the practice Head Quarter\'s Me card shows HEAD QUARTER');
   const mm = await miss(page); assert(!mm.length, 'no missing words' + (mm.length ? ': ' + mm.join(' ') : ''));
   const errs = errors.filter(e => !/net::|Failed to fetch|ERR_|nominatim|CORS policy/.test(e)); assert(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
   await browser.close(); console.log('HQ NAME PASSED');
