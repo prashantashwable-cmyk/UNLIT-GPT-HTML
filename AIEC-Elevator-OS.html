@@ -5382,6 +5382,16 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const nowISO = () => new Date().toISOString();
 const todayStr = (d = new Date()) => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); };
 const addDays = (n, from = new Date()) => todayStr(new Date(from.getTime() + n * 864e5));
+/* a calendar month later, kept inside short months (31 Jan + 1 month = 28/29 Feb) */
+const addMonthsISO = (iso, m) => { const [y, mo, d] = iso.split('-').map(Number), x = new Date(Date.UTC(y, mo - 1 + m, 1)), last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(d, last)); return x.toISOString().slice(0, 10); };
+/* service visit dates for an AMC: perYear visits a year for the given years, from the given moment. When the visits
+   split the year into whole months (12, 6, 4, 3, 2, 1 a year) they fall on the same day of the month, so a monthly
+   AMC (Maharashtra Lifts Rules 2026) never drifts; otherwise they are spaced evenly in days. */
+function amcDates(from, perYear, years = 1) {
+  const n = Math.max(1, Math.round(perYear)) * years, base = todayStr(from);
+  if (12 % Math.max(1, Math.round(perYear)) === 0) { const step = 12 / Math.max(1, Math.round(perYear)); return Array.from({ length: n }, (_, i) => addMonthsISO(base, step * (i + 1))); }
+  const gap = Math.round(365 * years / n); return Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), from));
+}
 const daysSince = iso => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 864e5));
 const uniq = a => [...new Set(a.filter(Boolean))];
 const sum = a => a.reduce((x, y) => x + (+y || 0), 0);
@@ -6100,7 +6110,7 @@ const SLOTS = ['customer', 'tech', 'qc'];
 const BLOCK_REASONS = [['material', '📦', 'supplier'], ['site', '🏗️', 'sales'], ['power', '⚡', 'sales'], ['help', '🙋', 'admin'], ['safety', '⚠️', 'admin']];
 const AMC_CHECKS = ['ride', 'doors', 'alarm', 'brake', 'ropes', 'oil', 'pit'];
 const TICKET_KINDS = [['breakdown', '🚨'], ['complaint', '😟'], ['request', '🙋'], ['warranty', '🛡️']];
-const warrantyEnd = P => P.done ? addDays((P.done.warrantyMonths || 12) * 30, new Date(P.done.t)) : null;
+const warrantyEnd = P => P.done ? addMonthsISO(todayStr(new Date(P.done.t)), P.done.warrantyMonths || 12) : null;
 const inWarranty = (P, at) => !!P.done && safeDay(at || nowISO()) <= warrantyEnd(P);
 /* how serious a ticket is, most serious first; "repeat" is set by the app when a fault comes back within 30 days */
 const SEVERITIES = [['trapped', '🆘'], ['unsafe', '⚠️'], ['breakdown', '🚨'], ['repeat', '🔁'], ['routine', '🔧']];
@@ -6119,7 +6129,7 @@ const DEFAULT_CONFIG = {
   cap4: 0, cap6: 20000, cap8: 40000, cap10: 60000, cap13: 90000,
   install: 60000, transport: 15000, gst: 18,
   targetMargin: 60, salesDiscountLimit: 8, adminDiscountLimit: 18, minMargin: 20, negStep: 5,
-  token: 10000, tokenMode: 0, arrivalPct: 90, cabinPct: 0, payLeadValid: 0, leadWonPct: 0, installDays: 14, warrantyMonths: 12, amcVisits: 4, validityDays: 30, reservePct: 0, reserveRelease: 10, agreeVersion: 1, refReward: 0, poAnswerHours: 24, acceptMins: 15, amcCompPrice: 0, dbgTol: 1, balLo: 45, balHi: 50, earthMax: 2, costArd: 35000, costCurtain: 12000, costPremium: 150000, lowPit: 1400, lowHead: 3900, costSpecial: 0, firstContactHours: 2, idleDays: 90, amcYearly: 0, powerYearly: 0, retentionPct: 0, retentionDays: 90, civilMin: 60000, civilMax: 150000, cancelBefore: 0, cancelAfter: 0, dupCommission: 10,
+  token: 10000, tokenMode: 0, arrivalPct: 90, cabinPct: 0, payLeadValid: 0, leadWonPct: 0, installDays: 14, warrantyMonths: 12, amcVisits: 12, validityDays: 30, reservePct: 0, reserveRelease: 10, agreeVersion: 1, refReward: 0, poAnswerHours: 24, acceptMins: 15, amcCompPrice: 0, dbgTol: 1, balLo: 45, balHi: 50, earthMax: 2, costArd: 35000, costCurtain: 12000, costPremium: 150000, lowPit: 1400, lowHead: 3900, costSpecial: 0, firstContactHours: 2, idleDays: 90, amcYearly: 0, powerYearly: 0, retentionPct: 0, retentionDays: 90, civilMin: 60000, civilMax: 150000, cancelBefore: 0, cancelAfter: 0, dupCommission: 10,
   lvHelperJobs: 3, lvHelperStars: 3.5, lvHelperReviews: 3, lvHelperDays: 30,
   lvTechJobs: 8, lvTechStars: 4, lvTechReviews: 8, lvTechTrust: 60, lvTechDays: 90,
   lvSeniorJobs: 10, lvSeniorPass: 80, lvSeniorStars: 4.2, lvSeniorReviews: 15, lvSeniorTrust: 75, lvSeniorDays: 180,
@@ -8507,9 +8517,9 @@ function apply(S, ev) {
       P.mkt.log.push({ k: d.ok ? 'pay_ok' : 'pay_no', t: ev.t, by: ev.by, amt: p.amount }); break; }
     case 'MK_READY': P.mkt.ready = { t: ev.t, by: ev.by, note: (d.note || '').trim() }; P.mkt.log.push({ k: 'ready', t: ev.t, by: ev.by }); break;
     case 'MK_INSPECTED': P.mkt.insp.push({ t: ev.t, by: ev.by, outcome: d.outcome, points: (d.points || '').trim(), ev: ev_(d).map(e => e.id) }); P.mkt.ready = null; P.mkt.log.push({ k: d.outcome === 'pass' ? 'insp_pass' : 'insp_fail', t: ev.t, by: ev.by }); break;
-    case 'MK_DONE': { const start = ev.t.slice(0, 10), n = Math.max(1, S.config.amcVisits), gap = Math.round(365 / n);
-      P.done = { team: { lead: null, crew: [], partner: ev.by }, t: ev.t, by: ev.by, market: true, warrantyMonths: P.mkt.terms.warranty, amc: { start, visits: Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), new Date(ev.t))) } };
-      P.amcEnd = addDays(365, new Date(ev.t)); P.lift = { code: liftCode(P.id + ev.id), label: P.id, t: ev.t }; P.mkt.log.push({ k: 'done', t: ev.t, by: ev.by, note: (d.note || '').trim() }); setStage(P, 'amc', ev); break; }
+    case 'MK_DONE': { const start = ev.t.slice(0, 10);
+      P.done = { team: { lead: null, crew: [], partner: ev.by }, t: ev.t, by: ev.by, market: true, warrantyMonths: P.mkt.terms.warranty, amc: { start, visits: amcDates(new Date(ev.t), +S.config.amcVisits || 1) } };
+      P.amcEnd = addMonthsISO(todayStr(new Date(ev.t)), 12); P.lift = { code: liftCode(P.id + ev.id), label: P.id, t: ev.t }; P.mkt.log.push({ k: 'done', t: ev.t, by: ev.by, note: (d.note || '').trim() }); setStage(P, 'amc', ev); break; }
     case 'COMM_STATUS': { const c = S.comm[d.cid]; c.status = d.status; if (d.ref) c.ref = d.ref; if (d.status === 'ADJUSTED') c.amt = d.amount; c.hist.push({ status: d.status, t: ev.t, by: ev.by, note: d.note || '' }); break; }
     case 'COMM_CREDIT': { const c = S.comm[d.of]; S.comm[d.cid] = { id: d.cid, pid: c.pid, partner: c.partner, of: d.of, credit: true, base: -d.amount, rate: c.rate, amt: -Math.round(d.amount * c.rate / 100), status: 'ADJUSTED', ref: '', note: (d.note || '').trim(), t: ev.t, hist: [{ status: 'ADJUSTED', t: ev.t, by: ev.by }] }; break; }
     case 'FIN_INTEREST': { const P = d.pid && S.projects[d.pid], e = d.eid && S.enquiries[d.eid];
@@ -8757,9 +8767,9 @@ function apply(S, ev) {
     }
     case 'HANDOVER_SIGNED': P.hand[d.slot] = { t: ev.t, by: ev.by, signer: d.signer, sig: ev_(d, 'sign')[0].id, inPerson: d.slot === 'customer' && roleOf(ev.by) !== 'customer', why: d.why || '', paper: (ev_(d, 'photo')[0] || {}).id || null }; break;
     case 'HANDOVER_COMPLETED': {
-      const start = ev.t.slice(0, 10), n = Math.max(1, S.config.amcVisits), gap = Math.round(365 / n);
-      P.done = { team: { lead: leadAt(P, passEntry(P)), crew: crewAt(P, passEntry(P)).slice(), partner: (passEntry(P) || {}).partner || P.partner || null }, t: ev.t, by: ev.by, warrantyMonths: S.config.warrantyMonths, amc: { start, visits: Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), new Date(ev.t))) } };
-      P.amcEnd = addDays(365, new Date(ev.t));
+      const start = ev.t.slice(0, 10);
+      P.done = { team: { lead: leadAt(P, passEntry(P)), crew: crewAt(P, passEntry(P)).slice(), partner: (passEntry(P) || {}).partner || P.partner || null }, t: ev.t, by: ev.by, warrantyMonths: S.config.warrantyMonths, amc: { start, visits: amcDates(new Date(ev.t), +S.config.amcVisits || 1) } };
+      P.amcEnd = addMonthsISO(todayStr(new Date(ev.t)), 12);
       /* each handed-over lift gets a code for its QR sticker (no personal data in it) */
       P.lift = { code: liftCode(P.id + ev.id), label: P.id, t: ev.t };
       setStage(P, 'amc', ev);
@@ -8818,9 +8828,9 @@ function apply(S, ev) {
     case 'TICKET_CLOSED': { const x = ticketOf(P, d.tid); if (d.fault) Object.assign(x, { fault: d.fault, faultT: ev.t, faultBy: ev.by }); x.status = d.ok === false ? 'in_progress' : 'closed'; if (d.ok === false) x.resolvedT = null; x.hist.push({ status: d.ok === false ? 'reopened' : 'closed', t: ev.t, by: ev.by, note: d.note || '' }); break; }
     case 'AMC_ENDED': P.amcEnded = { t: ev.t, by: ev.by, reason: d.reason }; break;
     case 'AMC_RENEWED': { P.amcEnded = null;
-      const from = P.amcEnd && P.amcEnd > ev.t.slice(0, 10) ? P.amcEnd : ev.t.slice(0, 10), n = Math.max(1, S.config.amcVisits) * +d.years, gap = Math.round(365 * +d.years / n);
-      const visits = Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), new Date(from + 'T12:00:00')));
-      P.done.amc.visits.push(...visits); P.amcEnd = addDays(365 * +d.years, new Date(from + 'T12:00:00'));
+      const from = P.amcEnd && P.amcEnd > ev.t.slice(0, 10) ? P.amcEnd : ev.t.slice(0, 10);
+      const visits = amcDates(new Date(from + 'T12:00:00'), +S.config.amcVisits || 1, +d.years);
+      P.done.amc.visits.push(...visits); P.amcEnd = addMonthsISO(todayStr(new Date(from + 'T12:00:00')), 12 * +d.years);
       P.renewals.push({ t: ev.t, by: ev.by, years: +d.years, amount: +d.amount, from, to: P.amcEnd, note: d.note || '', plan: d.plan || '' });
       break;
     }
@@ -14321,7 +14331,7 @@ function docCommittee(P) {
     <h3>${t('cm_options')}</h3><table><tr><th>${t('cm_ver')}</th><th>${t('q_total')}</th>${P.society && P.society.flats ? `<th>${t('cm_flat')}</th>` : ''}<th>${t('sv_title')}</th></tr>${sent.map(x => `<tr><td>${x.v}</td><td>${money(x.total)}</td>${P.society && P.society.flats ? `<td>${money(perFlat(P, x.total))}</td>` : ''}<td>${vt[x.v] || 0}</td></tr>`).join('')}</table>
     ${P.society && P.society.flats ? `<p class="small">${t('sv_flats', { n: P.society.flats, f: P.society.free || 0 })}</p>` : ''}
     <h3>${t('pay_schedule')}</h3>${kv(PURPOSES.filter(k => sch[k]).map(k => ['pay_' + k, money(sch[k])]))}
-    <h3>${t('cm_time')}</h3><p>${t('cm_time_d', { d: +S.config.installDays || 14, w: +S.config.warrantyMonths || 12, v: +S.config.amcVisits || 4 })}</p>
+    <h3>${t('cm_time')}</h3><p>${t('cm_time_d', { d: +S.config.installDays || 14, w: +S.config.warrantyMonths || 12, v: +S.config.amcVisits || 12 })}</p>
     <p class="small">${t('cm_valid', { d: fmtD(quoteValidTill(q)) })}</p><p class="small muted">${t('cm_note')}</p>`;
 }
 function docNotice(P) {
