@@ -2040,6 +2040,10 @@ const L = {
   rg_privacy: ['Data protection', 'डेटा सुरक्षा', 'डेटा संरक्षण'],
   rg_privacy_d: ['AIEC office number that partner companies and technicians call instead of the customer, and how many different jobs one person may open in a day before the office is told.', 'AIEC ऑफ़िस नंबर जिसे पार्टनर कंपनियाँ और तकनीशियन ग्राहक की जगह कॉल करते हैं, और एक दिन में कितने अलग काम खोलने पर ऑफ़िस को बताया जाए।', 'ग्राहकाऐवजी भागीदार कंपन्या आणि तंत्रज्ञ ज्याला फोन करतात तो AIEC ऑफिस क्रमांक, आणि एका दिवसात किती वेगवेगळी कामे उघडल्यावर ऑफिसला कळवावे.'],
   cfg_officeNumber: ['AIEC office number', 'AIEC ऑफ़िस नंबर', 'AIEC ऑफिस क्रमांक'],
+  cfg_helpline: ['24x7 complaint helpline for customers', 'ग्राहकों के लिए 24x7 शिकायत हेल्पलाइन', 'ग्राहकांसाठी 24x7 तक्रार हेल्पलाइन'],
+  helpline_24: ['24x7 helpline', '24x7 हेल्पलाइन', '24x7 हेल्पलाइन'],
+  qr_helpline: ['Lift not working? 24x7 helpline', 'लिफ्ट बंद है? 24x7 हेल्पलाइन', 'लिफ्ट बंद आहे? 24x7 हेल्पलाइन'],
+  lift_no_helpline: ['Add the 24x7 complaint helpline in Business rules so it prints on the sticker (Maharashtra Lifts Rules 2026 ask contractors for one).', 'बिज़नेस नियमों में 24x7 शिकायत हेल्पलाइन जोड़ें ताकि वह स्टिकर पर छपे (महाराष्ट्र लिफ्ट नियम 2026 ठेकेदारों से यह माँगते हैं)।', 'व्यवसाय नियमांत 24x7 तक्रार हेल्पलाइन जोडा म्हणजे ती स्टिकरवर छापली जाईल (महाराष्ट्र लिफ्ट नियम 2026 ठेकेदारांकडून ती मागतात).'],
   cfg_accessAlert: ['Jobs opened in one day before an alert', 'चेतावनी से पहले एक दिन में खोले गए काम', 'सूचनेपूर्वी एका दिवसात उघडलेली कामे'],
   inc_hazard: ['Hazard on site — stop work', 'साइट पर खतरा — काम रोकें', 'साइटवर धोका — काम थांबवा'],
   inc_hazard_d: ['Something could hurt someone: open shaft, loose scaffold, live wire, falling objects.', 'कुछ ऐसा जिससे चोट लग सकती है: खुला शाफ्ट, ढीला मचान, चालू तार, गिरती चीज़ें।', 'ज्यामुळे इजा होऊ शकते: उघडा शाफ्ट, सैल पाड, चालू तार, पडणाऱ्या वस्तू.'],
@@ -6204,7 +6208,7 @@ const DEFAULT_CONFIG = {
   lvSeniorJobs: 10, lvSeniorPass: 80, lvSeniorStars: 4.2, lvSeniorReviews: 15, lvSeniorTrust: 75, lvSeniorDays: 180,
   lvQcJobs: 20, lvQcPass: 90, lvQcStars: 4.5, lvQcReviews: 30, lvQcTrust: 85, strikeDays: 90,
   rateTrainee: 60, rateHelper: 80, rateTech: 100, rateSenior: 120, payCrewJob: 3000, payQcInspection: 1500, qcRecheckPct: 10, spotTrainee: 50, spotTech: 20, spotSenior: 5,
-  postWarnDays: 2, maxOpenApps: 5, maxActiveJobs: 3, pinDigits: 4, partnerBigJobs: 2, partnerBigStars: 3.8, partnerMaxStrikes: 5, licWarnDays: 60, dailySafety: 1, sosNumber: '', licenceGate: 1, permitGate: 1, tolWidth: 1500, tolDepth: 1500, tolPit: 1200, tolHead: 3800, peerCheck: 1, officeNumber: '', cityCode: 'PUN', serveAreas: '', salesWonPct: 0, pilotCap: 5, commRate: 2, payPlan: 2, p1RailsPct: 30, p1DoorsPct: 40, p1DrivePct: 20, accessAlert: 15, poDays: 7, geoRadius: 150, checkinGate: 1, payUpi: '', payName: '', payBank: '', payAcc: '', payIfsc: '', safetyRetest: 12, slaUnsafe: 4, slaBreakdown: 24, slaRepeat: 24, slaRoutine: 72,
+  postWarnDays: 2, maxOpenApps: 5, maxActiveJobs: 3, pinDigits: 4, partnerBigJobs: 2, partnerBigStars: 3.8, partnerMaxStrikes: 5, licWarnDays: 60, dailySafety: 1, sosNumber: '', helpline: '', licenceGate: 1, permitGate: 1, tolWidth: 1500, tolDepth: 1500, tolPit: 1200, tolHead: 3800, peerCheck: 1, officeNumber: '', cityCode: 'PUN', serveAreas: '', salesWonPct: 0, pilotCap: 5, commRate: 2, payPlan: 2, p1RailsPct: 30, p1DoorsPct: 40, p1DrivePct: 20, accessAlert: 15, poDays: 7, geoRadius: 150, checkinGate: 1, payUpi: '', payName: '', payBank: '', payAcc: '', payIfsc: '', safetyRetest: 12, slaUnsafe: 4, slaBreakdown: 24, slaRepeat: 24, slaRoutine: 72,
   remindDays: 1, escalateDays: 3, escOwnerDays: 7, onbDays: 7, sundayWork: 0, holidays: '', dualControl: 0, requireTraining: 0, paySopStep: 1000, payQcBonus: 2000, payAmcVisit: 500, amcPrice: 15000
 };
 /* every number belongs to a rule group that the Owner must approve */
@@ -6232,7 +6236,7 @@ const RULE_GROUPS = {
   ladderpay: ['rateTrainee', 'rateHelper', 'rateTech', 'rateSenior', 'payCrewJob', 'payQcInspection', 'spotTrainee', 'spotTech', 'spotSenior'],
   techpay: ['paySopStep', 'payQcBonus', 'payAmcVisit'],
   amc: ['amcPrice', 'amcCompPrice'],
-  tickets: ['slaUnsafe', 'slaBreakdown', 'slaRepeat', 'slaRoutine']
+  tickets: ['helpline', 'slaUnsafe', 'slaBreakdown', 'slaRepeat', 'slaRoutine']
 };
 const groupOf = key => Object.keys(RULE_GROUPS).find(g => RULE_GROUPS[g].includes(key));
 /* rate card: costs and margins can be changed from a future date; a quote uses the rates in force on its day and keeps that version */
@@ -7046,7 +7050,7 @@ const RULES = {
       if (d.approve) return RULE_GROUPS[d.approve] ? null : 'err_fill';
       if (!(d.key in DEFAULT_CONFIG)) return 'err_fill';
       if (d.from != null && (!isRateKey(d.key) || !/^\d{4}-\d\d-\d\d$/.test(d.from) || d.from < safeDay(ev.t))) return 'err_date';
-      if (d.key === 'sosNumber' || d.key === 'officeNumber') return /^(\+?\d{3,15})?$/.test(String(d.value)) ? null : 'err_phone';
+      if (['sosNumber', 'officeNumber', 'helpline'].includes(d.key)) return /^(\+?\d{3,15})?$/.test(String(d.value)) ? null : 'err_phone';
       if (TEXT_CFG.includes(d.key)) return typeof d.value === 'string' && d.value.length <= (d.key === 'holidays' ? 600 : d.key === 'serveAreas' ? 300 : 60) && (!d.value || TEXT_CFG_RE[d.key].test(d.value)) ? null : 'err_pay_detail';
       if (!(typeof d.value === 'number' && isFinite(d.value) && d.value >= 0)) return 'err_number';
       /* settings saved before limits existed stay valid */
@@ -13263,7 +13267,7 @@ function custTiles(P) {
   const ms = seeF(App.me, 'money') ? moneySum(P) : null, ds = docItems(P), ready = ds.filter(d => d.ready).length + (P.drawings && !drawLock(P, App.me) ? 1 : 0), nx = ds.find(d => !d.ready);
   const tile = (v, i, h, l1, l2) => `<button class="tile cdt" data-a="nav" data-v="${v}"><span class="i">${i}</span><b>${h}</b><small>${l1}</small>${l2 ? `<small class="muted">${l2}</small>` : ''}</button>`;
   return `<div class="tiles cdts">${tile('mypay', '💳', t('cd_t_money'), ms ? t('cd_t_money_d', { p: money(ms.paid), t: money(ms.total) }) : t('cd_st_later'), ms && ms.next ? t('cd_t_next', { m: money(ms.next.amount - ms.next.paid) }) : '')}
-    ${tile('docs', '📄', t('cd_t_docs'), t('cd_t_docs_d', { n: ready }), nx ? t('cd_t_next', { m: t('cd_d_' + nx.k) }) : '')}${tile('chat', '💬', t('cd_t_help'), t('cd_t_help_d'), S.config.officeNumber ? '📞 ' + esc(S.config.officeNumber) : '')}</div>`;
+    ${tile('docs', '📄', t('cd_t_docs'), t('cd_t_docs_d', { n: ready }), nx ? t('cd_t_next', { m: t('cd_d_' + nx.k) }) : '')}${tile('chat', '💬', t('cd_t_help'), t('cd_t_help_d'), S.config.helpline ? '📞 ' + t('helpline_24') + ': ' + esc(S.config.helpline) : S.config.officeNumber ? '📞 ' + esc(S.config.officeNumber) : '')}</div>`;
 }
 function customerHome() {
   const u = App.me, P = S.projects[custPid(u)], js = custJobs(u);
@@ -14484,7 +14488,7 @@ function docWarranty(P) {
   return docHead(P, t('doc_warranty'), `${jobNo(P)}-WC`) + kv([['f_address', esc(P.site.address)], ['warranty', t('wc_from_to', { a: fmtD(P.done.t), b: fmtD(end) })], ['lift_qr', P.lift ? esc(P.lift.code) : '']])
     + `<p><b>${left >= 0 ? t('wc_left', { n: left }) : t('wc_over', { d: fmtD(end) })}</b></p>
     <h3>✅ ${t('wc_covered')}</h3><p>${t('wc_covered_text')}</p><h3>🚫 ${t('wc_not')}</h3><p>${t('wc_not_text')}</p>
-    <h3>📞 ${t('wc_call')}</h3><p>${lead ? esc(userName(lead)) + ' · ' + t('r_' + roleOf(lead)) : esc(S.org.name)}${off ? ' · ' + esc(off) : ''}</p>
+    <h3>📞 ${t('wc_call')}</h3><p>${lead ? esc(userName(lead)) + ' · ' + t('r_' + roleOf(lead)) : esc(S.org.name)}${off ? ' · ' + esc(off) : ''}${S.config.helpline ? ' · ' + t('helpline_24') + ': ' + esc(S.config.helpline) : ''}</p>
     ${Object.keys(sm).length ? `<h3>🔢 ${t('wc_parts')}</h3>${kv(Object.entries(sm).map(([k, v]) => [k, esc(v)]))}` : ''}`;
 }
 /* every paper of the lift in one printable file; nothing is removed when the job closes */
@@ -14770,7 +14774,7 @@ SCREENS.rules = () => {
   App.pageSay = t('s_rules');
   return topBar(t('business_rules'), { back: true }) + `<main class="wrap">${App.me.role === 'owner' ? hqCard() : ''}<div class="note">📏 ${t('s_rules')}</div>${Object.entries(RULE_GROUPS).map(([gk, keys]) => `<div class="card"><div class="row wrapw"><h3 class="grow" style="margin:0;min-width:55%">${t('rg_' + gk)}</h3>${ruleChip(gk)}</div>
     <p class="small muted">${t('rg_' + gk + '_d')}</p>${S.config.approved[gk] ? `<p class="small">✅ ${userName(S.config.approved[gk].by)} · ${fmtD(S.config.approved[gk].t, true)}</p>` : ''}
-    ${keys.map(k => own ? `<div class="field"><label for="${fid('cfg.' + k)}"><b>${t('cfg_' + k)}</b></label><input class="in" ${['sosNumber', 'officeNumber'].includes(k) ? 'type="tel" inputmode="tel"' : TEXT_CFG.includes(k) ? `type="text" ${k === 'payAcc' ? 'inputmode="numeric"' : ''}` : `type="number" min="${(CFG_LIMITS[k] || [0])[0]}" ${CFG_LIMITS[k] ? 'max="' + CFG_LIMITS[k][1] + '"' : ''} inputmode="decimal"`} id="${fid('cfg.' + k)}" data-f="cfg.${k}" value="${esc(String(payCfgAt()[k]))}">${CFG_LIMITS[k] ? `<span class="small muted">${t('cfg_range', { a: CFG_LIMITS[k][0], b: CFG_LIMITS[k][1] })}</span>` : ''}</div>` : `<div class="list-item"><span class="grow">${t('cfg_' + k)}</span><b>${S.config[k]}</b></div>`).join('')}
+    ${keys.map(k => own ? `<div class="field"><label for="${fid('cfg.' + k)}"><b>${t('cfg_' + k)}</b></label><input class="in" ${['sosNumber', 'officeNumber', 'helpline'].includes(k) ? 'type="tel" inputmode="tel"' : TEXT_CFG.includes(k) ? `type="text" ${k === 'payAcc' ? 'inputmode="numeric"' : ''}` : `type="number" min="${(CFG_LIMITS[k] || [0])[0]}" ${CFG_LIMITS[k] ? 'max="' + CFG_LIMITS[k][1] + '"' : ''} inputmode="decimal"`} id="${fid('cfg.' + k)}" data-f="cfg.${k}" value="${esc(String(payCfgAt()[k]))}">${CFG_LIMITS[k] ? `<span class="small muted">${t('cfg_range', { a: CFG_LIMITS[k][0], b: CFG_LIMITS[k][1] })}</span>` : ''}</div>` : `<div class="list-item"><span class="grow">${t('cfg_' + k)}</span><b>${S.config[k]}</b></div>`).join('')}
     ${RATE_GROUPS.includes(gk) ? rateBlock(gk, own) : ''}
     ${own ? `<div class="row"><button class="btn" data-a="cfgSave" data-v="${gk}">💾 ${t('save')}</button>${S.config.approved[gk] ? '' : `<button class="btn btn-ok" data-a="cfgApprove" data-v="${gk}">✅ ${t('approve_rule')}</button>`}</div>` : ''}</div>`).join('')}
     ${!own ? `<p class="small muted">${t('rules_owner_only')}</p>` : ''}</main>` + nav('me');
@@ -15155,13 +15159,13 @@ SCREENS.liftqr = ({ pid }) => {
   if (!P || !P.lift || !canSee(u, P) || !['owner', 'admin', 'sales', 'qc'].includes(u.role)) return SCREENS.home();
   App.pageSay = t('lift_qr');
   let code; try { code = QR.svg(liftUrl(P), 300); } catch (e) { code = `<div class="err">${t('lift_label_long')}</div>`; }
-  const r = S.config.sosNumber, o = S.config.officeNumber;
+  const r = S.config.sosNumber, o = S.config.officeNumber, hl = S.config.helpline;
   return topBar(t('lift_qr'), { back: true }) + `<main class="wrap"><div class="row noprint wrapw" style="margin-bottom:10px"><button class="btn" data-a="print">🖨️ ${t('print_pdf')}</button>${allowed('LIFT_QR_SET', P) ? `<button class="btn" data-a="wizOpen" data-v="liftLabel|${P.id}">✏️ ${t('lift_label')}</button>` : ''}</div>
-    ${!r ? `<div class="warnbox noprint">⚠️ ${t('lift_no_rescue')}</div>` : ''}
+    ${!r ? `<div class="warnbox noprint">⚠️ ${t('lift_no_rescue')}</div>` : ''}${!hl ? `<div class="warnbox noprint">⚠️ ${t('lift_no_helpline')}</div>` : ''}
     <div class="card doc center" id="sticker"><h2 style="margin:0">${esc(S.org.name)}</h2><p style="font-size:1.2rem;margin:6px 0"><b>${esc(P.lift.label)}</b> · ${esc(P.lift.code)}</p>
       <div style="display:inline-block;background:#fff;padding:6px">${code}</div>
       <p style="font-size:1.1rem"><b>${t('qr_scan_text')}</b></p>
-      <p style="font-size:1.35rem;margin:6px 0">🆘 ${t('qr_trapped_call')}: <b>${esc(r || o || '112')}</b></p><p style="font-size:1.2rem;margin:6px 0">🚑 ${t('qr_danger')}: <b>112</b></p>
+      <p style="font-size:1.35rem;margin:6px 0">🆘 ${t('qr_trapped_call')}: <b>${esc(r || o || '112')}</b></p><p style="font-size:1.2rem;margin:6px 0">🚑 ${t('qr_danger')}: <b>112</b></p>${hl ? `<p style="font-size:1.2rem;margin:6px 0">📞 ${t('qr_helpline')}: <b>${esc(hl)}</b></p>` : ''}
       <p class="small muted">${t('qr_sticker_note')}</p></div>
     <p class="small muted noprint">${t('lift_qr_how')}</p></main>` + nav('projects');
 };
@@ -17030,7 +17034,7 @@ const ACT = {
     let n = 0;
     for (const k of RULE_GROUPS[gk]) {
       const raw = App.form['cfg.' + k]; if (raw == null || raw === '') continue;
-      const val = ['sosNumber', 'officeNumber'].includes(k) ? String(raw).replace(/[^\d+]/g, '') : TEXT_CFG.includes(k) ? String(raw).trim().replace(/\s+/g, k === 'payAcc' ? '' : ' ').replace(/^.*$/, x => k === 'payIfsc' ? x.toUpperCase() : x) : +raw; if (val === payCfgAt()[k] && val === S.config[k] && !(RATE_GROUPS.includes(gk) && App.form['cfgFrom.' + gk])) continue;
+      const val = ['sosNumber', 'officeNumber', 'helpline'].includes(k) ? String(raw).replace(/[^\d+]/g, '') : TEXT_CFG.includes(k) ? String(raw).trim().replace(/\s+/g, k === 'payAcc' ? '' : ' ').replace(/^.*$/, x => k === 'payIfsc' ? x.toUpperCase() : x) : +raw; if (val === payCfgAt()[k] && val === S.config[k] && !(RATE_GROUPS.includes(gk) && App.form['cfgFrom.' + gk])) continue;
       const from = RATE_GROUPS.includes(gk) && App.form['cfgFrom.' + gk] && App.form['cfgFrom.' + gk] > todayStr() ? App.form['cfgFrom.' + gk] : null;
       const r = await perform('CONFIG_SET', null, Object.assign({ key: k, value: val }, from ? { from } : {})); if (!r.ok) return; n++;
     }
