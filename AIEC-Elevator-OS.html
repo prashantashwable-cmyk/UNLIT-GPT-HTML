@@ -43,6 +43,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 img{max-width:100%}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible{outline:none}
 .top{position:sticky;top:0;z-index:20;background:var(--graph);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;min-height:62px}
 .top h1{font-size:1.08rem;margin:0 4px;flex:1 1 90px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:400px){.top{gap:3px;padding:6px 5px}.top h1{flex-basis:56px;font-size:1rem}.ib{min-width:38px;padding:0 4px}}
