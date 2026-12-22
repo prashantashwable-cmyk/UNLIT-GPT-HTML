@@ -2040,6 +2040,9 @@ const L = {
   rg_privacy: ['Data protection', 'डेटा सुरक्षा', 'डेटा संरक्षण'],
   rg_privacy_d: ['AIEC office number that partner companies and technicians call instead of the customer, and how many different jobs one person may open in a day before the office is told.', 'AIEC ऑफ़िस नंबर जिसे पार्टनर कंपनियाँ और तकनीशियन ग्राहक की जगह कॉल करते हैं, और एक दिन में कितने अलग काम खोलने पर ऑफ़िस को बताया जाए।', 'ग्राहकाऐवजी भागीदार कंपन्या आणि तंत्रज्ञ ज्याला फोन करतात तो AIEC ऑफिस क्रमांक, आणि एका दिवसात किती वेगवेगळी कामे उघडल्यावर ऑफिसला कळवावे.'],
   cfg_officeNumber: ['AIEC office number', 'AIEC ऑफ़िस नंबर', 'AIEC ऑफिस क्रमांक'],
+  rs_first_t: ['Set these first, before real work', 'असली काम से पहले ये पहले तय करें', 'खऱ्या कामाआधी हे आधी ठरवा'],
+  rs_first_d: ['The app starts with sample numbers. Check each of these groups, save your own numbers and press Approve. The other groups can wait.', 'ऐप नमूना संख्याओं से शुरू होता है। इनमें से हर समूह जाँचें, अपनी संख्याएँ सहेजें और मंज़ूर करें दबाएँ। बाकी समूह बाद में हो सकते हैं।', 'ॲप नमुना आकड्यांनी सुरू होते. यातील प्रत्येक गट तपासा, तुमचे आकडे जतन करा आणि मंजूर करा दाबा. बाकीचे गट नंतर चालतील.'],
+  rs_first_done: ['{a} of {b} done', '{b} में से {a} पूरे', '{b} पैकी {a} पूर्ण'],
   cfg_helpline: ['24x7 complaint helpline for customers', 'ग्राहकों के लिए 24x7 शिकायत हेल्पलाइन', 'ग्राहकांसाठी 24x7 तक्रार हेल्पलाइन'],
   helpline_24: ['24x7 helpline', '24x7 हेल्पलाइन', '24x7 हेल्पलाइन'],
   qr_helpline: ['Lift not working? 24x7 helpline', 'लिफ्ट बंद है? 24x7 हेल्पलाइन', 'लिफ्ट बंद आहे? 24x7 हेल्पलाइन'],
@@ -6212,6 +6215,8 @@ const DEFAULT_CONFIG = {
   remindDays: 1, escalateDays: 3, escOwnerDays: 7, onbDays: 7, sundayWork: 0, holidays: '', dualControl: 0, requireTraining: 0, paySopStep: 1000, payQcBonus: 2000, payAmcVisit: 500, amcPrice: 15000
 };
 /* every number belongs to a rule group that the Owner must approve */
+/* the few rule groups a new company must set before real work (prices, bank details, service and AMC, its numbers) */
+const RULES_FIRST = ['pricing', 'paydetails', 'service', 'amc', 'privacy', 'tickets'];
 const RULE_GROUPS = {
   pricing: ['costAuto', 'costManual', 'costPerStop', 'costSS', 'costDismantle', 'costSpecial', 'costArd', 'costCurtain', 'costPremium', 'cap4', 'cap6', 'cap8', 'cap10', 'cap13', 'install', 'transport', 'gst'],
   margins: ['targetMargin', 'salesDiscountLimit', 'adminDiscountLimit', 'minMargin', 'negStep'],
@@ -14775,7 +14780,10 @@ SCREENS.server = () => {
 SCREENS.rules = () => {
   const own = App.me.role === 'owner';
   App.pageSay = t('s_rules');
-  return topBar(t('business_rules'), { back: true }) + `<main class="wrap">${App.me.role === 'owner' ? hqCard() : ''}<div class="note">📏 ${t('s_rules')}</div>${Object.entries(RULE_GROUPS).map(([gk, keys]) => `<div class="card"><div class="row wrapw"><h3 class="grow" style="margin:0;min-width:55%">${t('rg_' + gk)}</h3>${ruleChip(gk)}</div>
+  const first = RULES_FIRST.filter(g => RULE_GROUPS[g]), firstOk = first.filter(g => S.config.approved[g]).length;
+  return topBar(t('business_rules'), { back: true }) + `<main class="wrap">${App.me.role === 'owner' ? hqCard() : ''}<div class="note">📏 ${t('s_rules')}</div>
+    ${own && firstOk < first.length ? `<div class="card" style="border:2px solid var(--gold)"><h3 style="margin-top:0">🧭 ${t('rs_first_t')} · ${t('rs_first_done', { a: firstOk, b: first.length })}</h3><p class="small">${t('rs_first_d')}</p>${first.map(g => `<button class="list-item" style="width:100%;background:none;border:0;text-align:left" data-a="rgJump" data-v="${g}"><span>${S.config.approved[g] ? '✅' : '⬜'}</span><span class="grow">${t('rg_' + g)}</span><span aria-hidden="true">›</span></button>`).join('')}</div>` : ''}
+    ${Object.entries(RULE_GROUPS).sort((a, b) => own ? (RULES_FIRST.includes(b[0]) && !S.config.approved[b[0]]) - (RULES_FIRST.includes(a[0]) && !S.config.approved[a[0]]) : 0).map(([gk, keys]) => `<div class="card" id="rg-${gk}"><div class="row wrapw"><h3 class="grow" style="margin:0;min-width:55%">${t('rg_' + gk)}</h3>${ruleChip(gk)}</div>
     <p class="small muted">${t('rg_' + gk + '_d')}</p>${S.config.approved[gk] ? `<p class="small">✅ ${userName(S.config.approved[gk].by)} · ${fmtD(S.config.approved[gk].t, true)}</p>` : ''}
     ${keys.map(k => own ? `<div class="field"><label for="${fid('cfg.' + k)}"><b>${t('cfg_' + k)}</b></label><input class="in" ${['sosNumber', 'officeNumber', 'helpline'].includes(k) ? 'type="tel" inputmode="tel"' : TEXT_CFG.includes(k) ? `type="text" ${k === 'payAcc' ? 'inputmode="numeric"' : ''}` : `type="number" min="${(CFG_LIMITS[k] || [0])[0]}" ${CFG_LIMITS[k] ? 'max="' + CFG_LIMITS[k][1] + '"' : ''} inputmode="decimal"`} id="${fid('cfg.' + k)}" data-f="cfg.${k}" value="${esc(String(payCfgAt()[k]))}">${CFG_LIMITS[k] ? `<span class="small muted">${t('cfg_range', { a: CFG_LIMITS[k][0], b: CFG_LIMITS[k][1] })}</span>` : ''}</div>` : `<div class="list-item"><span class="grow">${t('cfg_' + k)}</span><b>${S.config[k]}</b></div>`).join('')}
     ${RATE_GROUPS.includes(gk) ? rateBlock(gk, own) : ''}
@@ -16815,6 +16823,7 @@ const ACT = {
   openDrawings: v => go('drawings', { pid: v }),
   tlEv: v => { const ev = S.byId[v], h = ev && tlDetail(ev); if (h) sheet(h); },
   statF: v => go('stattracker', { f: v }, { replace: true }),
+  rgJump: v => { const el = document.getElementById('rg-' + v); if (el) { el.scrollIntoView({ block: 'start' }); const i = el.querySelector('input'); if (i) i.focus({ preventScroll: true }); } },
   openProjectTab: v => { const [pid, tab] = v.split('|'); go('project', { pid, tab }); },
   tab: v => { App.route.p.tab = v; render(); },
   pfilter: v => { App.form.pf = v; render(); },
