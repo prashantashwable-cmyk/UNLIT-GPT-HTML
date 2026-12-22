@@ -16528,7 +16528,8 @@ async function enterPractice() {
 async function exitPractice() {
   App.set.mode = 'real'; await saveSettings();
   await loadMode('real'); App.me = null; App.stack = []; App.form = {}; W = null;
-  go(S.org ? 'login' : 'setup', {}, { replace: true });
+  /* back to the same start screen as on opening the app (Customer, Join, Staff, Head Quarter), so a demo on a customer's phone never strands them */
+  go('gate', {}, { replace: true });
 }
 async function wipeNamespace(ns) { for (const k of await KV.keys(ns)) await KV.del(k); MEDIA.clear(); savedSig = { ns: null, sigs: [] }; snapK = 0; Sign.mine = {}; App.archived = new Set(); }
 function newPin() { const six = +S.config.pinDigits === 6, r = crypto.getRandomValues(new Uint32Array(1))[0]; return six ? String(100000 + (r % 900000)) : String(1000 + (r % 9000)); }

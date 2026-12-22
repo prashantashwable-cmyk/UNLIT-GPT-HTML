@@ -19,7 +19,9 @@ async function open(installed) {
   await page.click('[data-a="practice"]'); await page.waitForTimeout(3500);
   assert(await page.evaluate(() => App.mode === 'practice' && App.route.name === 'login' && !!document.querySelector('[data-a="loginUser"]')), 'practice mode still works in the browser');
   await page.evaluate(() => ACT.exitPractice()); await page.waitForTimeout(300);
-  assert(/Install the app/.test(await page.innerText('header')), 'leaving practice shows the install screen again');
+  assert(await page.evaluate(() => App.route.name === 'gate' && !!document.querySelector('[data-a="door"][data-v="cust"]')), 'leaving practice shows the same start doors as opening the app, Customer door included');
+  await page.evaluate(() => go('setup')); await page.waitForTimeout(300);
+  assert(/Install the app/.test(await page.innerText('header')), 'real setup still shows the install screen');
   /* ask once: "Continue in browser" opens the app, and the screen does not come back */
   await page.click('[data-a="installSkip"]'); await page.waitForTimeout(300);
   assert(await page.evaluate(() => App.route.name !== 'install' && !/Install the app/.test(document.querySelector('header') ? document.querySelector('header').innerText : '')), '"Continue in browser" opens the app');
