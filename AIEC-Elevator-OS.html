@@ -1920,6 +1920,21 @@ const L = {
   st_f_all: ['All', 'सभी', 'सर्व'],
   st_f_exp: ['Ending in 60 days', '60 दिन में खत्म', '60 दिवसांत संपणारे'],
   st_f_miss: ['Papers missing', 'काग़ज़ बाकी', 'कागदपत्रे बाकी'],
+  st_f_retro: ['Retrofit pending', 'रेट्रोफिट बाकी', 'रेट्रोफिट बाकी'],
+  stat_audit: ['Yearly safety audit', 'सालाना सुरक्षा ऑडिट', 'वार्षिक सुरक्षा ऑडिट'],
+  stat_retrofit: ['CCTV, ARD and overload device (retrofit)', 'CCTV, ARD और ओवरलोड डिवाइस (रेट्रोफिट)', 'CCTV, ARD आणि ओव्हरलोड डिव्हाइस (रेट्रोफिट)'],
+  s_stat_audit: ['Type the date of the yearly safety audit, who did it, and what they found.', 'सालाना सुरक्षा ऑडिट की तारीख, किसने किया और क्या मिला, लिखें।', 'वार्षिक सुरक्षा ऑडिटची तारीख, कोणी केले आणि काय आढळले ते लिहा.'],
+  s_stat_retrofit: ['Mark which of the three safety devices this lift already has.', 'चिह्नित करें कि इस लिफ्ट में तीनों में से कौन से सुरक्षा उपकरण पहले से लगे हैं।', 'या लिफ्टमध्ये तीनपैकी कोणती सुरक्षा उपकरणे आधीच आहेत ते खूण करा.'],
+  audit_by: ['Audit done by', 'ऑडिट किसने किया', 'ऑडिट कोणी केले'],
+  audit_next: ['Next audit due', 'अगला ऑडिट देय', 'पुढचे ऑडिट देय'],
+  ro_cctv: ['CCTV in the car', 'केबिन में CCTV', 'केबिनमध्ये CCTV'],
+  ro_ard: ['ARD (automatic rescue device)', 'ARD (ऑटोमैटिक रेस्क्यू डिवाइस)', 'ARD (ऑटोमॅटिक रेस्क्यू डिव्हाइस)'],
+  ro_olpd: ['Overload protection device', 'ओवरलोड सुरक्षा डिवाइस', 'ओव्हरलोड संरक्षण डिव्हाइस'],
+  ro_done: ['Fitted', 'लगा है', 'बसवले आहे'],
+  ro_todo: ['Not yet', 'अभी नहीं', 'अजून नाही'],
+  ro_due: ['Due by {d}', '{d} तक देय', '{d} पर्यंत देय'],
+  ro_count: ['{a} of 3 fitted', '3 में से {a} लगे', '3 पैकी {a} बसवले'],
+  ro_note: ['Existing lifts in Maharashtra need these three devices by 28 Oct 2027 (Lifts Rules 2026, as reported). Lifts still missing one are also a sales list.', 'महाराष्ट्र में मौजूदा लिफ्टों में ये तीन उपकरण 28 अक्टूबर 2027 तक लगने चाहिए (लिफ्ट नियम 2026, रिपोर्ट के अनुसार)। जिन लिफ्टों में कोई बाकी है, वे बिक्री सूची भी हैं।', 'महाराष्ट्रातील आधीच्या लिफ्टमध्ये ही तीन उपकरणे 28 ऑक्टोबर 2027 पर्यंत बसवायला हवीत (लिफ्ट नियम 2026, बातम्यांनुसार). ज्या लिफ्टमध्ये एखादे बाकी आहे, त्या विक्री यादीही आहेत.'],
   stat_missing: ['Missing', 'बाकी', 'बाकी'],
   lic_left: ['{n} days left', '{n} दिन बाकी', '{n} दिवस बाकी'],
   lic_ended: ['Ended {n} days ago', '{n} दिन पहले खत्म', '{n} दिवसांपूर्वी संपला'],
@@ -6132,7 +6147,11 @@ const REPORT_TYPES = ['injury', 'entrapment'];
 const reportDue = i => REPORT_TYPES.includes(i.type) && !i.reported;
 const STOP_TYPES = ['hazard', 'sos', 'injury', 'entrapment'];
 /* statutory records per lift (who applies is an Owner decision); reasons work can be put on hold; stage moves back the office may make */
-const STAT_ITEMS = [['permit', '📝'], ['inspection', '🏛️'], ['licence', '📜'], ['insurance', '🛡️']];
+const STAT_ITEMS = [['permit', '📝'], ['inspection', '🏛️'], ['licence', '📜'], ['insurance', '🛡️'], ['audit', '🔎'], ['retrofit', '📹']];
+/* retrofit of existing lifts under the Maharashtra Lifts Rules 2026 (as reported): CCTV, ARD and overload device by this date */
+const RETROFIT_BY = '2027-10-28', RETROFIT = ['cctv', 'ard', 'olpd'];
+const retroDone = P => { const r = statOf(P).retrofit; return r ? RETROFIT.filter(k => r[k] === 'done').length : 0; };
+const auditNext = P => { const a = statOf(P).audit; return a && a.date ? addMonthsISO(a.date, 12) : null; };
 const HOLD_REASONS = [['customer', '🏠'], ['supplier', '🏭'], ['weather', '🌧️'], ['permit', '📝'], ['defect', '🛠️'], ['payment', '💰']];
 /* installation steps another technician must look at before the next step: doors (interlocks), wiring (earthing), safety devices */
 const PEER_STEPS = [8, 9, 10];
@@ -7948,6 +7967,9 @@ const RULES = {
       }
       /* third-party insurance of the lift (Act section 23): insurer, policy, valid till */
       if (d.item === 'insurance') return need((d.insurer || '').trim() && (d.no || '').trim() && ok(d.expiry) && d.expiry > safeDay(ev.t), 'err_fill');
+      /* yearly safety audit (rule 10(2), as reported): when and by whom; the next one is due a year later */
+      if (d.item === 'audit') return need(ok(d.date) && d.date <= safeDay(ev.t) && (d.auditor || '').trim(), 'err_fill');
+      if (d.item === 'retrofit') return need(RETROFIT.every(k => ['done', 'todo'].includes(d[k])), 'err_choose');
       if (d.item === 'licence') {
         if (!statOf(P).inspection || statOf(P).inspection.result !== 'pass') return 'err_inspection_first';
         return need((d.no || '').trim() && (d.holder || '').trim() && ok(d.expiry) && d.expiry > safeDay(ev.t), 'err_fill');
@@ -11898,19 +11920,19 @@ const statMissing = P => { const st = statOf(P), i = stageIdx(P.stage), late = [
 const licChip = d => d == null ? '' : `<span class="chip ${d <= 7 ? 'c-bad' : d <= 30 ? 'c-warn' : d <= 60 ? 'c-info' : 'c-ok'}">${d < 0 ? '❌ ' + t('lic_ended', { n: -d }) : (d <= 7 ? '🚨 ' : d <= 30 ? '⚠️ ' : '') + t('lic_left', { n: d })}</span>`;
 SCREENS.stattracker = ({ f }) => {
   const u = App.me; if (!['owner', 'admin', 'qc'].includes(u.role) && u.uid !== statLead()) return SCREENS.home();
-  f = ['all', 'exp', 'miss'].includes(f) ? f : 'all';
+  f = ['all', 'exp', 'miss', 'retro'].includes(f) ? f : 'all';
   const all = visibleProjects(u).filter(P => P.stage !== 'lost' && stageIdx(P.stage) >= stageIdx('signed')).map(P => ({ P, st: statOf(P), d: liftLicenceDays(P), miss: statMissing(P) }));
-  const rows = all.filter(x => f === 'all' || (f === 'exp' ? x.d != null && x.d <= 60 : x.miss.length)).sort((a, b) => (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d) || b.miss.length - a.miss.length);
-  const cnt = { all: all.length, exp: all.filter(x => x.d != null && x.d <= 60).length, miss: all.filter(x => x.miss.length).length };
+  const rows = all.filter(x => f === 'all' || (f === 'exp' ? x.d != null && x.d <= 60 : f === 'retro' ? x.P.stage === 'amc' && retroDone(x.P) < 3 : x.miss.length)).sort((a, b) => (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d) || b.miss.length - a.miss.length);
+  const cnt = { all: all.length, exp: all.filter(x => x.d != null && x.d <= 60).length, miss: all.filter(x => x.miss.length).length, retro: all.filter(x => x.P.stage === 'amc' && retroDone(x.P) < 3).length };
   App.pageSay = t('stat_tracker');
   return topBar(t('stat_tracker'), { back: true }) + `<main class="wrap"><p class="small muted">${t('stat_tracker_note')}</p>
-    <div class="row wrapw">${['all', 'exp', 'miss'].map(k => `<button class="btn btn-sm ${f === k ? 'btn-p' : ''}" data-a="statF" data-v="${k}" aria-pressed="${f === k}">${t('st_f_' + k)} (${cnt[k]})</button>`).join('')}</div>
+    <div class="row wrapw">${['all', 'exp', 'miss', 'retro'].map(k => `<button class="btn btn-sm ${f === k ? 'btn-p' : ''}" data-a="statF" data-v="${k}" aria-pressed="${f === k}">${t('st_f_' + k)} (${cnt[k]})</button>`).join('')}</div>
     ${rows.map(({ P, st, d, miss }) => `<div class="card"><div class="row wrapw"><b class="stid" style="white-space:nowrap">${esc(jobNo(P))}</b>${stageChip(P)}${licChip(d)}</div><p class="small muted">${esc(P.site.address)}</p>${statBars(P)}
       ${kv([['stat_permit', st.permit ? `✅ ${esc(st.permit.no)} · ${fmtD(st.permit.date)}` : '—'], ['stat_inspection', st.inspection ? `${st.inspection.result === 'pass' ? '✅' : '❌'} ${fmtD(st.inspection.date)}` : '—'],
-        ['stat_licence', st.licence ? `${esc(st.licence.no)} · ${esc(st.licence.holder)} · ${t('lic_expiry')}: ${fmtD(st.licence.expiry)}` : '—']])}
+        ['stat_licence', st.licence ? `${esc(st.licence.no)} · ${esc(st.licence.holder)} · ${t('lic_expiry')}: ${fmtD(st.licence.expiry)}` : '—']].concat(P.stage === 'amc' ? [['stat_audit', st.audit ? `${auditNext(P) < todayStr() ? '❌' : '✅'} ${t('audit_next')}: ${fmtD(auditNext(P))}` : '—'], ['stat_retrofit', t('ro_count', { a: retroDone(P) })]] : []))}
       ${miss.length ? `<div class="warnbox">📄 ${t('stat_missing')}: ${miss.map(k => t(k)).join(', ')}</div>` : ''}
       <div class="row wrapw"><button class="btn btn-sm" data-a="openProject" data-v="${P.id}">📂 ${esc(jobNo(P))}</button>${allowed('STATUTORY_SET', P) ? `<button class="btn btn-sm btn-p" data-a="wizOpen" data-v="statutory|${P.id}">📜 ${t('stat_title')}</button>` : ''}</div></div>`).join('') || `<div class="card center">${t('nothing_here')}</div>`}
-    <p class="small muted">${t('stat_note')}</p></main>` + nav('me');
+    ${f === 'retro' ? `<p class="small muted">${t('ro_note')}</p>` : ''}<p class="small muted">${t('stat_note')}</p></main>` + nav('me');
 };
 /* ---------- statutory records, hold, stage back, dispute ---------- */
 function statCard(P) {
@@ -11919,7 +11941,9 @@ function statCard(P) {
   const rows = [['stat_permit', st.permit ? `✅ ${esc(st.permit.no)} · ${fmtD(st.permit.date)}` : '—'],
     ['stat_inspection', i ? `${i.result === 'pass' ? '✅' : '❌'} ${fmtD(i.date)}${i.note ? ' · ' + esc(i.note) : ''}${i.result === 'fail' && (i.points || []).length ? '<br>' + i.points.map(n => '📋 ' + n + '. ' + esc(t('isc_' + n))).join('<br>') : ''}${i.result === 'fail' && i.owner ? '<br>🛠️ ' + t('insp_rework_by', { who: t('r_' + i.owner) }) : ''}` : '—'],
     ['stat_licence', l ? `${d != null && d < 0 ? '❌' : d != null && d <= (S.config.licWarnDays || 60) ? '⚠️' : '✅'} ${esc(l.no)} · ${esc(l.holder)} · ${t('lic_expiry')}: ${fmtD(l.expiry)}` : '—'],
-    ['stat_insurance', st.insurance ? `${st.insurance.expiry < todayStr() ? '❌' : '✅'} ${esc(st.insurance.insurer)} · ${esc(st.insurance.no)}${st.insurance.cover ? ' · ' + esc(st.insurance.cover) : ''} · ${t('lic_expiry')}: ${fmtD(st.insurance.expiry)}` : '—']];
+    ['stat_insurance', st.insurance ? `${st.insurance.expiry < todayStr() ? '❌' : '✅'} ${esc(st.insurance.insurer)} · ${esc(st.insurance.no)}${st.insurance.cover ? ' · ' + esc(st.insurance.cover) : ''} · ${t('lic_expiry')}: ${fmtD(st.insurance.expiry)}` : '—'],
+    ['stat_audit', st.audit ? `${auditNext(P) < todayStr() ? '❌' : '✅'} ${fmtD(st.audit.date)} · ${esc(st.audit.auditor)}${st.audit.note ? ' · ' + esc(st.audit.note) : ''} · ${t('audit_next')}: ${fmtD(auditNext(P))}` : '—'],
+    ['stat_retrofit', `${retroDone(P) === 3 ? '✅' : todayStr() > RETROFIT_BY ? '❌' : '⚠️'} ${t('ro_count', { a: retroDone(P) })}${retroDone(P) < 3 ? ' · ' + t('ro_due', { d: fmtD(RETROFIT_BY) }) : ''}${st.retrofit ? ' · ' + RETROFIT.map(k => (st.retrofit[k] === 'done' ? '✅ ' : '⬜ ') + t('ro_' + k)).join(' · ') : ''}`]];
   return `<div class="card"><h3>📜 ${t('stat_title')}</h3>${statBars(P)}${kv(rows)}${P.stage === 'handover' && S.config.licenceGate && !liftLicenceOk(P) ? `<div class="warnbox">📜 ${t('stat_needed')}</div>` : ''}<p class="small muted">${t('stat_note')}</p><div class="note small">⚖️ ${t('act_note')}</div><button class="btn btn-sm" data-a="nav2" data-v="logbook|${P.id}">📒 ${t('lb_title')}</button>${['owner', 'admin', 'qc'].includes(App.me.role) ? `<button class="btn btn-sm" data-a="nav" data-v="stattracker">📋 ${t('stat_tracker')}</button>` : ''}</div>`;
 }
 WIZ.countersign = {
@@ -11953,7 +11977,7 @@ WIZ.accReport = {
 /* digital log book of one lift (Act section 24): everything that happened to it, in date order, printable */
 function logEntries(P) {
   const out = [], st = statOf(P);
-  (st.history || []).forEach(x => out.push({ t: x.t, i: (STAT_ITEMS.find(s => s[0] === x.item) || [])[1] || '📜', w: t('stat_' + x.item), d: [x.no, x.result && t('stat_' + x.result), x.insurer, x.expiry && t('lic_expiry') + ': ' + fmtD(x.expiry), x.note].filter(Boolean).join(' · '), by: x.by }));
+  (st.history || []).forEach(x => out.push({ t: x.t, i: (STAT_ITEMS.find(s => s[0] === x.item) || [])[1] || '📜', w: t('stat_' + x.item), d: [x.no, x.result && t('stat_' + x.result), x.insurer, x.auditor, x.item === 'retrofit' && RETROFIT.filter(k => x[k] === 'done').map(k => t('ro_' + k)).join(', '), x.expiry && t('lic_expiry') + ': ' + fmtD(x.expiry), x.note].filter(Boolean).join(' · '), by: x.by }));
   Object.entries(P.service || {}).forEach(([n, x]) => out.push({ t: x.t, i: '🛠️', w: t('amc_visit_n', { n: +n + 1 }), d: x.note || '', by: x.by }));
   (P.tickets || []).forEach(x => out.push({ t: x.t, i: '🎫', w: t('tkind_' + x.kind), d: (x.note || '') + (x.status === 'closed' ? ' · ✅' : ''), by: x.by }));
   (P.incidents || []).forEach(x => { out.push({ t: x.t, i: '🚨', w: t('inc_' + x.type), d: x.note || '', by: x.by }); if (x.reported) out.push({ t: x.reported.t, i: '🚓', w: t('acc_done'), d: x.reported.inspector + ' · ' + x.reported.police, by: x.reported.by }); if (x.resolution) out.push({ t: x.resolution.t, i: '✅', w: t('lb_closed'), d: [x.resolution.cause, x.resolution.fix].filter(Boolean).join(' · '), by: x.resolution.by }); });
@@ -11970,19 +11994,21 @@ SCREENS.logbook = ({ uid }) => {
 };
 WIZ.statutory = {
   title: 'stat_title', save: 'save', noDraft: true,
-  init: (P, o) => ({ item: o.item || '', insurer: '', cover: '', no: '', date: todayStr(), result: '', note: '', points: [], owner: '', holder: P.partner ? userName(P.partner) : (S.org ? S.org.name : ''), expiry: '', ph: [] }),
+  init: (P, o) => ({ item: o.item || '', insurer: '', cover: '', no: '', date: todayStr(), result: '', note: '', points: [], owner: '', holder: P.partner ? userName(P.partner) : (S.org ? S.org.name : ''), expiry: '', ph: [], auditor: '', cctv: ((statOf(P).retrofit || {}).cctv) || '', ard: ((statOf(P).retrofit || {}).ard) || '', olpd: ((statOf(P).retrofit || {}).olpd) || '' }),
   steps: [
     { id: 'item', icon: '📜', say: 's_stat_item', skip: () => !!W.opts.item, body: () => tiles('item', STAT_ITEMS.map(([k, i]) => [k, i, 'stat_' + k]), 'one'), check: c => c.item ? null : 'err_choose' },
     { id: 'd', icon: '📝', say: c => t('s_stat_' + c.item), body: c => c.item === 'permit' ? inp('no', 'stat_no') + inp('date', 'stat_date', { type: 'date' }) + photoSlot('ph', 'stat_photo', 0, { tag: 'permit' })
         : c.item === 'inspection' ? inp('date', 'stat_date', { type: 'date' }) + tiles('result', [['pass', '✅', 'stat_pass'], ['fail', '❌', 'stat_fail']], 'one') + inp('note', c.result === 'fail' ? 'stat_fixes' : 'f_note', { area: true, mic: true, opt: c.result !== 'fail' })
           + (c.result === 'fail' ? `<h3>${t('insp_owner')}</h3>` + tiles('owner', [['tech', ROLE_ICON.tech, 'r_tech'], ['supplier', ROLE_ICON.supplier, 'r_supplier'], ['admin', ROLE_ICON.admin, 'r_admin']], 'three')
             + `<h3>${t('insp_points')}</h3><div class="card">${ISC.filter(x => x[1] >= 0).map(([n]) => `<button class="list-item" style="width:100%;background:none;border:0;text-align:left" data-a="toggleIn" data-k="points" data-v="${n}" aria-pressed="${c.points.includes(String(n))}"><span>${c.points.includes(String(n)) ? '☑️' : '⬜'}</span><span class="grow small">${n}. ${esc(t('isc_' + n))}</span></button>`).join('')}</div>` : '') + photoSlot('ph', 'stat_photo', 0, { tag: 'inspection' })
+        : c.item === 'audit' ? inp('date', 'stat_date', { type: 'date' }) + inp('auditor', 'audit_by', { mic: true }) + inp('note', 'f_note', { area: true, mic: true, opt: true }) + photoSlot('ph', 'stat_photo', 0, { tag: 'audit' })
+        : c.item === 'retrofit' ? `<p class="small">${t('ro_note')}</p>` + RETROFIT.map(k => `<h3>${t('ro_' + k)}</h3>` + tiles(k, [['done', '✅', 'ro_done'], ['todo', '⬜', 'ro_todo']], 'three')).join('') + photoSlot('ph', 'stat_photo', 0, { tag: 'retrofit' })
         : c.item === 'insurance' ? inp('insurer', 'ins_insurer', { mic: true }) + inp('no', 'ins_no') + inp('cover', 'ins_cover', { opt: true }) + inp('expiry', 'lic_expiry', { type: 'date' }) + photoSlot('ph', 'stat_photo', 0, { tag: 'insurance' })
         : inp('no', 'lic_no') + inp('holder', 'lic_holder', { mic: true }) + inp('expiry', 'lic_expiry', { type: 'date' }) + photoSlot('ph', 'stat_photo', 0, { tag: 'licence' }) + `<div class="note">${t('stat_holder_note')}</div>`,
-      check: c => c.item === 'inspection' ? (!c.result ? 'err_choose' : c.result === 'fail' && !c.note.trim() ? 'err_items' : c.result === 'fail' && !c.owner ? 'err_choose' : null) : c.item === 'licence' ? (!c.no.trim() || !c.holder.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) ? null : 'err_date') : c.item === 'insurance' ? (!c.insurer.trim() || !c.no.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) && c.expiry > todayStr() ? null : 'err_date') : (!c.no.trim() ? 'err_fill' : null) }
+      check: c => c.item === 'audit' ? (!/^\d{4}-\d\d-\d\d$/.test(c.date) || c.date > todayStr() ? 'err_date' : c.auditor.trim() ? null : 'err_fill') : c.item === 'retrofit' ? (RETROFIT.every(k => c[k]) ? null : 'err_choose') : c.item === 'inspection' ? (!c.result ? 'err_choose' : c.result === 'fail' && !c.note.trim() ? 'err_items' : c.result === 'fail' && !c.owner ? 'err_choose' : null) : c.item === 'licence' ? (!c.no.trim() || !c.holder.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) ? null : 'err_date') : c.item === 'insurance' ? (!c.insurer.trim() || !c.no.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) && c.expiry > todayStr() ? null : 'err_date') : (!c.no.trim() ? 'err_fill' : null) }
   ],
   async finish(c, P) {
-    const data = c.item === 'permit' ? { no: c.no.trim(), date: c.date } : c.item === 'inspection' ? Object.assign({ date: c.date, result: c.result, note: c.note.trim() }, c.result === 'fail' ? { owner: c.owner, points: c.points.map(Number) } : {}) : c.item === 'insurance' ? { insurer: c.insurer.trim(), no: c.no.trim(), cover: c.cover.trim(), expiry: c.expiry } : { no: c.no.trim(), holder: c.holder.trim(), expiry: c.expiry };
+    const data = c.item === 'audit' ? { date: c.date, auditor: c.auditor.trim(), note: c.note.trim() } : c.item === 'retrofit' ? { cctv: c.cctv, ard: c.ard, olpd: c.olpd } : c.item === 'permit' ? { no: c.no.trim(), date: c.date } : c.item === 'inspection' ? Object.assign({ date: c.date, result: c.result, note: c.note.trim() }, c.result === 'fail' ? { owner: c.owner, points: c.points.map(Number) } : {}) : c.item === 'insurance' ? { insurer: c.insurer.trim(), no: c.no.trim(), cover: c.cover.trim(), expiry: c.expiry } : { no: c.no.trim(), holder: c.holder.trim(), expiry: c.expiry };
     const r = await run([['STATUTORY_SET', P.id, Object.assign({ item: c.item, ev: c.ph }, data)]]); return r.ok ? doneRes(P.id, 'what_stat_saved') : r;
   }
 };
