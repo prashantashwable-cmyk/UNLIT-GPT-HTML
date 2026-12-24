@@ -1,0 +1,19 @@
+{
+  "name": "AIEC Elevator OS",
+  "short_name": "AIEC",
+  "description": "Lead-to-handover work manager for All India Elevators Company",
+  "lang": "mr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#FBC94B",
+  "theme_color": "#FBC94B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
