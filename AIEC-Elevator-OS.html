@@ -10126,7 +10126,7 @@ function stageChip(P) {
   return `<span class="chip ${cls}">${STAGES[s][1]} ${esc(stName(s))}</span>`;
 }
 function phaseBar(P) {
-  if (isMkt(P) && !P.done) return '';
+  if ((isMkt(P) && !P.done) || P.imported) return ''; /* taken over for AMC: we did not do these steps */
   const cur = STAGES[P.stage][0];
   if (cur < 0) return `<div class="phases">${PHASES.map(([k, i]) => `<div class="ph"><span class="i">${i}</span>${t('ph_' + k)}</div>`).join('')}</div>`;
   return `<div class="phases" aria-label="${t('progress')}">${PHASES.map(([k, i], n) => {
@@ -10234,6 +10234,7 @@ function taskBars(n, P) {
 const jobPct = P => P.stage === 'lost' ? 0 : P.stage === 'amc' || P.done ? 100 : Math.max(0, Math.round(stageIdx(P.stage) / stageIdx('amc') * 100));
 function jobBars(P) {
   if (isMkt(P) && !P.done) return '';
+  if (P.imported) return P.done.amc.visits.length ? amcBars(P) : '';
   const p = jobPct(P), n = !P.done && P.stage !== 'lost' ? mainNeed(P) : null;
   return paceBar(p, t('tb_job', { p }), n ? timeOf(n, P) : P.stage === 'lost' ? { fin: t('st_lost') } : P.done || P.stage === 'amc' ? { fin: '✅ ' + t('tb_finished') } : null);
 }
@@ -11255,7 +11256,7 @@ WIZ.liftOwner = {
   async finish(c, P) { const r = await run([['LIFT_OWNER_CHANGED', P.id, { name: c.name.trim(), phone: c.phone, note: c.note.trim() }]]); return r.ok ? doneRes(P.id, 'saved_item') : r; }
 };
 WIZ.amcLift = {
-  title: 'al_title', save: 'save', noDraft: true,
+  title: 'al_title', save: 'save',
   init: () => ({ name: '', phone: '', address: '', landmark: '', label: '', make: '', floors: '', year: '', start: todayStr(), end: addMonthsISO(todayStr(), 12), visits: String(+S.config.amcVisits || 12), amount: S.config.amcPrice ? String(S.config.amcPrice) : '', tech: '', licNo: '', licExp: '' }),
   steps: [
     { id: 'w', icon: '👤', say: 's_al_who', body: () => inp('name', 'f_contact_name', { mic: true }) + inp('phone', 'f_phone', { type: 'tel', mode: 'tel', max: 13 }),
@@ -11289,7 +11290,7 @@ function amcRows(text) {
   return out;
 }
 WIZ.amcImport = {
-  title: 'al_import', save: 'save', noDraft: true, init: () => ({ rows: '' }),
+  title: 'al_import', save: 'save', init: () => ({ rows: '' }),
   steps: [{ id: 'r', icon: '📋', say: 's_al_import', body: c => { const rows = amcRows(c.rows), bad = rows.filter(x => x.err);
       return `<p class="small">${t('ai_cols')}</p>` + inp('rows', 'f_ai_rows', { area: true }) + (rows.length ? `<div class="card">${bad.length ? `<p class="err">${t('ai_fix')}</p>` + bad.slice(0, 20).map(x => `<p class="small">❌ ${t('ai_line', { n: x.n })}: ${esc(x.d.name || '—')} · ${esc(errText(x.err))}</p>`).join('') : `<p>✅ ${t('ai_ready', { n: rows.length })}</p>`}</div>` : ''); },
     check: c => { const rows = amcRows(c.rows); return !rows.length ? 'ai_none' : rows.some(x => x.err) ? 'ai_fix' : null; } }],

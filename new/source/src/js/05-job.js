@@ -5,10 +5,16 @@
 /* when a floor was finished: the first time the job went to a higher one */
 const floorDone = (P, n) => { const h = (P.hist || []).find(x => STAGES[x.s] && STAGES[x.s][0] + 1 > n); return h ? h.t : ''; };
 const carTop = n => (50 - ((n - .4775) - 3.965) * .98684 / 8.27 * 100).toFixed(2);
+/* how far a job is: its steps, or for a lift taken over for AMC the visits of its contract (we did not build it) */
+const amcDone = P => P.done.amc.visits.filter((d, i) => P.service[i]).length;
+const progOf = P => { if (!P.imported) { const p = jobPct(P); return { p, t: t('tb_job', { p }) }; } const a = amcDone(P), b = P.done.amc.visits.length; return { p: b ? Math.round(a / b * 100) : 0, t: t('tb_visits', { a, b }) }; };
+const amcFacts = P => { const v = P.done.amc.visits, nx = v.find((d, i) => !P.service[i]);
+  return [['shield', 'lr_taken_over', fmtD(P.imported.t)], ['cal', 'lr_amc_since', fmtD(P.done.t)], ['clock', 'amc_until', P.amcEnd ? fmtD(P.amcEnd) : '—'], ['tools', 'amc_visits', `${amcDone(P)} / ${v.length}`], nx ? ['cal', 'n_next_visit', fmtD(nx), 1] : null].filter(Boolean)
+    .map(([i, l, x, now]) => `<li class="${now ? 'now' : 'd'}"><b>${ic(i)}</b><span><strong>${t(l)}</strong><small>${x}</small></span></li>`).join(''); };
 function building(P, fig, sub) {
   const at = P.stage === 'lost' ? 0 : floorOf(P), end = P.done || P.stage === 'amc', cut = 50 - (at - 3.965) / 8.27 * 100;
   return `<section class="n-job" style="--up:${Math.max(.6, (at - 1) * .8093).toFixed(3)};--rt:${(.55 + .11 * at).toFixed(2)}s" aria-label="${esc(at ? t('n_floor_of', { n: at }) + ', ' + floorName(at) : t('st_lost'))}"><div class="n-bld ${at ? 'go' : ''}" aria-hidden="true"><i class="a"></i><i class="b" style="clip-path:inset(${at ? cut.toFixed(2) : 100}% 0 0 0)"></i>${at ? `<i class="c" style="top:${carTop(at)}%;background-image:var(--p-car${fig || 11})"></i>` : ''}</div>
-    <ol class="n-fls">${[7, 6, 5, 4, 3, 2, 1].map(n => { const done = at && (n < at || end), now = n === at && !end, d = done ? floorDone(P, n) : ''; return `<li class="${now ? 'now' : done ? 'd' : ''}" style="--fl:${at > 1 ? Math.min(1, (n - 1) / (at - 1)).toFixed(2) : 0}" ${now ? 'aria-current="step"' : ''}><b>${n}</b><span><strong>${floorName(n)}</strong><small class="${now && String(sub).length > 20 ? 'lg' : ''}">${now ? esc(sub) : done ? d ? fmtD(d) : t('done_word') : t('n_not_yet')}</small></span>${done ? ic('tick') : ''}</li>`; }).join('')}</ol></section>`;
+    <ol class="n-fls${P.imported ? ' im' : ''}">${P.imported ? amcFacts(P) : [7, 6, 5, 4, 3, 2, 1].map(n => { const done = at && (n < at || end), now = n === at && !end, d = done ? floorDone(P, n) : ''; return `<li class="${now ? 'now' : done ? 'd' : ''}" style="--fl:${at > 1 ? Math.min(1, (n - 1) / (at - 1)).toFixed(2) : 0}" ${now ? 'aria-current="step"' : ''}><b>${n}</b><span><strong>${floorName(n)}</strong><small class="${now && String(sub).length > 20 ? 'lg' : ''}">${now ? esc(sub) : done ? d ? fmtD(d) : t('done_word') : t('n_not_yet')}</small></span>${done ? ic('tick') : ''}</li>`; }).join('')}</ol></section>`;
 }
 /* the words beside the lift: the step and the day during the installation, otherwise the name of the stage */
 const floorSub = P => { if (P.stage === 'installing') { const d = Object.keys(P.sop).length, u = P.mhand ? installUsed(P) : null; return t('n_step', { n: Math.min(d + 1, SOP.length), m: SOP.length }) + (u != null ? ', ' + t('n_day_of', { n: u, m: S.config.installDays }) : ''); } return stName(P.stage); };
@@ -62,7 +68,7 @@ function jobInfo(P, html) {
   const head = t('actions'); for (const e of all) { if (e.matches('h2.sec') && e.textContent.trim() === head) { inActs = true; continue; } if (inActs) acts.push(e); else if (e.matches('.err,.warnbox,.okbox')) warn.push(e); else rest.push(e); }
   warn.push(...urgentCards(P, rest));
   const out = a => a.map(e => e.outerHTML).join(''), n = acts.reduce((k, e) => k + e.querySelectorAll('button,a').length, 0), ppl = peopleRow(P);
-  return `<p class="n-nr">${esc(jobNo(P))}${P.stage === 'lost' || (isMkt(P) && !P.done) ? '' : ' · ' + t('tb_job', { p: jobPct(P) })}${P.site.address ? ' · ' + esc(P.site.address) : ''}</p>${out(warn)}${ppl ? `<h2 class="sec">${t('team')}</h2>${ppl}` : ''}${n ? `<div style="margin-top:14px">${fold('pact', t('n_can_do'), out(acts), { icon: '🛠️', count: n, sub: t('n_can_do_d') })}</div>` : ''}${fold('pdet', t('n_all_details'), out(rest), { icon: '📋', sub: t('n_all_details_d') })}`;
+  return `<p class="n-nr">${esc(jobNo(P))}${P.stage === 'lost' || (isMkt(P) && !P.done) ? '' : ' · ' + progOf(P).t}${P.site.address ? ' · ' + esc(P.site.address) : ''}</p>${out(warn)}${ppl ? `<h2 class="sec">${t('team')}</h2>${ppl}` : ''}${n ? `<div style="margin-top:14px">${fold('pact', t('n_can_do'), out(acts), { icon: '🛠️', count: n, sub: t('n_can_do_d') })}</div>` : ''}${fold('pdet', t('n_all_details'), out(rest), { icon: '📋', sub: t('n_all_details_d') })}`;
 }
 
 /* the room of a floor as a small picture with its number: the list shows at a glance where each job stands */
@@ -70,13 +76,15 @@ const floorPic = (n, cls = '') => `<span class="n-fp ${n ? '' : 'no'} ${cls}" st
 /* ---------- all jobs: a panel of lift buttons chooses the floor ---------- */
 const lateOf = (P, n) => { if (!n) return false; const tm = timeOf(n, P); return !!(n.overdue || (tm && !tm.paused && !tm.fin && tm.pct >= 100)); };
 function jobRowNew(P, n) {
-  const u = App.me, tm = n ? timeOf(n, P) : null, mine = n && isMine(n, u), lost = P.stage === 'lost', done = P.done || P.stage === 'amc', pct = jobPct(P);
+  const u = App.me, tm = n ? timeOf(n, P) : null, mine = n && isMine(n, u), lost = P.stage === 'lost', done = P.done || P.stage === 'amc', pg = progOf(P);
   const line = lost ? t('st_lost') : !n ? t('next_amc') : mine ? `<b class="me">${t('n_you')}</b> ${esc(t('tk_' + n.k))}` : `${esc(rolesTxt(n.roles || []))}: ${esc(t('tk_' + n.k))}`;
-  return `<button class="task n-jr" data-a="openProject" data-v="${P.id}">${floorPic(lost ? 0 : floorOf(P))}<span class="grow"><span class="n-jh"><b>${esc(projTitle(P))}</b>${n && !lost ? timeTag(n, P) : done ? `<span class="n-tg ok">${ic('ok')}${t('tb_finished')}</span>` : ''}</span><small>${placeOf(P) && placeOf(P) !== projTitle(P) ? esc(placeOf(P)) + '. ' : ''}${line}</small>${lost || (isMkt(P) && !P.done) ? '' : oneBar(pct, tm, t('tb_job', { p: pct }) + (tm && tm.label ? ', ' + tm.label : ''))}</span></button>`;
+  return `<button class="task n-jr" data-a="openProject" data-v="${P.id}">${floorPic(lost ? 0 : floorOf(P))}<span class="grow"><span class="n-jh"><b>${esc(projTitle(P))}</b>${n && !lost ? timeTag(n, P) : done ? `<span class="n-tg ok">${ic('ok')}${t('tb_finished')}</span>` : ''}</span><small>${placeOf(P) && placeOf(P) !== projTitle(P) ? esc(placeOf(P)) + '. ' : ''}${line}</small>${lost || (isMkt(P) && !P.done) ? '' : oneBar(pg.p, tm, pg.t + (tm && tm.label ? ', ' + tm.label : ''))}</span></button>`;
 }
+/* the list names only what a running lift needs (a visit, a fault, a renewal), not leftovers of its installation: the app's own list AMC_LIFE */
+const listNeed = P => { const n = P.stage === 'lost' ? null : mainNeed(P); return P.stage === 'amc' && n && !AMC_LIFE.includes(n.k) ? null : n; };
 /* which jobs this person sees now, and how each chip and floor counts them */
 function jobsNow() {
-  const u = App.me, every = visibleProjects(u), need = new Map(every.map(P => [P.id, P.stage === 'lost' ? null : mainNeed(P)])), ids = new Set(myTasks(u).map(n => n.pid));
+  const u = App.me, every = visibleProjects(u), need = new Map(every.map(P => [P.id, listNeed(P)])), ids = new Set(myTasks(u).map(n => n.pid));
   App.pageSay = t('s_projects');
   const f = App.form.pf || 'all', q = (App.form.pq || '').toLowerCase().trim(), is = { all: () => true, mine: P => ids.has(P.id), late: P => P.stage !== 'lost' && lateOf(P, need.get(P.id)), lost: P => P.stage === 'lost' };
   const fl = P => P.stage !== 'lost' ? STAGES[P.stage][0] : -1, test = is[f] || (P => fl(P) === +f), cnt = k => every.filter(is[k] || (P => fl(P) === k)).length;

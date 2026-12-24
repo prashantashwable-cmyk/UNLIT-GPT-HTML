@@ -5,12 +5,13 @@ const RULE_SECTS = [['n_rs_price', ['pricing', 'margins', 'token', 'milestones',
 { const had = RULE_SECTS.flatMap(x => x[1]), rest = Object.keys(RULE_GROUPS).filter(k => !had.includes(k)); if (rest.length) RULE_SECTS[RULE_SECTS.length - 1][1].push(...rest); }
 const RULE_ICON = { pricing: 'calc', margins: 'scale', token: 'ticket', milestones: 'route', paydetails: 'bank', fieldpay: 'bike', techpay: 'wrench', ladderpay: 'trend', contract: 'sign', dup: 'gift', install: 'clock', service: 'shield', amc: 'tools', tickets: 'alarm', control: 'eye', safety: 'helmet', statutory: 'scroll', quality: 'ruler', security: 'lock', privacy: 'key', ladder: 'ladder', market: 'store', partner: 'office' };
 /* rules that are a choice between two things, not a number */
+const TEL_CFG = ['sosNumber', 'officeNumber', 'helpline'];
 const RULE_PICK = { payPlan: [[1, 'pl1_title'], [2, 'pl2_title']], tokenMode: [[0, 'n_tm0'], [1, 'n_tm1']], pinDigits: [[4, '4'], [6, '6']] };
 const isSwitch = k => { const l = CFG_LIMITS[k]; return !!l && l[0] === 0 && l[1] === 1 && k !== 'tokenMode'; };
 /* the name of a rule without its unit, and the unit */
 const ruleName = k => {
   let s = t('cfg_' + k), u = ''; if (RULE_PICK[k]) return [s.split(':')[0].replace(/\s*\([^()]*\)$/, ''), '']; if (isSwitch(k)) return [s.replace(/\s*\([01] = [^()]*\)\s*$/, ''), ''];
-  if (TEXT_CFG.includes(k) || ['sosNumber', 'officeNumber'].includes(k)) return [s, ''];
+  if (TEXT_CFG.includes(k) || TEL_CFG.includes(k)) return [s, ''];
   const cut = re => { if (re.test(s)) { s = s.replace(re, '$1').trim(); return true; } return false; };
   if (cut(/\s*\(%\)($)/)) u = '%'; else if (cut(/,?\s*\(?₹\)?(\s*\([^()]*\))?$/)) u = '₹'; else if (cut(/,?\s*%(\s*\([^()]*\))?$/)) u = '%'; else if (/%/.test(s) && (CFG_LIMITS[k] || [0, 999])[1] <= 100) u = '%';
   return [s, u];
@@ -18,7 +19,7 @@ const ruleName = k => {
 const ruleNow = k => isRateKey(k) ? priceCfg()[k] : payCfgAt()[k];
 const pickTxt = l => L[l] ? t(l) : l;
 const ruleShow = (k, v) => RULE_PICK[k] ? pickTxt((RULE_PICK[k].find(x => x[0] === +v) || [0, String(v)])[1]) : isSwitch(k) ? t(+v ? 'n_on' : 'n_off') : v == null || v === '' ? t('n_empty') : typeof v === 'string' ? v : ruleName(k)[1] === '₹' ? money(v) : v + (ruleName(k)[1] === '%' ? '%' : '');
-const isText = k => TEXT_CFG.includes(k) || ['sosNumber', 'officeNumber'].includes(k);
+const isText = k => TEXT_CFG.includes(k) || TEL_CFG.includes(k);
 /* what is typed but not saved yet */
 const ruleNew = k => { const raw = (App.form || {})['cfg.' + k]; if (raw == null || raw === '') return undefined; const v = isText(k) ? String(raw).trim() : +raw; return v === ruleNow(k) ? undefined : v; };
 const ruleChanges = gk => (gk ? RULE_GROUPS[gk] : Object.values(RULE_GROUPS).flat()).map(k => [k, ruleNew(k)]).filter(x => x[1] !== undefined);
@@ -50,7 +51,7 @@ function ruleRow(k, own) {
   if (!on) return own ? `<button class="n-rul ${nv !== undefined ? 'ch' : ''}" data-a="nRule" data-v="${k}"><span>${esc(name)}</span><b>${nv !== undefined ? `<s>${esc(ruleShow(k, v))}</s> ` : ''}${esc(ruleShow(k, val))}</b>${ic('pencil')}</button>` : `<p class="n-rul"><span>${esc(name)}</span><b>${esc(ruleShow(k, v))}</b></p>`;
   const u = ruleName(k)[1];
   const edit = sw || RULE_PICK[k] ? `<div class="n-3b n-onf">${(RULE_PICK[k] || [[0, 'n_off'], [1, 'n_on']]).map(([x, l]) => `<button class="${+val === x ? 'on' : ''}" data-a="nRuleSet" data-v="${k}|${x}" aria-pressed="${+val === x}">${esc(pickTxt(l))}</button>`).join('')}</div>`
-    : isText(k) ? `<input class="in" id="${id}" data-f="cfg.${k}" type="${['sosNumber', 'officeNumber'].includes(k) ? 'tel' : 'text'}" value="${esc(String((App.form || {})['cfg.' + k] == null ? v || '' : App.form['cfg.' + k]))}" autocomplete="off">`
+    : isText(k) ? `<input class="in" id="${id}" data-f="cfg.${k}" type="${TEL_CFG.includes(k) ? 'tel' : 'text'}" value="${esc(String((App.form || {})['cfg.' + k] == null ? v || '' : App.form['cfg.' + k]))}" autocomplete="off">`
       : `<div class="n-rst"><button data-a="nRuleBy" data-v="${k}|-1" aria-label="−">${ic('minus')}</button><span class="n-rv"><s id="nr-was" ${nv === undefined ? 'hidden' : ''}>${esc(ruleShow(k, v))}</s><label>${u === '₹' ? '<em>₹</em>' : ''}<input id="${id}" data-f="cfg.${k}" type="number" inputmode="decimal" ${lim ? `min="${lim[0]}" max="${lim[1]}"` : ''} step="any" value="${esc(String(val))}" style="width:${Math.max(2, String(val).length) + 1}ch" aria-label="${esc(name)}">${u === '%' ? '<em>%</em>' : ''}</label></span><button class="p" data-a="nRuleBy" data-v="${k}|1" aria-label="+">${ic('plus')}</button></div>`;
   return `<div class="n-rul on"><div class="n-rh"><button data-a="nRule" data-v="${k}" aria-expanded="true">${esc(name)}</button><span class="n-tg warn" id="nr-chg" ${nv === undefined ? 'hidden' : ''}>${t('n_changing')}</span></div>${edit}${lim && !sw && !RULE_PICK[k] ? `<small id="nr-lim" class="${okRange(k, val) ? '' : 'bad'}">${rangeTxt(k)}</small>` : ''}<div id="nr-ef">${ruleEffect(k)}</div></div>`;
 }
@@ -72,8 +73,8 @@ SCREENS.rules = (p = {}) => {
     return topBar(t('business_rules'), { back: true }) + `<main class="wrap n-rules">${find}${hit.map(([g, ks]) => `<h2 class="sec">${t('rg_' + g)}</h2>${list(ks)}`).join('') || `<div class="card center">${t('nothing_here')}</div>`}</main>` + bar + nav('me');
   }
   const open = Object.keys(RULE_GROUPS).filter(g => !appr(g)).length;
-  /* from version 111 on the app names the topics to set first in a new company */
-  const topic = g => row(`data-a="nTopic" data-v="${g}"`, ob(RULE_ICON[g] || 'list'), t('rg_' + g), say(g)), first = own && typeof RULES_FIRST !== 'undefined' ? RULES_FIRST.filter(g => RULE_GROUPS[g]) : [], ready = first.filter(appr).length;
+  /* the app names the topics to set first in a new company */
+  const topic = g => row(`data-a="nTopic" data-v="${g}"`, ob(RULE_ICON[g] || 'list'), t('rg_' + g), say(g)), first = own ? RULES_FIRST.filter(g => RULE_GROUPS[g]) : [], ready = first.filter(appr).length;
   return topBar(t('business_rules'), { back: true }) + `<main class="wrap n-rules">${find}${open ? `<div class="warnbox">⏳ ${t('n_rules_open', { n: open })}</div>` : `<div class="okbox n-ok">${ic('ok')}<b>${t('n_rules_done')}</b></div>`}
     ${ready < first.length ? `<h2 class="sec">${t('rs_first_t')}<small>${t('rs_first_done', { a: ready, b: first.length })}</small></h2><div class="n-list">${first.map(topic).join('')}</div>` : ''}
     ${RULE_SECTS.map(([l, gs]) => `<h2 class="sec">${t(l)}</h2><div class="n-list">${gs.map(topic).join('')}</div>`).join('')}

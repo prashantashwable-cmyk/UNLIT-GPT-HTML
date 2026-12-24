@@ -23,7 +23,7 @@ function oneBar(done, tm, label) {
 /* the same one bar wherever the app draws its two: the words above say the work, the words below say the time */
 paceBar = function (wp, wtxt, tm) {
   if (tm && tm.fin) tm = { label: tm.fin, fin: 1 };
-  const go = tm && !tm.fin && !tm.paused, st = !tm ? 'ok' : tm.fin ? 'fin' : tm.paused ? 'pause' : tm.pct >= 100 ? 'bad' : tm.pct >= 50 && wp < tm.pct ? 'warn' : 'ok';
+  const go = tm && !tm.fin && !tm.paused, st = !tm ? 'ok' : tm.fin ? 'fin' : tm.paused ? 'pause' : tm.pct >= 100 ? 'bad' : !tm.noPace && tm.pct >= 50 && wp < tm.pct ? 'warn' : 'ok';
   const time = !tm ? t('tb_nolimit') : esc(tm.paused || tm.label), say = st === 'warn' ? t('tb_behind') : '';
   return `<span class="tbar tp-${st}"><span class="tbl">${wtxt}</span><span class="n-bar tb tw ${st === 'bad' ? 'bad' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(clamp(wp))}" aria-label="${esc(wtxt)}, ${time}"><i style="width:${wp > 0 ? clamp(wp, 3) : 0}%"></i>${go ? `<u style="left:${clamp(tm.pct, 1, 99)}%"></u>` : ''}</span><span class="tbl n-pt">${tm && tm.fin ? '' : ic(st === 'pause' ? 'pause' : st === 'bad' ? 'alarm' : 'clock')}<span>${time}${say ? `, <b>${say}</b>` : ''}</span></span></span>`;
 };

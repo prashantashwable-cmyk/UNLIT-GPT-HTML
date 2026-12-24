@@ -392,3 +392,5 @@ body[data-scr=logbook] table.mx{table-layout:auto}body[data-scr=logbook] table.m
 /* very large size on a phone: the sign for "saved" stays, its word goes; a tap on it still tells everything */
 .n-tight .n-sy{font-size:0!important;gap:0;padding-inline:11px;min-width:44px;justify-content:center}.n-tight .n-sy .ni{font-size:initial}
 .n-tight .n-one{display:none}.n-tight .n-fls li{padding:0 6px;gap:6px}.n-tight .n-fls li>span{min-width:0;overflow:hidden}.n-tight .n-fls :is(strong,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.16}.n-tight .n-fls strong{font-size:1rem}.n-tight .n-fls small{font-size:.8rem}.n-tight .n-fls .d .ni{width:19px;height:19px;padding:2px}
+/* a lift taken over for AMC: the contract's facts beside the lift, not the steps of a job we did not do */
+.n-fls.im{justify-content:center;gap:7px}.n-fls.im li{flex:0 1 auto;min-height:56px}.n-fls.im li>b{width:22px;display:flex}.n-fls.im li>b .ni{width:21px;height:21px;color:var(--jt);animation:none}.n-fls.im .now>b .ni{color:#1A1200}
