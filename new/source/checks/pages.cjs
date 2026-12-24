@@ -1,5 +1,5 @@
 /* Opens every page and every step form that one person of the practice company can reach.   node pages.cjs PSENIOR mr [desk]
-   Stops with an error when a page breaks, stays empty, shows "undefined", runs out of the screen or has a button too small for a finger. */
+   Stops with an error when a page breaks, stays empty, shows "undefined", runs out of the screen, breaks a word in two or has a button too small for a finger. */
 const { open, ready, practice, as, NEW } = require('./lib.cjs'), http = require('http'), fs = require('fs'), path = require('path'); const [who = 'PADMIN', lang = 'en', desk] = process.argv.slice(2);
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const CHECK = () => {
@@ -8,7 +8,9 @@ const CHECK = () => {
   if (document.documentElement.scrollWidth > vw + 1) out.push('wider than the screen: ' + document.documentElement.scrollWidth);
   for (const e of document.querySelectorAll('#app button,#app a[href],#app select,#ov button')) { const r = vis(e); if (!r || e.closest('.wm,.sr') || (e.tagName === 'A' && getComputedStyle(e).display === 'inline')) continue; if ((r.height < 40 || r.width < 40) && !e.matches('.n-sy,.pidlink,.chip')) out.push('too small: ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + label(e)); }
   const app = document.getElementById('app'), txt = app.innerText, bad = txt.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object).{0,20}/); if (bad) out.push('bad text: ' + bad[0]);
-  const m = app.querySelector('main'); if (m && m.innerText.trim().length < 12) out.push('empty page'); return [...new Set(out)].slice(0, 8);
+  const m = app.querySelector('main'); if (m && m.innerText.trim().length < 12 && !m.querySelector('button,a[href]')) out.push('empty page');
+  const t = document.createTreeWalker(app, 4), g = document.createRange(); while (t.nextNode()) { const n = t.currentNode, p = n.parentElement; if (!n.nodeValue.trim() || p.closest('.wm,.sr,option,textarea,svg,script,style') || !vis(p)) continue; for (const x of n.nodeValue.matchAll(/[^\s\/\-\u2010-\u2015.@:_,()+]{4,}/g)) { g.setStart(n, x.index); g.setEnd(n, x.index + x[0].length); if (new Set([...g.getClientRects()].filter(r => r.width > 1).map(r => Math.round(r.top / 6))).size > 1) out.push('broken word: ' + x[0].slice(0, 26) + ' in ' + label(p)); } }
+  return [...new Set(out)].slice(0, 8);
 };
 const LINKS = () => { const o = []; for (const e of document.querySelectorAll('#app [data-a]')) { const a = e.dataset.a, v = e.dataset.v || ''; if (!['nav', 'nav2', 'openProject', 'openProjectTab', 'wizOpen', 'openTask', 'tab', 'personOpen', 'drill'].includes(a)) continue; o.push(a === 'tab' && App.route.name === 'project' ? 'openProjectTab|' + App.route.p.pid + '|' + v : a === 'openTask' ? 'openTask|' + App.route.name + '|' + v : a + '|' + v); } return [...new Set(o)]; };
 (async () => {

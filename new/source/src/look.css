@@ -366,7 +366,13 @@ h2.sec>small{margin-left:9px;font-size:.92rem;font-weight:700;color:var(--muted)
 /* a job in the list: name and time stand side by side when both fit, otherwise the time goes under the name; it is never squeezed */
 .n-jr .n-jh{flex-wrap:wrap;gap:4px 8px}.n-jr .n-jh .n-tg{max-width:100%}
 /* who may do what: the words keep their width and stay in place, the ticks slide under them */
-table.mx{table-layout:auto}table.mx th,table.mx td{min-width:31px}table.mx td:first-child,table.mx th:first-child{min-width:164px;width:164px;overflow-wrap:normal;word-break:normal;position:sticky;left:0;background:var(--card);z-index:1;padding:8px 8px 8px 2px;line-height:1.25}
+table.mx:has(th:nth-child(7)){table-layout:auto}table.mx:has(th:nth-child(7)) :is(th,td){min-width:31px}table.mx:has(th:nth-child(7)) :is(th,td):first-child{min-width:164px;width:164px;overflow-wrap:normal;word-break:normal;position:sticky;left:0;background:var(--card);z-index:1;padding:8px 8px 8px 2px;line-height:1.25}
+/* money owed: four boxes, from green to red by how late it is */
+body[data-scr=ageing] table.mx{display:block;border:0;font-size:1rem}body[data-scr=ageing] table.mx tbody{display:grid;grid-template-columns:repeat(4,1fr);gap:0 7px}body[data-scr=ageing] table.mx tr{display:contents}
+body[data-scr=ageing] table.mx :is(th,td){display:flex;align-items:center;justify-content:center;text-align:center;border:0;min-width:0;line-height:1.2;overflow-wrap:normal;word-break:normal;--b:#DDF3E4;--k:#0B5B2C;background:var(--b);color:var(--k)}
+body[data-scr=ageing] table.mx th{font-size:clamp(.8rem,3.6vw,.95rem);font-weight:640;padding:11px 3px 3px;border-radius:14px 14px 0 0}body[data-scr=ageing] table.mx td{font-size:clamp(.84rem,3.9vw,1.12rem);font-weight:760;padding:3px 2px 12px;border-radius:0 0 14px 14px;font-variant-numeric:tabular-nums}
+body[data-scr=ageing] table.mx :is(th,td):nth-child(2){--b:#FFF1C9;--k:#6A4600}body[data-scr=ageing] table.mx :is(th,td):nth-child(3){--b:#FFE1C7;--k:#7A3300}body[data-scr=ageing] table.mx :is(th,td):nth-child(4){--b:#FBD9D6;--k:#8C1610}
+@media (max-width:599px){body[data-scr=ageing] table.mx tbody{grid-template-columns:repeat(2,1fr);grid-auto-flow:dense;gap:0 9px}body[data-scr=ageing] table.mx :is(th,td){font-size:1.02rem}body[data-scr=ageing] table.mx td{font-size:1.3rem;margin-bottom:9px}body[data-scr=ageing] table.mx :is(th,td):nth-child(odd){grid-column:1}body[data-scr=ageing] table.mx :is(th,td):nth-child(even){grid-column:2}body[data-scr=ageing] table.mx th:nth-child(-n+2){grid-row:1}body[data-scr=ageing] table.mx td:nth-child(-n+2){grid-row:2}body[data-scr=ageing] table.mx th:nth-child(n+3){grid-row:3}body[data-scr=ageing] table.mx td:nth-child(n+3){grid-row:4}}
 /* the ride: one floor is .8093 of the height of the car; light and ticks follow the car */
 .n-in .n-bld.go .c{animation:n-lift var(--rt) .12s cubic-bezier(.45,.05,.3,1) both}@keyframes n-lift{from{transform:translate(-50%,calc(-50% + var(--up)*100%))}}
 .n-in .n-bld.go .b{animation:n-pas var(--rt) .12s cubic-bezier(.45,.05,.3,1) both}@keyframes n-pas{from{clip-path:inset(85.9% 0 0 0)}}
@@ -376,3 +382,7 @@ table.mx{table-layout:auto}table.mx th,table.mx td{min-width:31px}table.mx td:fi
 @media (max-width:899px){.n-lob{--cut:clamp(calc(var(--u)*-17),calc(100dvh - var(--top) - var(--u)*152 - 110px),min(0px,max(calc(72px - var(--u)*24.3),calc(100dvh - var(--top) - var(--u)*216.4))))}}
 @media (min-width:350px) and (max-width:599px){.n-flr{padding-top:calc(var(--cut) + var(--u)*125 + 28px)}}
 @media (max-width:599px) and (max-height:779px){.n-ask{padding:9px 12px;font-size:1.08rem}.n-ask b{display:inline;font-size:1.2rem;margin-right:.35em}}
+/* rows that lay bare on the page (money owed, map) are cards like everywhere */
+main>.list-item{background:var(--card);border:0;border-radius:18px;padding:12px 12px 12px 15px;margin:0 0 9px;box-shadow:var(--sh)}
+/* log book: the date and the name keep their words whole */
+body[data-scr=logbook] table.mx{table-layout:auto}body[data-scr=logbook] table.mx :is(th,td){overflow-wrap:normal;word-break:normal;hyphens:none;padding-inline:5px}body[data-scr=logbook] table.mx td:nth-child(2){overflow-wrap:break-word}body[data-scr=logbook] table.mx :is(td,th):nth-child(3){min-width:74px}
