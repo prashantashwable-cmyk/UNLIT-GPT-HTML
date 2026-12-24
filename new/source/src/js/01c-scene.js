@@ -113,7 +113,7 @@ let lastPage = '';
   const r = App.route || {}, key = r.name + '|' + JSON.stringify(r.p || {}) + '|' + (r.name === 'wiz' && W ? W.sid : ''), fresh = key !== lastPage, app = $('#app');
   lastPage = key; document.body.dataset.sky = sky(); app.classList.toggle('n-in', fresh);
   old.apply(this, arguments); document.body.dataset.hue = App.nHue || 'blue';
-  if (fresh) { clearTimeout(render.tm); render.tm = setTimeout(() => app.classList.remove('n-in'), 1500); }
+  if (fresh) { clearTimeout(render.tm); render.tm = setTimeout(() => app.classList.remove('n-in'), 2000); }
   /* rows that go sideways start at the place that counts */
   app.querySelectorAll('.ladder').forEach(l => { const o = l.querySelector('.on'); if (o) l.scrollLeft = o.offsetLeft - l.offsetLeft - (l.clientWidth - o.offsetWidth) / 2; });
   headWatch();

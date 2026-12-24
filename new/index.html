@@ -574,7 +574,7 @@ main:has(~.foot .n-later) .btn-p[data-a=cam]{background:var(--card);color:var(--
 /* ---------- one job ---------- */
 .n-job{display:flex;background:linear-gradient(160deg,#0F3C78,#0A2142 62%);color:#fff;overflow:hidden}
 .n-bld{position:relative;flex:0 0 41.5%;max-width:168px;aspect-ratio:.4;margin-top:-7%;margin-bottom:-1%}.n-bld i{position:absolute;background-repeat:no-repeat}.n-bld .a,.n-bld .b{inset:0;background-size:100% 100%}.n-bld .a{background-image:var(--p-dark)}.n-bld .b{background-image:var(--p-lit)}
-.n-bld .c{left:18.68%;width:30.05%;aspect-ratio:.8152;background-size:100% 100%;transform:translate(-50%,-50%);animation:n-lift 1.1s cubic-bezier(.2,.8,.25,1) both}@keyframes n-lift{from{transform:translate(-50%,60%)}}
+.n-bld .c{left:18.68%;width:30.05%;aspect-ratio:.8152;background-size:100% 100%;transform:translate(-50%,-50%)}
 .n-fls{list-style:none;margin:0;padding:0 8px 0 4px;flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:1%}
 .n-fls li{display:flex;align-items:center;gap:10px;height:12.4%;min-height:46px;padding:0 10px;border-radius:13px;color:#fff}.n-fls li>b{font-size:1.32rem;width:18px;color:#FFC23D;text-align:center}.n-fls li span{flex:1;min-width:0;line-height:1.14}.n-fls strong{display:block;font-size:1.04rem}.n-fls small{display:block;font-size:.88rem;color:#C9D8EC}.n-fls li:not(.d):not(.now){opacity:.72}.n-fls .ni{width:21px;height:21px;color:#7FE0A4;stroke-width:2.300}
 .n-fls .now{background:#FFC23D;color:#1A1200}.n-fls .now b,.n-fls .now small{color:#1A1200}
@@ -994,7 +994,7 @@ body:is([data-sky=dusk],[data-sky=night]):not(.n-down):has(.n-job) .top.n-low1 h
 .n-dz{position:absolute;left:50%;top:0;width:calc(var(--u)*22.7);height:calc(var(--u)*52.4);margin-left:calc(var(--u)*-11.35);overflow:hidden;z-index:2;pointer-events:none}.n-dz i{position:absolute;top:0;bottom:0;width:50%;left:0;background:linear-gradient(90deg,#9FB0C2,#E9EFF5 26%,#C5D0DC 58%,#AFBDCC 82%,#8494A6);box-shadow:inset -2px 0 0 rgba(60,75,95,.55),inset 0 0 0 1px rgba(255,255,255,.35);transform:translateX(-101%)}.n-dz i+i{left:50%;transform:translateX(101%);box-shadow:inset 2px 0 0 rgba(60,75,95,.55),inset 0 0 0 1px rgba(255,255,255,.35)}
 .n-in .n-dz i{animation:n-opl 1s .35s cubic-bezier(.6,0,.25,1) both}.n-in .n-dz i+i{animation-name:n-opr}.n-in .n-dr:nth-child(2) .n-dz i{animation-delay:.55s}.n-in .n-dr:nth-child(3) .n-dz i{animation-delay:.75s}@keyframes n-opl{from{transform:none}}@keyframes n-opr{from{transform:none}}
 .n-in .n-dr .n-dw{animation:n-out .6s 1.05s cubic-bezier(.3,1.3,.5,1) both}.n-in .n-dr:nth-child(2) .n-dw{animation-delay:1.25s}.n-in .n-dr:nth-child(3) .n-dw{animation-delay:1.45s}@keyframes n-out{from{transform:translateX(-50%) translateY(calc(var(--u)*-2.6)) scale(.9)}}
-.n-dp{border-radius:20px;padding:11px 6px 13px;gap:3px;box-shadow:0 2px 3px rgba(40,25,5,.16),0 16px 26px -12px rgba(40,25,5,.6);min-height:calc(var(--u)*20);justify-content:center}.n-dp b{font-size:1.1rem;font-weight:780}.n-dp small{font-size:.88rem}.n-dr:active .n-dw{transform:translateX(-50%) scale(1.05)}
+.n-dp{border-radius:20px;padding:11px 6px 13px;gap:3px;box-shadow:0 2px 3px rgba(40,25,5,.16),0 16px 26px -12px rgba(40,25,5,.6);min-height:calc(var(--u)*20);justify-content:center}.n-dp b{font-size:min(1.1rem,calc(var(--u)*4.35));font-weight:780}.n-dp small{font-size:.88rem}.n-dr:active .n-dw{transform:translateX(-50%) scale(1.05)}
 .n-flr{padding-top:calc(var(--cut) + var(--u)*125 + 40px)}.n-ask{background:rgba(255,255,255,.9);border-radius:22px;padding:12px 14px;box-shadow:0 14px 24px -14px rgba(40,25,5,.5)}
 .n-oth{border-radius:22px;box-shadow:0 14px 24px -14px rgba(40,25,5,.5)}.n-oth summary{min-height:60px}
 @media (min-width:600px){body[data-scr=gate]{background:linear-gradient(#E9DFCF,#CDBEA6)}body[data-scr=gate] .n-lob{box-shadow:0 0 70px rgba(60,40,10,.35)}}
@@ -1003,7 +1003,7 @@ body:is([data-sky=dusk],[data-sky=night]):not(.n-down):has(.n-job) .top.n-low1 h
 .n-ttl{min-height:184px}.n-ttl .n-ob{width:104px;bottom:19px}
 h2.sec .n-o,.card>h2 .n-o,.card>h3 .n-o,.sheet-in h2 .n-o{--o:1.72em;margin:-.3em .12em -.2em 0}.say .n-o{--o:2em;margin:-.4em .1em -.3em 0}
 .n-3b button{border:0;background:var(--btn2);border-radius:18px;min-height:62px;font-weight:700}.n-3b .on{background:#0B3D80;box-shadow:0 0 0 3px #FFC23D}.n-set h3{margin:6px 0 10px}
-.kv{gap:0;display:grid;grid-template-columns:minmax(36%,1fr) fit-content(64%)}.kv dt,.kv dd{padding:10px 0;border-top:1px solid var(--n-line2);margin:0}.kv dt:first-of-type,.kv dd:first-of-type{border-top:0}.kv dd{text-align:right;font-weight:740;font-size:1.06rem;padding-left:14px}
+.kv{gap:0;display:grid;grid-template-columns:minmax(36%,1fr) fit-content(64%)}.kv dt,.kv dd{padding:10px 0;border-top:1px solid var(--n-line2);margin:0}.kv dt:first-of-type,.kv dd:first-of-type{border-top:0}.kv dd{text-align:right;font-weight:740;font-size:1.06rem;padding-left:4px}
 
 /* ---------- one question on the wall, the answers on the white sheet ---------- */
 .n-wzm{display:block}.n-qb{padding:78px 16px 40px;box-sizing:border-box;overflow:hidden;min-height:206px;display:flex;flex-direction:column;justify-content:flex-end}
@@ -1157,6 +1157,19 @@ h2.sec>small{margin-left:9px;font-size:.92rem;font-weight:700;color:var(--muted)
 @media (max-width:345px){.n-pgr{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 @media (min-width:1000px){.n-pgr{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}.n-pfg{height:150px}.n-tls{grid-template-columns:repeat(4,minmax(0,1fr))}#app:has(.n-pgr)>main.wrap{max-width:1120px}.n-pcd:hover,.n-tol:hover{transform:translateY(-3px)}}
 .n-go+.n-sr{margin-top:14px}
+/* a job in the list: name and time stand side by side when both fit, otherwise the time goes under the name; it is never squeezed */
+.n-jr .n-jh{flex-wrap:wrap;gap:4px 8px}.n-jr .n-jh .n-tg{max-width:100%}
+/* who may do what: the words keep their width and stay in place, the ticks slide under them */
+table.mx{table-layout:auto}table.mx th,table.mx td{min-width:31px}table.mx td:first-child,table.mx th:first-child{min-width:164px;width:164px;overflow-wrap:normal;word-break:normal;position:sticky;left:0;background:var(--card);z-index:1;padding:8px 8px 8px 2px;line-height:1.25}
+/* the ride: one floor is .8093 of the height of the car; light and ticks follow the car */
+.n-in .n-bld.go .c{animation:n-lift var(--rt) .12s cubic-bezier(.45,.05,.3,1) both}@keyframes n-lift{from{transform:translate(-50%,calc(-50% + var(--up)*100%))}}
+.n-in .n-bld.go .b{animation:n-pas var(--rt) .12s cubic-bezier(.45,.05,.3,1) both}@keyframes n-pas{from{clip-path:inset(85.9% 0 0 0)}}
+.n-in .n-fls .d>.ni{animation:n-tk .32s calc(var(--rt,1s)*var(--fl)*.9 + .1s) cubic-bezier(.3,1.6,.5,1) both}@keyframes n-tk{from{transform:scale(0)}}
+.n-in .n-fls .now{animation:n-hr .45s calc(var(--rt,1s) - .05s) cubic-bezier(.3,1.5,.5,1) both}@keyframes n-hr{from{transform:scale(.94);filter:saturate(.2) brightness(1.15)}}
+/* the hall stands so that the company's sign is free under the language buttons; only a very short phone hides a part of it */
+@media (max-width:899px){.n-lob{--cut:clamp(calc(var(--u)*-17),calc(100dvh - var(--top) - var(--u)*152 - 110px),min(0px,max(calc(72px - var(--u)*24.3),calc(100dvh - var(--top) - var(--u)*216.4))))}}
+@media (min-width:350px) and (max-width:599px){.n-flr{padding-top:calc(var(--cut) + var(--u)*125 + 28px)}}
+@media (max-width:599px) and (max-height:779px){.n-ask{padding:9px 12px;font-size:1.08rem}.n-ask b{display:inline;font-size:1.2rem;margin-right:.35em}}
 
 </style>
 </head>
@@ -18377,7 +18390,7 @@ let lastPage = '';
   const r = App.route || {}, key = r.name + '|' + JSON.stringify(r.p || {}) + '|' + (r.name === 'wiz' && W ? W.sid : ''), fresh = key !== lastPage, app = $('#app');
   lastPage = key; document.body.dataset.sky = sky(); app.classList.toggle('n-in', fresh);
   old.apply(this, arguments); document.body.dataset.hue = App.nHue || 'blue';
-  if (fresh) { clearTimeout(render.tm); render.tm = setTimeout(() => app.classList.remove('n-in'), 1500); }
+  if (fresh) { clearTimeout(render.tm); render.tm = setTimeout(() => app.classList.remove('n-in'), 2000); }
   /* rows that go sideways start at the place that counts */
   app.querySelectorAll('.ladder').forEach(l => { const o = l.querySelector('.on'); if (o) l.scrollLeft = o.offsetLeft - l.offsetLeft - (l.clientWidth - o.offsetWidth) / 2; });
   headWatch();
@@ -18734,14 +18747,15 @@ WIZ.shareSet.init = (P, o) => ({ pct: String((S.workers[o.uid] || {}).share ?? '
 /* ===== 05-job.js ===== */
 /* ===================================================================
    One job is one building: seven floors, and the lift stands on the floor where the work is now
+   When the page opens, the lift rides up from the ground floor: the floors light up and get their tick as it passes
    =================================================================== */
 /* when a floor was finished: the first time the job went to a higher one */
 const floorDone = (P, n) => { const h = (P.hist || []).find(x => STAGES[x.s] && STAGES[x.s][0] + 1 > n); return h ? h.t : ''; };
 const carTop = n => (50 - ((n - .4775) - 3.965) * .98684 / 8.27 * 100).toFixed(2);
 function building(P, fig, sub) {
   const at = P.stage === 'lost' ? 0 : floorOf(P), end = P.done || P.stage === 'amc', cut = 50 - (at - 3.965) / 8.27 * 100;
-  return `<section class="n-job" aria-label="${esc(at ? t('n_floor_of', { n: at }) + ', ' + floorName(at) : t('st_lost'))}"><div class="n-bld" aria-hidden="true"><i class="a"></i><i class="b" style="clip-path:inset(${at ? cut.toFixed(2) : 100}% 0 0 0)"></i>${at ? `<i class="c" style="top:${carTop(at)}%;background-image:var(--p-car${fig || 11})"></i>` : ''}</div>
-    <ol class="n-fls">${[7, 6, 5, 4, 3, 2, 1].map(n => { const done = at && (n < at || end), now = n === at && !end, d = done ? floorDone(P, n) : ''; return `<li class="${now ? 'now' : done ? 'd' : ''}" ${now ? 'aria-current="step"' : ''}><b>${n}</b><span><strong>${floorName(n)}</strong><small class="${now && String(sub).length > 20 ? 'lg' : ''}">${now ? esc(sub) : done ? d ? fmtD(d) : t('done_word') : t('n_not_yet')}</small></span>${done ? ic('tick') : ''}</li>`; }).join('')}</ol></section>`;
+  return `<section class="n-job" style="--up:${Math.max(.6, (at - 1) * .8093).toFixed(3)};--rt:${(.55 + .11 * at).toFixed(2)}s" aria-label="${esc(at ? t('n_floor_of', { n: at }) + ', ' + floorName(at) : t('st_lost'))}"><div class="n-bld ${at ? 'go' : ''}" aria-hidden="true"><i class="a"></i><i class="b" style="clip-path:inset(${at ? cut.toFixed(2) : 100}% 0 0 0)"></i>${at ? `<i class="c" style="top:${carTop(at)}%;background-image:var(--p-car${fig || 11})"></i>` : ''}</div>
+    <ol class="n-fls">${[7, 6, 5, 4, 3, 2, 1].map(n => { const done = at && (n < at || end), now = n === at && !end, d = done ? floorDone(P, n) : ''; return `<li class="${now ? 'now' : done ? 'd' : ''}" style="--fl:${at > 1 ? Math.min(1, (n - 1) / (at - 1)).toFixed(2) : 0}" ${now ? 'aria-current="step"' : ''}><b>${n}</b><span><strong>${floorName(n)}</strong><small class="${now && String(sub).length > 20 ? 'lg' : ''}">${now ? esc(sub) : done ? d ? fmtD(d) : t('done_word') : t('n_not_yet')}</small></span>${done ? ic('tick') : ''}</li>`; }).join('')}</ol></section>`;
 }
 /* the words beside the lift: the step and the day during the installation, otherwise the name of the stage */
 const floorSub = P => { if (P.stage === 'installing') { const d = Object.keys(P.sop).length, u = P.mhand ? installUsed(P) : null; return t('n_step', { n: Math.min(d + 1, SOP.length), m: SOP.length }) + (u != null ? ', ' + t('n_day_of', { n: u, m: S.config.installDays }) : ''); } return stName(P.stage); };
@@ -19355,7 +19369,7 @@ document.addEventListener('input', e => {
 
 /* ===== 12-keep.js ===== */
 /* ---------- in the folder beside the current app: pictures stay on the phone, and the office hears when the app next door is newer ---------- */
-const NEW_V = '61026b7c30';
+const NEW_V = 'e011c909f3';
 if (OLD_LOOK) {
   /* some seconds after the start the offline worker fetches the pictures not seen yet, one by one; with "data saver" on it only keeps what was shown */
   const ask = async n => { try { const r = await navigator.serviceWorker.getRegistration(); if (r && r.active && /\/new\/$/.test(new URL(r.scope).pathname)) return r.active.postMessage({ aiec: 'keep', v: NEW_V, all: !(navigator.connection && navigator.connection.saveData) }); } catch (e) { return; } if (n) setTimeout(ask, 9000, n - 1); };

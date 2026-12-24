@@ -1,13 +1,14 @@
 /* ===================================================================
    One job is one building: seven floors, and the lift stands on the floor where the work is now
+   When the page opens, the lift rides up from the ground floor: the floors light up and get their tick as it passes
    =================================================================== */
 /* when a floor was finished: the first time the job went to a higher one */
 const floorDone = (P, n) => { const h = (P.hist || []).find(x => STAGES[x.s] && STAGES[x.s][0] + 1 > n); return h ? h.t : ''; };
 const carTop = n => (50 - ((n - .4775) - 3.965) * .98684 / 8.27 * 100).toFixed(2);
 function building(P, fig, sub) {
   const at = P.stage === 'lost' ? 0 : floorOf(P), end = P.done || P.stage === 'amc', cut = 50 - (at - 3.965) / 8.27 * 100;
-  return `<section class="n-job" aria-label="${esc(at ? t('n_floor_of', { n: at }) + ', ' + floorName(at) : t('st_lost'))}"><div class="n-bld" aria-hidden="true"><i class="a"></i><i class="b" style="clip-path:inset(${at ? cut.toFixed(2) : 100}% 0 0 0)"></i>${at ? `<i class="c" style="top:${carTop(at)}%;background-image:var(--p-car${fig || 11})"></i>` : ''}</div>
-    <ol class="n-fls">${[7, 6, 5, 4, 3, 2, 1].map(n => { const done = at && (n < at || end), now = n === at && !end, d = done ? floorDone(P, n) : ''; return `<li class="${now ? 'now' : done ? 'd' : ''}" ${now ? 'aria-current="step"' : ''}><b>${n}</b><span><strong>${floorName(n)}</strong><small class="${now && String(sub).length > 20 ? 'lg' : ''}">${now ? esc(sub) : done ? d ? fmtD(d) : t('done_word') : t('n_not_yet')}</small></span>${done ? ic('tick') : ''}</li>`; }).join('')}</ol></section>`;
+  return `<section class="n-job" style="--up:${Math.max(.6, (at - 1) * .8093).toFixed(3)};--rt:${(.55 + .11 * at).toFixed(2)}s" aria-label="${esc(at ? t('n_floor_of', { n: at }) + ', ' + floorName(at) : t('st_lost'))}"><div class="n-bld ${at ? 'go' : ''}" aria-hidden="true"><i class="a"></i><i class="b" style="clip-path:inset(${at ? cut.toFixed(2) : 100}% 0 0 0)"></i>${at ? `<i class="c" style="top:${carTop(at)}%;background-image:var(--p-car${fig || 11})"></i>` : ''}</div>
+    <ol class="n-fls">${[7, 6, 5, 4, 3, 2, 1].map(n => { const done = at && (n < at || end), now = n === at && !end, d = done ? floorDone(P, n) : ''; return `<li class="${now ? 'now' : done ? 'd' : ''}" style="--fl:${at > 1 ? Math.min(1, (n - 1) / (at - 1)).toFixed(2) : 0}" ${now ? 'aria-current="step"' : ''}><b>${n}</b><span><strong>${floorName(n)}</strong><small class="${now && String(sub).length > 20 ? 'lg' : ''}">${now ? esc(sub) : done ? d ? fmtD(d) : t('done_word') : t('n_not_yet')}</small></span>${done ? ic('tick') : ''}</li>`; }).join('')}</ol></section>`;
 }
 /* the words beside the lift: the step and the day during the installation, otherwise the name of the stage */
 const floorSub = P => { if (P.stage === 'installing') { const d = Object.keys(P.sop).length, u = P.mhand ? installUsed(P) : null; return t('n_step', { n: Math.min(d + 1, SOP.length), m: SOP.length }) + (u != null ? ', ' + t('n_day_of', { n: u, m: S.config.installDays }) : ''); } return stName(P.stage); };
