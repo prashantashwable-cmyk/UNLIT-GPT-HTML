@@ -31,7 +31,7 @@ SCREENS.wiz = () => {
     ${i === 0 && App.curTask && App.curTask.pid === W.pid && App.me ? briefMini(App.curTask, App.me) : ''}
     ${body}
     ${W.err ? `<div class="err" role="alert">⚠️ ${esc(W.err)}</div>` : ''}
-    <p class="n-as">${ic('save')}${t('autosaved')}</p></div></main>
+    ${W.def.noDraft ? '' : `<p class="n-as">${ic('save')}${t('autosaved')}</p>`}</div></main>
     <div class="foot ${st.foot ? 'n-ft2' : ''}"><div class="foot-in">${st.foot ? st.foot(ctx, P) : ''}${foot}</div></div>`;
 };
 /* five faces: the word is as large as any other word, the number of stars stands below it */

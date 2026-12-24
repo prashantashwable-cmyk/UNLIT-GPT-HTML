@@ -15,6 +15,8 @@ export default {
   n_sy_d_none: ['Your work is saved here, but this phone is not joined to the office. The office sees it only when you send your file. Ask the office for your joining link.', 'आपका काम यहाँ सेव है, पर यह फ़ोन ऑफिस से जुड़ा नहीं है। फ़ाइल भेजने पर ही ऑफिस इसे देखेगा। ऑफिस से अपना जॉइनिंग लिंक माँगें।', 'तुमचे काम इथे जतन आहे, पण हा फोन ऑफिसशी जोडलेला नाही. फाइल पाठवल्यावरच ऑफिस ते पाहील. ऑफिसकडून तुमची जॉइनिंग लिंक मागा.'],
   n_sy_d_closed: ['The office has closed the connection of this phone. Your work is still saved here. Please call the office.', 'ऑफिस ने इस फ़ोन का कनेक्शन बंद किया है। आपका काम यहाँ सेव है। ऑफिस को कॉल करें।', 'ऑफिसने या फोनचे कनेक्शन बंद केले आहे. तुमचे काम इथे जतन आहे. ऑफिसला कॉल करा.'],
   n_sy_last: ['Last time: {t}', 'पिछली बार: {t}', 'मागच्या वेळी: {t}'], n_sy_now: ['Send now', 'अभी भेजें', 'आत्ता पाठवा'], n_sy_file: ['Send my file', 'मेरी फ़ाइल भेजें', 'माझी फाइल पाठवा'],
+  /* a lift taken over for AMC */
+  n_next_visit: ['Next visit', 'अगली विज़िट', 'पुढची भेट'],
   /* the seven floors of a job */
   n_f1: ['Lead', 'लीड', 'लीड'], n_f2: ['Sales', 'सेल्स', 'विक्री'], n_f3: ['Deal', 'सौदा', 'करार'], n_f4: ['Site', 'साइट', 'साइट'], n_f5: ['Material', 'सामान', 'साहित्य'], n_f6: ['Install', 'इंस्टॉल', 'इन्स्टॉल'], n_f7: ['Handover', 'हैंडओवर', 'हस्तांतरण'],
 

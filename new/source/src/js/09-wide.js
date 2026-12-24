@@ -24,7 +24,7 @@ const tagShort = (n, P) => {
 };
 function floorCard(P, n, on) {
   const tm = n ? timeOf(n, P) : null, done = P.done || P.stage === 'amc', who = !n ? t('next_amc') : isMine(n, App.me) ? t('n_you') + ' ' + t('tk_' + n.k) : rolesTxt(n.roles || []) + ': ' + t('tk_' + n.k);
-  return `<button class="n-jc ${on ? 'on' : ''} ${lateOf(P, n) ? 'late' : ''}" data-a="nPick" data-v="${P.id}" aria-pressed="${on}"><span class="n-jh"><b>${esc(projTitle(P))}</b>${n ? tagShort(n, P) : done ? `<span class="n-tg ok">${ic('ok')}${t('tb_finished')}</span>` : ''}</span><small>${esc(who)}</small>${isMkt(P) && !P.done ? '' : oneBar(jobPct(P), tm, t('tb_job', { p: jobPct(P) }))}</button>`;
+  return `<button class="n-jc ${on ? 'on' : ''} ${lateOf(P, n) ? 'late' : ''}" data-a="nPick" data-v="${P.id}" aria-pressed="${on}"><span class="n-jh"><b>${esc(projTitle(P))}</b>${n ? tagShort(n, P) : done ? `<span class="n-tg ok">${ic('ok')}${t('tb_finished')}</span>` : ''}</span><small>${esc(who)}</small>${isMkt(P) && !P.done ? '' : oneBar(progOf(P).p, tm, progOf(P).t)}</button>`;
 }
 function sidePanel(P, n) {
   const u = App.me, mine = needs(P).filter(x => isMine(x, u) && !x.info), who = needRole(P, n), ms = seeF(u, 'money') ? moneySum(P) : null, sop = ['installing', 'install_fix', 'qc_final'].includes(P.stage) ? Object.keys(P.sop).length : -1, days = daysSince(P.since); App.tasks = mine;
