@@ -383,7 +383,7 @@ h2.sec{font-size:1.1rem;margin:20px 3px 9px;line-height:1.25}
 .btn-p{background:linear-gradient(#12509F,#0A356F);color:#fff;border-color:transparent;box-shadow:0 2px 0 #06224A}
 .btn-ok{background:var(--ok);color:#fff;border-color:transparent}
 .btn-bad{color:var(--bad);border-color:var(--bad);background:var(--card)}
-.btn-sm{min-width:calc(40px/var(--z,1));min-height:max(48px,40px/var(--z,1));font-size:.98rem;padding:6px 13px;border-radius:13px;border-width:1.5px}
+.btn-sm{min-height:max(48px,40px/var(--z,1));font-size:.98rem;padding:6px max(13px,12px/var(--z,1));border-radius:13px;border-width:1.5px}
 .btn-sm.btn-p{box-shadow:none}
 .btn-big{min-height:64px;font-size:1.2rem;border-radius:18px}
 /* the one main button is built like a lift call button: a steel button with a lit gold ring */
@@ -956,8 +956,8 @@ details.fold:nth-of-type(4n+1)>summary .i{--t:var(--t-gold)}details.fold:nth-of-
 @media (prefers-reduced-motion:reduce){.n-in *,.n-in *::before{animation:none!important}}
 
 /* ---------- small phones ---------- */
-@media (max-width:374px){.n-ttl{padding-right:104px;min-height:164px}.n-ttl .n-ob{width:96px}.n-ttl b{font-size:1.62rem}.n-ls{min-width:50px}.top .sos{min-width:54px}.n-hang{width:58%}.n-psn{height:164px;right:6px}.n-nb{padding:15px 14px}.top{gap:4px;padding-left:8px;padding-right:8px}}
-@media (max-width:345px){.n-ls{min-width:45px}.top .sos{min-width:50px}.n-bk{min-width:max(42px,40px/var(--z,1))}.n-lift .n-o{--o:32px}.n-ttl b{font-size:1.46rem}.nav button{font-size:.8rem}.tile .i{width:58px;height:58px}.tile .i .n-o{--o:44px}}
+@media (max-width:374px){.n-ttl{padding-right:104px;min-height:164px}.n-ttl .n-ob{width:96px}.n-ttl b{font-size:1.62rem}:root{--lw:50px}.top .sos{min-width:54px}.n-hang{width:58%}.n-psn{height:164px;right:6px}.n-nb{padding:15px 14px}.top{gap:4px;padding-left:8px;padding-right:8px}}
+@media (max-width:345px){:root{--lw:45px}.top .sos{min-width:50px}.n-bk{min-width:max(42px,40px/var(--z,1))}.n-lift .n-o{--o:32px}.n-ttl b{font-size:1.46rem}.nav button{font-size:.8rem}.tile .i{width:58px;height:58px}.tile .i .n-o{--o:44px}}
 
 /* ---------- second pass ---------- */
 .n-scene+main,.n-job+*,.n-qb+*{position:relative;z-index:1}
@@ -1183,8 +1183,8 @@ main>.list-item{background:var(--card);border:0;border-radius:18px;padding:12px 
 /* log book: the date and the name keep their words whole */
 body[data-scr=logbook] table.mx{table-layout:auto}body[data-scr=logbook] table.mx :is(th,td){overflow-wrap:normal;word-break:normal;hyphens:none;padding-inline:5px}body[data-scr=logbook] table.mx td:nth-child(2){overflow-wrap:break-word}body[data-scr=logbook] table.mx :is(td,th):nth-child(3){min-width:74px}
 /* smaller than 100%: words and buttons keep a size that eyes and fingers can use outdoors */
-.top .n-ls,.n-lbt>.n-ls{font-size:max(.79rem,10.6px/var(--z,1));min-width:max(45px,40.5px/var(--z,1))}.top .sos small{font-size:max(.72rem,10.4px/var(--z,1))}.n-ls .badge{font-size:max(.78rem,10.5px/var(--z,1))}.tabs button{min-width:calc(40.5px/var(--z,1))}
-.n-lng button{min-width:0;padding-inline:2px;font-size:min(1.04rem,calc(var(--Ww)*.056))}.n-lbt{min-width:0}.n-lng{min-width:0}
+.top .n-ls,.n-lbt>.n-ls{font-size:max(.79rem,10.6px/var(--z,1));min-width:max(var(--lw,55px),40.5px/var(--z,1));flex-shrink:0}.top .sos small{font-size:max(.72rem,10.4px/var(--z,1))}.n-ls .badge{font-size:max(.78rem,10.5px/var(--z,1))}.tabs button{padding-inline:max(16px,14px/var(--z,1))}
+.n-lng button{padding-inline:2px;font-size:min(1.04rem,calc(var(--Ww)*.056))}.n-lbt{min-width:0}.n-lng{min-width:0}
 /* very large size on a phone: the sign for "saved" stays, its word goes; a tap on it still tells everything */
 .n-tight .n-sy{font-size:0!important;gap:0;padding-inline:11px;min-width:44px;justify-content:center}.n-tight .n-sy .ni{font-size:initial}
 .n-tight .n-one{display:none}.n-tight .n-fls li{padding:0 6px;gap:6px}.n-tight .n-fls li>span{min-width:0;overflow:hidden}.n-tight .n-fls :is(strong,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.16}.n-tight .n-fls strong{font-size:1rem}.n-tight .n-fls small{font-size:.8rem}.n-tight .n-fls .d .ni{width:19px;height:19px;padding:2px}
@@ -19406,7 +19406,7 @@ document.addEventListener('input', e => {
 
 /* ===== 12-keep.js ===== */
 /* ---------- in the folder beside the current app: pictures stay on the phone, and the office hears when the app next door is newer ---------- */
-const NEW_V = '36f7b0a0da';
+const NEW_V = '611ca6cac2';
 if (OLD_LOOK) {
   /* some seconds after the start the offline worker fetches the pictures not seen yet, one by one; with "data saver" on it only keeps what was shown */
   const ask = async n => { try { const r = await navigator.serviceWorker.getRegistration(); if (r && r.active && /\/new\/$/.test(new URL(r.scope).pathname)) return r.active.postMessage({ aiec: 'keep', v: NEW_V, all: !(navigator.connection && navigator.connection.saveData) }); } catch (e) { return; } if (n) setTimeout(ask, 9000, n - 1); };
