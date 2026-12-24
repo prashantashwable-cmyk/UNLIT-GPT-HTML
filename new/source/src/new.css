@@ -84,7 +84,7 @@ h2.sec{font-size:1.1rem;margin:20px 3px 9px;line-height:1.25}
 .btn-p{background:linear-gradient(#12509F,#0A356F);color:#fff;border-color:transparent;box-shadow:0 2px 0 #06224A}
 .btn-ok{background:var(--ok);color:#fff;border-color:transparent}
 .btn-bad{color:var(--bad);border-color:var(--bad);background:var(--card)}
-.btn-sm{min-height:max(48px,40px/var(--z,1));font-size:.98rem;padding:6px max(13px,12px/var(--z,1));border-radius:13px;border-width:1.5px}
+.btn-sm{min-height:max(48px,40px/var(--z,1));font-size:.98rem;padding:6px max(13px,13.4px/var(--z,1));border-radius:13px;border-width:1.5px}
 .btn-sm.btn-p{box-shadow:none}
 .btn-big{min-height:64px;font-size:1.2rem;border-radius:18px}
 /* the one main button is built like a lift call button: a steel button with a lit gold ring */
