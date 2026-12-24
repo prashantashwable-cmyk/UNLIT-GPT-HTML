@@ -58,3 +58,14 @@ android {
         jvmTarget = "17"
     }
 }
+
+/* the copy of the app inside the APK (assets/site): the same files as on the web site, taken from this repository */
+val siteCopy = tasks.register<Sync>("siteCopy") {
+    val repo = rootProject.projectDir.parentFile
+    from(repo) { include("AIEC-Elevator-OS.html", "server.json", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png") }
+    from(repo) { include("new/**"); exclude("new/source/**", "new/README.md") }
+    into(layout.buildDirectory.dir("site/site"))
+    includeEmptyDirs = false
+}
+android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("site"))
+tasks.named("preBuild") { dependsOn(siteCopy) }

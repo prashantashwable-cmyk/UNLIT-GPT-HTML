@@ -30,6 +30,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -46,13 +47,17 @@ import java.io.FileOutputStream
  * on its own — camera, microphone and GPS permissions, phone/WhatsApp/SMS/maps links opened in their own apps,
  * saving backup files to Downloads, printing to PDF, opening files, and the back button.
  * The web app itself (rules, data, languages, offline working) is unchanged and updates by itself from GitHub.
+ * A copy of both looks (the new one and today's) is inside the APK: when the page cannot be reached on the very first
+ * open, that copy is shown under the same address, so work done without internet stays when the internet comes.
  */
 class MainActivity : Activity() {
 
     companion object {
         const val HOST = "prashantashwable-cmyk.github.io"
         const val PATH = "/UNLIT-GPT-HTML"
-        const val START_URL = "https://$HOST$PATH/AIEC-Elevator-OS.html"
+        const val NEW_LOOK = "$PATH/new/"
+        const val OLD_LOOK = "$PATH/AIEC-Elevator-OS.html"
+        private const val PREFS = "aiec"
         private const val REQ_WEB_PERMS = 11
         private const val REQ_GEO = 12
         private const val REQ_FILE = 13
@@ -66,6 +71,8 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: Triple<String, String, ByteArray>? = null
     private var lastBack = 0L
+    /* true while the pages come from the copy inside the APK, because the internet did not answer */
+    @Volatile private var inside = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,8 +126,40 @@ class MainActivity : Activity() {
 
     /* a lift QR sticker or join link opened from another app lands on that page inside the app */
     private fun startUrlFrom(i: Intent?): String {
-        val u = i?.data ?: return START_URL
-        return if (u.scheme == "https" && u.host == HOST && (u.path ?: "").startsWith(PATH)) u.toString() else START_URL
+        val u = i?.data ?: return startUrl()
+        return if (ours(u)) u.toString() else startUrl()
+    }
+
+    private fun ours(u: Uri) = u.scheme == "https" && u.host == HOST && (u.path ?: "").startsWith(PATH)
+
+    /* the app opens with the look this person used last; the first time with the new one */
+    private fun startUrl(): String {
+        val p = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("look", NEW_LOOK)
+        return "https://$HOST" + (if (p == OLD_LOOK) OLD_LOOK else NEW_LOOK)
+    }
+
+    private fun rememberLook(url: String) {
+        val u = Uri.parse(url)
+        if (!ours(u)) return
+        val p = if (u.path == NEW_LOOK || u.path == NEW_LOOK + "index.html") NEW_LOOK else if (u.path == OLD_LOOK) OLD_LOOK else return
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("look", p).apply()
+    }
+
+    /* the copy inside the APK: assets/site/ holds the same files at the same places as the web site */
+    private fun fromInside(u: Uri): WebResourceResponse? {
+        var p = (u.path ?: "").removePrefix(PATH).trimStart('/')
+        if (p.isEmpty() || p.endsWith("/")) p += "index.html"
+        if (p.split('/').any { it == ".." }) return null
+        val mime = when (p.substringAfterLast('.', "").lowercase()) {
+            "html" -> "text/html"; "js" -> "text/javascript"; "json" -> "application/json"; "webmanifest" -> "application/manifest+json"
+            "webp" -> "image/webp"; "png" -> "image/png"; "jpg" -> "image/jpeg"; "svg" -> "image/svg+xml"; "woff2" -> "font/woff2"
+            "mp3" -> "audio/mpeg"; "css" -> "text/css"; "txt" -> "text/plain"
+            else -> return null
+        }
+        val text = mime.startsWith("text/") || mime.endsWith("json") || mime.endsWith("xml")
+        return try {
+            WebResourceResponse(mime, if (text) "utf-8" else null, 200, "OK", mapOf("Cache-Control" to "no-store"), assets.open("site/$p"))
+        } catch (e: java.io.IOException) { null }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -182,7 +221,7 @@ class MainActivity : Activity() {
         val body = TextView(this).apply { text = getString(R.string.offline_text); textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#545C6B")); setPadding(0, 24, 0, 32) }
         val retry = Button(this).apply {
             text = getString(R.string.retry); textSize = 20f
-            setOnClickListener { offline.visibility = View.GONE; web.reload() }
+            setOnClickListener { offline.visibility = View.GONE; inside = false; web.loadUrl(startUrl()) }
         }
         box.addView(icon); box.addView(title); box.addView(body); box.addView(retry)
         return box
@@ -192,17 +231,26 @@ class MainActivity : Activity() {
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val u = request.url
-            if (u.scheme == "https" && u.host == HOST && (u.path ?: "").startsWith(PATH)) return false
+            if (ours(u)) return false
             openOutside(u)
             return true
         }
 
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+            if (inside && request.method == "GET" && ours(request.url)) fromInside(request.url) else null
+
+        /* the page did not come: no internet and nothing saved yet. Show the copy inside the APK; only if that fails too, say so */
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            if (request.isForMainFrame) offline.visibility = View.VISIBLE
+            if (!request.isForMainFrame) return
+            if (!inside && ours(request.url) && fromInside(request.url)?.also { it.data.close() } != null) {
+                inside = true
+                view.post { view.loadUrl(request.url.toString()) }
+            } else offline.visibility = View.VISIBLE
         }
 
         override fun onPageFinished(view: WebView, url: String) {
             if (offline.visibility == View.VISIBLE && url.startsWith("https://$HOST")) offline.visibility = View.GONE
+            rememberLook(url)
         }
     }
 
