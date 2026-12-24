@@ -6861,21 +6861,61 @@ function deviceName() { const ua = navigator.userAgent || ''; const m = ua.match
 const pinMatches = async (pin, u) => (String(u.pin || '').startsWith('p2$') ? await pinHash(pin, u.salt) : await legacyPinHash(pin, u.salt)) === u.pin;
 
 /* ---------- storage: IndexedDB → localStorage → memory ---------- */
+const KV_WAIT = [12000, 30000]; /* milliseconds: first use, phone that has work in the store */
 const KV = {
   mode: 'mem', db: null, mem: new Map(),
+  /* a slow phone may need long for its store the first time. A phone that has work in the store waits longer:
+     without it the app would open empty */
   async init() {
+    let used = false; try { used = localStorage.getItem('aiec-store') === 'idb'; } catch (e) { /* storage blocked */ }
     try {
       this.db = await new Promise((res, rej) => {
-        const to = setTimeout(() => rej(new Error('idb timeout')), 3000);
+        const to = setTimeout(() => rej(new Error('idb timeout')), used ? KV_WAIT[1] : KV_WAIT[0]);
         const r = indexedDB.open('aiec-elevator-os', 1);
         r.onupgradeneeded = () => r.result.createObjectStore('kv');
         r.onsuccess = () => { clearTimeout(to); res(r.result); };
         r.onerror = () => { clearTimeout(to); rej(r.error); };
       });
       this.mode = 'idb';
+      try { localStorage.setItem('aiec-store', 'idb'); } catch (e) { /* storage blocked */ }
+      await this.bringBack();
     } catch (e) {
       try { localStorage.setItem('aiec:t', '1'); localStorage.removeItem('aiec:t'); this.mode = 'ls'; } catch (e2) { this.mode = 'mem'; }
     }
+  },
+  /* work saved in the small store on a day the big one did not answer in time comes back. It is taken out of the
+     small store only after it stands in the big one */
+  async bringBack() {
+    let ks; try { ks = Object.keys(localStorage).filter(k => k.startsWith('aiec:')); } catch (e) { return; }
+    if (!ks.length) return;
+    const val = k => { try { return JSON.parse(localStorage.getItem('aiec:' + k)); } catch (e) { return undefined; } };
+    const drop = k => { try { localStorage.removeItem('aiec:' + k); } catch (e) { /* storage blocked */ } };
+    const records = async (get, ns) => { const n = await get(ns + 'evn'); if (n == null) return (await get(ns + 'events')) || []; let a = []; for (let i = 0; i < n; i++) a = a.concat((await get(ns + 'ev:' + i)) || []); return a; };
+    const company = l => (l.find(e => e && e.type === 'ORG_CREATED') || {}).id || '';
+    try {
+      for (const ns of ['r:', 'p:']) {
+        const mine = ks.map(k => k.slice(5)).filter(k => k.startsWith(ns)); if (!mine.length) continue;
+        const small = await records(async k => val(k), ns), big = await records(k => this.get(k), ns);
+        const a = company(small), b = company(big);
+        if (small.length && big.length && a && b && a !== b) continue; /* two different companies are never mixed; both stay where they are */
+        if (small.length) {
+          const have = new Set(big.map(e => e.id)), all = sortEvents(big.concat(small.filter(e => e && e.id && !have.has(e.id)))), n = Math.ceil(all.length / EV_CHUNK);
+          if (all.length > big.length) {
+            for (let i = 0; i < n; i++) await this.set(ns + 'ev:' + i, all.slice(i * EV_CHUNK, (i + 1) * EV_CHUNK));
+            await this.set(ns + 'evn', n); await this.del(ns + 'events'); await this.del(ns + 'snap');
+          }
+        }
+        const isRec = k => k === ns + 'evn' || k === ns + 'events' || k === ns + 'snap' || k.startsWith(ns + 'ev:');
+        for (const k of mine) { if (!isRec(k) && (await this.get(k)) === undefined) { const v = val(k); if (v !== undefined) await this.set(k, v); } }
+        mine.forEach(drop);
+      }
+      for (const k of ks.map(x => x.slice(5)).filter(x => !/^[rp]:/.test(x))) {
+        const v = val(k), have = await this.get(k);
+        if (v !== undefined && have === undefined) await this.set(k, v);
+        else if (k === 'settings' && v && have) await this.set(k, Object.assign({}, v, have)); /* only what is missing */
+        drop(k);
+      }
+    } catch (e) { /* not everything could be moved: it stays in the small store for the next start */ }
   },
   tx(mode, fn) {
     return new Promise((res, rej) => {
@@ -10481,7 +10521,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 113;
+const APP_BUILD = 114;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -17469,7 +17509,7 @@ async function exitPractice() {
   /* back to the same start screen as on opening the app (Customer, Join, Staff, Head Quarter), so a demo on a customer's phone never strands them */
   go('gate', {}, { replace: true });
 }
-async function wipeNamespace(ns) { for (const k of await KV.keys(ns)) await KV.del(k); MEDIA.clear(); savedSig = { ns: null, sigs: [] }; snapK = 0; Sign.mine = {}; App.archived = new Set(); }
+async function wipeNamespace(ns) { for (const k of await KV.keys(ns)) await KV.del(k); try { Object.keys(localStorage).filter(k => k.startsWith('aiec:' + ns)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ } MEDIA.clear(); savedSig = { ns: null, sigs: [] }; snapK = 0; Sign.mine = {}; App.archived = new Set(); }
 function newPin() { const six = +S.config.pinDigits === 6, r = crypto.getRandomValues(new Uint32Array(1))[0]; return six ? String(100000 + (r % 900000)) : String(1000 + (r % 9000)); }
 
 const ACT = {
@@ -19602,7 +19642,7 @@ document.addEventListener('input', e => {
 
 /* ===== 12-keep.js ===== */
 /* ---------- in the folder beside the current app: pictures stay on the phone, and the office hears when the app next door is newer ---------- */
-const NEW_V = 'f755da6b2f';
+const NEW_V = '29048fca3a';
 if (OLD_LOOK) {
   /* some seconds after the start the offline worker fetches the pictures not seen yet, one by one; with "data saver" on it only keeps what was shown */
   const ask = async n => { try { const r = await navigator.serviceWorker.getRegistration(); if (r && r.active && /\/new\/$/.test(new URL(r.scope).pathname)) return r.active.postMessage({ aiec: 'keep', v: NEW_V, all: !(navigator.connection && navigator.connection.saveData) }); } catch (e) { return; } if (n) setTimeout(ask, 9000, n - 1); };
