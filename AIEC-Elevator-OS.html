@@ -148,6 +148,7 @@ img[data-m]{background:var(--line)} img[data-m]:not([src]){min-height:90px} .sig
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:25;background:linear-gradient(180deg,rgba(244,242,237,0),var(--bg) 24%);padding:18px 14px calc(12px + env(safe-area-inset-bottom))}
 .foot-in{max-width:calc(532px / var(--z));margin:0 auto;display:flex;gap:10px}
 .foot-in .btn{flex:1}
+.btn-new{margin:12px 0 4px;border-color:var(--gold,#c9a227);text-align:left;justify-content:flex-start}.btn-new small{display:block;font-weight:500;font-size:.86rem;color:var(--muted);line-height:1.3}
 .kv{display:grid;grid-template-columns:minmax(80px,38%) 1fr;gap:6px 12px;font-size:.95rem;margin:0}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
@@ -420,6 +421,9 @@ const L = {
   not_me: ['This is not me', 'यह मैं नहीं हूँ', 'हा मी नाही'],
   logout: ['Log out', 'लॉग आउट', 'लॉग आउट'],
   role_note: ['Your role is given by the Head Quarter or Admin. You cannot change it yourself.', 'आपकी भूमिका हेड क्वार्टर या एडमिन तय करते हैं। आप खुद नहीं बदल सकते।', 'तुमची भूमिका हेड क्वार्टर किंवा प्रशासक ठरवतात. तुम्ही स्वतः बदलू शकत नाही.'],
+  try_new: ['Try the new look', 'नया रूप देखें', 'नवे रूप पाहा'],
+  try_new_d: ['Same work, same PIN. You can come back at any time from Me.', 'वही काम, वही PIN। “मैं” पेज से कभी भी वापस आ सकते हैं।', 'तेच काम, तोच PIN. “मी” पानावरून कधीही परत येता येते.'],
+  try_new_net: ['The first time, the new look needs the internet. Try again when you are online.', 'पहली बार नए रूप के लिए इंटरनेट चाहिए। इंटरनेट आने पर फिर दबाएँ।', 'पहिल्यांदा नव्या रूपासाठी इंटरनेट लागते. इंटरनेट आल्यावर पुन्हा दाबा.'],
   perms_title: ['Phone permissions', 'फ़ोन अनुमतियाँ', 'फोन परवानग्या'],
   s_perms: ['The app asks for these only when you need them.', 'ऐप ये अनुमतियाँ सिर्फ़ ज़रूरत पड़ने पर माँगता है।', 'ॲप या परवानग्या फक्त गरज असेल तेव्हाच मागते.'],
   perm_loc: ['Location', 'लोकेशन', 'ठिकाण'],
@@ -9457,7 +9461,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 110;
+const APP_BUILD = 112;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -14364,6 +14368,9 @@ SCREENS.doc = ({ pid, kind, v }) => {
 };
 
 /* ---------- me / settings ---------- */
+/* the new look is the same app with other pages, in the folder "new" next to this file (same saved work, same PIN).
+   Its first opening needs the internet; after that it is kept on the phone. */
+const NEW_LOOK = /^https?:$/.test(location.protocol) && !/\/new\/[^/]*$/.test(location.pathname);
 SCREENS.me = () => {
   const u = App.me, r = u.role, adm = ['owner', 'admin'].includes(r), staff = r !== 'customer';
   App.pageSay = t('s_me');
@@ -14372,6 +14379,7 @@ SCREENS.me = () => {
   const tile = (a, v, i, l, on) => on === false ? '' : `<button class="tile" data-a="${a}" data-v="${v || ''}"><span class="i" aria-hidden="true">${i}</span>${t(l)}</button>`;
   const group = (icon, l, body) => !body.trim() ? '' : l === 'me_app' ? fold('me_app', t(l), `<div class="tiles">${body}</div>`, { icon, sub: t('fold_tap') }) : `<h2 class="sec">${icon} ${t(l)}</h2><div class="tiles">${body}</div>`;
   return topBar(t('me')) + `<main class="wrap"><div class="hero"><div class="row"><span style="font-size:2.4rem">${ROLE_ICON[r]}</span><div class="grow"><b>${esc(r === 'owner' ? (u.realName || APP_OWNER) : u.name)}</b><br><span class="muted">${t('r_' + r)}</span></div></div><p class="small muted" style="margin:8px 0 0">${t('role_note')}</p></div>
+    ${staff && NEW_LOOK ? `<button class="btn btn-new" data-a="tryNew"><span aria-hidden="true">✨</span><span>${t('try_new')}<small>${t('try_new_d')}</small></span></button>` : ''}
     ${group('🧰', 'me_work', tile('nav', 'jobs', '🧰', 'jobs_title', ['partner', 'qc'].includes(r)) + tile('nav2', 'worker|' + u.uid, '🏢', 'my_company', r === 'partner') + tile('nav2', 'ladder|' + u.uid, '🪜', 'my_ladder', !!gradeOf(u.uid)) + tile('nav2', 'worker|' + u.uid, '🪪', 'my_profile', staff) + tile('nav', 'faults', '🧯', 'fg_title', ['tech', 'qc', 'admin', 'owner'].includes(r)) + tile('nav', 'stock', '📦', 'sk_my_van', r === 'tech') + tile('nav', 'training', '🎓', 'training', staff) + tile('nav2', 'earn|' + u.uid, '💰', 'earnings', ['qc', 'partner', 'field'].includes(r))
       + tile('nav2', 'leaders|', '🏆', 'leaderboard', staff) + tile('nav', 'templates', '💬', 'templates', ['owner', 'admin', 'sales', 'finance'].includes(r)) + tile('nav', 'helper', '🙋', 'helper') + tile('nav', 'chat', '💬', 'chat', !navHas('chat')))}
     ${group('🏢', 'me_office', tile('nav', 'lifts', '🛗', 'lr_title', adm || r === 'sales') + tile('nav', 'stock', '📦', 'sk_title', adm || r === 'finance') + tile('nav', 'ageing', '⏳', 'ag_title', adm || r === 'finance') + tile('nav', 'posts', '📣', 'posts_title', adm) + tile('nav', 'escalations', '⏫', 'esc_title', adm) + tile('nav', 'workers', '🪪', 'workers', adm) + tile('nav', 'users', '👥', 'users', adm)
@@ -16646,6 +16654,12 @@ const ACT = {
   },
   logout: () => { flushAccess(); Voice.stop(); Notify.hide(); App.me = null; App.locked = false; W = null; App.stack = []; App.form = {}; go(App.mode === 'practice' ? 'login' : 'gate', {}, { replace: true }); },
   privacyOk: async () => { const r = await perform('PRIVACY_ACCEPTED', null, { v: PRIVACY_V }); if (r.ok) { toast(t('saved_item')); render(); } },
+  tryNew: async () => {
+    const kept = 'caches' in window && await caches.match(new URL('new/', location.href).href).then(r => !!r && r.ok).catch(() => false);
+    const there = kept || (navigator.onLine !== false && await fetch('new/manifest.webmanifest', { cache: 'no-store' }).then(r => r.json()).then(m => !!m.name).catch(() => false));
+    if (!there) return toast(t('try_new_net'), true);
+    location.href = 'new/';
+  },
   setTheme: v => { App.set.theme = v; saveSettings(); applyTheme(); render(); },
   sendDay: () => { const txt = dayText(App.me), o = (S.config.officeNumber || '').replace(/\D/g, '').replace(/^0/, ''); App.lastShare = txt; window.open(o ? `https://wa.me/${o.length === 10 ? '91' + o : o}?text=${encodeURIComponent(txt)}` : 'https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); },
   permsDone: () => { if (App.mode === 'real' && App.me && !(S.privacy && S.privacy[App.me.uid] && S.privacy[App.me.uid].v === PRIVACY_V)) perform('PRIVACY_ACCEPTED', null, { v: PRIVACY_V }, { quiet: true }); App.set.permsSeen = Object.assign({}, App.set.permsSeen, { [App.mode + App.me.uid]: true }); saveSettings(); App.stack = []; go('home', {}, { replace: true }); },

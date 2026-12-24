@@ -1,14 +1,15 @@
 /* Offline support when the app is served over https (for example GitHub Pages).
    Opening AIEC-Elevator-OS.html directly from the phone works without this file. */
-const CACHE = 'aiec-os-v110';
+const CACHE = 'aiec-os-v112';
 const NOTIFY = 'aiec-notify';
 const SHELL = ['./', './index.html', './AIEC-Elevator-OS.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
+/* the new look (folder new) keeps its own stores: aiec-new-… */
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== NOTIFY).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== NOTIFY && !k.startsWith('aiec-new-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 /* network first so updates arrive, cache when offline */
 self.addEventListener('fetch', e => {
