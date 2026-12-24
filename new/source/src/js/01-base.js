@@ -155,7 +155,8 @@ render = function () {
   document.body.classList.toggle('guard', guard);
   const wm = guard ? `<div class="wm" aria-hidden="true">${Array.from({ length: Math.min(200, Math.max(24, Math.ceil(innerWidth * 1.4 / 300) * Math.ceil(innerHeight * 1.4 / 100))) }, () => `<span>${esc(App.me.name)} · ${esc(App.me.uid.slice(-4))} · ${todayStr()}</span>`).join('')}</div>` : '';
   const cr = App.me && (App.critOpen || []).length && !gated ? `<div class="critbar noprint" role="alert"><span style="font-size:1.4rem">🚨</span><b class="grow">${t('crit_title', { n: App.critOpen.length })}: ${esc(t('tk_' + App.critOpen[0].k))}${App.critOpen[0].pid ? ' · ' + esc(App.critOpen[0].pid) : ''}</b><button class="btn btn-sm" data-a="critGo">${t('open')} ▶</button><button class="btn btn-sm" data-a="critAck">✋ ${t('crit_ack')}</button></div>` : '';
-  const fb = isFullNow() && canGoBack() && !gated ? `<button class="fback noprint" data-a="back" aria-label="${t('back')}">←</button>` : '';
+  /* the first page needs no way back */
+  const fb = isFullNow() && canGoBack() && !gated && r.name !== 'home' ? `<button class="fback noprint" data-a="back" aria-label="${t('back')}">←</button>` : '';
   const app = $('#app');
   app.innerHTML = banner + cr + errBar() + h + sos + fb + wm;
   /* a row of tabs that is wider than the screen: the open one is always in sight */

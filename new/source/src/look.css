@@ -151,7 +151,7 @@ details.fold:nth-of-type(4n+1)>summary .i{--t:var(--t-gold)}details.fold:nth-of-
 .nav .badge{top:2px;left:calc(50% + 10px);background:#D92B20;box-shadow:0 0 0 2.5px var(--card);z-index:2}
 #app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .toast{bottom:calc(104px + env(safe-area-inset-bottom));border-radius:20px;padding:13px 18px;z-index:210}
-.fback{bottom:calc(100px + env(safe-area-inset-bottom))}
+.fback{bottom:calc(118px + env(safe-area-inset-bottom))}
 .n-end button{background:var(--n-soft);border-radius:18px}
 
 /* ---------- moving in ---------- */
