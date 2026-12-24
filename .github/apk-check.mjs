@@ -1,8 +1,8 @@
 /* opens the phone app on a real Android system: first without internet, then with it */
 import { execSync } from 'node:child_process'; import fs from 'node:fs';
-const PKG = 'com.allindiaelevators.os', sh = (c, o = {}) => execSync(c, { encoding: 'utf8', timeout: 90000, ...o }).trim(), sleep = ms => new Promise(r => setTimeout(r, ms));
+const PKG = 'com.allindiaelevators.os', run = (c, o = {}) => { for (let i = 0; ; i++) try { return execSync(c, { timeout: 60000, ...o }); } catch (e) { const m = String(e.stderr || e.message).slice(0, 160).trim(); console.log('     again:', c.slice(0, 60), '|', m); if (i > 3) throw new Error(c + ': ' + m); try { execSync('sleep 4; timeout 40 adb wait-for-device'); } catch (x) { /* once more */ } } }, sh = (c, o = {}) => run(c, { encoding: 'utf8', ...o }).trim(), sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
-const shot = n => step('picture ' + n) || fs.writeFileSync(`out/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7 }));
+const shot = n => step('picture ' + n) || fs.writeFileSync(`out/${n}.png`, run('adb exec-out screencap -p', { maxBuffer: 5e7 }));
 const net = async on => { sh(`adb shell cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); await sleep(on ? 12000 : 4000); };
 const T0 = Date.now(), step = m => console.log(`     ${Math.round((Date.now() - T0) / 1000)} s ${m}`);
 const start = async () => { step('open'); sh(`adb shell am start -W -n ${PKG}/.MainActivity`); await sleep(9000); };
