@@ -30,6 +30,9 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   assert(one, 'every task shows two bars together: progress above, deadline below');
   const pace = await page.evaluate(() => [paceBar(60, 'x', { pct: 40, label: 'Day 2 of 5' }), paceBar(20, 'x', { pct: 60, label: 'Day 3 of 5' }), paceBar(20, 'x', { pct: 100, label: 'over' }), paceBar(20, 'x', { paused: 'P' })].map(h => /tp-(\w+)/.exec(h)[1]));
   assert(JSON.stringify(pace) === '["ok","warn","bad","pause"]', 'work ahead of time = on time, behind = behind, past the limit = late, blocked = paused: ' + pace);
+  /* "behind time" only once more than half the time is used: a ticket 1 hour into 72 and a visit 72 days away are on time */
+  const early = await page.evaluate(() => [paceBar(0, 'x', { pct: 1.4, label: '1 h of 72 h' }), paceBar(0, 'x', { pct: 45, label: 'Day 2 of 5' }), paceBar(0, 'x', { pct: 80, label: 'Next visit', noPace: true }), paceBar(0, 'x', { pct: 70, label: 'Day 4 of 5' })].map(h => /tp-(\w+)/.exec(h)[1]));
+  assert(JSON.stringify(early) === '["ok","ok","ok","warn"]', 'early work is on time; a dated visit is on time until its date; past half the time and behind = behind: ' + early);
   /* honest work bars */
   const w = await page.evaluate(() => {
     const P = Object.values(S.projects).find(x => x.stage === 'installing'), H = Object.values(S.projects).find(x => x.stage === 'handover');

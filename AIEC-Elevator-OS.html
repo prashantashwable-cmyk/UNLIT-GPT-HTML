@@ -43,6 +43,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 img{max-width:100%}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1[tabindex="-1"]:focus-visible,h2[tabindex="-1"]:focus-visible{outline:none}
 .top{position:sticky;top:0;z-index:20;background:var(--graph);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;min-height:62px}
 .top h1{font-size:1.08rem;margin:0 4px;flex:1 1 90px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:400px){.top{gap:3px;padding:6px 5px}.top h1{flex-basis:56px;font-size:1rem}.ib{min-width:38px;padding:0 4px}}
@@ -1924,6 +1925,21 @@ const L = {
   st_f_all: ['All', 'सभी', 'सर्व'],
   st_f_exp: ['Ending in 60 days', '60 दिन में खत्म', '60 दिवसांत संपणारे'],
   st_f_miss: ['Papers missing', 'काग़ज़ बाकी', 'कागदपत्रे बाकी'],
+  st_f_retro: ['Retrofit pending', 'रेट्रोफिट बाकी', 'रेट्रोफिट बाकी'],
+  stat_audit: ['Yearly safety audit', 'सालाना सुरक्षा ऑडिट', 'वार्षिक सुरक्षा ऑडिट'],
+  stat_retrofit: ['CCTV, ARD and overload device (retrofit)', 'CCTV, ARD और ओवरलोड डिवाइस (रेट्रोफिट)', 'CCTV, ARD आणि ओव्हरलोड डिव्हाइस (रेट्रोफिट)'],
+  s_stat_audit: ['Type the date of the yearly safety audit, who did it, and what they found.', 'सालाना सुरक्षा ऑडिट की तारीख, किसने किया और क्या मिला, लिखें।', 'वार्षिक सुरक्षा ऑडिटची तारीख, कोणी केले आणि काय आढळले ते लिहा.'],
+  s_stat_retrofit: ['Mark which of the three safety devices this lift already has.', 'चिह्नित करें कि इस लिफ्ट में तीनों में से कौन से सुरक्षा उपकरण पहले से लगे हैं।', 'या लिफ्टमध्ये तीनपैकी कोणती सुरक्षा उपकरणे आधीच आहेत ते खूण करा.'],
+  audit_by: ['Audit done by', 'ऑडिट किसने किया', 'ऑडिट कोणी केले'],
+  audit_next: ['Next audit due', 'अगला ऑडिट देय', 'पुढचे ऑडिट देय'],
+  ro_cctv: ['CCTV in the car', 'केबिन में CCTV', 'केबिनमध्ये CCTV'],
+  ro_ard: ['ARD (automatic rescue device)', 'ARD (ऑटोमैटिक रेस्क्यू डिवाइस)', 'ARD (ऑटोमॅटिक रेस्क्यू डिव्हाइस)'],
+  ro_olpd: ['Overload protection device', 'ओवरलोड सुरक्षा डिवाइस', 'ओव्हरलोड संरक्षण डिव्हाइस'],
+  ro_done: ['Fitted', 'लगा है', 'बसवले आहे'],
+  ro_todo: ['Not yet', 'अभी नहीं', 'अजून नाही'],
+  ro_due: ['Due by {d}', '{d} तक देय', '{d} पर्यंत देय'],
+  ro_count: ['{a} of 3 fitted', '3 में से {a} लगे', '3 पैकी {a} बसवले'],
+  ro_note: ['Existing lifts in Maharashtra need these three devices by 28 Oct 2027 (Lifts Rules 2026, as reported). Lifts still missing one are also a sales list.', 'महाराष्ट्र में मौजूदा लिफ्टों में ये तीन उपकरण 28 अक्टूबर 2027 तक लगने चाहिए (लिफ्ट नियम 2026, रिपोर्ट के अनुसार)। जिन लिफ्टों में कोई बाकी है, वे बिक्री सूची भी हैं।', 'महाराष्ट्रातील आधीच्या लिफ्टमध्ये ही तीन उपकरणे 28 ऑक्टोबर 2027 पर्यंत बसवायला हवीत (लिफ्ट नियम 2026, बातम्यांनुसार). ज्या लिफ्टमध्ये एखादे बाकी आहे, त्या विक्री यादीही आहेत.'],
   stat_missing: ['Missing', 'बाकी', 'बाकी'],
   lic_left: ['{n} days left', '{n} दिन बाकी', '{n} दिवस बाकी'],
   lic_ended: ['Ended {n} days ago', '{n} दिन पहले खत्म', '{n} दिवसांपूर्वी संपला'],
@@ -2029,6 +2045,13 @@ const L = {
   rg_privacy: ['Data protection', 'डेटा सुरक्षा', 'डेटा संरक्षण'],
   rg_privacy_d: ['AIEC office number that partner companies and technicians call instead of the customer, and how many different jobs one person may open in a day before the office is told.', 'AIEC ऑफ़िस नंबर जिसे पार्टनर कंपनियाँ और तकनीशियन ग्राहक की जगह कॉल करते हैं, और एक दिन में कितने अलग काम खोलने पर ऑफ़िस को बताया जाए।', 'ग्राहकाऐवजी भागीदार कंपन्या आणि तंत्रज्ञ ज्याला फोन करतात तो AIEC ऑफिस क्रमांक, आणि एका दिवसात किती वेगवेगळी कामे उघडल्यावर ऑफिसला कळवावे.'],
   cfg_officeNumber: ['AIEC office number', 'AIEC ऑफ़िस नंबर', 'AIEC ऑफिस क्रमांक'],
+  rs_first_t: ['Set these first, before real work', 'असली काम से पहले ये पहले तय करें', 'खऱ्या कामाआधी हे आधी ठरवा'],
+  rs_first_d: ['The app starts with sample numbers. Check each of these groups, save your own numbers and press Approve. The other groups can wait.', 'ऐप नमूना संख्याओं से शुरू होता है। इनमें से हर समूह जाँचें, अपनी संख्याएँ सहेजें और मंज़ूर करें दबाएँ। बाकी समूह बाद में हो सकते हैं।', 'ॲप नमुना आकड्यांनी सुरू होते. यातील प्रत्येक गट तपासा, तुमचे आकडे जतन करा आणि मंजूर करा दाबा. बाकीचे गट नंतर चालतील.'],
+  rs_first_done: ['{a} of {b} done', '{b} में से {a} पूरे', '{b} पैकी {a} पूर्ण'],
+  cfg_helpline: ['24x7 complaint helpline for customers', 'ग्राहकों के लिए 24x7 शिकायत हेल्पलाइन', 'ग्राहकांसाठी 24x7 तक्रार हेल्पलाइन'],
+  helpline_24: ['24x7 helpline', '24x7 हेल्पलाइन', '24x7 हेल्पलाइन'],
+  qr_helpline: ['Lift not working? 24x7 helpline', 'लिफ्ट बंद है? 24x7 हेल्पलाइन', 'लिफ्ट बंद आहे? 24x7 हेल्पलाइन'],
+  lift_no_helpline: ['Add the 24x7 complaint helpline in Business rules so it prints on the sticker (asked of contractors by the Maharashtra Lifts Rules 2026, as reported).', 'बिज़नेस नियमों में 24x7 शिकायत हेल्पलाइन जोड़ें ताकि वह स्टिकर पर छपे (रिपोर्ट के अनुसार महाराष्ट्र लिफ्ट नियम 2026 ठेकेदारों से यह माँगते हैं)।', 'व्यवसाय नियमांत 24x7 तक्रार हेल्पलाइन जोडा म्हणजे ती स्टिकरवर छापली जाईल (बातम्यांनुसार महाराष्ट्र लिफ्ट नियम 2026 ठेकेदारांकडून ती मागतात).'],
   cfg_accessAlert: ['Jobs opened in one day before an alert', 'चेतावनी से पहले एक दिन में खोले गए काम', 'सूचनेपूर्वी एका दिवसात उघडलेली कामे'],
   inc_hazard: ['Hazard on site — stop work', 'साइट पर खतरा — काम रोकें', 'साइटवर धोका — काम थांबवा'],
   inc_hazard_d: ['Something could hurt someone: open shaft, loose scaffold, live wire, falling objects.', 'कुछ ऐसा जिससे चोट लग सकती है: खुला शाफ्ट, ढीला मचान, चालू तार, गिरती चीज़ें।', 'ज्यामुळे इजा होऊ शकते: उघडा शाफ्ट, सैल पाड, चालू तार, पडणाऱ्या वस्तू.'],
@@ -2874,8 +2897,8 @@ const L = {
   th_color: ['Bright & colourful', 'चमकदार और रंगीन', 'उजळ आणि रंगीत'],
   fs_title: ['Full screen', 'पूरी स्क्रीन', 'पूर्ण स्क्रीन'],
   fs_on: ['Start in full screen', 'पूरी स्क्रीन में शुरू करें', 'पूर्ण स्क्रीनमध्ये सुरू करा'],
-  fs_note: ['The installed app opens full screen by itself. Turn this on only if yours does not: the phone then shows a short "to exit full screen" notice each time the app starts.', 'इंस्टॉल किया ऐप अपने आप पूरी स्क्रीन में खुलता है। अगर आपका नहीं खुलता तभी इसे चालू करें: तब हर बार ऐप शुरू होने पर फ़ोन "पूरी स्क्रीन से बाहर निकलने" का छोटा संदेश दिखाता है।', 'इन्स्टॉल केलेले अ‍ॅप आपोआप पूर्ण स्क्रीनमध्ये उघडते. तुमचे उघडत नसेल तरच हे चालू करा: मग प्रत्येक वेळी अ‍ॅप सुरू झाल्यावर फोन "पूर्ण स्क्रीनमधून बाहेर" असा छोटा संदेश दाखवतो.'],
-  fs_already: ['This app is already in full screen.', 'यह ऐप पहले से पूरी स्क्रीन में है।', 'हे अ‍ॅप आधीच पूर्ण स्क्रीनमध्ये आहे.'],
+  fs_note: ['The installed app opens full screen by itself. Turn this on only if yours does not: the phone then shows a short "to exit full screen" notice each time the app starts.', 'इंस्टॉल किया ऐप अपने आप पूरी स्क्रीन में खुलता है। अगर आपका नहीं खुलता तभी इसे चालू करें: तब हर बार ऐप शुरू होने पर फ़ोन "पूरी स्क्रीन से बाहर निकलने" का छोटा संदेश दिखाता है।', 'इन्स्टॉल केलेले ॲप आपोआप पूर्ण स्क्रीनमध्ये उघडते. तुमचे उघडत नसेल तरच हे चालू करा: मग प्रत्येक वेळी ॲप सुरू झाल्यावर फोन "पूर्ण स्क्रीनमधून बाहेर" असा छोटा संदेश दाखवतो.'],
+  fs_already: ['This app is already in full screen.', 'यह ऐप पहले से पूरी स्क्रीन में है।', 'हे ॲप आधीच पूर्ण स्क्रीनमध्ये आहे.'],
   pc_stars: ['{s} stars · {n} reviews', '{s} स्टार · {n} रिव्यू', '{s} स्टार · {n} रिव्ह्यू'],
   pc_company: ['Company: {c}', 'कंपनी: {c}', 'कंपनी: {c}'],
   pc_profile: ['Open profile', 'प्रोफ़ाइल खोलें', 'प्रोफाइल उघडा'],
@@ -2979,8 +3002,41 @@ const L = {
   lo_note: ['{name} will no longer see this lift in their app. The lift\'s history stays with the lift.', '{name} अपने ऐप में यह लिफ्ट अब नहीं देखेंगे। लिफ्ट का इतिहास लिफ्ट के साथ रहता है।', '{name} यांना त्यांच्या ॲपमध्ये ही लिफ्ट आता दिसणार नाही. लिफ्टचा इतिहास लिफ्टसोबत राहतो.'],
   lo_new_name: ['New owner\'s name', 'नए मालिक का नाम', 'नवीन मालकाचे नाव'],
   lr_title: ['Lift register', 'लिफ्ट रजिस्टर', 'लिफ्ट नोंदवही'],
-  lr_say: ['Every handed-over lift: warranty, AMC, licence, breakdowns and parts to watch.', 'हर सौंपी गई लिफ्ट: वारंटी, AMC, लाइसेंस, ब्रेकडाउन और देखने लायक पुर्ज़े।', 'प्रत्येक सोपवलेली लिफ्ट: वॉरंटी, AMC, परवाना, ब्रेकडाउन आणि लक्ष ठेवायचे भाग.'],
-  lr_none: ['No lift has been handed over yet.', 'अभी कोई लिफ्ट नहीं सौंपी गई।', 'अजून एकही लिफ्ट सोपवलेली नाही.'],
+  lr_say: ['Every lift you service, handed over in the app or added for AMC: warranty, AMC, licence, breakdowns and parts to watch.', 'हर लिफ्ट जिसकी आप सर्विस करते हैं, ऐप में सौंपी गई या AMC के लिए जोड़ी गई: वारंटी, AMC, लाइसेंस, ब्रेकडाउन और देखने लायक पुर्ज़े।', 'तुम्ही सर्व्हिस करता ती प्रत्येक लिफ्ट, ॲपमध्ये सोपवलेली किंवा AMC साठी जोडलेली: वॉरंटी, AMC, परवाना, ब्रेकडाउन आणि लक्ष ठेवायचे भाग.'],
+  lr_none: ['No lift yet. Add the lifts you already service with the buttons above.', 'अभी कोई लिफ्ट नहीं। जिन लिफ्टों की आप पहले से सर्विस करते हैं, उन्हें ऊपर के बटन से जोड़ें।', 'अजून एकही लिफ्ट नाही. तुम्ही आधीच सर्व्हिस करता त्या लिफ्ट वरच्या बटणाने जोडा.'],
+  lr_amc_since: ['AMC since', 'AMC शुरू', 'AMC सुरू'],
+  lr_taken_over: ['Taken over for AMC', 'AMC के लिए ली गई', 'AMC साठी घेतलेली'],
+  al_title: ['Add a lift you already service', 'वह लिफ्ट जोड़ें जिसकी आप पहले से सर्विस करते हैं', 'तुम्ही आधीच सर्व्हिस करता ती लिफ्ट जोडा'],
+  al_import: ['Add many lifts from a list', 'सूची से कई लिफ्टें जोड़ें', 'यादीतून अनेक लिफ्ट जोडा'],
+  s_al_who: ['Who looks after this lift at the building? Type their name and mobile number.', 'इमारत में इस लिफ्ट की देखभाल कौन करता है? उनका नाम और मोबाइल नंबर लिखें।', 'इमारतीत या लिफ्टची काळजी कोण घेते? त्यांचे नाव आणि मोबाइल नंबर लिहा.'],
+  s_al_where: ['Where is the lift? Type the building and address.', 'लिफ्ट कहाँ है? इमारत और पता लिखें।', 'लिफ्ट कुठे आहे? इमारत आणि पत्ता लिहा.'],
+  s_al_lift: ['Give the lift a short name for its sticker, and add what you know about it.', 'लिफ्ट के स्टिकर के लिए छोटा नाम दें, और उसके बारे में जो पता है वह लिखें।', 'लिफ्टच्या स्टिकरसाठी छोटे नाव द्या, आणि तिच्याबद्दल माहीत असलेले लिहा.'],
+  s_al_amc: ['When does the maintenance contract start and end, and how many visits a year?', 'रखरखाव अनुबंध कब शुरू और कब खत्म होता है, और साल में कितनी विज़िट?', 'देखभाल करार कधी सुरू होतो आणि कधी संपतो, आणि वर्षाला किती भेटी?'],
+  s_al_tech: ['Which technician does the service visits?', 'सर्विस विज़िट कौन सा तकनीशियन करेगा?', 'सर्व्हिस भेटी कोणता तंत्रज्ञ करेल?'],
+  s_al_lic: ['If you have the lift licence, type its number and valid-till date. You can also add it later.', 'अगर लिफ्ट लाइसेंस है, तो उसका नंबर और कब तक मान्य है लिखें। आप इसे बाद में भी जोड़ सकते हैं।', 'लिफ्ट परवाना असल्यास त्याचा नंबर आणि कधीपर्यंत वैध आहे ते लिहा. तुम्ही तो नंतरही जोडू शकता.'],
+  f_al_label: ['Lift name on its sticker (for example: Wing A, lift 1)', 'स्टिकर पर लिफ्ट का नाम (जैसे: विंग A, लिफ्ट 1)', 'स्टिकरवर लिफ्टचे नाव (उदा.: विंग A, लिफ्ट 1)'],
+  f_al_make: ['Make and model', 'कंपनी और मॉडल', 'कंपनी आणि मॉडेल'],
+  f_al_floors: ['Floors served', 'कितनी मंज़िलें', 'किती मजले'],
+  f_al_year: ['Year installed', 'लगाने का साल', 'बसवल्याचे वर्ष'],
+  f_al_start: ['Contract starts', 'अनुबंध शुरू', 'करार सुरू'],
+  f_al_end: ['Contract ends', 'अनुबंध खत्म', 'करार संपतो'],
+  f_al_visits: ['Service visits a year', 'साल में सर्विस विज़िट', 'वर्षाला सर्व्हिस भेटी'],
+  f_al_amount: ['Contract amount a year (₹)', 'साल का अनुबंध राशि (₹)', 'वर्षाची करार रक्कम (₹)'],
+  f_al_lic_no: ['Lift licence number', 'लिफ्ट लाइसेंस नंबर', 'लिफ्ट परवाना नंबर'],
+  f_al_lic_exp: ['Licence valid till', 'लाइसेंस कब तक मान्य', 'परवाना कधीपर्यंत वैध'],
+  al_no_tech: ['Decide later', 'बाद में तय करें', 'नंतर ठरवा'],
+  al_visits_note: ['Monthly visits (12 a year) meet the Maharashtra Lifts Rules 2026. Visits before today are not listed; the first one shown is the next one due.', 'मासिक विज़िट (साल में 12) महाराष्ट्र लिफ्ट नियम 2026 के अनुसार हैं। आज से पहले की विज़िट नहीं दिखेंगी; पहली दिखने वाली विज़िट अगली देय विज़िट है।', 'मासिक भेटी (वर्षाला 12) महाराष्ट्र लिफ्ट नियम 2026 नुसार आहेत. आजच्या आधीच्या भेटी दिसणार नाहीत; पहिली दिसणारी भेट ही पुढची देय भेट आहे.'],
+  err_al_dates: ['The contract must end after today and after it starts, within 5 years of its start.', 'अनुबंध आज के बाद और शुरू होने के बाद खत्म होना चाहिए, शुरू होने के 5 साल के अंदर।', 'करार आजनंतर आणि सुरू झाल्यानंतर संपला पाहिजे, सुरू झाल्यापासून 5 वर्षांच्या आत.'],
+  what_al_added: ['Lift added. Its service visits are planned from the contract.', 'लिफ्ट जोड़ी गई। उसकी सर्विस विज़िट अनुबंध के अनुसार तय हो गईं।', 'लिफ्ट जोडली. तिच्या सर्व्हिस भेटी करारानुसार ठरल्या.'],
+  ev_AMC_LIFT_ADDED: ['Existing lift added for AMC', 'मौजूदा लिफ्ट AMC के लिए जोड़ी गई', 'आधीची लिफ्ट AMC साठी जोडली'],
+  s_al_import: ['Copy the rows from your spreadsheet and paste them here, one lift per line.', 'अपनी स्प्रेडशीट से पंक्तियाँ कॉपी करके यहाँ चिपकाएँ, हर लाइन में एक लिफ्ट।', 'तुमच्या स्प्रेडशीटमधील ओळी कॉपी करून इथे पेस्ट करा, प्रत्येक ओळीत एक लिफ्ट.'],
+  ai_cols: ['Columns, in this order, separated by commas or tabs: name, mobile, address, lift name, contract start (YYYY-MM-DD), contract end (YYYY-MM-DD), visits a year, amount a year, licence number, licence valid till. The last four can be empty. A first line with column names is skipped.', 'कॉलम इसी क्रम में, कॉमा या टैब से अलग: नाम, मोबाइल, पता, लिफ्ट का नाम, अनुबंध शुरू (YYYY-MM-DD), अनुबंध खत्म (YYYY-MM-DD), साल में विज़िट, साल की राशि, लाइसेंस नंबर, लाइसेंस कब तक मान्य। आखिरी चार खाली रह सकते हैं। कॉलम नामों वाली पहली लाइन छोड़ दी जाती है।', 'कॉलम याच क्रमाने, स्वल्पविराम किंवा टॅबने वेगळे: नाव, मोबाइल, पत्ता, लिफ्टचे नाव, करार सुरू (YYYY-MM-DD), करार संपतो (YYYY-MM-DD), वर्षाला भेटी, वर्षाची रक्कम, परवाना नंबर, परवाना कधीपर्यंत वैध. शेवटचे चार रिकामे राहू शकतात. कॉलमच्या नावांची पहिली ओळ सोडली जाते.'],
+  f_ai_rows: ['Lifts, one per line', 'लिफ्टें, हर लाइन में एक', 'लिफ्ट, प्रत्येक ओळीत एक'],
+  ai_ready: ['{n} lifts are ready to add.', '{n} लिफ्टें जोड़ने के लिए तैयार हैं।', '{n} लिफ्ट जोडण्यासाठी तयार आहेत.'],
+  ai_line: ['Line {n}', 'लाइन {n}', 'ओळ {n}'],
+  ai_none: ['Paste at least one lift.', 'कम से कम एक लिफ्ट चिपकाएँ।', 'किमान एक लिफ्ट पेस्ट करा.'],
+  ai_fix: ['Fix the lines marked in red, or delete them, then try again.', 'लाल निशान वाली लाइनें ठीक करें या हटाएँ, फिर दोबारा कोशिश करें।', 'लाल खूण असलेल्या ओळी दुरुस्त करा किंवा काढा, मग पुन्हा प्रयत्न करा.'],
+  what_ai_added: ['{n} lifts added. Their service visits are planned from each contract.', '{n} लिफ्टें जोड़ी गईं। हर अनुबंध के अनुसार सर्विस विज़िट तय हो गईं।', '{n} लिफ्ट जोडल्या. प्रत्येक करारानुसार सर्व्हिस भेटी ठरल्या.'],
   lr_installed: ['Handed over', 'सौंपी गई', 'सोपवली'],
   lr_warranty_over: ['Warranty over', 'वारंटी खत्म', 'वॉरंटी संपली'],
   lr_warranty_till: ['Warranty till {d}', 'वारंटी {d} तक', 'वॉरंटी {d} पर्यंत'],
@@ -3460,10 +3516,10 @@ const L = {
   cfg_serveAreas: ['Areas we serve (comma list, e.g. Pune, PCMC, Hinjewadi). Empty = all areas', 'हम जिन इलाकों में काम करते हैं (कॉमा से, जैसे Pune, PCMC)। खाली = सभी', 'आम्ही काम करतो ते भाग (स्वल्पविरामाने, उदा. Pune, PCMC). रिकामे = सर्व'],
   pinag_title: ['Enter your PIN again', 'अपना PIN फिर डालें', 'तुमचा PIN पुन्हा टाका'],
   pinag_why: ['This changes money, rules or who can do what, or takes data off the phone. Your PIN makes sure it is really you.', 'यह पैसे, नियम या कौन क्या कर सकता है बदलता है, या डेटा फ़ोन से बाहर ले जाता है। PIN से पक्का होता है कि यह आप ही हैं।', 'हे पैसे, नियम किंवा कोण काय करू शकतो ते बदलते, किंवा डेटा फोनबाहेर नेते. PIN मुळे खात्री होते की हे तुम्हीच आहात.'],
-  pinag_locked: ['Wrong PIN three times: the app is locked. Sign in again.', 'तीन बार गलत PIN: ऐप लॉक हो गया। फिर से साइन इन करें।', 'तीनदा चुकीचा PIN: अ‍ॅप लॉक झाले. पुन्हा साइन इन करा.'],
+  pinag_locked: ['Wrong PIN three times: the app is locked. Sign in again.', 'तीन बार गलत PIN: ऐप लॉक हो गया। फिर से साइन इन करें।', 'तीनदा चुकीचा PIN: ॲप लॉक झाले. पुन्हा साइन इन करा.'],
   err_pin_recheck: ['PIN not confirmed. Nothing was changed.', 'PIN की पुष्टि नहीं हुई। कुछ नहीं बदला।', 'PIN ची खात्री झाली नाही. काहीही बदलले नाही.'],
   bio_title: ['Fingerprint or face unlock', 'फिंगरप्रिंट या चेहरे से खोलें', 'बोटाचा ठसा किंवा चेहऱ्याने उघडा'],
-  bio_d: ['Open the app with this phone\'s fingerprint or face lock. Your PIN always still works.', 'इस फ़ोन के फिंगरप्रिंट या फेस लॉक से ऐप खोलें। आपका PIN हमेशा चलेगा।', 'या फोनच्या ठसा किंवा फेस लॉकने अ‍ॅप उघडा. तुमचा PIN नेहमी चालेल.'],
+  bio_d: ['Open the app with this phone\'s fingerprint or face lock. Your PIN always still works.', 'इस फ़ोन के फिंगरप्रिंट या फेस लॉक से ऐप खोलें। आपका PIN हमेशा चलेगा।', 'या फोनच्या ठसा किंवा फेस लॉकने ॲप उघडा. तुमचा PIN नेहमी चालेल.'],
   bio_on: ['On for this phone (tap to turn off)', 'इस फ़ोन पर चालू (बंद करने के लिए दबाएँ)', 'या फोनवर चालू (बंद करण्यासाठी दाबा)'],
   bio_off: ['Turn on', 'चालू करें', 'चालू करा'],
   bio_use: ['Use fingerprint', 'फिंगरप्रिंट से', 'ठशाने उघडा'],
@@ -3490,7 +3546,7 @@ const L = {
   tour_cust_2: ['When something is due from you, it shows on top: approve, sign or pay. Papers keeps every document.', 'जब आपसे कुछ चाहिए, वह ऊपर दिखेगा: मंज़ूरी, हस्ताक्षर या भुगतान। "कागज़ात" में हर दस्तावेज़ है।', 'तुमच्याकडून काही हवे असेल तर ते वर दिसेल: मंजुरी, सही किंवा पैसे. "कागदपत्रे" मध्ये प्रत्येक कागद आहे.'],
   tour_cust_3: ['Questions? Tap Help to write to the office. Lift not working? Tap 🚨 Report a problem on My lift. Someone stuck inside? Call the office at once.', 'सवाल? ऑफिस को लिखने के लिए "मदद" दबाएँ। लिफ्ट नहीं चल रही? "मेरी लिफ्ट" में 🚨 समस्या बताएँ दबाएँ। कोई अंदर फँसा है? तुरंत ऑफिस को कॉल करें।', 'प्रश्न? ऑफिसला लिहिण्यासाठी "मदत" दाबा. लिफ्ट चालत नाही? "माझी लिफ्ट" मध्ये 🚨 समस्या कळवा दाबा. कोणी आत अडकले? लगेच ऑफिसला कॉल करा.'],
   tour_office_1: ['Home lists what needs you, most urgent first. Red means late.', 'होम में आपके काम हैं, सबसे ज़रूरी पहले। लाल मतलब देर।', 'होममध्ये तुमची कामे आहेत, सर्वात तातडीची आधी. लाल म्हणजे उशीर.'],
-  tour_office_2: ['Tap a task: the app asks only what it needs, step by step, then records it for everyone.', 'काम दबाएँ: ऐप सिर्फ़ ज़रूरी बातें एक-एक कर पूछता है, फिर सबके लिए दर्ज करता है।', 'काम दाबा: अ‍ॅप फक्त गरजेचे एक-एक करून विचारते, मग सर्वांसाठी नोंदवते.'],
+  tour_office_2: ['Tap a task: the app asks only what it needs, step by step, then records it for everyone.', 'काम दबाएँ: ऐप सिर्फ़ ज़रूरी बातें एक-एक कर पूछता है, फिर सबके लिए दर्ज करता है।', 'काम दाबा: ॲप फक्त गरजेचे एक-एक करून विचारते, मग सर्वांसाठी नोंदवते.'],
   tour_office_3: ['Tap ❓ for help on any page; Me has rules, people and settings.', 'किसी भी पेज पर मदद के लिए ❓ दबाएँ; "मैं" में नियम, लोग और सेटिंग हैं।', 'कोणत्याही पानावर मदतीसाठी ❓ दाबा; "मी" मध्ये नियम, लोक आणि सेटिंग आहेत.'],
   onb_can_now: ['You can already sign in, see your work, chat with the office and do training. Only the items below are waiting.', 'आप अभी से साइन इन, अपना काम देखना, ऑफिस से चैट और ट्रेनिंग कर सकते हैं। सिर्फ़ नीचे वाली चीज़ें बाकी हैं।', 'तुम्ही आताच साइन इन, तुमचे काम पाहणे, ऑफिसशी चॅट आणि प्रशिक्षण करू शकता. फक्त खालच्या गोष्टी बाकी आहेत.'],
   ou_profile: ['Needed for: job offers near you', 'इसके लिए ज़रूरी: आपके पास के काम', 'यासाठी गरजेचे: जवळची कामे'],
@@ -3515,10 +3571,10 @@ const L = {
   mp_full: ['Full screen map', 'पूरी स्क्रीन पर नक्शा', 'पूर्ण स्क्रीनवर नकाशा'],
   qlo_title: ['Log out?', 'लॉग आउट करें?', 'लॉग आउट करायचे?'],
   qlo_d: ['{n} will be signed out on this phone. Your work is saved.', '{n} इस फ़ोन से साइन आउट होंगे। आपका काम सेव है।', '{n} या फोनवरून साइन आउट होतील. तुमचे काम जतन आहे.'],
-  qx_title: ['Exit the app?', 'ऐप से बाहर निकलें?', 'अ‍ॅपमधून बाहेर पडायचे?'],
+  qx_title: ['Exit the app?', 'ऐप से बाहर निकलें?', 'ॲपमधून बाहेर पडायचे?'],
   qx_d: ['Your work and drafts are kept.', 'आपका काम और ड्राफ़्ट सुरक्षित रहेंगे।', 'तुमचे काम आणि मसुदे जतन राहतील.'],
   qx_stay: ['Stay', 'रुकें', 'थांबा'],
-  qx_exit: ['Exit the app', 'ऐप से बाहर निकलें', 'अ‍ॅपमधून बाहेर पडा'],
+  qx_exit: ['Exit the app', 'ऐप से बाहर निकलें', 'ॲपमधून बाहेर पडा'],
   bs_title: ['Before you start', 'शुरू करने से पहले', 'सुरू करण्यापूर्वी'],
   bs_earn: ['You earn {a} for this', 'इसके लिए आपको {a} मिलेंगे', 'यासाठी तुम्हाला {a} मिळतील'],
   bs_co_pays: ['{c} pays you', '{c} आपको देगी', '{c} तुम्हाला देईल'],
@@ -3538,7 +3594,7 @@ const L = {
   bpc_lead: ['Counted when Sales accepts the lead.', 'सेल्स के लीड मानने पर गिना जाएगा।', 'सेल्सने लीड स्वीकारल्यावर मोजले जाईल.'],
   rp_gen: ['{x}: do what the screen asks; it is done when you press Save with everything it asks for.', '{x}: स्क्रीन जो कहे वह करें; सब कुछ भरकर सेव दबाने पर काम पूरा।', '{x}: स्क्रीन सांगेल ते करा; सगळे भरून सेव्ह दाबल्यावर काम पूर्ण.'],
   rp_install: ['Step {n} of {m}: {s}. Done when photos of the finished step are saved; the next step then opens.', '{m} में से स्टेप {n}: {s}। पूरे स्टेप की फोटो सेव होने पर पूरा; फिर अगला स्टेप खुलेगा।', '{m} पैकी टप्पा {n}: {s}. पूर्ण टप्प्याचे फोटो जतन झाल्यावर पूर्ण; मग पुढचा टप्पा उघडेल.'],
-  rp_site_checkin: ['Reach the site and check in with your location and a selfie. Done when the app accepts you are at the site.', 'साइट पर पहुँचकर लोकेशन और सेल्फी से चेक-इन करें। ऐप के मानने पर पूरा।', 'साइटवर पोहोचून लोकेशन आणि सेल्फीने चेक-इन करा. अ‍ॅपने मान्य केल्यावर पूर्ण.'],
+  rp_site_checkin: ['Reach the site and check in with your location and a selfie. Done when the app accepts you are at the site.', 'साइट पर पहुँचकर लोकेशन और सेल्फी से चेक-इन करें। ऐप के मानने पर पूरा।', 'साइटवर पोहोचून लोकेशन आणि सेल्फीने चेक-इन करा. ॲपने मान्य केल्यावर पूर्ण.'],
   rp_safety_check: ['Wear your safety kit and take the safety selfie before any work. Done when it is saved.', 'काम से पहले सुरक्षा किट पहनें और सुरक्षा सेल्फी लें। सेव होने पर पूरा।', 'काम करण्यापूर्वी सुरक्षा किट घाला आणि सुरक्षा सेल्फी घ्या. जतन झाल्यावर पूर्ण.'],
   rp_daily_report: ['Before leaving: photos of today\'s work, site tidy, what is left. Done when saved.', 'जाने से पहले: आज के काम की फोटो, साइट साफ़, क्या बाकी है। सेव होने पर पूरा।', 'जाण्यापूर्वी: आजच्या कामाचे फोटो, साइट नीट, काय बाकी. जतन झाल्यावर पूर्ण.'],
   rp_fix_install: ['Fix each point QC listed, with a photo of each fix. Done when every point is ticked.', 'QC के बताए हर बिंदु को ठीक करें, हर सुधार की फोटो के साथ। सब पर टिक होने पर पूरा।', 'QC ने सांगितलेला प्रत्येक मुद्दा दुरुस्त करा, प्रत्येक दुरुस्तीचा फोटो घ्या. सर्वांवर टिक झाल्यावर पूर्ण.'],
@@ -3617,10 +3673,10 @@ const L = {
   cfg_p1RailsPct: ['Plan 1: rails lot %', 'प्लान 1: रेल लॉट %', 'प्लॅन 1: रेल लॉट %'],
   cfg_p1DoorsPct: ['Plan 1: doors lot %', 'प्लान 1: दरवाज़ा लॉट %', 'प्लॅन 1: दरवाजा लॉट %'],
   cfg_p1DrivePct: ['Plan 1: motor, cabin & electrical lot %', 'प्लान 1: मोटर, केबिन और बिजली लॉट %', 'प्लॅन 1: मोटर, केबिन आणि विद्युत लॉट %'],
-  sha_title: ['Share the app', 'ऐप शेयर करें', 'अ‍ॅप शेअर करा'],
+  sha_title: ['Share the app', 'ऐप शेयर करें', 'ॲप शेअर करा'],
   sha_btn: ['Share', 'शेयर', 'शेअर'],
-  sha_say: ['Send the app to people who need a lift. Enquiries from your link are counted for you.', 'जिन्हें लिफ्ट चाहिए उन्हें ऐप भेजें। आपके लिंक से आई पूछताछ आपके नाम गिनी जाती है।', 'ज्यांना लिफ्ट हवी त्यांना अ‍ॅप पाठवा. तुमच्या लिंकवरून आलेल्या चौकशा तुमच्या नावावर मोजल्या जातात.'],
-  sha_practice: ['Practice mode: this shares the real app link.', 'अभ्यास मोड: यह असली ऐप का लिंक शेयर करता है।', 'सराव मोड: हे खऱ्या अ‍ॅपची लिंक शेअर करते.'],
+  sha_say: ['Send the app to people who need a lift. Enquiries from your link are counted for you.', 'जिन्हें लिफ्ट चाहिए उन्हें ऐप भेजें। आपके लिंक से आई पूछताछ आपके नाम गिनी जाती है।', 'ज्यांना लिफ्ट हवी त्यांना ॲप पाठवा. तुमच्या लिंकवरून आलेल्या चौकशा तुमच्या नावावर मोजल्या जातात.'],
+  sha_practice: ['Practice mode: this shares the real app link.', 'अभ्यास मोड: यह असली ऐप का लिंक शेयर करता है।', 'सराव मोड: हे खऱ्या ॲपची लिंक शेअर करते.'],
   sha_cust_t: ['Invite customers', 'ग्राहकों को बुलाएँ', 'ग्राहकांना आमंत्रित करा'],
   sha_cust_t2: ['Recommend us to a friend', 'किसी दोस्त को हमारी सलाह दें', 'मित्राला आमची शिफारस करा'],
   sha_cust_d: ['They get a rough lift price in 4 questions without signing in, and can send an enquiry to the office.', 'वे बिना साइन इन 4 सवालों में अनुमानित कीमत देख सकते हैं और ऑफिस को पूछताछ भेज सकते हैं।', 'ते साइन इन न करता 4 प्रश्नांत अंदाजे किंमत पाहू शकतात आणि ऑफिसला चौकशी पाठवू शकतात.'],
@@ -3642,13 +3698,13 @@ const L = {
   sha_code_d: ['For a person already added (customer or staff): open People, pick the name, then "Login code for a new phone". The code works for 2 days.', 'पहले से जोड़े गए व्यक्ति (ग्राहक या स्टाफ़) के लिए: लोग खोलें, नाम चुनें, फिर "नए फ़ोन के लिए लॉगिन कोड"। कोड 2 दिन चलता है।', 'आधी जोडलेल्या व्यक्तीसाठी (ग्राहक किंवा स्टाफ): लोक उघडा, नाव निवडा, मग "नवीन फोनसाठी लॉगिन कोड". कोड 2 दिवस चालतो.'],
   sha_code_nosrv: ['Login codes need the server. Without it, open People, pick the name and send their file from Share data.', 'लॉगिन कोड के लिए सर्वर चाहिए। उसके बिना, लोग खोलें, नाम चुनें और डेटा शेयर से उनकी फ़ाइल भेजें।', 'लॉगिन कोडसाठी सर्व्हर हवा. त्याशिवाय, लोक उघडा, नाव निवडा आणि डेटा शेअरमधून त्यांची फाइल पाठवा.'],
   sha_privacy: ['The link carries only your short code so enquiries are credited to you; never your phone number, PIN or company data.', 'लिंक में सिर्फ़ आपका छोटा कोड होता है ताकि पूछताछ आपके नाम गिनी जाए; आपका नंबर, PIN या कंपनी डेटा कभी नहीं।', 'लिंकमध्ये फक्त तुमचा छोटा कोड असतो म्हणजे चौकशा तुमच्या नावावर मोजल्या जातात; तुमचा नंबर, PIN किंवा कंपनी डेटा कधीच नाही.'],
-  sha_home: ['Know someone who needs a lift? Share the app; enquiries from your link are counted for you.', 'किसी को लिफ्ट चाहिए? ऐप शेयर करें; आपके लिंक की पूछताछ आपके नाम गिनी जाती है।', 'कोणाला लिफ्ट हवी? अ‍ॅप शेअर करा; तुमच्या लिंकच्या चौकशा तुमच्या नावावर मोजल्या जातात.'],
+  sha_home: ['Know someone who needs a lift? Share the app; enquiries from your link are counted for you.', 'किसी को लिफ्ट चाहिए? ऐप शेयर करें; आपके लिंक की पूछताछ आपके नाम गिनी जाती है।', 'कोणाला लिफ्ट हवी? ॲप शेअर करा; तुमच्या लिंकच्या चौकशा तुमच्या नावावर मोजल्या जातात.'],
   sha_home_cust: ['Happy with your lift? Recommend us to a friend.', 'लिफ्ट से खुश हैं? किसी दोस्त को हमारी सलाह दें।', 'लिफ्टने समाधानी? मित्राला आमची शिफारस करा.'],
   sha_ref: ['Referred by', 'किसने भेजा', 'कोणी पाठवले'],
   inst_skip: ['Continue in browser', 'ब्राउज़र में जारी रखें', 'ब्राउझरमध्ये सुरू ठेवा'],
   inst_later: ['You can install later from 📲 in the top bar or from Me.', 'बाद में ऊपर 📲 या "मैं" से इंस्टॉल कर सकते हैं।', 'नंतर वरच्या 📲 मधून किंवा "मी" मधून इन्स्टॉल करू शकता.'],
   cl_closed: ['AIEC OS is closed', 'AIEC OS बंद है', 'AIEC OS बंद आहे'],
-  cl_closed_d: ['You can now close this tab or swipe the app away. Your work is saved.', 'अब आप यह टैब बंद कर सकते हैं या ऐप हटा सकते हैं। आपका काम सेव है।', 'आता तुम्ही हा टॅब बंद करू शकता किंवा अ‍ॅप बाजूला सरकवू शकता. तुमचे काम जतन आहे.'],
+  cl_closed_d: ['You can now close this tab or swipe the app away. Your work is saved.', 'अब आप यह टैब बंद कर सकते हैं या ऐप हटा सकते हैं। आपका काम सेव है।', 'आता तुम्ही हा टॅब बंद करू शकता किंवा ॲप बाजूला सरकवू शकता. तुमचे काम जतन आहे.'],
   cl_reopen: ['Open again', 'फिर से खोलें', 'पुन्हा उघडा'],
   inc_entrapment: ['Someone was stuck in the lift', 'कोई लिफ्ट में फँसा', 'कोणी लिफ्टमध्ये अडकले'],
   tk_report_accident: ['Report the accident to the Lift Inspector and police (24 hours)', 'दुर्घटना की सूचना लिफ्ट इंस्पेक्टर और पुलिस को दें (24 घंटे)', 'अपघाताची माहिती लिफ्ट इन्स्पेक्टर आणि पोलिसांना द्या (24 तास)'],
@@ -3658,7 +3714,7 @@ const L = {
   ins_insurer: ['Insurance company', 'बीमा कंपनी', 'विमा कंपनी'],
   ins_no: ['Policy number', 'पॉलिसी नंबर', 'पॉलिसी क्रमांक'],
   ins_cover: ['Cover amount', 'कवर राशि', 'कव्हर रक्कम'],
-  act_note: ['Maharashtra Lifts, Escalators and Moving Walks Act 2017 is in force from 1 Nov 2026, with Rules 2026. Check each requirement with your lawyer; this app keeps records, it does not give legal approval.', 'महाराष्ट्र लिफ्ट, एस्केलेटर और मूविंग वॉक अधिनियम 2017, 1 नवंबर 2026 से लागू है, नियम 2026 के साथ। हर ज़रूरत अपने वकील से जाँचें; यह ऐप रिकॉर्ड रखता है, कानूनी मंज़ूरी नहीं देता।', 'महाराष्ट्र लिफ्ट, सरकते जिने आणि मूव्हिंग वॉक अधिनियम 2017, 1 नोव्हेंबर 2026 पासून लागू आहे, नियम 2026 सह. प्रत्येक गरज तुमच्या वकिलाकडून तपासा; हे अ‍ॅप नोंदी ठेवते, कायदेशीर मंजुरी देत नाही.'],
+  act_note: ['Maharashtra Lifts, Escalators and Moving Walks Act 2017 is in force from 1 Nov 2026, with Rules 2026. Check each requirement with your lawyer; this app keeps records, it does not give legal approval.', 'महाराष्ट्र लिफ्ट, एस्केलेटर और मूविंग वॉक अधिनियम 2017, 1 नवंबर 2026 से लागू है, नियम 2026 के साथ। हर ज़रूरत अपने वकील से जाँचें; यह ऐप रिकॉर्ड रखता है, कानूनी मंज़ूरी नहीं देता।', 'महाराष्ट्र लिफ्ट, सरकते जिने आणि मूव्हिंग वॉक अधिनियम 2017, 1 नोव्हेंबर 2026 पासून लागू आहे, नियम 2026 सह. प्रत्येक गरज तुमच्या वकिलाकडून तपासा; हे ॲप नोंदी ठेवते, कायदेशीर मंजुरी देत नाही.'],
   lb_title: ['Lift log book', 'लिफ्ट लॉग बुक', 'लिफ्ट लॉग बुक'],
   lb_closed: ['Incident closed', 'घटना बंद', 'घटना बंद'],
   lb_job: ['Job number', 'काम नंबर', 'काम क्रमांक'],
@@ -3746,7 +3802,7 @@ const L = {
   kpi_complaints: ['Complaints and service calls', 'शिकायतें और सर्विस कॉल', 'तक्रारी आणि सर्व्हिस कॉल'],
   kpi_safety: ['Safety incidents and SOS', 'सुरक्षा घटनाएँ और SOS', 'सुरक्षा घटना आणि SOS'],
   kpi_load: ['Live jobs now', 'अभी चालू काम', 'आता चालू कामे'],
-  kpi_note: ['Worked out from the app records only. Commission and finance numbers appear once those records start.', 'सिर्फ़ ऐप रिकॉर्ड से। कमीशन और फाइनेंस के आँकड़े उनके रिकॉर्ड शुरू होने पर दिखेंगे।', 'फक्त अ‍ॅपच्या नोंदींवरून. कमिशन आणि फायनान्सचे आकडे त्यांच्या नोंदी सुरू झाल्यावर दिसतील.'],
+  kpi_note: ['Worked out from the app records only. Commission and finance numbers appear once those records start.', 'सिर्फ़ ऐप रिकॉर्ड से। कमीशन और फाइनेंस के आँकड़े उनके रिकॉर्ड शुरू होने पर दिखेंगे।', 'फक्त ॲपच्या नोंदींवरून. कमिशन आणि फायनान्सचे आकडे त्यांच्या नोंदी सुरू झाल्यावर दिसतील.'],
   fn_title: ['Finance (loan) interest', 'फाइनेंस (लोन) में रुचि', 'फायनान्स (कर्ज) मध्ये रस'],
   fn_q: ['Need finance for the lift?', 'लिफ्ट के लिए फाइनेंस चाहिए?', 'लिफ्टसाठी फायनान्स हवे आहे का?'],
   fn_yes: ['Yes', 'हाँ', 'हो'],
@@ -3790,7 +3846,7 @@ const L = {
   mkt_offer: ['Instead of an AIEC quotation, 2-3 licensed partner companies can quote; the customer compares, picks, signs with and pays the partner.', 'AIEC कोटेशन की जगह 2-3 लाइसेंसधारी पार्टनर कंपनियाँ कोटेशन दे सकती हैं; ग्राहक तुलना कर चुनता है, पार्टनर से अनुबंध कर उसे भुगतान करता है।', 'AIEC कोटेशनऐवजी 2-3 परवानाधारक भागीदार कंपन्या कोटेशन देऊ शकतात; ग्राहक तुलना करून निवडतो, भागीदाराशी करार करून त्याला पैसे देतो.'],
   mkt_make: ['Make this a Marketplace job', 'इसे मार्केटप्लेस काम बनाएँ', 'हे मार्केटप्लेस काम करा'],
   mkt_model_d: ['Marketplace: the customer signs with and pays the chosen partner. AIEC checks the partners, inspects the lift once before handover, keeps the records and earns a commission on each confirmed payment.', 'मार्केटप्लेस: ग्राहक चुने गए पार्टनर से अनुबंध कर उसे भुगतान करता है। AIEC पार्टनर जाँचता है, हैंडओवर से पहले एक बार लिफ्ट जाँचता है, रिकॉर्ड रखता है और ग्राहक या फाइनेंस द्वारा पक्के हर भुगतान पर कमीशन लेता है।', 'मार्केटप्लेस: ग्राहक निवडलेल्या भागीदाराशी करार करून त्याला पैसे देतो. AIEC भागीदार तपासते, हस्तांतरणापूर्वी एकदा लिफ्ट तपासते, नोंदी ठेवते आणि ग्राहक किंवा फायनान्सने पक्क्या केलेल्या प्रत्येक पेमेंटवर कमिशन घेते.'],
-  mkt_agree_note: ['Needs a signed Partner Network Agreement and customer Marketplace Terms (from your lawyer or CA). The app only keeps the records.', 'हस्ताक्षरित पार्टनर नेटवर्क एग्रीमेंट और ग्राहक मार्केटप्लेस शर्तें चाहिए (आपके वकील या CA से)। ऐप सिर्फ़ रिकॉर्ड रखता है।', 'सही केलेला पार्टनर नेटवर्क करार आणि ग्राहक मार्केटप्लेस अटी हव्यात (तुमच्या वकील किंवा CA कडून). अ‍ॅप फक्त नोंदी ठेवते.'],
+  mkt_agree_note: ['Needs a signed Partner Network Agreement and customer Marketplace Terms (from your lawyer or CA). The app only keeps the records.', 'हस्ताक्षरित पार्टनर नेटवर्क एग्रीमेंट और ग्राहक मार्केटप्लेस शर्तें चाहिए (आपके वकील या CA से)। ऐप सिर्फ़ रिकॉर्ड रखता है।', 'सही केलेला पार्टनर नेटवर्क करार आणि ग्राहक मार्केटप्लेस अटी हव्यात (तुमच्या वकील किंवा CA कडून). ॲप फक्त नोंदी ठेवते.'],
   mkt_model_m: ['Marketplace (partners quote)', 'मार्केटप्लेस (पार्टनर कोटेशन)', 'मार्केटप्लेस (भागीदार कोटेशन)'],
   mkt_model_a: ['Keep as AIEC contract', 'AIEC अनुबंध ही रखें', 'AIEC करारच ठेवा'],
   s_mkt_model: ['Choose how this job is sold.', 'चुनें कि यह काम कैसे बेचा जाएगा।', 'हे काम कसे विकायचे ते निवडा.'],
@@ -4026,8 +4082,8 @@ const L = {
   cd_d_cert: ['Safety check certificate', 'सुरक्षा जाँच प्रमाणपत्र', 'सुरक्षा तपासणी प्रमाणपत्र'],
   cd_d_warranty: ['Warranty card', 'वारंटी कार्ड', 'वॉरंटी कार्ड'],
   cd_d_bundle: ['All papers in one file', 'सभी कागज़ एक फ़ाइल में', 'सर्व कागदपत्रे एका फाइलमध्ये'],
-  cd_payrec_note: ['Payment record from the app. This is not a tax invoice.', 'ऐप से भुगतान रिकॉर्ड। यह टैक्स इनवॉइस नहीं है।', 'अ‍ॅपमधील पेमेंट नोंद. हे टॅक्स इनव्हॉइस नाही.'],
-  cd_payrec_mkt: ['Payments made directly to {c} and confirmed in the app.', '{c} को सीधे किए और ऐप में पक्के भुगतान।', '{c} ला थेट केलेली आणि अ‍ॅपमध्ये पक्की पेमेंट.'],
+  cd_payrec_note: ['Payment record from the app. This is not a tax invoice.', 'ऐप से भुगतान रिकॉर्ड। यह टैक्स इनवॉइस नहीं है।', 'ॲपमधील पेमेंट नोंद. हे टॅक्स इनव्हॉइस नाही.'],
+  cd_payrec_mkt: ['Payments made directly to {c} and confirmed in the app.', '{c} को सीधे किए और ऐप में पक्के भुगतान।', '{c} ला थेट केलेली आणि ॲपमध्ये पक्की पेमेंट.'],
   doc_payrec: ['Payment record', 'भुगतान रिकॉर्ड', 'पेमेंट नोंद'],
   cd_date: ['Date', 'तारीख', 'तारीख'],
   cd_ref: ['Reference', 'संदर्भ', 'संदर्भ'],
@@ -4294,7 +4350,7 @@ const L = {
   rg_pricing: ['Prices (sample numbers)', 'कीमतें (नमूना संख्याएँ)', 'किमती (नमुना आकडे)'],
   rg_pricing_d: ['Cost of each part in ₹. These are sample numbers — the Head Quarter must enter real costs.', 'हर हिस्से की लागत ₹ में। ये नमूना संख्याएँ हैं — हेड क्वार्टर असली लागत डालें।', 'प्रत्येक भागाचा खर्च ₹ मध्ये. हे नमुना आकडे आहेत — हेड क्वार्टरने खरा खर्च टाकावा.'],
   rg_margins: ['Margin and discount limits', 'मार्जिन और छूट की सीमा', 'मार्जिन आणि सवलत मर्यादा'],
-  rg_margins_d: ['Start margin 60%, Sales may give up to 30% discount, never below 20% margin without Head Quarter approval.', 'शुरुआती मार्जिन 60%, सेल्स 30% तक छूट दे सकता है, हेड क्वार्टर की मंज़ूरी बिना 20% से कम मार्जिन नहीं।', 'सुरुवातीचे मार्जिन 60%, विक्री 30% पर्यंत सवलत देऊ शकते, हेड क्वार्टरच्या मंजुरीशिवाय 20% पेक्षा कमी मार्जिन नाही.'],
+  rg_margins_d: ['The starting margin, how much discount Sales and Admin may give, and the lowest margin allowed without Head Quarter approval. The numbers are in the fields below.', 'शुरुआती मार्जिन, सेल्स और एडमिन कितनी छूट दे सकते हैं, और हेड क्वार्टर की मंज़ूरी बिना सबसे कम मार्जिन। संख्याएँ नीचे के खानों में हैं।', 'सुरुवातीचे मार्जिन, विक्री आणि ॲडमिन किती सवलत देऊ शकतात, आणि हेड क्वार्टरच्या मंजुरीशिवाय सर्वात कमी मार्जिन. आकडे खालच्या रकान्यांत आहेत.'],
   rg_token: ['Token payment', 'टोकन भुगतान', 'टोकन पेमेंट'],
   rg_token_d: ['Amount paid after signing. Finance must confirm accounting and refund rules.', 'साइन के बाद दी जाने वाली रकम। अकाउंट्स हिसाब और रिफ़ंड नियम पक्के करें।', 'सहीनंतर द्यायची रक्कम. हिशेब विभागाने लेखा आणि परतावा नियम निश्चित करावेत.'],
   rg_milestones: ['Payment milestones', 'भुगतान के पड़ाव', 'पेमेंटचे टप्पे'],
@@ -5386,6 +5442,26 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const nowISO = () => new Date().toISOString();
 const todayStr = (d = new Date()) => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); };
 const addDays = (n, from = new Date()) => todayStr(new Date(from.getTime() + n * 864e5));
+/* a calendar month later, kept inside short months (31 Jan + 1 month = 28/29 Feb) */
+const addMonthsISO = (iso, m) => { const [y, mo, d] = iso.split('-').map(Number), x = new Date(Date.UTC(y, mo - 1 + m, 1)), last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(d, last)); return x.toISOString().slice(0, 10); };
+/* service visit dates for an AMC: perYear visits a year for the given years, from the given moment. When the visits
+   split the year into whole months (12, 6, 4, 3, 2, 1 a year) they fall on the same day of the month, so a monthly
+   AMC (Maharashtra Lifts Rules 2026) never drifts; otherwise they are spaced evenly in days. */
+function amcDates(from, perYear, years = 1) {
+  const n = Math.max(1, Math.round(perYear)) * years, base = todayStr(from);
+  if (12 % Math.max(1, Math.round(perYear)) === 0) { const step = 12 / Math.max(1, Math.round(perYear)); return Array.from({ length: n }, (_, i) => addMonthsISO(base, step * (i + 1))); }
+  const gap = Math.round(365 * years / n); return Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), from));
+}
+/* monthly visits by default start on this day. A lift handed over or renewed before it keeps the plan it was given (same number
+   of visits, same dates), and so does a number of visits the office saved or approved before it. t = when the record was made.
+   Practice starts with monthly visits at once: its company is made up new each time. */
+const AMC_PLAN_FROM = '2026-12-25T00:00:00.000Z', AMC_BEFORE = 4;
+const amcOld = (S, t) => t < AMC_PLAN_FROM && !(S.org && S.org.id === 'ORG-PRACTICE');
+const amcPerYear = (S, t) => Math.max(1, Math.round(amcOld(S, t) && !S.config._amcSet ? AMC_BEFORE : +S.config.amcVisits || 1));
+function amcPlan(S, t, from, years = 1) {
+  const y = amcPerYear(S, t); if (!amcOld(S, t)) return amcDates(from, y, years);
+  const n = y * years, gap = Math.round(365 * years / n); return Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), from));
+}
 const daysSince = iso => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 864e5));
 const uniq = a => [...new Set(a.filter(Boolean))];
 const sum = a => a.reduce((x, y) => x + (+y || 0), 0);
@@ -6042,7 +6118,7 @@ function readWhyNot(P, step, rd, at) {
 const readYes = (step, P) => { const k = SOP_READ[step]; return k === 'dbg' ? { nominal: 1600, levels: Array.from({ length: Math.max(2, +((P || {}).req || {}).stops || 2) }, () => 1600.3) } : k === 'bal' ? { balance: 47.5 } : k === 'earth' ? { ohm: 0.8 } : k === 'final' ? { ard: 24, sw: Object.fromEntries(LIMIT_SW.map(x => [x, 'yes'])) } : undefined; };
 const readText = (rd, step) => { const k = SOP_READ[step]; return !rd ? '' : k === 'dbg' ? t('rd_nominal') + ' ' + rd.nominal + ' · ' + (rd.levels || []).join(' / ') + ' mm' : k === 'bal' ? rd.balance + '%' : k === 'earth' ? rd.ohm + ' Ω' : 'ARD ' + rd.ard + ' V · ' + LIMIT_SW.filter(x => (rd.sw || {})[x] === 'yes').length + '/' + LIMIT_SW.length; };
 /* a working lift without its licence: nobody may use it; the controller stays in inspection mode until the licence */
-const unlicensed = P => ['final_pay', 'handover', 'amc'].includes(P.stage) && !liftLicenceOk(P);
+const unlicensed = P => ['final_pay', 'handover', 'amc'].includes(P.stage) && !liftLicenceOk(P) && !(P.done && P.done.imported && !statOf(P).licence);
 const noLicBanner = P => unlicensed(P) ? `<div class="err" role="alert" style="font-size:1.05rem">🚫 <b>${t('nl_title')}</b><br>${t('nl_say')}${P.liftMode && P.liftMode.mode === 'inspection' ? '<br>🔒 ' + t('nl_mode_since', { d: fmtD(P.liftMode.t) }) : ''}<br><button class="btn btn-sm" style="margin-top:6px" data-a="openDocP" data-v="${P.id}|nolicence">🖨️ ${t('doc_nolicence')}</button></div>` : '';
 /* service visits on lifts handed over from now are saved only with the code from the lift's own sticker */
 const svcQrNeeded = P => !!(P.done && P.lift && P.done.t >= JOURNEY_FROM);
@@ -6093,7 +6169,11 @@ const REPORT_TYPES = ['injury', 'entrapment'];
 const reportDue = i => REPORT_TYPES.includes(i.type) && !i.reported;
 const STOP_TYPES = ['hazard', 'sos', 'injury', 'entrapment'];
 /* statutory records per lift (who applies is an Owner decision); reasons work can be put on hold; stage moves back the office may make */
-const STAT_ITEMS = [['permit', '📝'], ['inspection', '🏛️'], ['licence', '📜'], ['insurance', '🛡️']];
+const STAT_ITEMS = [['permit', '📝'], ['inspection', '🏛️'], ['licence', '📜'], ['insurance', '🛡️'], ['audit', '🔎'], ['retrofit', '📹']];
+/* retrofit of existing lifts under the Maharashtra Lifts Rules 2026 (as reported): CCTV, ARD and overload device by this date */
+const RETROFIT_BY = '2027-10-28', RETROFIT = ['cctv', 'ard', 'olpd'];
+const retroDone = P => { const r = statOf(P).retrofit; return r ? RETROFIT.filter(k => r[k] === 'done').length : 0; };
+const auditNext = P => { const a = statOf(P).audit; return a && a.date ? addMonthsISO(a.date, 12) : null; };
 const HOLD_REASONS = [['customer', '🏠'], ['supplier', '🏭'], ['weather', '🌧️'], ['permit', '📝'], ['defect', '🛠️'], ['payment', '💰']];
 /* installation steps another technician must look at before the next step: doors (interlocks), wiring (earthing), safety devices */
 const PEER_STEPS = [8, 9, 10];
@@ -6104,7 +6184,24 @@ const SLOTS = ['customer', 'tech', 'qc'];
 const BLOCK_REASONS = [['material', '📦', 'supplier'], ['site', '🏗️', 'sales'], ['power', '⚡', 'sales'], ['help', '🙋', 'admin'], ['safety', '⚠️', 'admin']];
 const AMC_CHECKS = ['ride', 'doors', 'alarm', 'brake', 'ropes', 'oil', 'pit'];
 const TICKET_KINDS = [['breakdown', '🚨'], ['complaint', '😟'], ['request', '🙋'], ['warranty', '🛡️']];
-const warrantyEnd = P => P.done ? addDays((P.done.warrantyMonths || 12) * 30, new Date(P.done.t)) : null;
+const warrantyEnd = P => P.done ? addMonthsISO(todayStr(new Date(P.done.t)), P.done.warrantyMonths != null ? +P.done.warrantyMonths : 12) : null;
+/* an existing lift added for AMC: what must be right (shared by the form, the list import and the rule) */
+function amcLiftErr(S, d, at) {
+  d = d || {}; const ok = x => /^\d{4}-\d\d-\d\d$/.test(x || ''), today = safeDay(at);
+  if (!(d.name || '').trim() || !(d.address || '').trim()) return 'err_fill';
+  if (!validPhone(d.phone)) return 'err_phone';
+  if (!ok(d.start) || !ok(d.end) || d.end <= d.start || d.end < today || d.end > addMonthsISO(d.start, 60)) return 'err_al_dates';
+  if (!Number.isInteger(+d.visits) || +d.visits < 1 || +d.visits > 24) return 'err_number';
+  if (d.amount != null && d.amount !== '' && !(+d.amount >= 0)) return 'err_number';
+  if (d.tech && !(S.users[d.tech] && S.users[d.tech].active && S.users[d.tech].role === 'tech')) return 'err_choose';
+  if ((d.licNo || '').trim() || d.licExp) { if (!(d.licNo || '').trim() || !ok(d.licExp)) return 'err_fill'; }
+  return null;
+}
+/* the visits of an added lift: the contract's plan from its start, only those from today to the contract's end */
+function amcLiftVisits(d, at) {
+  const years = Math.max(1, Math.ceil((Date.parse(d.end + 'T12:00:00') - Date.parse(d.start + 'T12:00:00')) / (365 * 864e5)));
+  return amcDates(new Date(d.start + 'T12:00:00'), +d.visits, years).filter(x => x >= safeDay(at) && x <= d.end);
+}
 const inWarranty = (P, at) => !!P.done && safeDay(at || nowISO()) <= warrantyEnd(P);
 /* how serious a ticket is, most serious first; "repeat" is set by the app when a fault comes back within 30 days */
 const SEVERITIES = [['trapped', '🆘'], ['unsafe', '⚠️'], ['breakdown', '🚨'], ['repeat', '🔁'], ['routine', '🔧']];
@@ -6123,16 +6220,18 @@ const DEFAULT_CONFIG = {
   cap4: 0, cap6: 20000, cap8: 40000, cap10: 60000, cap13: 90000,
   install: 60000, transport: 15000, gst: 18,
   targetMargin: 60, salesDiscountLimit: 8, adminDiscountLimit: 18, minMargin: 20, negStep: 5,
-  token: 10000, tokenMode: 0, arrivalPct: 90, cabinPct: 0, payLeadValid: 0, leadWonPct: 0, installDays: 14, warrantyMonths: 12, amcVisits: 4, validityDays: 30, reservePct: 0, reserveRelease: 10, agreeVersion: 1, refReward: 0, poAnswerHours: 24, acceptMins: 15, amcCompPrice: 0, dbgTol: 1, balLo: 45, balHi: 50, earthMax: 2, costArd: 35000, costCurtain: 12000, costPremium: 150000, lowPit: 1400, lowHead: 3900, costSpecial: 0, firstContactHours: 2, idleDays: 90, amcYearly: 0, powerYearly: 0, retentionPct: 0, retentionDays: 90, civilMin: 60000, civilMax: 150000, cancelBefore: 0, cancelAfter: 0, dupCommission: 10,
+  token: 10000, tokenMode: 0, arrivalPct: 90, cabinPct: 0, payLeadValid: 0, leadWonPct: 0, installDays: 14, warrantyMonths: 12, amcVisits: 12, validityDays: 30, reservePct: 0, reserveRelease: 10, agreeVersion: 1, refReward: 0, poAnswerHours: 24, acceptMins: 15, amcCompPrice: 0, dbgTol: 1, balLo: 45, balHi: 50, earthMax: 2, costArd: 35000, costCurtain: 12000, costPremium: 150000, lowPit: 1400, lowHead: 3900, costSpecial: 0, firstContactHours: 2, idleDays: 90, amcYearly: 0, powerYearly: 0, retentionPct: 0, retentionDays: 90, civilMin: 60000, civilMax: 150000, cancelBefore: 0, cancelAfter: 0, dupCommission: 10,
   lvHelperJobs: 3, lvHelperStars: 3.5, lvHelperReviews: 3, lvHelperDays: 30,
   lvTechJobs: 8, lvTechStars: 4, lvTechReviews: 8, lvTechTrust: 60, lvTechDays: 90,
   lvSeniorJobs: 10, lvSeniorPass: 80, lvSeniorStars: 4.2, lvSeniorReviews: 15, lvSeniorTrust: 75, lvSeniorDays: 180,
   lvQcJobs: 20, lvQcPass: 90, lvQcStars: 4.5, lvQcReviews: 30, lvQcTrust: 85, strikeDays: 90,
   rateTrainee: 60, rateHelper: 80, rateTech: 100, rateSenior: 120, payCrewJob: 3000, payQcInspection: 1500, qcRecheckPct: 10, spotTrainee: 50, spotTech: 20, spotSenior: 5,
-  postWarnDays: 2, maxOpenApps: 5, maxActiveJobs: 3, pinDigits: 4, partnerBigJobs: 2, partnerBigStars: 3.8, partnerMaxStrikes: 5, licWarnDays: 60, dailySafety: 1, sosNumber: '', licenceGate: 1, permitGate: 1, tolWidth: 1500, tolDepth: 1500, tolPit: 1200, tolHead: 3800, peerCheck: 1, officeNumber: '', cityCode: 'PUN', serveAreas: '', salesWonPct: 0, pilotCap: 5, commRate: 2, payPlan: 2, p1RailsPct: 30, p1DoorsPct: 40, p1DrivePct: 20, accessAlert: 15, poDays: 7, geoRadius: 150, checkinGate: 1, payUpi: '', payName: '', payBank: '', payAcc: '', payIfsc: '', safetyRetest: 12, slaUnsafe: 4, slaBreakdown: 24, slaRepeat: 24, slaRoutine: 72,
+  postWarnDays: 2, maxOpenApps: 5, maxActiveJobs: 3, pinDigits: 4, partnerBigJobs: 2, partnerBigStars: 3.8, partnerMaxStrikes: 5, licWarnDays: 60, dailySafety: 1, sosNumber: '', helpline: '', licenceGate: 1, permitGate: 1, tolWidth: 1500, tolDepth: 1500, tolPit: 1200, tolHead: 3800, peerCheck: 1, officeNumber: '', cityCode: 'PUN', serveAreas: '', salesWonPct: 0, pilotCap: 5, commRate: 2, payPlan: 2, p1RailsPct: 30, p1DoorsPct: 40, p1DrivePct: 20, accessAlert: 15, poDays: 7, geoRadius: 150, checkinGate: 1, payUpi: '', payName: '', payBank: '', payAcc: '', payIfsc: '', safetyRetest: 12, slaUnsafe: 4, slaBreakdown: 24, slaRepeat: 24, slaRoutine: 72,
   remindDays: 1, escalateDays: 3, escOwnerDays: 7, onbDays: 7, sundayWork: 0, holidays: '', dualControl: 0, requireTraining: 0, paySopStep: 1000, payQcBonus: 2000, payAmcVisit: 500, amcPrice: 15000
 };
 /* every number belongs to a rule group that the Owner must approve */
+/* the few rule groups a new company must set before real work (prices, bank details, service and AMC, its numbers) */
+const RULES_FIRST = ['pricing', 'paydetails', 'service', 'amc', 'privacy', 'tickets'];
 const RULE_GROUPS = {
   pricing: ['costAuto', 'costManual', 'costPerStop', 'costSS', 'costDismantle', 'costSpecial', 'costArd', 'costCurtain', 'costPremium', 'cap4', 'cap6', 'cap8', 'cap10', 'cap13', 'install', 'transport', 'gst'],
   margins: ['targetMargin', 'salesDiscountLimit', 'adminDiscountLimit', 'minMargin', 'negStep'],
@@ -6157,7 +6256,7 @@ const RULE_GROUPS = {
   ladderpay: ['rateTrainee', 'rateHelper', 'rateTech', 'rateSenior', 'payCrewJob', 'payQcInspection', 'spotTrainee', 'spotTech', 'spotSenior'],
   techpay: ['paySopStep', 'payQcBonus', 'payAmcVisit'],
   amc: ['amcPrice', 'amcCompPrice'],
-  tickets: ['slaUnsafe', 'slaBreakdown', 'slaRepeat', 'slaRoutine']
+  tickets: ['helpline', 'slaUnsafe', 'slaBreakdown', 'slaRepeat', 'slaRoutine']
 };
 const groupOf = key => Object.keys(RULE_GROUPS).find(g => RULE_GROUPS[g].includes(key));
 /* rate card: costs and margins can be changed from a future date; a quote uses the rates in force on its day and keeps that version */
@@ -6971,7 +7070,7 @@ const RULES = {
       if (d.approve) return RULE_GROUPS[d.approve] ? null : 'err_fill';
       if (!(d.key in DEFAULT_CONFIG)) return 'err_fill';
       if (d.from != null && (!isRateKey(d.key) || !/^\d{4}-\d\d-\d\d$/.test(d.from) || d.from < safeDay(ev.t))) return 'err_date';
-      if (d.key === 'sosNumber' || d.key === 'officeNumber') return /^(\+?\d{3,15})?$/.test(String(d.value)) ? null : 'err_phone';
+      if (['sosNumber', 'officeNumber', 'helpline'].includes(d.key)) return /^(\+?\d{3,15})?$/.test(String(d.value)) ? null : 'err_phone';
       if (TEXT_CFG.includes(d.key)) return typeof d.value === 'string' && d.value.length <= (d.key === 'holidays' ? 600 : d.key === 'serveAreas' ? 300 : 60) && (!d.value || TEXT_CFG_RE[d.key].test(d.value)) ? null : 'err_pay_detail';
       if (!(typeof d.value === 'number' && isFinite(d.value) && d.value >= 0)) return 'err_number';
       /* settings saved before limits existed stay valid */
@@ -7892,6 +7991,9 @@ const RULES = {
       }
       /* third-party insurance of the lift (Act section 23): insurer, policy, valid till */
       if (d.item === 'insurance') return need((d.insurer || '').trim() && (d.no || '').trim() && ok(d.expiry) && d.expiry > safeDay(ev.t), 'err_fill');
+      /* yearly safety audit (rule 10(2), as reported): when and by whom; the next one is due a year later */
+      if (d.item === 'audit') return need(ok(d.date) && d.date <= safeDay(ev.t) && (d.auditor || '').trim(), 'err_fill');
+      if (d.item === 'retrofit') return need(RETROFIT.every(k => ['done', 'todo'].includes(d[k])), 'err_choose');
       if (d.item === 'licence') {
         if (!statOf(P).inspection || statOf(P).inspection.result !== 'pass') return 'err_inspection_first';
         return need((d.no || '').trim() && (d.holder || '').trim() && ok(d.expiry) && d.expiry > safeDay(ev.t), 'err_fill');
@@ -8063,6 +8165,9 @@ const RULES = {
     roles: ['sales', 'admin', 'owner'], project: true, stages: ['amc'], check: (S, ev) => ev.data.plan != null && !['comp', 'noncomp'].includes(ev.data.plan) ? 'err_choose' :
       need([1, 2, 3].includes(+ev.data.years) && +ev.data.amount >= 0 && ev.data.amount !== '', 'err_fill')
   },
+  /* a lift the company already services (installed by anyone, before the app): it joins the register at the AMC stage
+     with its contract, a visit plan from today, and its licence if known. Nothing about installation is claimed. */
+  AMC_LIFT_ADDED: { roles: ['owner', 'admin', 'sales'], check: (S, ev) => amcLiftErr(S, ev.data, ev.t) || (S.projects[ev.pid] ? 'err_dup_id' : null) },
   /* escalation: what the Owner/Admin did about stuck work */
   ESC_ACTED: {
     roles: ['admin', 'owner'], check: (S, ev) => {
@@ -8479,11 +8584,16 @@ function apply(S, ev) {
     case 'MEMBER_REMOVED': { const x = S.users[d.uid]; x.company = null; x.memberOk = false; (x.coLog = x.coLog || []).push({ co: null, t: ev.t, reason: d.reason }); break; }
     case 'TEAM_SET': P.tech = d.lead; P.crew = (d.crew || []).slice(); P.partner = companyOf(d.lead); break;
     case 'CONFIG_SET':
-      if (d.approve) S.config.approved[d.approve] = { by: ev.by, t: ev.t };
+      if (d.approve) {
+        S.config.approved[d.approve] = { by: ev.by, t: ev.t };
+        /* the office approved these numbers while the app showed 4 visits a year: that stays its number */
+        if (d.approve === 'service' && amcOld(S, ev.t) && !S.config._amcSet) { S.config.amcVisits = AMC_BEFORE; S.config._amcSet = true; }
+      }
       else {
         if (d.value != null && isRateKey(d.key)) (S.priceLog[d.key] = S.priceLog[d.key] || []).push({ value: d.value, from: d.from || null, t: ev.t, by: ev.by, old: priceCfg(ev.t)[d.key] });
         if (d.value != null && !(d.from && d.from > safeDay(ev.t))) S.config[d.key] = d.value;
         if (['arrivalPct', 'cabinPct'].includes(d.key)) S.config._paySet = true;
+        if (d.key === 'amcVisits' && d.value != null) S.config._amcSet = true;
         delete S.config.approved[groupOf(d.key)];
       }
       break;
@@ -8511,9 +8621,9 @@ function apply(S, ev) {
       P.mkt.log.push({ k: d.ok ? 'pay_ok' : 'pay_no', t: ev.t, by: ev.by, amt: p.amount }); break; }
     case 'MK_READY': P.mkt.ready = { t: ev.t, by: ev.by, note: (d.note || '').trim() }; P.mkt.log.push({ k: 'ready', t: ev.t, by: ev.by }); break;
     case 'MK_INSPECTED': P.mkt.insp.push({ t: ev.t, by: ev.by, outcome: d.outcome, points: (d.points || '').trim(), ev: ev_(d).map(e => e.id) }); P.mkt.ready = null; P.mkt.log.push({ k: d.outcome === 'pass' ? 'insp_pass' : 'insp_fail', t: ev.t, by: ev.by }); break;
-    case 'MK_DONE': { const start = ev.t.slice(0, 10), n = Math.max(1, S.config.amcVisits), gap = Math.round(365 / n);
-      P.done = { team: { lead: null, crew: [], partner: ev.by }, t: ev.t, by: ev.by, market: true, warrantyMonths: P.mkt.terms.warranty, amc: { start, visits: Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), new Date(ev.t))) } };
-      P.amcEnd = addDays(365, new Date(ev.t)); P.lift = { code: liftCode(P.id + ev.id), label: P.id, t: ev.t }; P.mkt.log.push({ k: 'done', t: ev.t, by: ev.by, note: (d.note || '').trim() }); setStage(P, 'amc', ev); break; }
+    case 'MK_DONE': { const start = ev.t.slice(0, 10);
+      P.done = { team: { lead: null, crew: [], partner: ev.by }, t: ev.t, by: ev.by, market: true, warrantyMonths: P.mkt.terms.warranty, amc: { start, visits: amcPlan(S, ev.t, new Date(ev.t)) } };
+      P.amcEnd = addMonthsISO(todayStr(new Date(ev.t)), 12); P.lift = { code: liftCode(P.id + ev.id), label: P.id, t: ev.t }; P.mkt.log.push({ k: 'done', t: ev.t, by: ev.by, note: (d.note || '').trim() }); setStage(P, 'amc', ev); break; }
     case 'COMM_STATUS': { const c = S.comm[d.cid]; c.status = d.status; if (d.ref) c.ref = d.ref; if (d.status === 'ADJUSTED') c.amt = d.amount; c.hist.push({ status: d.status, t: ev.t, by: ev.by, note: d.note || '' }); break; }
     case 'COMM_CREDIT': { const c = S.comm[d.of]; S.comm[d.cid] = { id: d.cid, pid: c.pid, partner: c.partner, of: d.of, credit: true, base: -d.amount, rate: c.rate, amt: -Math.round(d.amount * c.rate / 100), status: 'ADJUSTED', ref: '', note: (d.note || '').trim(), t: ev.t, hist: [{ status: 'ADJUSTED', t: ev.t, by: ev.by }] }; break; }
     case 'FIN_INTEREST': { const P = d.pid && S.projects[d.pid], e = d.eid && S.enquiries[d.eid];
@@ -8761,9 +8871,9 @@ function apply(S, ev) {
     }
     case 'HANDOVER_SIGNED': P.hand[d.slot] = { t: ev.t, by: ev.by, signer: d.signer, sig: ev_(d, 'sign')[0].id, inPerson: d.slot === 'customer' && roleOf(ev.by) !== 'customer', why: d.why || '', paper: (ev_(d, 'photo')[0] || {}).id || null }; break;
     case 'HANDOVER_COMPLETED': {
-      const start = ev.t.slice(0, 10), n = Math.max(1, S.config.amcVisits), gap = Math.round(365 / n);
-      P.done = { team: { lead: leadAt(P, passEntry(P)), crew: crewAt(P, passEntry(P)).slice(), partner: (passEntry(P) || {}).partner || P.partner || null }, t: ev.t, by: ev.by, warrantyMonths: S.config.warrantyMonths, amc: { start, visits: Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), new Date(ev.t))) } };
-      P.amcEnd = addDays(365, new Date(ev.t));
+      const start = ev.t.slice(0, 10);
+      P.done = { team: { lead: leadAt(P, passEntry(P)), crew: crewAt(P, passEntry(P)).slice(), partner: (passEntry(P) || {}).partner || P.partner || null }, t: ev.t, by: ev.by, warrantyMonths: S.config.warrantyMonths, amc: { start, visits: amcPlan(S, ev.t, new Date(ev.t)) } };
+      P.amcEnd = addMonthsISO(todayStr(new Date(ev.t)), 12);
       /* each handed-over lift gets a code for its QR sticker (no personal data in it) */
       P.lift = { code: liftCode(P.id + ev.id), label: P.id, t: ev.t };
       setStage(P, 'amc', ev);
@@ -8822,10 +8932,23 @@ function apply(S, ev) {
     case 'TICKET_CLOSED': { const x = ticketOf(P, d.tid); if (d.fault) Object.assign(x, { fault: d.fault, faultT: ev.t, faultBy: ev.by }); x.status = d.ok === false ? 'in_progress' : 'closed'; if (d.ok === false) x.resolvedT = null; x.hist.push({ status: d.ok === false ? 'reopened' : 'closed', t: ev.t, by: ev.by, note: d.note || '' }); break; }
     case 'AMC_ENDED': P.amcEnded = { t: ev.t, by: ev.by, reason: d.reason }; break;
     case 'AMC_RENEWED': { P.amcEnded = null;
-      const from = P.amcEnd && P.amcEnd > ev.t.slice(0, 10) ? P.amcEnd : ev.t.slice(0, 10), n = Math.max(1, S.config.amcVisits) * +d.years, gap = Math.round(365 * +d.years / n);
-      const visits = Array.from({ length: n }, (_, i) => addDays(gap * (i + 1), new Date(from + 'T12:00:00')));
-      P.done.amc.visits.push(...visits); P.amcEnd = addDays(365 * +d.years, new Date(from + 'T12:00:00'));
+      const from = P.amcEnd && P.amcEnd > ev.t.slice(0, 10) ? P.amcEnd : ev.t.slice(0, 10);
+      const visits = amcPlan(S, ev.t, new Date(from + 'T12:00:00'), +d.years);
+      P.done.amc.visits.push(...visits); P.amcEnd = addMonthsISO(todayStr(new Date(from + 'T12:00:00')), 12 * +d.years);
       P.renewals.push({ t: ev.t, by: ev.by, years: +d.years, amount: +d.amount, from, to: P.amcEnd, note: d.note || '', plan: d.plan || '' });
+      break;
+    }
+    case 'AMC_LIFT_ADDED': {
+      P = S.projects[ev.pid] = newProject({ pid: ev.pid, t: ev.t, by: ev.by, data: { name: d.name.trim(), phone: d.phone, address: d.address.trim(), landmark: (d.landmark || '').trim(), gps: d.gps || null } });
+      S.order.unshift(ev.pid);
+      if (d.no) { let no = d.no, k = 0; while (S.jobNos[no]) no = d.no + '-' + 'BCDEFGHJKLMNPQRSTUVWXYZ'[k++]; P.no = no; S.jobNos[no] = P.id; }
+      P.lead.floors = +d.floors > 0 ? +d.floors : null; P.lead.note = (d.note || '').trim();
+      P.imported = { t: ev.t, by: ev.by, make: (d.make || '').trim(), year: (d.year || '').trim(), start: d.start, end: d.end, visits: +d.visits, amount: d.amount == null || d.amount === '' ? null : +d.amount, src: d.src === 'list' ? 'list' : 'form' };
+      P.done = { team: { lead: null, crew: [], partner: null }, t: d.start + 'T12:00:00', by: ev.by, imported: true, warrantyMonths: 0, amc: { start: d.start, visits: amcLiftVisits(d, ev.t) } };
+      P.amcEnd = d.end; P.tech = d.tech || null; if (roleOf(ev.by) === 'sales') P.sales = ev.by;
+      P.lift = { code: liftCode(P.id + ev.id), label: (d.label || '').trim() || P.id, t: ev.t };
+      if ((d.licNo || '').trim()) { const x = { t: ev.t, by: ev.by, ev: [], no: d.licNo.trim(), holder: '', expiry: d.licExp, imported: true }; P.statutory = { licence: x, history: [Object.assign({ item: 'licence' }, x)] }; }
+      setStage(P, 'amc', ev);
       break;
     }
     case 'SUPPLIER_INVOICE': (P.invoices = P.invoices || []).push({ id: d.iid, no: d.no, amount: +d.amount, gst: +d.gst, date: d.date, ev: ev_(d).map(e => e.id), status: 'submitted', by: ev.by, t: ev.t, deduct: 0, hist: [] }); break;
@@ -9338,7 +9461,6 @@ function mainNeed(P) { const n = needs(P); return n.find(x => !CHAT_TASKS.includ
    ===================================================================== */
 const LANGS = ['en', 'hi', 'mr'];
 /* the Head Quarter (owner of this app and company) */
-const APP_OWNER = 'MR PRASHANT VASANT WABLE';
 const hqCard = () => `<div class="card" style="border:2px solid var(--gold)"><div class="row"><span style="font-size:2rem">🏛️</span><div class="grow"><b style="font-size:1.15rem">${t('r_owner')}</b></div></div><p class="small muted" style="margin:6px 0 0">${t('hq_note')}</p></div>`;
 const LANG_NAME = { en: 'English', hi: 'हिंदी', mr: 'मराठी' };
 const LANG_SHORT = { en: 'EN', hi: 'हि', mr: 'म' };
@@ -9461,7 +9583,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 112;
+const APP_BUILD = 113;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -9496,7 +9618,7 @@ async function perform(type, pid, data, opt = {}) {
   if (!opt.as && RECHECK(type, data || {}) && !(await pinRecheck())) { if (!opt.quiet) toast(t('err_pin_recheck'), true); return { ok: false, err: 'err_pin_recheck' }; }
   const by = opt.as || (App.me && App.me.uid);
   /* a new job made on this phone (its key from newPid) gets the next job number */
-  if (type === 'LEAD_CREATED' && data && !data.no && !S.projects[pid] && /^AIEC-\d{4}-[A-Za-z0-9]{3}$/.test(pid || '')) data = Object.assign({}, data, { no: newJobNo() });
+  if (['LEAD_CREATED', 'AMC_LIFT_ADDED'].includes(type) && data && !data.no && !S.projects[pid] && /^AIEC-\d{4}-[A-Za-z0-9]{3}$/.test(pid || '')) data = Object.assign({}, data, { no: newJobNo() });
   let tt = opt.t || nowISO();
   const last = EVENTS[EVENTS.length - 1];
   /* keep records made in the same moment in order; a record from a phone whose clock ran far ahead must not drag new records into the future */
@@ -10012,8 +10134,11 @@ function phaseBar(P) {
     return `<div class="ph ${st}"><span class="i">${st === 'done' ? '✅' : i}</span>${t('ph_' + k)}</div>`;
   }).join('')}</div>`;
 }
+/* on a lift in AMC the list says what the AMC needs (a visit, a fault, renewal, papers); leftover work from the
+   installation (a rating, a re-check) stays in that person's tasks and does not read as "waiting for QC" on a running lift */
+const AMC_LIFE = ['amc_visit', 'assign_ticket', 'accept_ticket', 'work_ticket', 'ticket_not_accepted', 'sla_breach', 'amc_renew', 'warranty_call', 'lift_licence_due', 'insurance_due', 'charge_due', 'pay_charge', 'set_normal_mode', 'set_insp_mode'];
 function waitLine(P) {
-  const n = mainNeed(P);
+  const n0 = mainNeed(P), n = P.stage === 'amc' && n0 && !AMC_LIFE.includes(n0.k) ? null : n0;
   if (!n) return P.stage === 'amc' ? `<span class="chip c-ok">🔑 ${t('next_amc')}</span>` : P.stage === 'lost' ? `<span class="chip c-bad">❌ ${t('st_lost')}</span>` : '';
   if (isMine(n, App.me)) return `<span class="chip c-warn">👉 ${t('your_turn')}: ${esc(t('tk_' + n.k))}</span>`;
   return `<span class="chip c-mute">⏳ ${esc(t('waiting_for', { who: rolesTxt(n.roles) }))}</span>`;
@@ -10087,11 +10212,12 @@ function timeOf(n, P) {
   return { pct: d / lim * 100, label: t('tb_day', { d: day, m: lim }) + ' · ' + (who ? t('tb_then', { who }) : t('tb_then_late')) };
 }
 /* two bars on every responsibility, always together: progress above (work done), deadline below (time used against the
-   limit). Work behind the clock shows "behind time"; past the limit "late"; blocked or on-hold work is grey "Paused", never red. */
+   limit). Work behind the clock, once more than half the time is used, shows "behind time" (a ticket an hour into 72 is not
+   behind); a single dated visit is on time until its date; past the limit "late"; blocked or on-hold work is grey "Paused", never red. */
 function paceBar(wp, wtxt, tm) {
   if (tm && tm.fin) tm = { pct: 0, label: tm.fin, fin: 1 };
   const tp = tm && !tm.paused ? Math.max(0, Math.min(100, tm.pct)) : 0;
-  const pace = tm && tm.fin ? 'fin' : tm && tm.paused ? 'pause' : tm && tm.pct >= 100 ? 'bad' : tm && wp < tp ? 'warn' : 'ok';
+  const pace = tm && tm.fin ? 'fin' : tm && tm.paused ? 'pause' : tm && tm.pct >= 100 ? 'bad' : tm && !tm.noPace && tp >= 50 && wp < tp ? 'warn' : 'ok';
   const ttxt = !tm ? t('tb_nolimit') : tm.paused ? '⏸ ' + esc(tm.paused) : esc(tm.label);
   const ptxt = { ok: tm ? t('tb_on_pace') : '', warn: t('tb_behind'), bad: t('tb_late'), pause: '', fin: '' }[pace];
   const bar = (cls, pct, label) => `<span class="tb ${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, pct))}" aria-label="${esc(label)}"><i style="width:${Math.max(pct > 0 ? 3 : 0, Math.min(100, pct))}%"></i></span>`;
@@ -10130,7 +10256,7 @@ function amcBars(P) {
   const v = P.done.amc.visits, done = v.filter((d, i) => P.service[i]).length, i = v.findIndex((d, j) => !P.service[j]);
   if (i < 0) return paceBar(100, t('tb_visits', { a: done, b: v.length }), { fin: '✅ ' + t('tb_finished') });
   const a = Date.parse((i ? v[i - 1] : safeDay(P.done.t || P.since)) + 'T12:00:00'), b = Date.parse(v[i] + 'T23:59:00'), dd = Math.ceil((b - Date.now()) / 864e5);
-  return paceBar(Math.round(done / v.length * 100), t('tb_visits', { a: done, b: v.length }), { pct: (Date.now() - a) / Math.max(1, b - a) * 100, label: dd >= 0 ? t('tb_next_visit', { d: fmtD(v[i]), n: dd }) : t('tb_over_late', { n: -dd }) });
+  return paceBar(Math.round(done / v.length * 100), t('tb_visits', { a: done, b: v.length }), { pct: (Date.now() - a) / Math.max(1, b - a) * 100, noPace: true, label: dd >= 0 ? t('tb_next_visit', { d: fmtD(v[i]), n: dd }) : t('tb_over_late', { n: -dd }) });
 }
 /* legal papers: permit, inspection, licence recorded, against the licence expiry */
 function statBars(P) {
@@ -11128,6 +11254,51 @@ WIZ.liftOwner = {
     check: c => !c.name.trim() ? 'err_fill' : !validPhone(c.phone) ? 'err_phone' : c.note.trim() ? null : 'err_reason' }],
   async finish(c, P) { const r = await run([['LIFT_OWNER_CHANGED', P.id, { name: c.name.trim(), phone: c.phone, note: c.note.trim() }]]); return r.ok ? doneRes(P.id, 'saved_item') : r; }
 };
+WIZ.amcLift = {
+  title: 'al_title', save: 'save', noDraft: true,
+  init: () => ({ name: '', phone: '', address: '', landmark: '', label: '', make: '', floors: '', year: '', start: todayStr(), end: addMonthsISO(todayStr(), 12), visits: String(+S.config.amcVisits || 12), amount: S.config.amcPrice ? String(S.config.amcPrice) : '', tech: '', licNo: '', licExp: '' }),
+  steps: [
+    { id: 'w', icon: '👤', say: 's_al_who', body: () => inp('name', 'f_contact_name', { mic: true }) + inp('phone', 'f_phone', { type: 'tel', mode: 'tel', max: 13 }),
+      check: c => !c.name.trim() ? 'err_fill' : validPhone(c.phone) ? null : 'err_phone' },
+    { id: 'a', icon: '📍', say: 's_al_where', body: () => inp('address', 'f_address', { area: true, mic: true }) + inp('landmark', 'f_landmark', { opt: true, mic: true }),
+      check: c => c.address.trim() ? null : 'err_fill' },
+    { id: 'l', icon: '🛗', say: 's_al_lift', body: () => inp('label', 'f_al_label', { opt: true, max: 40 }) + inp('make', 'f_al_make', { opt: true, max: 60 }) + inp('floors', 'f_al_floors', { opt: true, type: 'number', mode: 'numeric' }) + inp('year', 'f_al_year', { opt: true, mode: 'numeric', max: 4 }),
+      check: c => c.floors !== '' && !(+c.floors > 0 && +c.floors <= 200) ? 'err_number' : c.year !== '' && !/^(19|20)\d\d$/.test(c.year) ? 'err_number' : null },
+    { id: 'c', icon: '🛠️', say: 's_al_amc', body: () => inp('start', 'f_al_start', { type: 'date' }) + inp('end', 'f_al_end', { type: 'date' }) + inp('visits', 'f_al_visits', { type: 'number', mode: 'numeric', big: true }) + `<p class="small muted">${t('al_visits_note')}</p>` + inp('amount', 'f_al_amount', { opt: true, type: 'number', mode: 'numeric' }),
+      check: c => { const ok = x => /^\d{4}-\d\d-\d\d$/.test(x || ''); return !ok(c.start) || !ok(c.end) || c.end <= c.start || c.end < todayStr() || c.end > addMonthsISO(c.start, 60) ? 'err_al_dates' : !(Number.isInteger(+c.visits) && +c.visits >= 1 && +c.visits <= 24) ? 'err_number' : c.amount !== '' && !(+c.amount >= 0) ? 'err_number' : null; } },
+    { id: 't', icon: '🔧', say: 's_al_tech', skip: () => !Object.values(S.users).some(u => u.active && u.role === 'tech'),
+      body: () => tiles('tech', Object.values(S.users).filter(u => u.active && u.role === 'tech').map(u => [u.uid, '🔧', u.name]).concat([['', '⏳', 'al_no_tech']]), 'one') },
+    { id: 'p', icon: '📜', say: 's_al_lic', body: () => inp('licNo', 'f_al_lic_no', { opt: true, max: 40 }) + inp('licExp', 'f_al_lic_exp', { opt: true, type: 'date' }),
+      check: c => (c.licNo.trim() || c.licExp) && !(c.licNo.trim() && /^\d{4}-\d\d-\d\d$/.test(c.licExp)) ? 'err_fill' : null }
+  ],
+  async finish(c) {
+    const pid = newPid(), r = await run([['AMC_LIFT_ADDED', pid, { name: c.name.trim(), phone: phone10(c.phone), address: c.address.trim(), landmark: c.landmark.trim(), label: c.label.trim(), make: c.make.trim(), floors: c.floors, year: c.year.trim(), start: c.start, end: c.end, visits: +c.visits, amount: c.amount, tech: c.tech || '', licNo: c.licNo.trim(), licExp: c.licExp, src: 'form' }]]);
+    return r.ok ? doneRes(pid, 'what_al_added') : r;
+  }
+};
+/* many lifts at once: rows pasted from a spreadsheet (comma or tab separated), checked line by line before anything is saved */
+function amcRows(text) {
+  const lines = String(text || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean), out = [];
+  lines.forEach((line, i) => {
+    const sep = line.includes('\t') ? '\t' : ',', f = [];
+    let cur = '', q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === sep && !q) { f.push(cur.trim()); cur = ''; } else cur += ch; } f.push(cur.trim());
+    if (i === 0 && !/\d{6,}/.test(f[1] || '')) return; /* a header line */
+    const d = { name: f[0] || '', phone: phone10(f[1] || ''), address: f[2] || '', label: f[3] || '', start: f[4] || '', end: f[5] || '', visits: f[6] === undefined || f[6] === '' ? +S.config.amcVisits || 12 : +f[6], amount: (f[7] || '').replace(/[₹,\s]/g, ''), licNo: f[8] || '', licExp: f[9] || '', src: 'list' };
+    out.push({ n: i + 1, d, err: amcLiftErr(S, d, nowISO()) });
+  });
+  return out;
+}
+WIZ.amcImport = {
+  title: 'al_import', save: 'save', noDraft: true, init: () => ({ rows: '' }),
+  steps: [{ id: 'r', icon: '📋', say: 's_al_import', body: c => { const rows = amcRows(c.rows), bad = rows.filter(x => x.err);
+      return `<p class="small">${t('ai_cols')}</p>` + inp('rows', 'f_ai_rows', { area: true }) + (rows.length ? `<div class="card">${bad.length ? `<p class="err">${t('ai_fix')}</p>` + bad.slice(0, 20).map(x => `<p class="small">❌ ${t('ai_line', { n: x.n })}: ${esc(x.d.name || '—')} · ${esc(errText(x.err))}</p>`).join('') : `<p>✅ ${t('ai_ready', { n: rows.length })}</p>`}</div>` : ''); },
+    check: c => { const rows = amcRows(c.rows); return !rows.length ? 'ai_none' : rows.some(x => x.err) ? 'ai_fix' : null; } }],
+  async finish(c) {
+    const rows = amcRows(c.rows); let n = 0;
+    for (const x of rows) { const r = await perform('AMC_LIFT_ADDED', newPid(), x.d, { quiet: true }); if (!r.ok) return r.err ? { ok: false, err: r.err } : r; n++; }
+    return { ok: true, toast: 'saved_item', title: t('done_title'), what: t('what_ai_added', { n }), go: () => go('lifts') };
+  }
+};
 WIZ.infeasible = {
   title: 'tk_decide_infeasible', save: 'save', noDraft: true, init: () => ({ decision: '', note: '' }),
   steps: [{ id: 'd', icon: '⛔', say: 's_infeasible', body: (c, P) => `<div class="card"><p><b>${t('infeasible_why')}:</b> ${esc(P.infeasible.note)}</p><p class="small muted">${esc(userName(P.infeasible.by))} · ${fmtD(P.infeasible.t, true)}</p>${kv(QC_SITE_MEAS.map(m => ['meas_' + m, (P.infeasible.meas || {})[m] + ' mm']))}</div>`
@@ -11155,7 +11326,7 @@ function liftRow(P) {
   const fin = P.qcFinal.filter(x => x.outcome === 'pass').slice(-1)[0];
   return `<div class="card"><div class="row wrapw"><b class="grow">🛗 ${esc(P.lift.label || P.id)}</b><button class="btn btn-sm" data-a="openProject" data-v="${P.id}">▶</button></div>
     <p class="small muted" style="margin:2px 0 6px;overflow-wrap:anywhere">${esc(jobNo(P))} · ${esc((P.site.address || '').slice(0, 70))} · ${esc(P.contact.name)}</p>
-    <div class="row wrapw" style="gap:6px">${t('lr_installed')} ${fmtD(P.done.t)} · <span class="chip ${wd != null && wd < 0 ? 'c-mute' : wd != null && wd <= 30 ? 'c-warn' : 'c-ok'}">🛡️ ${wd != null && wd < 0 ? t('lr_warranty_over') : t('lr_warranty_till', { d: fmtD(we) })}</span>
+    <div class="row wrapw" style="gap:6px">${P.done.imported ? `${t('lr_amc_since')} ${fmtD(P.done.t)} · <span class="chip c-mute">🔁 ${t('lr_taken_over')}</span>` : `${t('lr_installed')} ${fmtD(P.done.t)} · <span class="chip ${wd != null && wd < 0 ? 'c-mute' : wd != null && wd <= 30 ? 'c-warn' : 'c-ok'}">🛡️ ${wd != null && wd < 0 ? t('lr_warranty_over') : t('lr_warranty_till', { d: fmtD(we) })}</span>`}
       <span class="chip ${P.amcEnded || (ad != null && ad < 0) ? 'c-bad' : ad != null && ad <= 30 ? 'c-warn' : 'c-ok'}">🛠️ ${P.amcEnded || (ad != null && ad < 0) ? t('lr_amc_out') : t('lr_amc_till', { d: fmtD(P.amcEnd) })}</span>${statOf(P).licence ? licChip(liftLicenceDays(P)) : `<span class="chip c-warn">📜 ${t('stat_needed_short')}</span>`}</div>
     <p class="small" style="margin:6px 0 0">${t('lr_breakdowns', { n: bd.length })}${open ? ' · ' + t('lr_open', { n: open }) : ''}${top ? ' · ' + t('lr_top_cause', { c: t('rc_' + top[0]), n: top[1] }) : ''}${watch.length ? '<br>🟡 ' + t('lr_watch') + ': ' + watch.map(k => t('amc_' + k)).join(', ') : ''}${fin && fin.vals ? '<br>📏 ' + TEST_VALS.map(([k]) => t('tv_' + k) + ' ' + fin.vals[k]).join(' · ') : ''}${(P.lift.owners || []).length > 1 ? '<br>🏠 ' + t('lr_owners', { n: P.lift.owners.length }) : ''}</p>
     ${allowed('LIFT_OWNER_CHANGED', P) ? `<button class="btn btn-sm" style="margin-top:6px" data-a="wizOpen" data-v="liftOwner|${P.id}">🏠 ${t('lo_title')}</button>` : ''}</div>`;
@@ -11165,7 +11336,7 @@ SCREENS.lifts = () => {
   App.pageSay = t('lr_say');
   const q = (App.form.lq || '').toLowerCase(), all = visibleProjects(u).filter(P => P.done && P.lift).sort((a, b) => a.done.t < b.done.t ? 1 : -1);
   const list = all.filter(P => !q || [P.id, P.lift.label, P.contact.name, P.site.address].join(' ').toLowerCase().includes(q));
-  return topBar(t('lr_title'), { back: true }) + `<main class="wrap"><p class="say">${t('lr_say')}</p>${all.length > 6 ? formInp('lq', 'search') : ''}
+  return topBar(t('lr_title'), { back: true }) + `<main class="wrap"><p class="say">${t('lr_say')}</p>${allowed('AMC_LIFT_ADDED') ? `<div class="row wrapw" style="margin-bottom:10px"><button class="btn btn-p" data-a="wizOpen" data-v="amcLift|">➕ ${t('al_title')}</button><button class="btn" data-a="wizOpen" data-v="amcImport|">📋 ${t('al_import')}</button></div>` : ''}${all.length > 6 ? formInp('lq', 'search') : ''}
     ${list.length ? list.map(liftRow).join('') : `<div class="empty">${t('lr_none')}</div>`}</main>` + nav('projects');
 };
 /* ---------- stock: store, vans, sites ---------- */
@@ -11781,19 +11952,19 @@ const statMissing = P => { const st = statOf(P), i = stageIdx(P.stage), late = [
 const licChip = d => d == null ? '' : `<span class="chip ${d <= 7 ? 'c-bad' : d <= 30 ? 'c-warn' : d <= 60 ? 'c-info' : 'c-ok'}">${d < 0 ? '❌ ' + t('lic_ended', { n: -d }) : (d <= 7 ? '🚨 ' : d <= 30 ? '⚠️ ' : '') + t('lic_left', { n: d })}</span>`;
 SCREENS.stattracker = ({ f }) => {
   const u = App.me; if (!['owner', 'admin', 'qc'].includes(u.role) && u.uid !== statLead()) return SCREENS.home();
-  f = ['all', 'exp', 'miss'].includes(f) ? f : 'all';
+  f = ['all', 'exp', 'miss', 'retro'].includes(f) ? f : 'all';
   const all = visibleProjects(u).filter(P => P.stage !== 'lost' && stageIdx(P.stage) >= stageIdx('signed')).map(P => ({ P, st: statOf(P), d: liftLicenceDays(P), miss: statMissing(P) }));
-  const rows = all.filter(x => f === 'all' || (f === 'exp' ? x.d != null && x.d <= 60 : x.miss.length)).sort((a, b) => (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d) || b.miss.length - a.miss.length);
-  const cnt = { all: all.length, exp: all.filter(x => x.d != null && x.d <= 60).length, miss: all.filter(x => x.miss.length).length };
+  const rows = all.filter(x => f === 'all' || (f === 'exp' ? x.d != null && x.d <= 60 : f === 'retro' ? x.P.stage === 'amc' && retroDone(x.P) < 3 : x.miss.length)).sort((a, b) => (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d) || b.miss.length - a.miss.length);
+  const cnt = { all: all.length, exp: all.filter(x => x.d != null && x.d <= 60).length, miss: all.filter(x => x.miss.length).length, retro: all.filter(x => x.P.stage === 'amc' && retroDone(x.P) < 3).length };
   App.pageSay = t('stat_tracker');
   return topBar(t('stat_tracker'), { back: true }) + `<main class="wrap"><p class="small muted">${t('stat_tracker_note')}</p>
-    <div class="row wrapw">${['all', 'exp', 'miss'].map(k => `<button class="btn btn-sm ${f === k ? 'btn-p' : ''}" data-a="statF" data-v="${k}" aria-pressed="${f === k}">${t('st_f_' + k)} (${cnt[k]})</button>`).join('')}</div>
+    <div class="row wrapw">${['all', 'exp', 'miss', 'retro'].map(k => `<button class="btn btn-sm ${f === k ? 'btn-p' : ''}" data-a="statF" data-v="${k}" aria-pressed="${f === k}">${t('st_f_' + k)} (${cnt[k]})</button>`).join('')}</div>
     ${rows.map(({ P, st, d, miss }) => `<div class="card"><div class="row wrapw"><b class="stid" style="white-space:nowrap">${esc(jobNo(P))}</b>${stageChip(P)}${licChip(d)}</div><p class="small muted">${esc(P.site.address)}</p>${statBars(P)}
       ${kv([['stat_permit', st.permit ? `✅ ${esc(st.permit.no)} · ${fmtD(st.permit.date)}` : '—'], ['stat_inspection', st.inspection ? `${st.inspection.result === 'pass' ? '✅' : '❌'} ${fmtD(st.inspection.date)}` : '—'],
-        ['stat_licence', st.licence ? `${esc(st.licence.no)} · ${esc(st.licence.holder)} · ${t('lic_expiry')}: ${fmtD(st.licence.expiry)}` : '—']])}
+        ['stat_licence', st.licence ? `${[st.licence.no, st.licence.holder].filter(Boolean).map(esc).join(' · ')} · ${t('lic_expiry')}: ${fmtD(st.licence.expiry)}` : '—']].concat(P.stage === 'amc' ? [['stat_audit', st.audit ? `${auditNext(P) < todayStr() ? '❌' : '✅'} ${t('audit_next')}: ${fmtD(auditNext(P))}` : '—'], ['stat_retrofit', t('ro_count', { a: retroDone(P) })]] : []))}
       ${miss.length ? `<div class="warnbox">📄 ${t('stat_missing')}: ${miss.map(k => t(k)).join(', ')}</div>` : ''}
       <div class="row wrapw"><button class="btn btn-sm" data-a="openProject" data-v="${P.id}">📂 ${esc(jobNo(P))}</button>${allowed('STATUTORY_SET', P) ? `<button class="btn btn-sm btn-p" data-a="wizOpen" data-v="statutory|${P.id}">📜 ${t('stat_title')}</button>` : ''}</div></div>`).join('') || `<div class="card center">${t('nothing_here')}</div>`}
-    <p class="small muted">${t('stat_note')}</p></main>` + nav('me');
+    ${f === 'retro' ? `<p class="small muted">${t('ro_note')}</p>` : ''}<p class="small muted">${t('stat_note')}</p></main>` + nav('me');
 };
 /* ---------- statutory records, hold, stage back, dispute ---------- */
 function statCard(P) {
@@ -11801,8 +11972,10 @@ function statCard(P) {
   const st = statOf(P), l = st.licence, d = liftLicenceDays(P), i = st.inspection;
   const rows = [['stat_permit', st.permit ? `✅ ${esc(st.permit.no)} · ${fmtD(st.permit.date)}` : '—'],
     ['stat_inspection', i ? `${i.result === 'pass' ? '✅' : '❌'} ${fmtD(i.date)}${i.note ? ' · ' + esc(i.note) : ''}${i.result === 'fail' && (i.points || []).length ? '<br>' + i.points.map(n => '📋 ' + n + '. ' + esc(t('isc_' + n))).join('<br>') : ''}${i.result === 'fail' && i.owner ? '<br>🛠️ ' + t('insp_rework_by', { who: t('r_' + i.owner) }) : ''}` : '—'],
-    ['stat_licence', l ? `${d != null && d < 0 ? '❌' : d != null && d <= (S.config.licWarnDays || 60) ? '⚠️' : '✅'} ${esc(l.no)} · ${esc(l.holder)} · ${t('lic_expiry')}: ${fmtD(l.expiry)}` : '—'],
-    ['stat_insurance', st.insurance ? `${st.insurance.expiry < todayStr() ? '❌' : '✅'} ${esc(st.insurance.insurer)} · ${esc(st.insurance.no)}${st.insurance.cover ? ' · ' + esc(st.insurance.cover) : ''} · ${t('lic_expiry')}: ${fmtD(st.insurance.expiry)}` : '—']];
+    ['stat_licence', l ? `${d != null && d < 0 ? '❌' : d != null && d <= (S.config.licWarnDays || 60) ? '⚠️' : '✅'} ${[l.no, l.holder].filter(Boolean).map(esc).join(' · ')} · ${t('lic_expiry')}: ${fmtD(l.expiry)}` : '—'],
+    ['stat_insurance', st.insurance ? `${st.insurance.expiry < todayStr() ? '❌' : '✅'} ${esc(st.insurance.insurer)} · ${esc(st.insurance.no)}${st.insurance.cover ? ' · ' + esc(st.insurance.cover) : ''} · ${t('lic_expiry')}: ${fmtD(st.insurance.expiry)}` : '—'],
+    ['stat_audit', st.audit ? `${auditNext(P) < todayStr() ? '❌' : '✅'} ${fmtD(st.audit.date)} · ${esc(st.audit.auditor)}${st.audit.note ? ' · ' + esc(st.audit.note) : ''} · ${t('audit_next')}: ${fmtD(auditNext(P))}` : '—'],
+    ['stat_retrofit', `${retroDone(P) === 3 ? '✅' : todayStr() > RETROFIT_BY ? '❌' : '⚠️'} ${t('ro_count', { a: retroDone(P) })}${retroDone(P) < 3 ? ' · ' + t('ro_due', { d: fmtD(RETROFIT_BY) }) : ''}${st.retrofit ? ' · ' + RETROFIT.map(k => (st.retrofit[k] === 'done' ? '✅ ' : '⬜ ') + t('ro_' + k)).join(' · ') : ''}`]];
   return `<div class="card"><h3>📜 ${t('stat_title')}</h3>${statBars(P)}${kv(rows)}${P.stage === 'handover' && S.config.licenceGate && !liftLicenceOk(P) ? `<div class="warnbox">📜 ${t('stat_needed')}</div>` : ''}<p class="small muted">${t('stat_note')}</p><div class="note small">⚖️ ${t('act_note')}</div><button class="btn btn-sm" data-a="nav2" data-v="logbook|${P.id}">📒 ${t('lb_title')}</button>${['owner', 'admin', 'qc'].includes(App.me.role) ? `<button class="btn btn-sm" data-a="nav" data-v="stattracker">📋 ${t('stat_tracker')}</button>` : ''}</div>`;
 }
 WIZ.countersign = {
@@ -11836,7 +12009,7 @@ WIZ.accReport = {
 /* digital log book of one lift (Act section 24): everything that happened to it, in date order, printable */
 function logEntries(P) {
   const out = [], st = statOf(P);
-  (st.history || []).forEach(x => out.push({ t: x.t, i: (STAT_ITEMS.find(s => s[0] === x.item) || [])[1] || '📜', w: t('stat_' + x.item), d: [x.no, x.result && t('stat_' + x.result), x.insurer, x.expiry && t('lic_expiry') + ': ' + fmtD(x.expiry), x.note].filter(Boolean).join(' · '), by: x.by }));
+  (st.history || []).forEach(x => out.push({ t: x.t, i: (STAT_ITEMS.find(s => s[0] === x.item) || [])[1] || '📜', w: t('stat_' + x.item), d: [x.no, x.result && t('stat_' + x.result), x.insurer, x.auditor, x.item === 'retrofit' && RETROFIT.filter(k => x[k] === 'done').map(k => t('ro_' + k)).join(', '), x.expiry && t('lic_expiry') + ': ' + fmtD(x.expiry), x.note].filter(Boolean).join(' · '), by: x.by }));
   Object.entries(P.service || {}).forEach(([n, x]) => out.push({ t: x.t, i: '🛠️', w: t('amc_visit_n', { n: +n + 1 }), d: x.note || '', by: x.by }));
   (P.tickets || []).forEach(x => out.push({ t: x.t, i: '🎫', w: t('tkind_' + x.kind), d: (x.note || '') + (x.status === 'closed' ? ' · ✅' : ''), by: x.by }));
   (P.incidents || []).forEach(x => { out.push({ t: x.t, i: '🚨', w: t('inc_' + x.type), d: x.note || '', by: x.by }); if (x.reported) out.push({ t: x.reported.t, i: '🚓', w: t('acc_done'), d: x.reported.inspector + ' · ' + x.reported.police, by: x.reported.by }); if (x.resolution) out.push({ t: x.resolution.t, i: '✅', w: t('lb_closed'), d: [x.resolution.cause, x.resolution.fix].filter(Boolean).join(' · '), by: x.resolution.by }); });
@@ -11853,19 +12026,21 @@ SCREENS.logbook = ({ uid }) => {
 };
 WIZ.statutory = {
   title: 'stat_title', save: 'save', noDraft: true,
-  init: (P, o) => ({ item: o.item || '', insurer: '', cover: '', no: '', date: todayStr(), result: '', note: '', points: [], owner: '', holder: P.partner ? userName(P.partner) : (S.org ? S.org.name : ''), expiry: '', ph: [] }),
+  init: (P, o) => ({ item: o.item || '', insurer: '', cover: '', no: '', date: todayStr(), result: '', note: '', points: [], owner: '', holder: P.partner ? userName(P.partner) : (S.org ? S.org.name : ''), expiry: '', ph: [], auditor: '', cctv: ((statOf(P).retrofit || {}).cctv) || '', ard: ((statOf(P).retrofit || {}).ard) || '', olpd: ((statOf(P).retrofit || {}).olpd) || '' }),
   steps: [
     { id: 'item', icon: '📜', say: 's_stat_item', skip: () => !!W.opts.item, body: () => tiles('item', STAT_ITEMS.map(([k, i]) => [k, i, 'stat_' + k]), 'one'), check: c => c.item ? null : 'err_choose' },
     { id: 'd', icon: '📝', say: c => t('s_stat_' + c.item), body: c => c.item === 'permit' ? inp('no', 'stat_no') + inp('date', 'stat_date', { type: 'date' }) + photoSlot('ph', 'stat_photo', 0, { tag: 'permit' })
         : c.item === 'inspection' ? inp('date', 'stat_date', { type: 'date' }) + tiles('result', [['pass', '✅', 'stat_pass'], ['fail', '❌', 'stat_fail']], 'one') + inp('note', c.result === 'fail' ? 'stat_fixes' : 'f_note', { area: true, mic: true, opt: c.result !== 'fail' })
           + (c.result === 'fail' ? `<h3>${t('insp_owner')}</h3>` + tiles('owner', [['tech', ROLE_ICON.tech, 'r_tech'], ['supplier', ROLE_ICON.supplier, 'r_supplier'], ['admin', ROLE_ICON.admin, 'r_admin']], 'three')
             + `<h3>${t('insp_points')}</h3><div class="card">${ISC.filter(x => x[1] >= 0).map(([n]) => `<button class="list-item" style="width:100%;background:none;border:0;text-align:left" data-a="toggleIn" data-k="points" data-v="${n}" aria-pressed="${c.points.includes(String(n))}"><span>${c.points.includes(String(n)) ? '☑️' : '⬜'}</span><span class="grow small">${n}. ${esc(t('isc_' + n))}</span></button>`).join('')}</div>` : '') + photoSlot('ph', 'stat_photo', 0, { tag: 'inspection' })
+        : c.item === 'audit' ? inp('date', 'stat_date', { type: 'date' }) + inp('auditor', 'audit_by', { mic: true }) + inp('note', 'f_note', { area: true, mic: true, opt: true }) + photoSlot('ph', 'stat_photo', 0, { tag: 'audit' })
+        : c.item === 'retrofit' ? `<p class="small">${t('ro_note')}</p>` + RETROFIT.map(k => `<h3>${t('ro_' + k)}</h3>` + tiles(k, [['done', '✅', 'ro_done'], ['todo', '⬜', 'ro_todo']], 'three')).join('') + photoSlot('ph', 'stat_photo', 0, { tag: 'retrofit' })
         : c.item === 'insurance' ? inp('insurer', 'ins_insurer', { mic: true }) + inp('no', 'ins_no') + inp('cover', 'ins_cover', { opt: true }) + inp('expiry', 'lic_expiry', { type: 'date' }) + photoSlot('ph', 'stat_photo', 0, { tag: 'insurance' })
         : inp('no', 'lic_no') + inp('holder', 'lic_holder', { mic: true }) + inp('expiry', 'lic_expiry', { type: 'date' }) + photoSlot('ph', 'stat_photo', 0, { tag: 'licence' }) + `<div class="note">${t('stat_holder_note')}</div>`,
-      check: c => c.item === 'inspection' ? (!c.result ? 'err_choose' : c.result === 'fail' && !c.note.trim() ? 'err_items' : c.result === 'fail' && !c.owner ? 'err_choose' : null) : c.item === 'licence' ? (!c.no.trim() || !c.holder.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) ? null : 'err_date') : c.item === 'insurance' ? (!c.insurer.trim() || !c.no.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) && c.expiry > todayStr() ? null : 'err_date') : (!c.no.trim() ? 'err_fill' : null) }
+      check: c => c.item === 'audit' ? (!/^\d{4}-\d\d-\d\d$/.test(c.date) || c.date > todayStr() ? 'err_date' : c.auditor.trim() ? null : 'err_fill') : c.item === 'retrofit' ? (RETROFIT.every(k => c[k]) ? null : 'err_choose') : c.item === 'inspection' ? (!c.result ? 'err_choose' : c.result === 'fail' && !c.note.trim() ? 'err_items' : c.result === 'fail' && !c.owner ? 'err_choose' : null) : c.item === 'licence' ? (!c.no.trim() || !c.holder.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) ? null : 'err_date') : c.item === 'insurance' ? (!c.insurer.trim() || !c.no.trim() ? 'err_fill' : /^\d{4}-\d\d-\d\d$/.test(c.expiry) && c.expiry > todayStr() ? null : 'err_date') : (!c.no.trim() ? 'err_fill' : null) }
   ],
   async finish(c, P) {
-    const data = c.item === 'permit' ? { no: c.no.trim(), date: c.date } : c.item === 'inspection' ? Object.assign({ date: c.date, result: c.result, note: c.note.trim() }, c.result === 'fail' ? { owner: c.owner, points: c.points.map(Number) } : {}) : c.item === 'insurance' ? { insurer: c.insurer.trim(), no: c.no.trim(), cover: c.cover.trim(), expiry: c.expiry } : { no: c.no.trim(), holder: c.holder.trim(), expiry: c.expiry };
+    const data = c.item === 'audit' ? { date: c.date, auditor: c.auditor.trim(), note: c.note.trim() } : c.item === 'retrofit' ? { cctv: c.cctv, ard: c.ard, olpd: c.olpd } : c.item === 'permit' ? { no: c.no.trim(), date: c.date } : c.item === 'inspection' ? Object.assign({ date: c.date, result: c.result, note: c.note.trim() }, c.result === 'fail' ? { owner: c.owner, points: c.points.map(Number) } : {}) : c.item === 'insurance' ? { insurer: c.insurer.trim(), no: c.no.trim(), cover: c.cover.trim(), expiry: c.expiry } : { no: c.no.trim(), holder: c.holder.trim(), expiry: c.expiry };
     const r = await run([['STATUTORY_SET', P.id, Object.assign({ item: c.item, ev: c.ph }, data)]]); return r.ok ? doneRes(P.id, 'what_stat_saved') : r;
   }
 };
@@ -12543,7 +12718,7 @@ SCREENS.login = () => {
   const list = users.filter(u => !q || u.name.toLowerCase().includes(q));
   return topBar(S.org ? S.org.name : 'AIEC', {}) + `<main class="wrap"><p class="say">👤 ${t('who_are_you')}</p>
     ${users.length > 8 ? formInp('uq', 'search') : ''}
-    <div class="tiles one">${list.map(u => `<button class="tile" data-a="loginUser" data-v="${u.uid}"><span class="i">${ROLE_ICON[u.role]}</span><span>${esc(u.name)}<br><small>${t('r_' + u.role)}</small></span></button>`).join('')}</div>
+    <div class="tiles one">${list.map(u => `<button class="tile" data-a="loginUser" data-v="${u.uid}"><span class="i">${ROLE_ICON[u.role]}</span><span>${esc(u.name)}${u.role === 'owner' && u.name === HQ_NAME ? '' : `<br><small>${t('r_' + u.role)}</small>`}</span></button>`).join('')}</div>
     ${App.mode === 'practice' ? `<div class="note">🎓 ${t('practice_pin')}</div><button class="btn" data-a="exitPractice">🚪 ${t('exit_practice')}</button>` : `<div style="height:14px"></div><button class="btn" data-a="practice">🎓 ${t('setup_practice')}</button>`}
     <p class="small muted center">${t('role_note')}</p></main>`;
 };
@@ -13006,6 +13181,7 @@ function custPause(P) {
   return '';
 }
 function warrantyLine(P) {
+  if (P.done && P.done.imported) return ''; /* taken over for AMC: no warranty of ours */
   const end = warrantyEnd(P), left = Math.round((new Date(end + 'T12:00:00') - new Date(todayStr() + 'T12:00:00')) / 864e5);
   return `<div class="card"><div class="row wrapw"><b class="grow">🛡️ ${left >= 0 ? t('wc_left', { n: left }) : t('wc_over', { d: fmtD(end) })}</b><button class="btn btn-sm" data-a="openDocP" data-v="${P.id}|warranty">${t('doc_warranty')}</button></div>
     ${left >= 0 && allowed('TICKET_OPENED', P) ? `<button class="btn" style="margin-top:8px" data-a="wizOpen" data-v="ticket|${P.id}|kind|warranty">🛡️ ${t('wc_claim')}</button>` : ''}</div>`;
@@ -13078,11 +13254,11 @@ function docItems(P) {
     add('during', 'grn', '📦', !!P.mhand, 5);
   }
   if (money) add('during', 'payrec', '🧾', paid, 0);
-  add('after', 'handover', '🔑', !!P.done, 8);
+  add('after', 'handover', '🔑', !!P.done && !P.imported, 8);
   if (!mk) add('after', 'cert', '📜', !!lastPass(P), 7);
-  add('after', 'warranty', '🛡️', !!P.done, 8);
+  add('after', 'warranty', '🛡️', !!P.done && !P.imported, 8);
   add('after', 'bundle', '🗂️', !!P.done, 8);
-  return out;
+  return P.imported ? out.filter(d => d.ready) : out; /* a lift added for AMC: only papers that exist, nothing "still to come" */
 }
 const docOpenAttr = d => d.a === 'nav2' ? `data-a="nav2" data-v="mktCompare|${d.v}"` : `data-a="openDocP" data-v="${d.v}"`;
 function docCentre(P) {
@@ -13120,7 +13296,7 @@ function custTiles(P) {
   const ms = seeF(App.me, 'money') ? moneySum(P) : null, ds = docItems(P), ready = ds.filter(d => d.ready).length + (P.drawings && !drawLock(P, App.me) ? 1 : 0), nx = ds.find(d => !d.ready);
   const tile = (v, i, h, l1, l2) => `<button class="tile cdt" data-a="nav" data-v="${v}"><span class="i">${i}</span><b>${h}</b><small>${l1}</small>${l2 ? `<small class="muted">${l2}</small>` : ''}</button>`;
   return `<div class="tiles cdts">${tile('mypay', '💳', t('cd_t_money'), ms ? t('cd_t_money_d', { p: money(ms.paid), t: money(ms.total) }) : t('cd_st_later'), ms && ms.next ? t('cd_t_next', { m: money(ms.next.amount - ms.next.paid) }) : '')}
-    ${tile('docs', '📄', t('cd_t_docs'), t('cd_t_docs_d', { n: ready }), nx ? t('cd_t_next', { m: t('cd_d_' + nx.k) }) : '')}${tile('chat', '💬', t('cd_t_help'), t('cd_t_help_d'), S.config.officeNumber ? '📞 ' + esc(S.config.officeNumber) : '')}</div>`;
+    ${tile('docs', '📄', t('cd_t_docs'), t('cd_t_docs_d', { n: ready }), nx ? t('cd_t_next', { m: t('cd_d_' + nx.k) }) : '')}${tile('chat', '💬', t('cd_t_help'), t('cd_t_help_d'), S.config.helpline ? '📞 ' + t('helpline_24') + ': ' + esc(S.config.helpline) : S.config.officeNumber ? '📞 ' + esc(S.config.officeNumber) : '')}</div>`;
 }
 function customerHome() {
   const u = App.me, P = S.projects[custPid(u)], js = custJobs(u);
@@ -13628,7 +13804,7 @@ function projInfo(P) {
     ${P.materials.length && stageIdx(P.stage) >= stageIdx('material_order') && P.stage !== 'lost' ? `<div class="card"><h3>📦 ${t('material')}</h3>${kv([['f_drawings', esc(P.drawings && P.drawings.ref)], ['f_seal', P.dispatch ? esc(P.dispatch.seal) : ''], ['f_vehicle', P.dispatch ? esc(P.dispatch.vehicle) : ''],
       ['arrived', P.arrival ? fmtD(P.arrival.t, true) + (P.arrival.sealMatch ? ' · ✅ ' + t('seal_match') : ' · ❌ ' + t('seal_mismatch')) : ''], ['handed_over', P.mhand ? fmtD(P.mhand.t, true) : '']])}
       <div class="note">📡 ${t('no_tracker')}</div></div>` : ''}
-    ${['installing', 'qc_final', 'install_fix', 'final_pay', 'handover', 'amc'].includes(P.stage) ? `<div class="card"><h3>🔧 ${t('installation')}</h3><div class="prog"><i style="width:${sopN / SOP.length * 100}%"></i></div><p>${sopN} / ${SOP.length} ${t('steps_done')}</p>
+    ${['installing', 'qc_final', 'install_fix', 'final_pay', 'handover', 'amc'].includes(P.stage) && !P.imported ? `<div class="card"><h3>🔧 ${t('installation')}</h3><div class="prog"><i style="width:${sopN / SOP.length * 100}%"></i></div><p>${sopN} / ${SOP.length} ${t('steps_done')}</p>
       ${target != null ? `<span class="chip ${target > S.config.installDays ? 'c-bad' : 'c-info'}">🎯 ${t('target_days', { n: target, m: S.config.installDays })}</span> ${ruleChip('install')}` : ''}</div>` : ''}
     ${P.qcSite.length || P.qcFinal.length ? `<div class="card"><h3>🔍 ${t('inspections')}</h3>${[...P.qcSite.map(x => [t('tk_inspect_site'), x]), ...P.qcFinal.map(x => [t('tk_final_inspect'), x])].map(([l, x]) => `<div class="list-item"><span class="grow">${l} · ${fmtD(x.t)} · ${userTag(x.by)}${x.v > 1 ? ` <span class="chip c-info">${t('qs_version', { n: x.v })}</span>` : ''}${x.why ? ` · ${t('qs_' + x.why)}` : ''}</span><b>${t('qo_' + x.outcome)}</b></div>`
         + (x.vals ? `<p class="small muted" style="margin:0 0 6px;overflow-wrap:anywhere">📏 ${TEST_VALS.map(([k]) => t('tv_' + k) + ' ' + x.vals[k]).join(' · ')}</p>` : '')
@@ -13636,7 +13812,7 @@ function projInfo(P) {
       ${allowed('QC_SITE_CORRECTED', P) && lastSiteOk(P) && lastSiteOk(P).door ? `<button class="btn btn-sm" data-a="wizOpen" data-v="sitefixv|${P.id}">✏️ ${t('qs_correct')}</button>` : ''}
       ${P.corrections.map(c => `<div class="small">${c.done ? '✅' : '🛠️'} ${esc(c.text)}</div>`).join('')}</div>` : ''}
     ${P.lost ? `<div class="err">❌ ${t('lr_' + P.lost.reason)} ${esc(P.lost.note || '')}</div>` : ''}
-    ${P.done ? `<div class="okbox">🔑 ${t('handover_done', { d: fmtD(P.done.t) })}<br>${t('warranty_until', { d: fmtD(addDays(P.done.warrantyMonths * 30, new Date(P.done.t))) })}</div>` : ''}
+    ${P.done && P.done.imported ? `<div class="okbox">🔁 ${t('lr_taken_over')} · ${t('lr_amc_since')} ${fmtD(P.done.t)}</div>` : P.done ? `<div class="okbox">🔑 ${t('handover_done', { d: fmtD(P.done.t) })}<br>${t('warranty_until', { d: fmtD(warrantyEnd(P)) })}</div>` : ''}
     ${amcCard(P)}${msgCard(P)}
     ${projActions(P)}`;
 }
@@ -13791,7 +13967,7 @@ function projDocs(P) {
   const qs = App.me.role === 'customer' ? P.quotes.filter(q => q.sent) : P.quotes;
   if (qs.length && seeF(App.me, 'money')) items.push(['quote', '📄', 'doc_quote']);
   if (P.agreement && seeF(App.me, 'money')) items.push(['agreement', '✍️', 'doc_agreement']);
-  if (P.done) items.push(['handover', '🔑', 'doc_handover'], ['warranty', '🛡️', 'doc_warranty']);
+  if (P.done && !P.imported) items.push(['handover', '🔑', 'doc_handover'], ['warranty', '🛡️', 'doc_warranty']);
   if (P.done && (['owner', 'admin', 'qc', 'customer'].includes(App.me.role) || App.me.uid === statLead())) items.push(['bundle', '🗂️', 'doc_bundle']);
   if (P.po && ['owner', 'admin', 'supplier'].includes(App.me.role)) items.push(['po', '📑', 'doc_po']);
   const dw = P.drawings ? `<button class="tile" data-a="openDrawings" data-v="${P.id}"><span class="i">📐</span>${t('dwg_title')}${drawLock(P, App.me) ? ' 🔒' : ''}</button>` : '';
@@ -14114,7 +14290,7 @@ const cancelText = () => (+S.config.cancelBefore || +S.config.cancelAfter) ? t('
 function agreeKeyPoints(P) {
   const q = P.quotes.find(x => x.v === (P.agreement && P.agreement.quoteV)) || lastQuote(P), s = P.schedule || paySchedule(payCfgAt(), q.total);
   return `<ul style="padding-left:20px;margin:0">${[t('ak_lift', { stops: q.req.stops, cap: t('cap_' + q.req.capacity), type: t('type_' + q.req.type), fin: t('fin_' + q.req.finish) }), t('ak_price', { total: money(q.total) }),
-    t('ak_pay2', { x: payTermsTxt(s) }), t('ak_prep')].concat(P.agreement && P.agreement.signed && P.agreement.signed.t < JOURNEY_FROM ? [] : [t('ak_custody')]).concat([t('ak_warranty', { n: S.config.warrantyMonths }), t('ak_amc', { n: S.config.amcVisits })]).map(x => `<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul>`;
+    t('ak_pay2', { x: payTermsTxt(s) }), t('ak_prep')].concat(P.agreement && P.agreement.signed && P.agreement.signed.t < JOURNEY_FROM ? [] : [t('ak_custody')]).concat([t('ak_warranty', { n: S.config.warrantyMonths }), t('ak_amc', { n: amcPerYear(S, P.agreement && P.agreement.signed ? P.agreement.signed.t : nowISO()) })]).map(x => `<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul>`;
 }
 function docAgreement(P, preview) {
   const sg = P.agreement && P.agreement.signed;
@@ -14127,7 +14303,7 @@ function docAgreement(P, preview) {
 function handoverSummary(P) {
   const qc = [...P.qcFinal].reverse()[0];
   return kv([['f_address', esc(P.site.address)], ['lift_needs', P.req ? `${P.req.stops} ${t('q_stops')} · ${t('cap_' + P.req.capacity)} · ${t('fin_' + P.req.finish)}` : ''],
-    ['tk_final_inspect', qc ? `${t('qo_' + qc.outcome)} · ${fmtD(qc.t)} · ${userName(qc.by)}` : ''], ['warranty', t('months_n', { n: S.config.warrantyMonths })], ['amc_visits', t('per_year', { n: S.config.amcVisits })]]);
+    ['tk_final_inspect', qc ? `${t('qo_' + qc.outcome)} · ${fmtD(qc.t)} · ${userName(qc.by)}` : ''], ['warranty', t('months_n', { n: S.config.warrantyMonths })], ['amc_visits', t('per_year', { n: amcPerYear(S, P.done ? P.done.t : nowISO()) })]]);
 }
 /* the approved contractor's certificate of fitness, made from the final QC record so the paper and the evidence cannot disagree */
 const lastPass = P => [...(P.qcFinal || [])].reverse().find(x => x.outcome === 'pass');
@@ -14145,7 +14321,7 @@ function docHandover(P) {
   return docHead(P, t('doc_handover'), `${jobNo(P)}-HO`) + handoverSummary(P) +
     `<h3>${t('checks_done')}</h3><ul style="padding-left:20px">${QC_FINAL_CHECKS.map(k => `<li>${t('qcf_' + k)}: ${(([...P.qcFinal].reverse()[0] || {}).checks || {})[k] === 'pass' ? '✅' : '—'}</li>`).join('')}</ul>
     <h3>${t('signatures')}</h3><table><tr>${sigs}</tr></table>
-    ${P.done ? `<h3>${t('warranty')}</h3><p>${t('warranty_until', { d: fmtD(addDays(P.done.warrantyMonths * 30, new Date(P.done.t))) })}</p><h3>${t('amc_visits')}</h3><ul style="padding-left:20px">${P.done.amc.visits.map(d => `<li>${fmtD(d)}</li>`).join('')}</ul>` : ''}
+    ${P.done ? `<h3>${t('warranty')}</h3><p>${t('warranty_until', { d: fmtD(warrantyEnd(P)) })}</p><h3>${t('amc_visits')}</h3><ul style="padding-left:20px">${P.done.amc.visits.map(d => `<li>${fmtD(d)}</li>`).join('')}</ul>` : ''}
     <h3>${t('noc')}</h3><p>${t('noc_text')}</p>`;
 }
 /* referral: who sent this customer (office), and the customer's own code and referrals */
@@ -14325,7 +14501,7 @@ function docCommittee(P) {
     <h3>${t('cm_options')}</h3><table><tr><th>${t('cm_ver')}</th><th>${t('q_total')}</th>${P.society && P.society.flats ? `<th>${t('cm_flat')}</th>` : ''}<th>${t('sv_title')}</th></tr>${sent.map(x => `<tr><td>${x.v}</td><td>${money(x.total)}</td>${P.society && P.society.flats ? `<td>${money(perFlat(P, x.total))}</td>` : ''}<td>${vt[x.v] || 0}</td></tr>`).join('')}</table>
     ${P.society && P.society.flats ? `<p class="small">${t('sv_flats', { n: P.society.flats, f: P.society.free || 0 })}</p>` : ''}
     <h3>${t('pay_schedule')}</h3>${kv(PURPOSES.filter(k => sch[k]).map(k => ['pay_' + k, money(sch[k])]))}
-    <h3>${t('cm_time')}</h3><p>${t('cm_time_d', { d: +S.config.installDays || 14, w: +S.config.warrantyMonths || 12, v: +S.config.amcVisits || 4 })}</p>
+    <h3>${t('cm_time')}</h3><p>${t('cm_time_d', { d: +S.config.installDays || 14, w: +S.config.warrantyMonths || 12, v: +S.config.amcVisits || 12 })}</p>
     <p class="small">${t('cm_valid', { d: fmtD(quoteValidTill(q)) })}</p><p class="small muted">${t('cm_note')}</p>`;
 }
 function docNotice(P) {
@@ -14341,14 +14517,17 @@ function docWarranty(P) {
   return docHead(P, t('doc_warranty'), `${jobNo(P)}-WC`) + kv([['f_address', esc(P.site.address)], ['warranty', t('wc_from_to', { a: fmtD(P.done.t), b: fmtD(end) })], ['lift_qr', P.lift ? esc(P.lift.code) : '']])
     + `<p><b>${left >= 0 ? t('wc_left', { n: left }) : t('wc_over', { d: fmtD(end) })}</b></p>
     <h3>✅ ${t('wc_covered')}</h3><p>${t('wc_covered_text')}</p><h3>🚫 ${t('wc_not')}</h3><p>${t('wc_not_text')}</p>
-    <h3>📞 ${t('wc_call')}</h3><p>${lead ? esc(userName(lead)) + ' · ' + t('r_' + roleOf(lead)) : esc(S.org.name)}${off ? ' · ' + esc(off) : ''}</p>
+    <h3>📞 ${t('wc_call')}</h3><p>${lead ? esc(userName(lead)) + ' · ' + t('r_' + roleOf(lead)) : esc(S.org.name)}${off ? ' · ' + esc(off) : ''}${S.config.helpline ? ' · ' + t('helpline_24') + ': ' + esc(S.config.helpline) : ''}</p>
     ${Object.keys(sm).length ? `<h3>🔢 ${t('wc_parts')}</h3>${kv(Object.entries(sm).map(([k, v]) => [k, esc(v)]))}` : ''}`;
 }
 /* every paper of the lift in one printable file; nothing is removed when the job closes */
 function docBundle(P) {
   const st = statOf(P), sv = P.done.amc.visits.map((d, i) => P.service[i] ? `<li>${fmtD(P.service[i].t)} · ${t('amc_visit_n', { n: i + 1 })} · ${esc(userName(P.service[i].by))}</li>` : '').join('')
     + P.tickets.filter(x => x.status === 'closed').map(x => `<li>${fmtD(x.t)} · ${t('tkind_' + x.kind)} · ${esc(x.text)}</li>`).join('');
-  return docHandover(P) + '<hr>' + (lastPass(P) ? docCert(P) + '<hr>' : '') + docWarranty(P) + '<hr>'
+  /* a lift taken over for AMC has no handover, certificate or warranty of ours: only its legal papers and services */
+  const own = P.imported ? docHead(P, t('doc_bundle'), `${jobNo(P)}-LF`) + `<p>🔁 ${t('lr_taken_over')} · ${t('lr_amc_since')} ${fmtD(P.done.t)}</p>`
+    : docHandover(P) + '<hr>' + (lastPass(P) ? docCert(P) + '<hr>' : '') + docWarranty(P) + '<hr>';
+  return own
     + `<h2>${t('bd_legal')}</h2>${kv([['stat_permit', st.permit ? esc(st.permit.no) + ' · ' + fmtD(st.permit.date) : '—'], ['stat_inspection', st.inspection ? (st.inspection.result === 'pass' ? '✅ ' : '❌ ') + fmtD(st.inspection.date) : '—'], ['stat_licence', st.licence ? esc(st.licence.no) + ' · ' + t('lic_expiry') + ': ' + fmtD(st.licence.expiry) : '—'], ['f_drawings', P.drawings ? esc(P.drawings.ref) : '—']])}
     <h2>${t('bd_service')}</h2>${sv ? `<ul style="padding-left:20px">${sv}</ul>` : `<p class="muted">${t('nothing_here')}</p>`}<p class="small">📎 ${t('bd_note')}</p>`;
 }
@@ -14378,7 +14557,7 @@ SCREENS.me = () => {
   /* picture tiles in groups: my work first, then office, settings and the app itself */
   const tile = (a, v, i, l, on) => on === false ? '' : `<button class="tile" data-a="${a}" data-v="${v || ''}"><span class="i" aria-hidden="true">${i}</span>${t(l)}</button>`;
   const group = (icon, l, body) => !body.trim() ? '' : l === 'me_app' ? fold('me_app', t(l), `<div class="tiles">${body}</div>`, { icon, sub: t('fold_tap') }) : `<h2 class="sec">${icon} ${t(l)}</h2><div class="tiles">${body}</div>`;
-  return topBar(t('me')) + `<main class="wrap"><div class="hero"><div class="row"><span style="font-size:2.4rem">${ROLE_ICON[r]}</span><div class="grow"><b>${esc(r === 'owner' ? (u.realName || APP_OWNER) : u.name)}</b><br><span class="muted">${t('r_' + r)}</span></div></div><p class="small muted" style="margin:8px 0 0">${t('role_note')}</p></div>
+  return topBar(t('me')) + `<main class="wrap"><div class="hero"><div class="row"><span style="font-size:2.4rem">${ROLE_ICON[r]}</span><div class="grow"><b>${esc(r === 'owner' ? (u.realName || HQ_NAME) : u.name)}</b><br><span class="muted">${t('r_' + r)}</span></div></div><p class="small muted" style="margin:8px 0 0">${t('role_note')}</p></div>
     ${staff && NEW_LOOK ? `<button class="btn btn-new" data-a="tryNew"><span aria-hidden="true">✨</span><span>${t('try_new')}<small>${t('try_new_d')}</small></span></button>` : ''}
     ${group('🧰', 'me_work', tile('nav', 'jobs', '🧰', 'jobs_title', ['partner', 'qc'].includes(r)) + tile('nav2', 'worker|' + u.uid, '🏢', 'my_company', r === 'partner') + tile('nav2', 'ladder|' + u.uid, '🪜', 'my_ladder', !!gradeOf(u.uid)) + tile('nav2', 'worker|' + u.uid, '🪪', 'my_profile', staff) + tile('nav', 'faults', '🧯', 'fg_title', ['tech', 'qc', 'admin', 'owner'].includes(r)) + tile('nav', 'stock', '📦', 'sk_my_van', r === 'tech') + tile('nav', 'training', '🎓', 'training', staff) + tile('nav2', 'earn|' + u.uid, '💰', 'earnings', ['qc', 'partner', 'field'].includes(r))
       + tile('nav2', 'leaders|', '🏆', 'leaderboard', staff) + tile('nav', 'templates', '💬', 'templates', ['owner', 'admin', 'sales', 'finance'].includes(r)) + tile('nav', 'helper', '🙋', 'helper') + tile('nav', 'chat', '💬', 'chat', !navHas('chat')))}
@@ -14629,9 +14808,12 @@ SCREENS.server = () => {
 SCREENS.rules = () => {
   const own = App.me.role === 'owner';
   App.pageSay = t('s_rules');
-  return topBar(t('business_rules'), { back: true }) + `<main class="wrap">${App.me.role === 'owner' ? hqCard() : ''}<div class="note">📏 ${t('s_rules')}</div>${Object.entries(RULE_GROUPS).map(([gk, keys]) => `<div class="card"><div class="row wrapw"><h3 class="grow" style="margin:0;min-width:55%">${t('rg_' + gk)}</h3>${ruleChip(gk)}</div>
+  const first = RULES_FIRST.filter(g => RULE_GROUPS[g]), firstOk = first.filter(g => S.config.approved[g]).length;
+  return topBar(t('business_rules'), { back: true }) + `<main class="wrap">${App.me.role === 'owner' ? hqCard() : ''}<div class="note">📏 ${t('s_rules')}</div>
+    ${own && firstOk < first.length ? `<div class="card" style="border:2px solid var(--gold)"><h3 style="margin-top:0">🧭 ${t('rs_first_t')} · ${t('rs_first_done', { a: firstOk, b: first.length })}</h3><p class="small">${t('rs_first_d')}</p>${first.map(g => `<button class="list-item" style="width:100%;background:none;border:0;text-align:left" data-a="rgJump" data-v="${g}"><span>${S.config.approved[g] ? '✅' : '⬜'}</span><span class="grow">${t('rg_' + g)}</span><span aria-hidden="true">›</span></button>`).join('')}</div>` : ''}
+    ${Object.entries(RULE_GROUPS).sort((a, b) => own ? (RULES_FIRST.includes(b[0]) && !S.config.approved[b[0]]) - (RULES_FIRST.includes(a[0]) && !S.config.approved[a[0]]) : 0).map(([gk, keys]) => `<div class="card" id="rg-${gk}"><div class="row wrapw"><h3 class="grow" style="margin:0;min-width:55%">${t('rg_' + gk)}</h3>${ruleChip(gk)}</div>
     <p class="small muted">${t('rg_' + gk + '_d')}</p>${S.config.approved[gk] ? `<p class="small">✅ ${userName(S.config.approved[gk].by)} · ${fmtD(S.config.approved[gk].t, true)}</p>` : ''}
-    ${keys.map(k => own ? `<div class="field"><label for="${fid('cfg.' + k)}"><b>${t('cfg_' + k)}</b></label><input class="in" ${['sosNumber', 'officeNumber'].includes(k) ? 'type="tel" inputmode="tel"' : TEXT_CFG.includes(k) ? `type="text" ${k === 'payAcc' ? 'inputmode="numeric"' : ''}` : `type="number" min="${(CFG_LIMITS[k] || [0])[0]}" ${CFG_LIMITS[k] ? 'max="' + CFG_LIMITS[k][1] + '"' : ''} inputmode="decimal"`} id="${fid('cfg.' + k)}" data-f="cfg.${k}" value="${esc(String(payCfgAt()[k]))}">${CFG_LIMITS[k] ? `<span class="small muted">${t('cfg_range', { a: CFG_LIMITS[k][0], b: CFG_LIMITS[k][1] })}</span>` : ''}</div>` : `<div class="list-item"><span class="grow">${t('cfg_' + k)}</span><b>${S.config[k]}</b></div>`).join('')}
+    ${keys.map(k => own ? `<div class="field"><label for="${fid('cfg.' + k)}"><b>${t('cfg_' + k)}</b></label><input class="in" ${['sosNumber', 'officeNumber', 'helpline'].includes(k) ? 'type="tel" inputmode="tel"' : TEXT_CFG.includes(k) ? `type="text" ${k === 'payAcc' ? 'inputmode="numeric"' : ''}` : `type="number" min="${(CFG_LIMITS[k] || [0])[0]}" ${CFG_LIMITS[k] ? 'max="' + CFG_LIMITS[k][1] + '"' : ''} inputmode="decimal"`} id="${fid('cfg.' + k)}" data-f="cfg.${k}" value="${esc(String(payCfgAt()[k]))}">${CFG_LIMITS[k] ? `<span class="small muted">${t('cfg_range', { a: CFG_LIMITS[k][0], b: CFG_LIMITS[k][1] })}</span>` : ''}</div>` : `<div class="list-item"><span class="grow">${t('cfg_' + k)}</span><b>${S.config[k]}</b></div>`).join('')}
     ${RATE_GROUPS.includes(gk) ? rateBlock(gk, own) : ''}
     ${own ? `<div class="row"><button class="btn" data-a="cfgSave" data-v="${gk}">💾 ${t('save')}</button>${S.config.approved[gk] ? '' : `<button class="btn btn-ok" data-a="cfgApprove" data-v="${gk}">✅ ${t('approve_rule')}</button>`}</div>` : ''}</div>`).join('')}
     ${!own ? `<p class="small muted">${t('rules_owner_only')}</p>` : ''}</main>` + nav('me');
@@ -15016,13 +15198,13 @@ SCREENS.liftqr = ({ pid }) => {
   if (!P || !P.lift || !canSee(u, P) || !['owner', 'admin', 'sales', 'qc'].includes(u.role)) return SCREENS.home();
   App.pageSay = t('lift_qr');
   let code; try { code = QR.svg(liftUrl(P), 300); } catch (e) { code = `<div class="err">${t('lift_label_long')}</div>`; }
-  const r = S.config.sosNumber, o = S.config.officeNumber;
+  const r = S.config.sosNumber, o = S.config.officeNumber, hl = S.config.helpline;
   return topBar(t('lift_qr'), { back: true }) + `<main class="wrap"><div class="row noprint wrapw" style="margin-bottom:10px"><button class="btn" data-a="print">🖨️ ${t('print_pdf')}</button>${allowed('LIFT_QR_SET', P) ? `<button class="btn" data-a="wizOpen" data-v="liftLabel|${P.id}">✏️ ${t('lift_label')}</button>` : ''}</div>
-    ${!r ? `<div class="warnbox noprint">⚠️ ${t('lift_no_rescue')}</div>` : ''}
+    ${!r ? `<div class="warnbox noprint">⚠️ ${t('lift_no_rescue')}</div>` : ''}${!hl ? `<div class="warnbox noprint">⚠️ ${t('lift_no_helpline')}</div>` : ''}
     <div class="card doc center" id="sticker"><h2 style="margin:0">${esc(S.org.name)}</h2><p style="font-size:1.2rem;margin:6px 0"><b>${esc(P.lift.label)}</b> · ${esc(P.lift.code)}</p>
       <div style="display:inline-block;background:#fff;padding:6px">${code}</div>
       <p style="font-size:1.1rem"><b>${t('qr_scan_text')}</b></p>
-      <p style="font-size:1.35rem;margin:6px 0">🆘 ${t('qr_trapped_call')}: <b>${esc(r || o || '112')}</b></p><p style="font-size:1.2rem;margin:6px 0">🚑 ${t('qr_danger')}: <b>112</b></p>
+      <p style="font-size:1.35rem;margin:6px 0">🆘 ${t('qr_trapped_call')}: <b>${esc(r || o || '112')}</b></p><p style="font-size:1.2rem;margin:6px 0">🚑 ${t('qr_danger')}: <b>112</b></p>${hl ? `<p style="font-size:1.2rem;margin:6px 0">📞 ${t('qr_helpline')}: <b>${esc(hl)}</b></p>` : ''}
       <p class="small muted">${t('qr_sticker_note')}</p></div>
     <p class="small muted noprint">${t('lift_qr_how')}</p></main>` + nav('projects');
 };
@@ -15072,7 +15254,7 @@ function amcCard(P) {
       ${btns.length ? `<div class="row wrapw" style="margin-top:6px">${btns.join('')}</div>` : ''}</div>`;
   }).join('');
   const out = P.amcEnded || (P.amcEnd && P.amcEnd < todayStr());
-  return `<div class="card"><h3>🛠️ ${t('amc_title')}</h3>${out ? `<div class="warnbox">🛑 ${t('amc_out')}${P.amcEnded ? ' · ' + esc(P.amcEnded.reason) : ''}</div>` : ''}${kv([['amc_until', P.amcEnd ? fmtD(P.amcEnd) : ''], ['warranty', t('months_n', { n: P.done.warrantyMonths })]])}
+  return `<div class="card"><h3>🛠️ ${t('amc_title')}</h3>${out ? `<div class="warnbox">🛑 ${t('amc_out')}${P.amcEnded ? ' · ' + esc(P.amcEnded.reason) : ''}</div>` : ''}${kv([['amc_until', P.amcEnd ? fmtD(P.amcEnd) : ''], ['warranty', P.done.imported ? '' : t('months_n', { n: P.done.warrantyMonths })]])}
     <h3 style="margin-top:10px">${t('amc_visits')}</h3>${P.done.amc.visits.length ? amcBars(P) : ''}${visits}
     ${P.renewals.length ? `<div class="small muted" style="margin-top:6px">${P.renewals.map(r => `♻️ ${fmtD(r.t)} · ${r.years} ${t('years')} · ${money(r.amount)}${r.plan ? ' · ' + t('amc_' + r.plan) : ''} · ${esc(userName(r.by))}`).join('<br>')}</div>` : ''}
     ${allowed('AMC_RENEWED', P) ? `<button class="btn btn-sm" style="margin-top:8px" data-a="wizOpen" data-v="renew|${P.id}">♻️ ${t('tk_amc_renew')}</button>` : ''}${+S.config.amcCompPrice > 0 && seeF(App.me, 'money') ? `<button class="btn btn-sm" style="margin-top:8px" data-a="openDocP" data-v="${P.id}|amcoffer">📄 ${t('doc_amcoffer')}</button>` : ''}
@@ -16385,7 +16567,8 @@ async function enterPractice() {
 async function exitPractice() {
   App.set.mode = 'real'; await saveSettings();
   await loadMode('real'); App.me = null; App.stack = []; App.form = {}; W = null;
-  go(S.org ? 'login' : 'setup', {}, { replace: true });
+  /* back to the same start screen as on opening the app (Customer, Join, Staff, Head Quarter), so a demo on a customer's phone never strands them */
+  go('gate', {}, { replace: true });
 }
 async function wipeNamespace(ns) { for (const k of await KV.keys(ns)) await KV.del(k); MEDIA.clear(); savedSig = { ns: null, sigs: [] }; snapK = 0; Sign.mine = {}; App.archived = new Set(); }
 function newPin() { const six = +S.config.pinDigits === 6, r = crypto.getRandomValues(new Uint32Array(1))[0]; return six ? String(100000 + (r % 900000)) : String(1000 + (r % 9000)); }
@@ -16674,6 +16857,7 @@ const ACT = {
   openDrawings: v => go('drawings', { pid: v }),
   tlEv: v => { const ev = S.byId[v], h = ev && tlDetail(ev); if (h) sheet(h); },
   statF: v => go('stattracker', { f: v }, { replace: true }),
+  rgJump: v => { const el = document.getElementById('rg-' + v); if (el) { el.scrollIntoView({ block: 'start' }); const i = el.querySelector('input'); if (i) i.focus({ preventScroll: true }); } },
   openProjectTab: v => { const [pid, tab] = v.split('|'); go('project', { pid, tab }); },
   tab: v => { App.route.p.tab = v; render(); },
   pfilter: v => { App.form.pf = v; render(); },
@@ -16897,7 +17081,7 @@ const ACT = {
     let n = 0;
     for (const k of RULE_GROUPS[gk]) {
       const raw = App.form['cfg.' + k]; if (raw == null || raw === '') continue;
-      const val = ['sosNumber', 'officeNumber'].includes(k) ? String(raw).replace(/[^\d+]/g, '') : TEXT_CFG.includes(k) ? String(raw).trim().replace(/\s+/g, k === 'payAcc' ? '' : ' ').replace(/^.*$/, x => k === 'payIfsc' ? x.toUpperCase() : x) : +raw; if (val === payCfgAt()[k] && val === S.config[k] && !(RATE_GROUPS.includes(gk) && App.form['cfgFrom.' + gk])) continue;
+      const val = ['sosNumber', 'officeNumber', 'helpline'].includes(k) ? String(raw).replace(/[^\d+]/g, '') : TEXT_CFG.includes(k) ? String(raw).trim().replace(/\s+/g, k === 'payAcc' ? '' : ' ').replace(/^.*$/, x => k === 'payIfsc' ? x.toUpperCase() : x) : +raw; if (val === payCfgAt()[k] && val === S.config[k] && !(RATE_GROUPS.includes(gk) && App.form['cfgFrom.' + gk])) continue;
       const from = RATE_GROUPS.includes(gk) && App.form['cfgFrom.' + gk] && App.form['cfgFrom.' + gk] > todayStr() ? App.form['cfgFrom.' + gk] : null;
       const r = await perform('CONFIG_SET', null, Object.assign({ key: k, value: val }, from ? { from } : {})); if (!r.ok) return; n++;
     }

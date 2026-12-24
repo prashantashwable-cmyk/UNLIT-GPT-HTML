@@ -27,7 +27,7 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   const wa = await page.getAttribute('a[href^="https://wa.me/"]', 'href');
   assert(decodeURIComponent(wa.split('text=')[1]) === msg, 'WhatsApp opens with the message filled in (nothing is sent by the app)');
   await page.click('[data-a="shLang"][data-v="mr"]'); await page.waitForTimeout(100);
-  assert(/अ‍ॅप|किंमत/.test(await page.inputValue('#shMsg')), 'the message can be in Marathi');
+  assert(/ॲप|किंमत/.test(await page.inputValue('#shMsg')), 'the message can be in Marathi');
   await page.click('[data-a="shLang"][data-v="hi"]'); await page.waitForTimeout(100);
   assert(/कीमत/.test(await page.inputValue('#shMsg')), 'and in Hindi');
   assert(!!(await page.$('main svg')), 'a QR is shown');
