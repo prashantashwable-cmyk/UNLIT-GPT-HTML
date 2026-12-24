@@ -6,7 +6,8 @@ It works with the same saved data, the same PIN and the same office server as th
 - New look: https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/new/
 - App as before: https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/AIEC-Elevator-OS.html
 
-Everybody can change between the two at any time: **Me, "Go back to the old look"**. Nothing is lost.
+Everybody can change between the two at any time: **Me, "Try the new look"** in the app as before, and **Me, "Go back to the old look"** here. Nothing is lost.
+Both start at 75% screen size (Me, Settings, Screen size); each remembers its own.
 
 ## What is here
 

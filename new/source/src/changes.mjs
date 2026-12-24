@@ -1,11 +1,9 @@
 /* Changes inside the app's own text: [old, new, how many times it must be found]. Everything else is a layer on top. */
 export default [
-  /* the new look has its own text size, so the current app keeps the size people chose there */
-  ['const SCALE_DEFAULT = 75;', 'const SCALE_DEFAULT = 100;', 1],
+  /* the new look starts at 75% like the current app, and remembers its own size: the current app keeps the size people chose there */
   ['Math.round(+App.set.scale || SCALE_DEFAULT)', 'Math.round(+App.set.scaleNew || SCALE_DEFAULT)', 1],
   ['function setScale(z) { App.set.scale = Math', 'function setScale(z) { App.set.scaleNew = Math', 1],
   ["if (el.id === 'f_scale') { App.set.scale = +el.value;", "if (el.id === 'f_scale') { App.set.scaleNew = +el.value;", 1],
-  ["[[SCALE_DEFAULT, 'size_n'], [100, 'size_l'], [130, 'size_xl']]", "[[SCALE_DEFAULT, 'size_n'], [115, 'size_l'], [130, 'size_xl']]", 1],
   /* a person who came in with the office's own link may work in the browser; the app can be put on the home screen later */
   ['&& !App.set.devNoInstallGate && !App.set.installSeen;', '&& !App.set.devNoInstallGate && !App.set.installSeen && !App.set.nLink;', 1],
   /* the one joining link: #w=... */

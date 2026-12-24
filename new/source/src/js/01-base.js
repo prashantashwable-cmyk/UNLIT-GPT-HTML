@@ -134,6 +134,12 @@ const OPEN_PAGES = ['welcome', 'lang', 'intro', 'install', 'qr', 'splash', 'gate
 const NO_END = ['wiz', 'njoin', 'nvoice', 'splash', 'gate', 'pin', 'done', 'login'];
 /* the red line "Not saved": the reason in full, and a real button to close it */
 errBar = () => App.lastErr && App.me ? `<div id="errbar" class="n-eb noprint" role="alert">${ic('warn')}<span class="grow"><b>${t('last_refused')}.</b> ${esc(App.lastErr.msg)}</span><button data-a="errClose" aria-label="${t('close')}">${ic('x')}</button></div>` : '';
+/* the page is shown smaller or larger (75% at the start). Most browsers shrink "the whole screen" (100vw) together with the page, some do not: one look decides */
+{ const old = applyScale; applyScale = function () {
+  old(); const z = getScale() / 100, st = document.documentElement.style; document.documentElement.classList.toggle('n-tight', z > 1 && innerWidth / z < 330); if (z === 1 || !document.body) return st.removeProperty('--zv');
+  const a = document.createElement('div'); a.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:0;visibility:hidden'; const b = a.cloneNode(); b.style.width = 'auto'; b.style.right = '0'; document.body.append(a, b);
+  const q = a.offsetWidth / (b.offsetWidth || 1); a.remove(); b.remove(); st.setProperty('--zv', Math.abs(q - z) <= Math.abs(q - 1) ? z : 1);
+}; }
 render = function () {
   const r = App.route;
   App.pageSay = ''; App.pageHelp = ''; applyTheme();
@@ -153,7 +159,7 @@ render = function () {
   const app = $('#app');
   app.innerHTML = banner + cr + errBar() + h + sos + fb + wm;
   /* a row of tabs that is wider than the screen: the open one is always in sight */
-  for (const b of app.querySelectorAll('.tabs>.on')) { const q = b.parentElement; if (q.scrollWidth > q.clientWidth + 2) { const x = b.getBoundingClientRect(), y = q.getBoundingClientRect(); q.scrollLeft += x.left - y.left - (y.width - x.width) / 2; } }
+  for (const b of app.querySelectorAll('.tabs>.on')) { const q = b.parentElement; if (q.scrollWidth > q.clientWidth + 2) { const x = b.getBoundingClientRect(), y = q.getBoundingClientRect(); q.scrollLeft += (x.left - y.left - (y.width - x.width) / 2) / (y.width / q.offsetWidth || 1); } }
   /* SOS stays in the same corner of every screen */
   const top = app.querySelector('header.top'), sb = sos && $('#sosBtn'); if (top && sb) top.append(sb);
   /* help and language are at the end of every page, not in the header */
