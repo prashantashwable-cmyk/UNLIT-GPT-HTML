@@ -62,7 +62,7 @@ async function myOrder() { const o = orders()[0]; if (!o || H.asked) return; H.a
 /* the camera: rooms stay large on every phone. A house that is higher than the picture is not made small: the picture follows the cabin, and the hills sink */
 function fit() {
   const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight, rows = Math.ceil(n / 2), b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(84, room / 3.5);
-  H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); look();
+  H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--c', Math.max(b + 5, Math.min(42, (h - 48) / rows)).toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); look();
 }
 function look() {
   const y = $('.yard'); if (!y) return; const h = y.clientHeight, cam = Math.max(0, Math.min(H.u * (S.lift.stops + 1.36) + 10 - h, H.u * (H.pos + .75) - h * .46)); const n = S.lift.stops, to = (s, v) => { const e = $(s); if (e) e.style.transform = v; };
