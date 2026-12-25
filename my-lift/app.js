@@ -7,32 +7,34 @@ import { api, getBook, hit } from './net.js';
 import { app, S, ask, soc, B, practice, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
 import { festNow } from './fest.js';
+import * as life from './life.js';
 
 /* ---------- the first page: a house, and a lift you pull up ---------- */
 const ROOMS = [0, 1, 2, 3, 4, 5, 6, 7, 2, 5], hour = new Date().getHours(), SKY = hour < 6 || hour >= 19 ? ' night' : hour >= 17 ? ' eve' : '';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, nap = ms => new Promise(r => setTimeout(r, ms));
-const H = { pos: 0, lit: new Set(), turn: 0, seen: calm || !!mem.rode, idle: 0, rides: 0, sum: 0 };        // where the cabin is, which rooms have light, was the first ride shown, the last price
+const H = { pos: 0, lit: new Set(), turn: 0, seen: calm || !!mem.rode, idle: 0, rides: 0, sum: 0, big: false, calls: [], busy: false, been: new Set(), u: 40 };        // where the cabin is, which rooms have light, was the first ride shown, the last price; the buttons that were pressed, the floors that were visited
 const top = () => S.lift.stops - 1, cabPic = () => 'cab' + (S.lift.cap > 6 ? 8 : S.lift.cap);
 PAGES[''] = {
   soft: true,
   html() {
     const l = S.lift, fl = []; if (H.seen) { H.pos = top(); for (let k = 0; k <= top(); k++) H.lit.add(k); }
-    for (let k = MAXSTOPS - 1; k >= 0; k--) fl.push(`<div class="fl${H.lit.has(k) ? ' on' : ''}" data-k="${k}"${k >= l.stops ? ' hidden' : ''}>${img('h' + ROOMS[k], '', k >= l.stops ? 'loading="lazy"' : '')}<i></i></div>`);
-    return `<section class="home${SKY}">${strip()}${bar()}
-      <h1>${br(t(soc() ? 'h_soc' : 'h_home'))}</h1>
+    for (let k = MAXSTOPS - 1; k >= 0; k--) fl.push(`<div class="fl${H.lit.has(k) ? ' on' : ''}" data-k="${k}" data-do="call" data-v="${k}"${k >= l.stops ? ' hidden' : ''}>${img('h' + ROOMS[k], '', k >= l.stops ? 'loading="lazy"' : '')}<i></i></div>`);
+    return `<section class="home${SKY}${H.big ? ' big' : ''}">${strip()}${bar()}
+      <h1>${br(t(soc() ? 'h_soc' : 'h_home')).replace('<br>', ' <br>')}</h1>
       <div class="seg">${[['home', 't_home', 'f_home'], ['soc', 't_tower', 'f_soc']].map(([v, p, w]) => `<button data-do="for" data-v="${v}" aria-pressed="${l.for === v}">${img(p)}${t(w)}</button>`).join('')}</div>
-      <div class="yard">${img('hills', '', 'class="hills"')}<div class="house">${img('hroof', '', 'class="hroof"')}${fl.join('')}${img('hfoot', '', 'class="hfoot"')}<div class="shaft"></div>
-        <button class="cab" style="--k:${H.pos}" role="slider" aria-label="${t('floors_l')}" aria-valuemin="${MINSTOPS}" aria-valuemax="${MAXSTOPS}" aria-valuenow="${l.stops}" aria-valuetext="${gplus(l.stops)}">${mem.pulled ? '' : `<span class="hint">${ic('up')}</span>`}${img(cabPic())}<span class="drs"><i></i><i></i></span></button>
-        <div class="nos"></div></div>
-        <div class="pm"><button data-do="stops" data-v="1" aria-label="${t('more')}">${ic('plus')}</button><button data-do="stops" data-v="-1" aria-label="${t('less1')}">${ic('minus')}</button></div></div>
+      <div class="yard"><div class="view">${img('hills', '', 'class="hills"')}<div class="house ride">${img('hroof', '', 'class="hroof"')}${fl.join('')}${img('hfoot', '', 'class="hfoot"')}<div class="shaft"></div><i class="cw"></i><i class="rope"></i>
+        <button class="cab" data-do="call" data-v="here" role="slider" aria-label="${t('floors_l')}" aria-valuemin="${MINSTOPS}" aria-valuemax="${MAXSTOPS}" aria-valuenow="${l.stops}" aria-valuetext="${gplus(l.stops)}">${mem.pulled ? '' : `<span class="hint">${ic('up')}</span>`}${img(cabPic())}<span class="drs"><i></i><i></i></span></button>
+        <div class="nos"></div></div></div>
+        <div class="cop${mem.tapped ? '' : ' try'}" role="group" aria-label="${t('lf_cop')}"><p class="dsp" aria-hidden="true"><i></i><b></b></p><div class="keys"></div></div>
+        <div class="pm"><button data-do="stops" data-v="1" aria-label="${t('more')}">${ic('plus')}</button><button data-do="stops" data-v="-1" aria-label="${t('less1')}">${ic('minus')}</button><button class="sm" data-do="hush" aria-label="${t('lf_snd')}" aria-pressed="${!mem.hush}">${ic(mem.hush ? 'nobell' : 'bell')}</button><button class="sm" data-do="big" aria-label="${t('lf_big')}" aria-pressed="${H.big}">${ic(H.big ? 'small' : 'big')}</button></div></div>
       <div class="sheet">${soc()
         ? `<div class="rowq"><span>${t('per_floor')}</span>${stepper('per', l.per, 1, 12)}</div><button class="deal" data-do="gf" aria-pressed="${l.gf}" style="padding:8px 0 0"><span>${t('gf')}</span><i class="tg"></i></button>`
         : `<p class="q">${t('who_rides')}</p><div class="pick">${[4, 6, 8].map(n => `<button data-do="cap" data-v="${n}" aria-pressed="${l.cap === n}">${img('cab' + n)}${t('ppl', { n })}</button>`).join('')}</div>`}
         <div class="sum"><div id="sum"></div><button class="b gold" data-do="go" data-v="lift">${t('see_lift')}</button></div></div></section><section class="under">${under()}</section>`;
   },
-  after() { paint(); if (H.seen) arm(); else opening(); myOrder(); },
+  after() { paint(); if (H.seen) { arm(); tip(); const h = $('.house'); requestAnimationFrame(() => requestAnimationFrame(() => H.busy || h.classList.remove('ride'))); } else opening(); myOrder(); },
   fresh() { paint(); $('.under').innerHTML = under(); },
-  leave() { stopRide(); clearTimeout(H.idle); pull = null; }
+  leave() { stopRide(); clearTimeout(H.idle); pull = null; H.big = false; }
 };
 /* below the house: things to make and send, how it goes, who we are */
 const LUCK = Math.floor(Math.random() * 97);
@@ -57,10 +59,23 @@ function under() {
 /* how far the own order is: asked quietly, the page does not wait for it */
 async function myOrder() { const o = orders()[0]; if (!o || H.asked) return; H.asked = true; try { const { order } = await api('/order/' + o.id, { k: o.k }); noteOrder({ id: o.id, s: order.s, floor: Math.max(0, order.floor) }); const m = $('#mystep'); if (m) m.textContent = stepWord(orders()[0]); } catch { /* the card shows what was known last */ } }
 
+/* the camera: rooms stay large on every phone. A house that is higher than the picture is not made small: the picture follows the cabin, and the hills sink */
 function fit() {
-  const y = $('.yard'); if (!y) return; const n = S.lift.stops;
-  y.style.setProperty('--u', Math.max(17, Math.min(84, (y.clientHeight - 12) / (n + 1.36), (y.clientWidth - 126) / 3.5)).toFixed(2) + 'px');
+  const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight, rows = Math.ceil(n / 2), b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(84, room / 3.5);
+  H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); look();
 }
+function look() {
+  const y = $('.yard'); if (!y) return; const h = y.clientHeight, cam = Math.max(0, Math.min(H.u * (S.lift.stops + 1.36) + 10 - h, H.u * (H.pos + .75) - h * .46)); const n = S.lift.stops, to = (s, v) => { const e = $(s); if (e) e.style.transform = v; };
+  to('.house', `translate3d(-50%,${cam.toFixed(1)}px,0)`); to('.hills', `translate3d(-50%,${(cam * .3).toFixed(1)}px,0)`); to('.cab', `translate3d(0,${(-H.pos * H.u).toFixed(1)}px,0)`); to('.cw', `translate3d(0,${(H.pos * H.u).toFixed(1)}px,0)`); to('.rope', `scaleY(${Math.max(0, 1 - H.pos / (n - .89)).toFixed(4)})`);   // only moved, never laid out anew: smooth on a cheap phone too
+  const k = Math.round(H.pos); if (k === H.at) return; H.at = k; const d = $('.dsp b'); if (d) d.textContent = k; $$('.no').forEach((x, i) => x.classList.toggle('at', i === k));
+}
+/* the buttons in the lift: two in a row, the ground floor at the bottom left */
+const names = () => t('lf_fl').split('|');
+function keys() {
+  const n = S.lift.stops, el = $('.keys'), w = names(), rows = []; for (let r = Math.ceil(n / 2) - 1; r >= 0; r--) for (const k of [2 * r, 2 * r + 1]) if (k < n) rows.push(`<button data-do="call" data-v="${k}" style="grid-column:${k % 2 + 1}" aria-label="${w[k]}">${k}</button>`);
+  if (el.childElementCount !== n || el.dataset.l !== lang) { el.innerHTML = rows.join(''); el.dataset.l = lang; } called();
+}
+const called = () => $$('.keys button').forEach(b => b.classList.toggle('lit', H.calls.includes(+b.dataset.v)));
 /* a number that rolls to its new value */
 function roll(el, to, words) {
   const from = H.sum || to * .55, t0 = performance.now(), my = el.roll = {}; H.sum = to; if (calm || from === to) { el.innerHTML = words(to); return; }
@@ -69,9 +84,9 @@ function roll(el, to, words) {
 function paint() {
   const l = S.lift, c = $('.cab'); if (!c) return;
   for (const f of $$('.house .fl')) { const k = +f.dataset.k, off = k >= l.stops; if (f.hidden && !off) { f.classList.add('new'); lamp(k); } if (off) { f.classList.remove('new', 'on'); H.lit.delete(k); } f.hidden = off; }
-  c.style.setProperty('--k', H.pos); c.setAttribute('aria-valuenow', l.stops); c.setAttribute('aria-valuetext', gplus(l.stops));
+  c.setAttribute('aria-valuenow', l.stops); c.setAttribute('aria-valuetext', gplus(l.stops));
   $('.nos').innerHTML = Array.from({ length: l.stops }, (_, k) => `<span class="no" style="--k:${k}">${k}</span>`).join('');
-  const [a, z] = $$('.pm button'); a.disabled = l.stops >= MAXSTOPS; z.disabled = l.stops <= MINSTOPS; fit();
+  const [a, z] = $$('.pm button'); a.disabled = l.stops >= MAXSTOPS; z.disabled = l.stops <= MINSTOPS; H.at = -1; keys(); fit();
   const s = $('#sum'); if (!B()) { s.innerHTML = '<b>…</b>'; return; }
   const p = price(B(), l); if (B().show === 'range' && !soc()) { s.innerHTML = `<b class="long">${show(p)}</b><small>${gplus(l.stops)}, ${t('allin')}</small>`; return; }
   if (soc()) { const n = flatsOf(l); roll(s, shares(p.total, n, l.free).each, v => `<small>${t('each')}</small><b>${inr(v)}</b><small>${t('all_n', { a: L(p.total), n })}</small>`); } else roll(s, p.total, v => `<b>${L(v)}</b><small>${gplus(l.stops)}, ${t('allin')}</small>`);
@@ -80,42 +95,72 @@ function paint() {
 const lamp = k => { H.lit.add(k); $(`.fl[data-k="${k}"]`)?.classList.add('on'); };
 function wave(k) {
   const f = $(`.fl[data-k="${k}"]`); if (!f || calm) return; let i = $('.wv', f); if (!i) { i = new Image(); i.className = 'wv'; i.alt = ''; i.src = `${ROOT}img/h${ROOMS[k]}b.webp`; f.append(i); }
-  i.classList.remove('hi'); void i.offsetWidth; i.classList.add('hi');
+  i.classList.remove('hi'); f.classList.remove('hop'); void i.offsetWidth; i.classList.add('hi'); f.classList.add('hop');
+}
+/* somebody in the room says a word */
+function bub(k, words, stay) { $$('.bub').forEach(x => x.remove()); const h = $('.house'); if (!h) return; const d = document.createElement('span'); d.className = 'bub' + (stay ? ' stay' : ''); d.style.setProperty('--k', k); d.textContent = words; h.append(d); if (!stay) setTimeout(() => d.remove(), 2600); }
+const tip = () => { if (!mem.tapped && $('.house')) bub(top(), t('lf_tip'), true); };
+/* the room comes alive: the light, a wave, a word, its own sound and its own small play (steam, a ball, the clock) */
+function greet(k) {
+  const r = ROOMS[k], f = $(`.fl[data-k="${k}"]`); if (!f || k > top()) return; lamp(k); wave(k); bub(k, t('lf_' + r)); life.room(r); $('.fx', f)?.remove();
+  if (!calm) { const x = document.createElement('span'); x.className = 'fx x' + r; x.innerHTML = '<i></i><i></i><i></i>'; f.append(x); setTimeout(() => x.remove(), 2600); }
+  H.been.add(k); if (![...Array(top() + 1).keys()].every(q => H.been.has(q))) return; H.been.clear(); setTimeout(party, 1700);
+}
+/* every floor was visited: the whole house waves, one note after the other, and offers the picture for the family */
+function party() {
+  const y = $('.yard'), n = top() + 1; if (!y || H.busy || pull) return; for (let k = 0; k < n; k++) setTimeout(() => { if (y.isConnected) { wave(k); life.note(k); } }, k * 120); setTimeout(() => y.isConnected && life.chime(true), n * 120 + 60);
+  $$('.treat,.conf').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'treat'; d.setAttribute('role', 'status'); d.innerHTML = `<b>${t('lf_all')}</b><button class="b gold" data-do="go" data-v="make/lift">${t('lf_send')}</button>`; y.append(d); setTimeout(() => d.remove(), 9000);
+  if (calm) return; const c = document.createElement('div'); c.className = 'conf'; c.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--d:${(i % 7) * .13}s;--c:${['#FFC23D', '#E8475B', '#2E8BE6', '#2BA36B', '#fff'][i % 5]};--x:${(i * 53) % 60 - 30}px"></i>`).join(''); y.append(c); setTimeout(() => c.remove(), 3600);
 }
 function setStops(n) {
   n = Math.max(MINSTOPS, Math.min(MAXSTOPS, n)); if (n === S.lift.stops) return; const up = n > S.lift.stops; stopRide();
-  S.lift.stops = n; right(); H.pos = n - 1; H.seen = true; for (let k = 0; k < n; k++) lamp(k); save(); keep({ pulled: 1, rode: 1 }); $('.hint')?.remove(); if (navigator.vibrate && !DEMO) navigator.vibrate(8); paint(); if (up) wave(n - 1);
+  S.lift.stops = n; right(); H.pos = n - 1; H.seen = true; for (let k = 0; k < n; k++) lamp(k); save(); keep({ pulled: 1, rode: 1 }); $('.hint')?.remove(); buzz(8); life.note(n - 1); paint(); if (up) wave(n - 1);
 }
+const buzz = x => { if (navigator.vibrate && !DEMO) navigator.vibrate(x); };
 /* fewer floors can make "flats that pay nothing" or "no flats on the ground floor" impossible */
 const right = () => { if (S.lift.for !== 'soc') return; if (S.lift.free >= flatsOf(S.lift)) S.lift.free = 0; if (badLift(S.lift)) S.lift.gf = true; };
 /* the lift rides by itself: the doors close, it goes, the rooms it passes get light, the doors open and somebody waves */
-const stopRide = () => { H.turn++; const c = $('.cab'); if (c) c.classList.remove('ride', 'shut'); };
-async function ride(to) {
-  const c = $('.cab'), my = ++H.turn, on = () => my === H.turn && c.isConnected; if (!c) return false;
-  c.classList.add('ride', 'shut'); await nap(430); if (!on()) return false; const from = H.pos, T = 420 + Math.abs(to - from) * 430, t0 = performance.now(); let last = -1;
-  const done = await new Promise(ok => { const f = now => { if (!on()) return ok(false); const p = Math.max(0, Math.min(1, (now - t0) / T)), e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; H.pos = from + (to - from) * e; c.style.setProperty('--k', H.pos.toFixed(3)); const k = Math.round(H.pos); if (k !== last) { last = k; lamp(k); } if (p < 1) requestAnimationFrame(f); else ok(true); }; requestAnimationFrame(f); });
-  if (!done || !on()) return false; H.pos = to; c.classList.remove('shut'); wave(to); await nap(520); if (!on()) return false; c.classList.remove('ride'); return true;
+const stopRide = () => { H.turn++; H.calls.length = 0; life.hush(); $$('.cab,.house').forEach(c => c.classList.remove('ride', 'shut')); const d = $('.dsp'); if (d) d.className = 'dsp'; called(); };
+async function ride(to, mine) {
+  const c = $('.cab'), h = $('.house'), d = $('.dsp'), my = ++H.turn, on = () => my === H.turn && c.isConnected; if (!c) return false; const from = H.pos, far = Math.abs(to - from), up = to > from, T = mine ? 420 + far * 330 : 420 + far * 430;
+  h.classList.add('ride'); c.classList.add('ride', 'shut'); d.className = 'dsp ' + (up ? 'up' : 'down'); if (mine) life.doors(false); await nap(430); if (!on()) return false; if (mine) life.motor(T / 1000, far); const t0 = performance.now(); let last = Math.round(from);
+  const done = await new Promise(ok => { const f = now => { if (!on()) return ok(false); const p = Math.max(0, Math.min(1, (now - t0) / T)), e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; H.pos = from + (to - from) * e; look(); const k = Math.round(H.pos); if (k !== last) { last = k; lamp(k); if (mine && k !== to) life.pass(k); } if (p < 1) requestAnimationFrame(f); else ok(true); }; requestAnimationFrame(f); });
+  if (!done || !on()) return false; H.pos = to; look(); lamp(to); c.classList.remove('shut'); d.className = 'dsp'; let wait = 520;
+  if (mine) { life.chime(up); life.doors(true); buzz(18); if (life.tell(names()[to])) wait = 1050; } else wave(to);
+  await nap(wait); if (!on()) return false; c.classList.remove('ride'); h.classList.remove('ride'); return true;
 }
-async function opening() { H.seen = true; H.pos = 0; const c = $('.cab'); c.classList.add('ride', 'shut'); lamp(0); await nap(380); if ($('.cab') !== c || pull || H.pos) return; if (await ride(top())) { keep({ rode: 1 }); arm(); } }
+/* a button in the lift, or a tap on a room. The lift remembers every button and serves them as a real lift does: first all on its way, then back */
+async function call(k) {
+  clearTimeout(H.idle); $('.bub.stay')?.remove(); $('.treat')?.remove(); $('.cop')?.classList.remove('try'); if (!mem.tapped) keep({ tapped: 1, rode: 1 }); H.seen = true; life.press(); buzz(10); if (k > top()) return;
+  if (!H.busy) { stopRide(); if (Math.abs(H.pos - k) < .02) { H.pos = k; look(); greet(k); return arm(9000); } }
+  if (!H.calls.includes(k)) H.calls.push(k); called(); if (H.busy) return; H.busy = true; let way = Math.sign(k - H.pos);
+  try {
+    while (H.calls.length) {
+      const near = s => H.calls.filter(q => Math.sign(q - H.pos) === s).sort((a, b) => Math.abs(a - H.pos) - Math.abs(b - H.pos))[0]; let to = near(way); if (to === undefined) { way = -way; to = near(way); }
+      if (to === undefined) to = H.calls[0]; else if (calm) { H.pos = to; look(); life.chime(way > 0); } else if (!await ride(to, true)) break;
+      H.calls = H.calls.filter(q => q !== to); called(); greet(to); if (H.calls.length) await nap(1250);
+    }
+  } finally { H.busy = false; H.calls = []; called(); if (cur.p === '') arm(9000); }
+}
+async function opening() { H.seen = true; H.pos = 0; look(); const c = $('.cab'); $('.house').classList.add('ride'); c.classList.add('ride', 'shut'); lamp(0); await nap(380); if ($('.cab') !== c || pull || H.pos || H.busy) return; if (await ride(top())) { keep({ rode: 1 }); arm(); tip(); } }
 /* nobody touches the page: now and then the lift fetches somebody and comes back */
 function arm(ms = 6500) {
   clearTimeout(H.idle); if (calm || H.rides >= 3) return;
-  H.idle = setTimeout(async () => { if (cur.p !== '' || !$('.cab')) return; if (document.hidden || scrollY > 300 || pull) return arm(4000); H.rides++; const k = Math.floor(Math.random() * top()); if (await ride(k)) { await nap(900); if ($('.cab') && !pull && H.pos === k) await ride(top()); } arm(9000); }, ms);
+  H.idle = setTimeout(async () => { if (cur.p !== '' || !$('.cab')) return; if (document.hidden || scrollY > 300 || pull || H.busy) return arm(4000); H.rides++; const k = Math.floor(Math.random() * top()); if (await ride(k)) { await nap(900); if ($('.cab') && !pull && !H.busy && H.pos === k) await ride(top()); } arm(9000); }, ms);
 }
-/* the finger moves the cabin: every 44 points up is one more floor */
+/* the finger moves the cabin: every 44 points up is one more floor. A finger that does not move is a tap: the lift comes to the floor under it */
 let pull = null;
-document.addEventListener('pointerdown', e => {
-  if (cur.p !== '') return; clearTimeout(H.idle); const h = e.target.closest && e.target.closest('.cab,.shaft'); if (!h) return arm(9000);
-  stopRide(); H.pos = top(); for (let k = 0; k <= top(); k++) lamp(k); H.seen = true; paint(); pull = { y: e.clientY, n: S.lift.stops, id: e.pointerId, was: S.lift.stops }; $('.house').classList.add('drag');
+document.addEventListener('pointerdown', e => { if (cur.p !== '') return; clearTimeout(H.idle); const h = e.target.closest && e.target.closest('.cab,.shaft'); if (!h) return arm(9000); pull = { y: e.clientY, n: S.lift.stops, id: e.pointerId, was: S.lift.stops, shaft: h.matches('.shaft') }; });
+document.addEventListener('pointermove', e => {
+  if (!pull || e.pointerId !== pull.id) return; const d = pull.y - e.clientY; if (!pull.on) { if (Math.abs(d) < 9) return; pull.on = true; stopRide(); H.pos = top(); for (let k = 0; k <= top(); k++) lamp(k); H.seen = true; $('.bub')?.remove(); paint(); $('.house').classList.add('drag'); }
+  setStops(pull.n + Math.round(d / 44));
 });
-document.addEventListener('pointermove', e => { if (pull && e.pointerId === pull.id) setStops(pull.n + Math.round((pull.y - e.clientY) / 44)); });
-for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => { if (!pull || e.pointerId !== pull.id) return; const moved = pull.was !== S.lift.stops; pull = null; $('.house')?.classList.remove('drag'); if (moved) { soft(); wave(top()); } arm(9000); });
+let slid = 0;
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => {
+  if (!pull || e.pointerId !== pull.id) return; const { was, on, shaft } = pull; pull = null; $('.house')?.classList.remove('drag'); if (on) slid = Date.now();
+  if (on && was !== S.lift.stops) { life.chime(true); wave(top()); } else if (!on && shaft && k === 'pointerup') { const r = $('.house').getBoundingClientRect(); return call(Math.max(0, Math.min(top(), Math.floor((r.bottom - e.clientY) / H.u - .2)))); } arm(9000);
+});
 document.addEventListener('keydown', e => { if (e.target.closest?.('.cab') && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); setStops(S.lift.stops + (e.key === 'ArrowUp' ? 1 : -1)); arm(9000); } });
-/* a quiet ding when the finger lets go */
-let ac = null;
-function soft() {
-  try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = ac || new C(); ac.resume(); const n = ac.currentTime + .02; for (const [f, at, v] of [[880, 0, .05], [1318.5, .14, .04]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, n + at); g.gain.linearRampToValueAtTime(v, n + at + .012); g.gain.exponentialRampToValueAtTime(.0006, n + at + .9); o.connect(g).connect(ac.destination); o.start(n + at); o.stop(n + at + 1); } } catch { /* a phone without sound */ }
-}
 
 /* ---------- the lift and its price ---------- */
 function body() {
@@ -187,7 +232,9 @@ Object.assign(DO, {
   go: v => go(v), back: () => back(), home: () => go(''), again: () => location.reload(), speak: () => say(app),
   lang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); document.title = t('app'); draw(true); if ((mem.bells || []).length) import('./bell.js').then(b => b.relearn()).catch(() => {}); },
   for: v => { S.lift.for = v; S.lift.shaft = v === 'soc' ? 'no' : 'yes'; S.lift.bld = v === 'soc' ? 'old' : 'new'; right(); H.sum = 0; stopRide(); save(); draw(true); },
-  stops: v => { setStops(S.lift.stops + +v); arm(9000); },
+  stops: v => { setStops(S.lift.stops + +v); arm(9000); }, call: v => { if (v !== 'here') return call(+v); if (Date.now() - slid > 400) call(Math.round(H.pos)); },
+  hush: (v, b) => { keep({ hush: mem.hush ? 0 : 1 }); if (mem.hush) { life.hush(); window.speechSynthesis && speechSynthesis.cancel(); } else life.chime(true); b.setAttribute('aria-pressed', !mem.hush); b.innerHTML = ic(mem.hush ? 'nobell' : 'bell'); },
+  big: (v, b) => { H.big = !H.big; $('.home').classList.toggle('big', H.big); b.setAttribute('aria-pressed', H.big); b.innerHTML = ic(H.big ? 'small' : 'big'); scrollTo(0, 0); fit(); },
   cap: v => { S.lift.cap = +v; save(); if (cur.p !== '') return draw(true); $$('.pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('.cab img').src = `${ROOT}img/${cabPic()}.webp`; paint(); },
   gf: () => { S.lift.gf = !S.lift.gf; right(); save(); if (cur.p !== '') return draw(true); $('[data-do=gf]').setAttribute('aria-pressed', S.lift.gf); paint(); },
   step: (v, b) => {

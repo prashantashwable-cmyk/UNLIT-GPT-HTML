@@ -8,6 +8,12 @@ export const W = {
   h_home: ['Pull the lift up.\nSee the price.', 'लिफ्ट ऊपर खींचें।\nकीमत देखें।', 'लिफ्ट वर ओढा.\nकिंमत पहा.'],
   h_soc: ['A lift for the society?\nSee each flat’s share.', 'सोसायटी में लिफ्ट?\nहर घर का हिस्सा देखें।', 'सोसायटीत लिफ्ट?\nप्रत्येक घराचा वाटा पहा.'],
   f_home: ['My house', 'मेरा घर', 'माझं घर'], f_soc: ['Our society', 'हमारी सोसायटी', 'आमची सोसायटी'],
+  /* the living house */
+  lf_tip: ['Press a floor!', 'मंज़िल दबाएँ!', 'मजला दाबा!'], lf_cop: ['Buttons in the lift', 'लिफ्ट के बटन', 'लिफ्टची बटणं'], lf_snd: ['Sounds of the lift', 'लिफ्ट की आवाज़ें', 'लिफ्टचे आवाज'], lf_big: ['The whole building, large', 'पूरी बिल्डिंग, बड़ी', 'पूर्ण इमारत, मोठी'],
+  lf_fl: ['Ground floor|First floor|Second floor|Third floor|Fourth floor|Fifth floor|Sixth floor|Seventh floor|Eighth floor|Ninth floor', 'ग्राउंड फ़्लोर|पहली मंज़िल|दूसरी मंज़िल|तीसरी मंज़िल|चौथी मंज़िल|पाँचवीं मंज़िल|छठी मंज़िल|सातवीं मंज़िल|आठवीं मंज़िल|नौवीं मंज़िल', 'तळमजला|पहिला मजला|दुसरा मजला|तिसरा मजला|चौथा मजला|पाचवा मजला|सहावा मजला|सातवा मजला|आठवा मजला|नववा मजला'],
+  lf_0: ['No more stairs for me!', 'अब सीढ़ियाँ नहीं!', 'आता जिने नाहीत!'], lf_1: ['My knees say thank you!', 'मेरे घुटने खुश हैं!', 'माझे गुडघे खूश!'], lf_2: ['Even the shopping took the lift!', 'सब्ज़ी भी लिफ्ट से आई!', 'भाजी पण लिफ्टने आली!'], lf_3: ['Baba, up again!', 'पापा, फिर ऊपर!', 'बाबा, पुन्हा वर!'],
+  lf_4: ['Two more minutes in bed!', 'दो मिनट और सोऊँगा!', 'अजून दोन मिनिटं झोपतो!'], lf_5: ['Not a drop of tea spilt!', 'चाय ज़रा भी नहीं गिरी!', 'चहा जराही सांडला नाही!'], lf_6: ['Guests come straight up!', 'मेहमान सीधे ऊपर!', 'पाहुणे थेट वर!'], lf_7: ['Let us play some music!', 'चलो, गाना लगाओ!', 'चला, गाणं लावा!'],
+  lf_all: ['You rode to every floor!', 'आप हर मंज़िल पर हो आए!', 'तुम्ही प्रत्येक मजल्यावर जाऊन आलात!'], lf_send: ['Show my family', 'घरवालों को दिखाएँ', 'घरच्यांना दाखवा'],
   who_rides: ['How many ride together?', 'एक बार में कितने लोग?', 'एका वेळी किती जण?'], ppl: ['{n} people', '{n} लोग', '{n} जण'],
   allin: ['with GST, fitted', 'GST के साथ, लगाकर', 'GST सह, बसवून'], gplus: ['Ground + {n}', 'ग्राउंड + {n}', 'तळ + {n}'], floors_l: ['Floors the lift goes to', 'लिफ्ट कितनी मंज़िल जाए', 'लिफ्ट किती मजल्यांना जाते'],
   see_lift: ['See my lift', 'लिफ्ट देखें', 'लिफ्ट पहा'], per_floor: ['Flats on one floor', 'एक मंज़िल पर घर', 'एका मजल्यावर घरं'], gf: ['Flats on the ground floor too', 'ग्राउंड फ़्लोर पर भी घर हैं', 'तळमजल्यावरही घरं आहेत'],
