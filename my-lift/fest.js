@@ -1,0 +1,6 @@
+/* fest.js: festivals. Fixed days come every year; the others only in the year whose date was looked up. k = name, from–to = days on which the card stands first */
+export const FEST = [
+  { k: 'ny', from: '12-24', to: '01-03', sky: ['#0B1F4B', '#26407F', '#6C5AA8', '#F0A36B'], who: ['aaji', 'ajoba'], th: 'b_ladoo', night: 1 }, { k: 'sank', from: '01-06', to: '01-17', sky: ['#2C8FE6', '#8ED0FA', '#FBE9B8'], who: ['aai', 'me'], th: 'b_ladoo', kites: 1 }, { k: 'women', from: '03-04', to: '03-09', sky: ['#7B2D86', '#C2549A', '#FFC9A8'], who: ['aai', 'aaji'], th: 'b_bag' },
+  { k: 'gudi', y: '2027', from: '04-01', to: '04-09', sky: ['#1E8FC9', '#8ED8F0', '#FFF1C4'], who: ['aaji', 'aai'], th: 'b_gudi' }, { k: 'gan', y: '2027', from: '08-27', to: '09-15', sky: ['#C9342B', '#F08A3C', '#FFE2A6'], who: ['baba', 'me'], th: 'b_modak', toran: 1 }, { k: 'old', from: '09-27', to: '10-02', sky: ['#134E57', '#2F8C88', '#F3E3B4'], who: ['ajoba', 'aaji'], th: 'cab4' }, { k: 'diw', y: '2027', from: '10-20', to: '11-05', sky: ['#1A1446', '#4A2A7A', '#C0562F'], who: ['aai', 'baba'], th: 'b_diya', night: 1, lamps: 1 }
+];
+export const festNow = d => { const m = d.slice(5); return FEST.find(f => (!f.y || f.y === d.slice(0, 4)) && (f.from <= f.to ? m >= f.from && m <= f.to : m >= f.from || m <= f.to)); };
