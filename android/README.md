@@ -8,7 +8,10 @@ What the Android app adds to the web app:
 - backup and company files are saved to **Downloads**; "Open file" works;
 - **Print** makes a PDF (quotes, certificates, safety logs);
 - the back button goes back inside the app (press twice on the first page to close);
-- full screen, Marathi / Hindi / English messages, a retry screen when there is no internet on the very first open.
+- full screen, Marathi / Hindi / English messages;
+- a copy of both looks is inside the APK: the very first open works without internet too. As soon as the internet answers, the live page is used, at the same address, so work done before stays;
+- when Android closes the page part of the app (little memory), the page opens again by itself instead of the app shutting;
+- it opens with the look used last (the first time with the new look). "Go back to the old look" on Me is remembered.
 
 ## 1. Get the APK (no computer setup needed)
 1. Open the repository on GitHub → **Actions** → **android**.
@@ -48,5 +51,5 @@ in this repository on purpose — never use it for the Play Store. For the Play 
 ## Honest limits (need native work later)
 - Alarms (trapped person, escalations) still ring only while the app is open or recently used. Ringing a closed phone needs Firebase Cloud Messaging plus the company server sending pushes.
 - Screenshots are not blocked yet (`FLAG_SECURE`); the web app's name watermark still applies for outside companies.
-- The very first open needs the internet; after that the app works offline as before.
+- Joining the company and sending work need the internet; practice and work on the phone do not.
 - Each build's number is the GitHub run number (shown as version `1.0.N` in Settings → Apps).
