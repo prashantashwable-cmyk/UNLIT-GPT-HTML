@@ -123,7 +123,7 @@ export async function sweep(x) {
   if (await x.store.add('sweep:' + Math.floor(x.now / HOUR)) !== 1) return;
   await x.store.drop('l:', 'l:' + F.dayOf(x.now)); await x.store.drop('sweep:', 'sweep:' + Math.floor(x.now / HOUR));
   for (const r of await x.store.list('slot', { upto: x.now - DAY, max: 200 })) await x.store.del('slot', r.id);
-  for (const k of ['plan', 'fam']) for (const r of await x.store.list(k, { upto: x.now, max: 200 })) await x.store.del(k, r.id);
+  for (const k of ['plan', 'fam', 'board']) for (const r of await x.store.list(k, { upto: x.now, max: 200 })) await x.store.del(k, r.id);
   for (const r of await x.store.list('bell', { upto: x.now - 200 * DAY, max: 200 })) await x.store.del('bell', r.id);
   if (!x.live) for (const r of await x.store.list('order')) if (r.d.since < x.now - KEEP * DAY) { await x.store.blobDel(r.id); for (const [k, i] of [['pub', r.d.pub], ['near', r.d.near], ['plate', r.d.plate], ['order', r.id]]) if (i) await x.store.del(k, i); }
 }
@@ -232,6 +232,25 @@ async function fam(x, id, sub, b) {
   no('busy');
 }
 
+/* ---------- the score board of one group: who got how many right in the lift quiz. Only whoever has the link sees it. The first try of a phone counts, and a phone can take its name off again ---------- */
+const QUIZ = { site: 7, home: 7 }, BOARDMAX = 150;
+const boardView = (d, id, h) => ({ id, q: d.q, name: d.name, max: QUIZ[d.q], until: d.until, sender: d.by === h, rows: Object.entries(d.in).map(([k, r]) => ({ n: r.n, s: r.s, t: r.t, ...(k === h ? { me: true } : {}) })).sort((a, b) => b.s - a.s || a.t - b.t).map(({ t, ...r }) => r) });
+const score = (b, q) => Number.isInteger(b.s) && b.s >= 0 && b.s <= QUIZ[q] ? b.s : no('s');
+async function board(x, id, sub, b) {
+  if (!id) {
+    if (!Object.hasOwn(QUIZ, String(b.q))) no('q'); await limit(x, 'plan', 40); const h = await phoneId(x, b.a), d = { q: b.q, name: clean(b.name, 40), by: h, made: x.now, until: x.now + PLANDAYS * DAY, in: { [h]: { n: clean(b.n, 16), s: score(b, b.q), t: x.now } } }, i = rnd(8);
+    if (!await x.store.put('board', i, d, 0, { n: d.until })) no('busy'); return boardView(d, i, h);
+  }
+  const h = b.a ? await phoneId(x, b.a) : '';
+  for (let i = 0; i < 12; i++) {
+    const r = await x.store.get('board', id); if (!r || r.d.until < x.now) no('none'); if (!sub) return boardView(r.d, id, h); if (!h) no('a'); const d = r.d;
+    if (sub === 'in') { if (i === 0) await limit(x, 'vote', 300); const was = Object.hasOwn(d.in, h) ? d.in[h] : null; if (!was && Object.keys(d.in).length >= BOARDMAX) no('many'); d.in[h] = { n: clean(b.n, 16), s: was ? was.s : score(b, d.q), t: was ? was.t : x.now }; }
+    else if (sub === 'out') { if (!Object.hasOwn(d.in, h)) return boardView(d, id, h); delete d.in[h]; } else no('path');
+    if (await x.store.put('board', id, d, r.v, { n: d.until })) return boardView(d, id, h);
+  }
+  no('busy');
+}
+
 /* ---------- all together: how high everybody's stairs add up. One phone counts once, whatever it types last ---------- */
 const HIGH = 2e6;
 async function climb(x, b) {
@@ -241,7 +260,7 @@ async function climb(x, b) {
 async function together(x) { const s = await x.store.sum('up:'); return { m: s['up:m'] || 0, n: s['up:n'] || 0 }; }
 
 /* ---------- the ideas sort themselves: which one brings the most new people for each time it is sent. A new idea starts in the middle (0.5) ---------- */
-const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'bill', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
+const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'guess', 'quiz', 'bill', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
 export const rank = (sent, fresh) => (fresh + 5) / (sent + 10);
 async function best(x) { const s = await x.store.sum('c:'), q = k => rank(s[`c:${k}:sent`] || 0, s[`c:${k}:new`] || 0); return IDEAS.map((k, i) => [k, q(k), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(r => r[0]); }
 
@@ -261,7 +280,7 @@ async function poll(x, b) {
   const s = await x.store.sum(`poll:${q}:`); return { ...Object.fromEntries(POLLS[q].map(k => [k, s[`poll:${q}:${k}`] || 0])), mine: my };
 }
 /* counts without names: how many came, how many of them through a link somebody sent, and which idea brought them */
-export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form'];
+export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board'];
 async function hit(x, b) {
   await limit(x, 'hit', 1500); const d = F.dayOf(x.now), c = KINDS.includes(b.c) ? b.c : '', r = code(b.r, 12);
   if (b.k === 'new') { await x.store.add('n:' + d); if (r) await x.store.add('nr:' + d); if (c && r) await x.store.add(`c:${c}:new`); }
@@ -321,7 +340,7 @@ const ROUTE = {
   health: async x => ({ ok: true, v: VERSION, mode: x.live ? 'live' : 'practice' }),
   book: async x => { const c = await rules(x), fs = await firms(x), f = fs.find(q => q.on) || {}, why = await shut(x, c, fs); return { practice: !x.live, open: !why, why, book: book(c), firm: { name: f.name || '', lic: f.lic || '' }, seller: c.seller, site: x.site, best: await best(x), all: await together(x), v: VERSION, now: x.now }; },
   slots: async x => { const f = (await firms(x)).find(q => q.on); return { days: f ? await freeSlots(x, f) : [] }; },
-  hit: (x, r) => hit(x, r.b), poll: (x, r) => poll(x, r.b), plan: (x, r) => plan(x, r.id, r.sub, r.b), fam: (x, r) => fam(x, r.id, r.sub, r.b), climb: (x, r) => climb(x, r.b), bell: (x, r) => bell(x, r.b),
+  hit: (x, r) => hit(x, r.b), poll: (x, r) => poll(x, r.b), plan: (x, r) => plan(x, r.id, r.sub, r.b), fam: (x, r) => fam(x, r.id, r.sub, r.b), board: (x, r) => board(x, r.id, r.sub, r.b), climb: (x, r) => climb(x, r.b), bell: (x, r) => bell(x, r.b),
   async order(x, { id, sub, b }) {
     if (!id) return newOrder(x, b); if (sub === 'do') return orderDo(x, id, b); await mine(x, id, b.k);
     if (sub === 'pic') { if (b.at !== 'sign') no('at'); return addPic(x, id, 'sign', b.data); }
@@ -348,7 +367,7 @@ const ROUTE = {
   hook: (x, r) => hook(x, r.raw, r.headers),
   tick: async x => { await limit(x, 'tick', 200, 'hour'); await sweep(x); return { ok: true }; }
 };
-const GETS = ['health', 'book', 'slots', 'near', 'follow', 'lift', 'plan', 'fam', 'bell'];
+const GETS = ['health', 'book', 'slots', 'near', 'follow', 'lift', 'plan', 'fam', 'board', 'bell'];
 
 export async function handle(req, env, store) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...HEAD, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST', 'access-control-max-age': '86400' } });

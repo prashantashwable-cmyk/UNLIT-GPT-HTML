@@ -557,6 +557,11 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 * **Tools for customers, architects and builders:** `#/make/bill` (electricity of the lift per month; rates and rules in `my-lift/power.js`, change
   them there when MSEDCL gets new rates), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
   by the rules of 28 October 2026) and `#/make/form` (eight papers to fill). Test: `node tests/mylift-tools.test.js`.
+* **For builders to pass on, and their friends and relatives:** `#/make/job` (one sheet each for architect, structural engineer, RCC, electrician,
+  partner and flat buyers), `#/make/fit` (which lift goes into a shaft that is already cast), `#/quiz/site` and `#/quiz/home` (seven questions each,
+  with a score board for one group at `#/board/…`, kept 60 days on the order server), `#/guess` and `#/make/ac` (guess the lift's bill, lift or AC),
+  and `#/pass` ("to whom do you send?"). They live in `my-lift/team.js`, `my-lift/fun.js` and `my-lift/words-team.js`. When the lift rules change,
+  check the answers in `QUIZ` (`fun.js`) and in `tests/mylift-tools.test.js`.
 * **After every change in `my-lift/`** run `node my-lift/source/share.mjs pages` (if `index.html` changed) and, last,
   `node my-lift/source/stamp.mjs`. The static test fails when that was forgotten.
 * **Tests:** `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had

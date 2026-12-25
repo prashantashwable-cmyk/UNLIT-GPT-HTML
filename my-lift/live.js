@@ -44,7 +44,7 @@ PAGES.n = {
 PAGES.all = {
   html() {
     const f = festNow(dayOf(Date.now())), best = S.shop && S.shop.best || Object.keys(IDEA), list = [...best, ...Object.keys(IDEA)].filter((k, i, a) => Object.hasOwn(IDEA, k) && a.indexOf(k) === i);
-    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('mk_t')}</h1></div></div><div class="pad grid2">${f ? tile(['make/fest/' + f.k, 'fest_' + f.k, t('mk_new')]) : ''}${list.map(k => tile([IDEA[k], k, t('i_' + k)])).join('')}</div><div class="pad" style="padding-top:0"><button class="card rowb" data-do="go" data-v="b">${img('t_plan', '', 'width="58"')}<span><b>${t('arch_b')}</b></span>${ic('next')}</button></div>`;
+    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('mk_t')}</h1></div></div><div class="pad grid2">${f ? tile(['make/fest/' + f.k, 'fest_' + f.k, t('mk_new')]) : ''}${list.map(k => tile([IDEA[k], k, t('i_' + k)])).join('')}</div><div class="pad" style="padding-top:0"><button class="card rowb" data-do="go" data-v="pass">${img('t_team', '', 'width="58"')}<span><b>${t('pass_b')}</b></span>${ic('next')}</button><button class="card rowb" data-do="go" data-v="b">${img('t_plan', '', 'width="58"')}<span><b>${t('arch_b')}</b></span>${ic('next')}</button></div>`;
   }
 };
 

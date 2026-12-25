@@ -46,6 +46,17 @@ export const fits = o => !warn(o).some(q => q.kind === 'no');
 /* sizes with which this lift fits: only what stands in the way changes */
 export function fix(o) { const u = USUAL[o.cap], q = { ...o, fl: Math.max(o.fl, DOORH + 500) }; if (fits(q)) return q; q.w = Math.max(o.w, u.shaft[0]); q.d = Math.max(o.d, u.shaft[1]); if (fits(q)) return q; q.cw = u.cw; if (fits(q)) return q; q.door = u.door; q.open = 'centre'; return q; }
 export const travel = o => (o.stops - 1) * o.fl, total = o => o.pit + travel(o) + o.head;
+/* a shaft that is already there, inside w × d: the lift for the most people that goes in; null = none.
+   sure = the shaft is at least the usual one for this lift. If not, the usual cabin goes in as it is with 50 mm to spare on both ways, but the firm must measure first */
+export const SPARE = 50;
+export function best(w, d) {
+  for (const cap of [13, 10, 8, 6, 4]) {
+    const u = USUAL[cap]; if (w >= u.shaft[0] && d >= u.shaft[1]) return { ...usual(cap), w, d, sure: true };
+    for (const door of [u.door, 700]) for (const cw of [u.cw, u.cw === 'side' ? 'back' : 'side']) for (const open of ['centre', 'side']) { const q = { ...usual(cap), w: w - SPARE, d: d - SPARE, cw, door, open }, c = car(q); if (c && c[0] === u.car[0] && c[1] === u.car[1] && fits(q)) return { ...q, w, d, sure: false }; }
+  } return null;
+}
+/* how little more of width or of depth would surely carry more people: [{ k: 'w' | 'd', n: mm, cap }] */
+export function almost(w, d, up = 400) { const now = best(w, d), have = now ? now.cap : 0, out = []; for (const k of ['w', 'd']) for (let n = 50; n <= up; n += 50) { const q = best(k === 'w' ? w + n : w, k === 'd' ? d + n : d); if (q && q.sure && q.cap > have) { out.push({ k, n, cap: q.cap }); break; } } return out.sort((a, b) => a.n - b.n || b.cap - a.cap); }
 /* masses for the engineer and for Form A. The cabin's own mass is a usual one, the counterweight carries the cabin and half the load */
 export function mass(o) { const q = o.cap * HOME_KG, p = Math.round((350 + 1.1 * q) / 10) * 10, cw = Math.round((p + q / 2) / 10) * 10, rope = Math.max(10, Math.round(travel(o) / 1000 * 2.5 / 5) * 5), all = p + q + rope; return { q, car: p, cw, rope, all, pit: Math.round(4 * 9.81 * (p + q) / 1000), cwpit: Math.round(4 * 9.81 * cw / 1000) }; }
 export const SPEED = 1, kw = o => motor(o.cap, SPEED);
