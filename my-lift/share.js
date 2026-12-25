@@ -9,8 +9,8 @@ export const MAIN = { v: 'vote', s: 'stairs', f: 'film', l: 'lift', p: 'paati', 
 const ANY = ['ride', 'button', 'draw', 'farewell'];          // these live in the folder of the app itself
 export const myCode = () => { if (!mem.code) keep({ code: rnd(6) }); return mem.code; };
 /* d = what is on the card, in a few letters. The words of a lift door stand after the #: a browser never sends that part to any server. */
-export function link(kind, d = '') {
-  const f = FOLD[kind] || 'a', q = []; if (MAIN[f] !== kind) q.push('k=' + kind); if (d && kind !== 'door') q.push('d=' + d); q.push('r=' + myCode());
+export function link(kind, d = '') {                       // the builders' question stands in the builders' folder
+  const f = kind === 'poll' && d === 'two' ? 'b' : FOLD[kind] || 'a', q = []; if (MAIN[f] !== kind) q.push('k=' + kind); if (d && kind !== 'door') q.push('d=' + d); q.push('r=' + myCode());
   return ROOT + f + '/' + (lang === 'mr' ? '' : lang + '/') + '?' + q.join('&') + (d && kind === 'door' ? '#' + d : '');
 }
 /* the other way round: which page does this address open? */

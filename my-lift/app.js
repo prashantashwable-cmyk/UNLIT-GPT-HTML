@@ -2,7 +2,7 @@
    Everything else is fetched only when somebody goes there, so the first page opens fast on a weak network.
    A page is { html, load?, after?, fresh?, leave? } in PAGES; every button says in data-do what it does. */
 import { LIFT, MINSTOPS, MAXSTOPS, CABINS, badLift, flatsOf, price, building, shares, stages, withGst, unpack, inr } from './engine.js';
-import { $, $$, esc, t, br, L, ic, img, bar, stepper, toast, say, lang, setLang, LANGS, LNAME, mem, keep, ROOT, dayOf } from './ui.js';
+import { $, $$, esc, t, br, L, ic, img, bar, stepper, toast, say, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf } from './ui.js';
 import { api, getBook, hit } from './net.js';
 import { app, S, soc, B, practice, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
@@ -81,7 +81,7 @@ function wave(k) {
 }
 function setStops(n) {
   n = Math.max(MINSTOPS, Math.min(MAXSTOPS, n)); if (n === S.lift.stops) return; const up = n > S.lift.stops; stopRide();
-  S.lift.stops = n; right(); H.pos = n - 1; H.seen = true; for (let k = 0; k < n; k++) lamp(k); save(); keep({ pulled: 1, rode: 1 }); $('.hint')?.remove(); if (navigator.vibrate) navigator.vibrate(8); paint(); if (up) wave(n - 1);
+  S.lift.stops = n; right(); H.pos = n - 1; H.seen = true; for (let k = 0; k < n; k++) lamp(k); save(); keep({ pulled: 1, rode: 1 }); $('.hint')?.remove(); if (navigator.vibrate && !DEMO) navigator.vibrate(8); paint(); if (up) wave(n - 1);
 }
 /* fewer floors can make "flats that pay nothing" or "no flats on the ground floor" impossible */
 const right = () => { if (S.lift.for !== 'soc') return; if (S.lift.free >= flatsOf(S.lift)) S.lift.free = 0; if (badLift(S.lift)) S.lift.gf = true; };
@@ -212,5 +212,5 @@ setLang(); document.title = t('app'); myCode(); open();
 /* later, when the first page stands: pictures of the other floors, and the helper that keeps the app for a phone without network */
 addEventListener('load', () => setTimeout(() => {
   if (cur.p === '' && !(navigator.connection && navigator.connection.saveData)) for (const n of new Set(ROOMS)) for (const s of ['', 'b']) new Image().src = `${ROOT}img/h${n}${s}.webp`;
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT, updateViaCache: 'none' }).catch(e => console.warn('sw', e.message));
+  if (!DEMO && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT, updateViaCache: 'none' }).catch(e => console.warn('sw', e.message));
 }, 1800));

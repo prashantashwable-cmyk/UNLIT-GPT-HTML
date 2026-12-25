@@ -35,8 +35,9 @@ PAGES.x = {
 
 /* ---------- a neighbour gets a lift ---------- */
 PAGES.n = {
-  html(c) { const q = S.near; if (!q || q.c !== c) return wait(); return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="text-align:center;padding-top:26px">${img('t_deal', '', 'width="190" style="margin:0 auto 10px"')}<h1 class="h1">${t('nr_t')}</h1><p class="lead">${t('nr_s', { p: q.pct })}</p></div></div><div class="dock"><button class="b gold" data-do="go" data-v="">${t('see_price')}</button></div>`; },
-  async load(c) { if (!/^[a-z0-9]{6,16}$/.test(c || '')) throw none(); const q = await api('/near/' + c); if (!q.ok) throw none(); S.near = { c, pct: Math.floor(q.pct) }; keep({ near: c }); }
+  html(c) { const q = S.near; if (!q || q.c !== c) return wait(); return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="text-align:center;padding-top:26px"><div class="cardpic" style="margin-bottom:16px;aspect-ratio:1080/1150"><canvas id="ncv" width="1080" height="1150" role="img" aria-label="${t('nr_t')}"></canvas></div><p class="lead">${t('nr_s', { p: q.pct })}</p></div></div><div class="dock"><button class="b gold" data-do="go" data-v="">${t('see_price')}</button></div>`; },
+  async load(c) { if (!/^[a-z0-9]{6,16}$/.test(c || '')) throw none(); const q = await api('/near/' + c); if (!q.ok) throw none(); S.near = { c, pct: Math.floor(q.pct) }; keep({ near: c }); },
+  async after() { const cv = $('#ncv'); if (!cv) return; const { KIND } = await import('./cards.js'), { ready } = await import('./canvas.js'), o = { c: '', p: S.near.pct }; await ready(KIND.near.names(o), '₹0A'); KIND.near.draw(cv.getContext('2d'), { tall: false, H: 1150, t: 48, b: 1150 }, o); }
 };
 
 /* ---------- everything that can be made and sent ---------- */

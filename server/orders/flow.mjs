@@ -70,7 +70,8 @@ export function dueAt(o) {
 const go = (o, s, now) => { o.s = s; o.since = now; o.n = 0; o.extra = 0; o.pause = false; const f = FLOOR[s]; for (let i = 0; i < Math.min(f, FLOORS.length); i++) if (!o.done[FLOORS[i]]) o.done[FLOORS[i]] = now; };
 
 /* ---------- small helpers ---------- */
-const tell = (o, who, w, v = {}, now = 0) => { o.todo.push({ k: 'tell', who, w, v }); o.msgs.push({ t: now, who, w, v }); if (o.msgs.length > 60) o.msgs.shift(); };
+/* the same words twice in the same moment are said once: after a long sleep of the server two reminders can fall together */
+const tell = (o, who, w, v = {}, now = 0) => { const last = o.msgs.filter(m => m.who === who).pop(); if (last && last.t === now && last.w === w && JSON.stringify(last.v) === JSON.stringify(v)) return; o.todo.push({ k: 'tell', who, w, v }); o.msgs.push({ t: now, who, w, v }); if (o.msgs.length > 60) o.msgs.shift(); };
 const log = (o, now, by, k, v) => { o.log.push({ t: now, by, k, ...(v ? { v } : {}) }); if (o.log.length > 200) o.log.shift(); };
 const problem = (o, k, now, v = {}) => { if (o.probs.some(p => p.open && p.k === k)) return; o.probs.push({ id: 'x' + (o.probs.length + 1), k, t: now, v, open: true }); tell(o, 'owner', 'w_' + k, { name: o.name }, now); };
 const solved = (o, now, ks) => { for (const p of o.probs) if (p.open && ks.includes(p.k)) { p.open = false; p.did = 'self'; p.end = now; } };

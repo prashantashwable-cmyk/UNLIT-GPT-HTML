@@ -2,7 +2,8 @@
 import { LIFT, CAPS, flatsOf, inr } from './engine.js';
 import { $, t, L, img, bar, mem, ic, esc, ROOT, dayOf, day } from './ui.js';
 import './words-cards.js';
-import { S, PAGES, DO, gplus, strip, quote, waB, busy } from './state.js';
+import { S, PAGES, DO, go, gplus, strip, quote, save, waB, busy } from './state.js';
+import { api } from './net.js';
 import { W, NAVY, GOLD, F, got, put, rr, grad, stand, plate } from './canvas.js';
 import { link, send, saveFile, copy, myCode } from './share.js';
 import { KIND, nums, row, card, chips } from './cards.js';
@@ -76,19 +77,19 @@ KIND.sqft = {
   form: o => card(row('stops', 'floors_l', o.stops, 2, 10) + row('per', 'per_floor', o.per, 1, 12) + `<div class="rowq"><span>${t('sq_area')}</span><input class="nr" inputmode="numeric" maxlength="4" data-mk="area" value="${o.area}" aria-label="${t('sq_area')}"></div>` + row('n', 'sq_n', o.n, 1, 4) + capPick(o)),
   set(o, k, v) { o[k] = k === 'area' ? Math.max(100, Math.min(9900, parseInt(v, 10) || 650)) : +v; }, more: () => `<p class="mut sm">${t('sq_x')}</p>`,
   draw(g, x, o) {
-    blue(g, x); let y = put(g, t('sq_t'), 52, x.t, { s: 78, w: 740, max: 976, c: '#fff', lines: 2 }).y; y = put(g, t('sq_big', { a: inr(Math.round(o.tot / o.flats / o.area)) }), 48, y - 2, { s: x.tall ? 170 : 146, w: 820, max: 984, c: GOLD, lines: 2, lh: 1.08 }).y; plate(g, t('sq_flat', { a: inr(Math.round(o.tot / o.flats)) }), 48, y + 16, { s: 56, h: 100, bg: '#fff', c: NAVY, max: 984 });
+    blue(g, x); let y = put(g, t('sq_t'), 52, x.t, { s: 78, w: 740, max: 976, c: '#fff', lines: 2 }).y; y = put(g, t('sq_big', { a: inr(Math.round(o.tot / o.flats / o.area)) }), 48, y - 2, { s: x.tall ? 170 : 146, w: 820, max: 984, c: GOLD, lines: 1, lh: 1.2 }).y; plate(g, t('sq_flat', { a: inr(Math.round(o.tot / o.flats)) }), 48, y + 16, { s: 56, h: 100, bg: '#fff', c: NAVY, max: 984 });
     const h = x.tall ? 760 : 520; stand(g, 't_tower', 830, x.b + 8, h); stand(g, 'cab6', 560, x.b, h * .62); rr(g, 40, x.b - 236, 400, 196, 24, 'rgba(255,255,255,.95)'); put(g, t('sq_sum', { n: o.flats, g: gplus(o.stops), l: nLifts(o.n), t: L(o.tot) }), 62, x.b - 138, { s: 36, w: 640, max: 356, lines: 5, c: NAVY, va: 'mid', lh: 1.16 });
   }
 };
 
 /* ---------- twelve things that are often left out of a quote ---------- */
 KIND.quote = {
-  def: () => ({ m: 0 }), read: d => { const v = nums(d, [0, 4095]); return v && { m: v[0] }; }, write: o => String(o.m), names: () => ['t_clip', 't_search'], call: () => t('qt_c'), text: o => t('qt_t') + ': ' + (left(o).length ? t('qt_miss', { n: left(o).length }) : t('qt_all')),
+  def: () => ({ m: 0 }), read: d => { const v = nums(d, [0, 4095]); return v && { m: v[0] }; }, write: o => String(o.m), names: () => ['t_clip', 't_search'], call: () => t('qt_c'), text: o => !o.m ? t('qt_new') : t('qt_t') + ': ' + (left(o).length ? t('qt_miss', { n: left(o).length }) : t('qt_all')),
   set(o, k, v) { o.m ^= 1 << +v; }, form: o => `<h2 style="margin-top:4px">${t('qt_q')}</h2>` + card(Array.from({ length: 12 }, (_, i) => `<button class="deal" data-do="mk" data-id="m" data-v="${i}" aria-pressed="${!!(o.m >> i & 1)}"><span style="font-size:16.500px">${t('qt_' + (i + 1))}</span><i class="tg"></i></button>`).join('')),
-  more: o => left(o).length ? `<p class="note">${img('t_warn')}<span><b>${t('qt_miss', { n: left(o).length })}</b><br>${t('qt_ask')}</span></p><button class="b pale" data-do="askmiss" style="margin-top:10px">${ic('wa')}${t('send')}: ${t('qt_miss', { n: left(o).length })}</button>` : `<p class="good">${img('t_ok')}<span>${t('qt_all')}</span></p>`,
+  more: o => !o.m ? '' : left(o).length ? `<p class="note">${img('t_warn')}<span><b>${t('qt_miss', { n: left(o).length })}</b><br>${t('qt_ask')}</span></p><button class="b pale" data-do="askmiss" style="margin-top:10px">${ic('wa')}${t('send')}: ${t('qt_miss', { n: left(o).length })}</button>` : `<p class="good">${img('t_ok')}<span>${t('qt_all')}</span></p>`,
   draw(g, x, o) {
-    blue(g, x); const l = left(o); let y = put(g, t('qt_t'), 52, x.t, { s: 60, w: 700, max: 976, c: '#C9DAF0' }).y; y = put(g, l.length ? t('qt_miss', { n: l.length }) : t('qt_all'), 48, y - 2, { s: x.tall ? 124 : 104, w: 820, max: 984, c: GOLD, lines: 2, lh: 1.1 }).y + 14;
-    const rows = 12, h = Math.min(x.tall ? 84 : 66, (x.b - 24 - y) / rows); for (let i = 0; i < rows; i++) { const ok = !!(o.m >> i & 1), Y = y + i * h; rr(g, 48, Y + 3, 984, h - 7, 14, ok ? 'rgba(127,224,160,.16)' : 'rgba(255,120,100,.20)'); g.strokeStyle = ok ? '#7FE0A0' : '#FF8E7C'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); if (ok) { g.moveTo(72, Y + h * .5); g.lineTo(84, Y + h * .66); g.lineTo(106, Y + h * .3); } else { g.moveTo(76, Y + h * .32); g.lineTo(102, Y + h * .68); g.moveTo(102, Y + h * .32); g.lineTo(76, Y + h * .68); } g.stroke(); put(g, t('qt_' + (i + 1)), 134, Y + h / 2, { s: Math.min(40, h * .56), w: 640, max: 880, c: '#fff', va: 'mid' }); }
+    blue(g, x); const l = left(o); let y = put(g, t('qt_t'), 52, x.t, { s: 60, w: 700, max: 976, c: '#C9DAF0' }).y; y = put(g, !o.m ? t('qt_new') : l.length ? t('qt_miss', { n: l.length }) : t('qt_all'), 48, y - 2, { s: x.tall ? 124 : 104, w: 820, max: 984, c: GOLD, lines: 2, lh: 1.1 }).y + 14;
+    const rows = 12, h = Math.min(x.tall ? 84 : 66, (x.b - 24 - y) / rows); for (let i = 0; i < rows; i++) { const ok = !!(o.m >> i & 1), Y = y + i * h; rr(g, 48, Y + 3, 984, h - 7, 14, ok ? 'rgba(127,224,160,.16)' : o.m ? 'rgba(255,120,100,.20)' : 'rgba(255,255,255,.10)'); g.strokeStyle = ok ? '#7FE0A0' : o.m ? '#FF8E7C' : '#C9DAF0'; g.lineWidth = o.m ? 8 : 5; g.lineCap = 'round'; g.beginPath(); if (!o.m) g.roundRect(75, Y + h * .26, h * .44, h * .44, 6); else if (ok) { g.moveTo(72, Y + h * .5); g.lineTo(84, Y + h * .66); g.lineTo(106, Y + h * .3); } else { g.moveTo(76, Y + h * .32); g.lineTo(102, Y + h * .68); g.moveTo(102, Y + h * .32); g.lineTo(76, Y + h * .68); } g.stroke(); put(g, t('qt_' + (i + 1)), 134, Y + h / 2, { s: Math.min(40, h * .56), w: 640, max: 880, c: '#fff', va: 'mid' }); }
   }
 };
 const left = o => Array.from({ length: 12 }, (_, i) => i).filter(i => !(o.m >> i & 1));
@@ -104,7 +105,7 @@ PAGES.b = {
   after(k) { if (k === 'box') $('#bx')?.setAttribute('src', boxUrl()); }
 };
 function all() {
-  const l = myOrders(); return `${strip()}<div class="bluehead">${bar(1)}<div class="bh"><h1>${t('ol_t')}</h1>${img('t_chart', '', 'width="92"')}</div></div><div class="pad">${l.length ? l.map((o, i) => `<button class="card rowb" data-do="go" data-v="t/${esc(o.pub)}">${img('cab6', '', 'width="58"')}<span><b>${esc(o.addr || t('ol_i', { n: i + 1 }))}</b><small>${gplus(o.stops)}</small></span>${ic('next')}</button>`).join('') + `<div class="dock">${waB('sendall', t('send'))}</div>` : `<p class="good">${img('t_chart')}<span>${t('ol_none')}</span></p><button class="b gold" data-do="go" data-v="lift" style="margin-top:14px">${t('see_lift')}</button>`}</div>`;
+  const l = myOrders(); return `${strip()}<div class="bluehead">${bar(1)}<div class="bh"><h1>${t('ol_t')}</h1>${img('t_chart', '', 'width="92"')}</div></div><div class="pad">${l.length ? l.map((o, i) => `<button class="card rowb" data-do="go" data-v="t/${esc(o.pub)}">${img('cab6', '', 'width="58"')}<span><b>${esc(o.addr || t('ol_i', { n: i + 1 }))}</b><small>${gplus(o.stops)}</small></span>${ic('next')}</button>`).join('') + `<button class="b line" data-do="nextsame">${t('o_next')}</button><div class="dock">${waB('sendall', t('send'))}</div>` : `<p class="good">${img('t_chart')}<span>${t('ol_none')}</span></p><button class="b gold" data-do="go" data-v="lift" style="margin-top:14px">${t('see_lift')}</button>`}</div>`;
 }
 const boxUrl = () => ROOT + 'box/?r=' + myCode(), boxCode = () => `<iframe src="${boxUrl()}" title="My Lift" width="100%" height="470" style="border:0;border-radius:20px;max-width:440px"></iframe>`;
 const box = () => `${strip()}<div class="bluehead">${bar(1)}<div class="bh"><h1>${t('bl_box')}</h1>${img('t_card', '', 'width="92"')}</div></div><div class="pad"><iframe id="bx" title="My Lift" class="boxf"></iframe><p class="q" style="margin-top:14px">${t('bx_s')}</p><pre class="code">${esc(boxCode())}</pre></div><div class="dock"><button class="b gold" data-do="copybox">${t('copy')}</button></div>`;
@@ -112,6 +113,8 @@ const box = () => `${strip()}<div class="bluehead">${bar(1)}<div class="bh"><h1>
 Object.assign(DO, {
   playrush: () => { const o = KIND.rush.now, my = ++play.on; if (!o) return; const A = [morning(o, 1, 1), morning(o, 2, 1)], end = Math.min(2400, Math.max(...A.map(q => q.end))), t0 = performance.now(), step = now => { const c = (now - t0) / 1000 * 75; if (play.on !== my || !sim(o, Math.min(c, end), A) || c > end) return; requestAnimationFrame(step); }; requestAnimationFrame(step); },
   ics: () => { const o = KIND.date.now, by = minus(o.d, LEADSUM).replace(/-/g, ''), nx = minus(o.d, LEADSUM - 1).replace(/-/g, ''), c = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Lift//EN', 'BEGIN:VEVENT', `UID:${by}-${myCode()}@my-lift`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${by}`, `DTEND;VALUE=DATE:${nx}`, `SUMMARY:${t('dt_by')} ${nice(minus(o.d, LEADSUM))}`, `DESCRIPTION:${ROOT}`, 'BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY', `DESCRIPTION:${t('dt_by')}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); saveFile(new Blob([c], { type: 'text/calendar;charset=utf-8' }), 'lift.ics'); },
+  /* the next building: the same lift, the same name and phone; only the address is new */
+  nextsame: (v, b) => busy(b, async () => { const m = (mem.orders || [])[0], { order: o } = await api('/order/' + m.id, { k: m.k }); S.lift = { ...LIFT, ...o.lift }; save(); S.draft = { part: 'am', name: o.name, phone: o.phone }; go('book'); }),
   askmiss: (v, b) => busy(b, () => { const l = left(KIND.quote.now); return send('quote', t('qt_ask') + ':\n' + l.map((i, n) => `${n + 1}. ${t('qt_' + (i + 1))}`).join('\n'), link('quote', KIND.quote.write(KIND.quote.now))); }),
   sendall: (v, b) => busy(b, () => send('album', t('tx_album'), link('album', myOrders().map(o => o.pub).slice(0, 12).join('.')))),
   copybox: async () => { if (!await copy(boxCode())) { const r = document.createRange(); r.selectNodeContents($('.code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }

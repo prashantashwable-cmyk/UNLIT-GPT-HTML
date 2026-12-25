@@ -4,7 +4,7 @@ import { LIFT, cleanLift, price, inr } from './engine.js';
 import { $, $$, esc, t, L, img, bar, ic, mem, keep, lang, toast, day, dayOf, waLink } from './ui.js';
 import './words-order.js';
 import './msg.js';
-import { S, B, PAGES, DO, go, swap, gplus, strip, wait, busy, waB, draw, watch, noteOrder, practice, fail, why } from './state.js';
+import { S, B, PAGES, DO, go, swap, save, gplus, strip, wait, busy, waB, draw, watch, noteOrder, practice, fail, why } from './state.js';
 import { api } from './net.js';
 import { link, send } from './share.js';
 import { paper, paperFor, paperText, print256, ROWS } from './paper.js';
@@ -81,12 +81,12 @@ const say = m => self.msgText(m, t), thumbs = (list, big) => `<div class="thumbs
 const stopText = o => { const done = !['hold', 'ask', 'time', 'set', 'offer', 'token'].includes(o.s), fee = part(o, 'fee'), all = paidAll(o); if (done) return t('o_stop2', { a: inr(o.money.filter(m => m.got && !m.back && { p1: !o.fit.rails, p2: !o.fit.doors, p3: !o.fit.motor, p4: 1 }[m.k]).reduce((a, m) => a + m.n, 0)) }); const keepFee = o.s === 'set' ? Date.now() + O.skew >= Date.parse(o.slot.d + 'T08:00:00+05:30') : (o.s === 'offer' || o.s === 'token') && !o.price.free; return all ? t(keepFee ? 'o_stop1' : 'o_stop0', { a: inr(keepFee ? all - fee : all) }) : ''; };
 PAGES.o = {
   html(arg, sub) {
-    const o = S.order; if (!o || O.arg !== arg) return wait(); if (sub === 'film' && o.s === 'done') return filmPage(o);
+    const o = S.order; if (!o || O.arg !== arg) return wait(); if (sub === 'film' && o.s === 'done') return O.words ? filmPage(o) : wait();
     const s = o.who === 'us' ? 'us' : o.s, end = ['done', 'closed'].includes(o.s), who = { you: 'you', firm: 'firm_t', gov: 'gov_t', us: 'us_t' }[o.who] || (o.s === 'done' ? 'done_t' : 'end_t'), pct = Math.floor(o.price.step / o.price.without * 100 + 1e-9), near = !o.price.two && o.signed && o.s !== 'closed', site = o.pics.filter(p => p.at !== 'draw');
     return `<div class="now">${strip()}${bar(1)}<p class="who1">${t('o_hi', { n: o.name })} · ${gplus(o.lift.stops)}</p><div class="nowt"><div><p class="who">${t(who)}</p><h1>${(HEAD[s] || (() => t('n_' + s)))(o)}</h1></div>${img(PIC[s], '', 'width="112"')}</div><p>${(SUB[s] || (() => t('y_' + s)))(o)}</p>${o.who === 'us' ? '' : (NOW[o.s] || (() => ''))(o)}</div>
       ${practice() && ['firm', 'gov'].includes(o.who) ? `<div class="pad" style="padding-bottom:0"><a class="card rowb play" href="partner/#o.${o.id}.${O.k}">${img('p_tech', '', 'width="46"')}<span><b>${t('pr_firm')}</b><small>${t('pr_firm_s')}</small></span>${ic('next')}</a></div>` : ''}
       ${o.s === 'look' ? `<div class="pad" style="padding-bottom:0">${thumbs(o.draw[o.draw.length - 1].pics, 1)}</div>` : ''}${o.s === 'offer' ? `<div class="pad" style="padding-bottom:0"><div class="card">${priceBox(o)}</div></div>` : ''}
-      ${o.s === 'done' ? `<div class="pad" style="padding-bottom:0"><div class="col">${b1('donecard', t('fo_key'), 'wa')}${b1('go', t('o_plate'), 'line', ` data-v="x/${o.plate}"`)}${b1('platecard', t('o_qr'), 'line')}${b1('byecard', t('o_bye'), 'line')}</div></div>` : ''}
+      ${o.s === 'done' ? `<div class="pad" style="padding-bottom:0"><div class="col">${b1('donecard', t('fo_key'), 'wa')}${b1('go', t('o_plate'), 'line', ` data-v="x/${o.plate}"`)}${b1('platecard', t('o_qr'), 'line')}${b1('byecard', t('o_bye'), 'line')}${b1('nextone', t('o_next'), 'line')}</div></div>` : ''}
       ${o.s === 'closed' ? '' : `<div class="pad" style="padding-right:4px">${tower(o.id, o.floors, o.floor)}</div>`}
       <div class="pad" style="padding-top:0">${end ? '' : `<div class="col" style="margin-bottom:14px">${b1('watchme', ic('wa') + t('o_follow'), 'wa')}${bellButton('o', o.id, O.k, t('o_alert'))}${near ? b1('nearcard', t('o_neigh', { p: pct }), 'line') : ''}</div>`}
         ${cardOf(t('o_pics'), site.length ? thumbs(site.map(p => p.id)) : '')}${cardOf(t('o_money'), o.money.length || o.next.length ? `<ul class="mny">${moneyBox(o)}</ul>` : '')}${o.s !== 'offer' && o.signed ? `<div class="card"><h2>${t('of_what')}</h2>${table(o, calc(o))}${b1('seepaper', t('o_paper'), 'line', ' style="margin-top:12px"')}</div>` : ''}
@@ -96,10 +96,10 @@ PAGES.o = {
   },
   async load(arg, sub) {
     const [id, k] = String(arg || '').split('.'); if (!/^[a-z0-9]{6,16}$/.test(id) || !/^[a-z0-9]{10,60}$/.test(k || '')) throw Object.assign(new Error('key'), { code: 'key' });
-    O.k = k; try { set((await api('/order/' + id, { k })).order); } catch (e) { if (['gone', 'none'].includes(e.code)) keep({ orders: (mem.orders || []).filter(q => q.id !== id) }); throw e; } O.arg = arg; if (sub === 'film') await import('./film.js');
+    O.k = k; try { set((await api('/order/' + id, { k })).order); } catch (e) { if (['gone', 'none'].includes(e.code)) keep({ orders: (mem.orders || []).filter(q => q.id !== id) }); throw e; } O.arg = arg; if (sub === 'film') { await import('./film.js'); O.words = true; }
   },
   after(arg, sub) {
-    PAGES.o.leave(); const o = S.order; if (!o || O.arg !== arg) return; if (sub === 'film') return playEnd(o); rideTower(); $$('[data-pic-id]').forEach(i => picture(i.dataset.picId).then(d => { i.src = d; }).catch(() => {}));
+    PAGES.o.leave(); const o = S.order; if (!o || O.arg !== arg) return; if (sub === 'film') return O.words ? playEnd(o) : undefined; rideTower(); $$('[data-pic-id]').forEach(i => picture(i.dataset.picId).then(d => { i.src = d; }).catch(() => {}));
     if (o.s === 'hold') { const f = () => { const e = $('#left'), n = Math.max(0, Math.ceil((o.since + 9e5 - Date.now() - O.skew) / 1000)); if (e) e.textContent = Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); if (!n) { clearInterval(O.tick); again().catch(() => {}); } }; f(); O.tick = setInterval(f, 1000); }
     O.stop = watch(() => again(), 6000);
   },
@@ -130,6 +130,7 @@ Object.assign(DO, {
   seepaper: (v, b) => busy(b, async () => { const r = await api(`/order/${O.id}/see`, { k: O.k, id: 'paper' }); sheet(`<div class="paper">${r.text.split('\n').map((l, i) => i ? /^\d\. /.test(l) ? `<h2>${esc(l)}</h2>` : `<p>${esc(l)}</p>` : `<h1>${esc(l)}</h1>`).join('')}<p class="mut sm">${esc(S.order.signed.name)}, ${dm(S.order.signed.t)}<br>SHA-256 ${esc(r.hash)}</p></div>`, { full: true }); }),
   /* sending on */
   watchme: (v, b) => busy(b, () => send('follow', t('tx_follow'), link('follow', S.order.pub))),
+  nextone: () => { const o = S.order; S.lift = { ...LIFT, ...o.lift }; save(); S.draft = { part: 'am', name: o.name, phone: o.phone }; go('book'); },
   nearcard: () => { const p = S.order.price; S.give = { kind: 'near', o: { c: S.order.near, p: Math.floor(p.step / p.without * 100 + 1e-9) } }; go('make/near'); }, donecard: () => { S.give = { kind: 'done', o: { c: S.order.pub, stops: S.order.lift.stops } }; go('make/done'); },
   byecard: () => { S.give = { kind: 'farewell', o: { floors: S.order.lift.stops - 1 } }; go('make/farewell'); }, platecard: () => { S.gate = { c: S.order.plate, stops: S.order.lift.stops, addr: S.order.addr }; go('make/plate'); }
 });

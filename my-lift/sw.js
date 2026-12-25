@@ -1,10 +1,11 @@
 /* sw.js: the helper in the background. It keeps the app for a phone without network, takes a photo that is shared to the app, and shows alerts.
    V is made from the content of all files (source/stamp.mjs writes it): one version is always complete, old and new are never mixed. */
 importScripts('msg.js');
-const V = 'dev', ROOT = self.registration.scope, CODE = 'mylift-code-' + V, PICS = 'mylift-pics-' + V;
-const FILES = ['./', 'app.js'];
+const V = '10db23d4b5', ROOT = self.registration.scope, CODE = 'mylift-code-' + V, PICS = 'mylift-pics-' + V;
+const FILES = ['app.js', 'bell.js', 'builder.js', 'canvas.js', 'cards.js', 'door.js', 'engine.js', 'fest.js', 'film.js', 'font/dev.woff2', 'font/lat.woff2', 'icon.svg', './', 'live.js', 'look.css', 'manifest.webmanifest', 'msg.js', 'net.js', 'order.js', 'owner/index.html', 'owner/owner.js', 'owner/rules.js', 'paper.js', 'papers.js', 'partner/index.html', 'partner/partner.js', 'path.js', 'photo.js', 'poll.js', 'qr.js', 'share.js', 'sheet.js', 'shrink.js', 'stage.js', 'state.js', 'tower.js', 'ui.js', 'vote.js', 'words-cards.js', 'words-order.js', 'words.js'];
+const SEEN = ['img/hroof.webp', 'img/hfoot.webp', 'img/hills.webp', 'img/cab4.webp', 'img/cab6.webp', 'img/cab8.webp', 'img/t_home.webp', 'img/t_tower.webp', 'img/t_plan.webp', 'img/t_calc.webp', 'img/t_tape.webp', 'img/t_pen.webp', 'img/t_key.webp', 'img/c_good.webp', 'img/c_better.webp', 'img/c_best.webp', 'img/h0.webp', 'img/h0b.webp', 'img/h1.webp', 'img/h1b.webp', 'img/h2.webp', 'img/h2b.webp', 'img/h3.webp', 'img/h3b.webp', 'img/h4.webp', 'img/h4b.webp', 'img/h5.webp', 'img/h5b.webp', 'img/h6.webp', 'img/h6b.webp', 'img/h7.webp', 'img/h7b.webp'];
 const own = u => u.startsWith(ROOT), rel = u => u.slice(ROOT.length).split(/[?#]/)[0];
-self.addEventListener('install', e => e.waitUntil(caches.open(CODE).then(c => c.addAll(FILES.map(f => new Request(ROOT + f.replace(/^\.\//, ''), { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(caches.open(CODE).then(c => c.addAll(FILES.map(f => new Request(ROOT + f.replace(/^\.\//, ''), { cache: 'reload' })))).then(() => caches.open(PICS)).then(c => Promise.all(SEEN.map(f => c.add(ROOT + f).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^mylift-(code|pics)-/.test(k) && k !== CODE && k !== PICS).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
 const soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);

@@ -8,11 +8,13 @@ export const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = docume
 const SAFE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => SAFE[c]);
 
+/* the page "watch one order" shows the real pages in frames, and gives each frame a memory and a server of its own */
+export const DEMO = (() => { try { return window.parent !== window && window.parent.myliftDemo || null; } catch { return null; } })();   // a frame on somebody else's site: not ours, no demo
 /* what this phone remembers */
 const KEY = 'mylift';
-function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }   // a private window: the app works without it
+function load() { if (DEMO) return DEMO.mem(window.name); try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }   // a private window: the app works without it
 export const mem = load();
-export function keep(o) { Object.assign(mem, o); try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* nothing to keep it in */ } }
+export function keep(o) { Object.assign(mem, o); if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* nothing to keep it in */ } }
 export const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 
 const phoneLang = { hi: 'hi', en: 'en' }[(navigator.language || 'mr').slice(0, 2)] || 'mr';

@@ -1,6 +1,6 @@
 /* state.js: what all pages of the customer app share: the chosen lift, the price book, the way from page to page. */
 import { LIFT, badLift, price } from './engine.js';
-import { $, t, L, bar, ic, mem, keep, toast, ROOT, lang } from './ui.js';
+import { $, t, L, bar, ic, mem, keep, toast, ROOT, DEMO, lang } from './ui.js';
 
 export const app = $('#app');
 export const S = { lift: { ...LIFT }, deals: {}, stair: { who: 'aai', floor: 3, trips: 4, years: 15 }, shop: null, plan: null, fam: null, poll: null, order: null, slots: null, draft: { part: 'am' }, flat: '', got: null };
@@ -18,7 +18,7 @@ export const save = () => keep({ lift: S.lift, stair: S.stair });
 export const PAGES = {}, DO = {};
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && Object.hasOwn(DO, b.dataset.do) && !b.disabled) DO[b.dataset.do](b.dataset.v, b, e); });
 let steps = 0; export const deep = () => steps > 0, nav = { fresh: true };             // fresh: a new page starts at its top; after "back" it stands where it was left
-export const go = h => { steps++; nav.fresh = true; if (location.hash === '#/' + h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = '#/' + h; };
+export const go = h => { if (DEMO) return swap(h); steps++; nav.fresh = true; if (location.hash === '#/' + h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = '#/' + h; };
 export const swap = h => { nav.fresh = true; history.replaceState(null, '', '#/' + h); dispatchEvent(new HashChangeEvent('hashchange')); };
 export const back = () => { if (steps > 0) { steps--; history.back(); } else swap(''); };
 export const redraw = { f: () => {} }; export const draw = stay => redraw.f(stay);

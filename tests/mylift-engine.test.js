@@ -64,5 +64,11 @@ const cut = (from, to) => { const a = big.indexOf(from); if (a < 0) throw new Er
   assert(bad.every(l => E.badLift(l)), 'sixteen wrong lifts are refused');
   assert(!('evil' in E.cleanLift({ ...ex, evil: 1 })) && !('per' in E.cleanLift(ex)) && E.cleanLift(soc).per === 4, 'only known fields travel on');
   assert(E.building(b, { ...ex, shaft: 'yes' }).join() === SAMPLE.civil.join() && E.building(b, { ...ex, shaft: 'unk' }).join() === SAMPLE.shaft.join(), 'building work is shown apart: small when the shaft stands, large when it does not');
+  /* what stands in a link comes back the same, and nothing wrong comes through */
+  let same = 0; for (const f of ['home', 'soc']) for (let n = 2; n <= 10; n++) for (const cap of E.CAPS) for (const cabin of E.CABINS) for (const shaft of ['yes', 'no', 'unk']) for (const bld of ['new', 'old']) for (const gf of [false, true]) { const l = E.cleanLift({ for: f, stops: n, cap, cabin, shaft, bld, per: 4, gf, free: gf ? 2 : 0 }); if (E.badLift(l)) continue; const back = E.unpack(E.pack(l)); if (!back || E.pack(back) !== E.pack(l) || Object.keys(l).some(k => back[k] !== l[k])) throw new Error('a lift in a link: ' + E.pack(l)); same++; }
+  assert(same > 3000 && ['', 'x', 'h4-6', 'h99-6-good-yes-new', 'h4-6-gold-yes-new', 's5-6-good-yes-new-4-0-99', 'h4-6-__proto__-yes-new'].every(q => !E.unpack(q)), same + ' lifts come back from a link the same, broken links give none');
+  const names = E.flatNames({ ...soc, stops: 3, per: 2, gf: true }); assert(JSON.stringify(names) === '[["201","202"],["101","102"],["G1","G2"]]' && E.flatNames(soc).flat().length === E.flatsOf(soc), 'the flats and their numbers');
+  const c = E.carried({ cans: 7, gas: 1, bags: 5, years: 15 }); assert(c.kg === Math.round((7 * 20 * 52 + 30 * 12 + 5 * 10 * 52) * 15) && Math.floor(c.elephants) === 38, 'what was carried up the stairs');
+  assert(Math.abs(E.perRide({ share: 80240, service: 17700, flats: 12, rides: 4, years: 20 }) - (80240 + 17700 / 12 * 20) / (4 * 365 * 20)) < 1e-9, 'the price of one ride');
   console.log('MY LIFT: MONEY RULES PASSED');
 })().catch(e => { console.error(e.message); process.exit(1); });
