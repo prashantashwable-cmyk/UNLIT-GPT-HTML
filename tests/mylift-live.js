@@ -1,11 +1,12 @@
 /* My Lift: is the app on its public address alive? Opens the pages, then runs one whole practice order through the real server, from booking to key.
-   Usage: node tests/mylift-live.js [address of the app]        SERVER=address tries another order server; SAME=0 does not ask for the newest version
+   Usage: node tests/mylift-live.js [address of the app, or "here": the pages of this folder with the real server]        SERVER=address tries another order server; SAME=0 does not ask for the newest version
    GitHub runs it every two days (.github/workflows/mylift-check.yml) and writes an email when it fails. A practice order is deleted by itself after 30 days. */
 const assert = require('assert'), fs = require('fs'), path = require('path'), R = p => 'file://' + path.join(__dirname, '..', p);
-const AT = (process.argv[2] || 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/my-lift/').replace(/\/*$/, '/'), JPG = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(400); let n = 0; const ok = s => { n++; console.log('ok - ' + s); };
+const HERE = process.argv[2] === 'here'; let AT = (!HERE && process.argv[2] || 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/my-lift/').replace(/\/*$/, '/'), JPG = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(400); let n = 0; const ok = s => { n++; console.log('ok - ' + s); };
 const get = async p => { const r = await fetch(new URL(p, AT), { cache: 'no-store', signal: AbortSignal.timeout(20000) }); assert.strictEqual(r.status, 200, p + ' ' + r.status); return r; };
 (async () => {
   const E = await import(R('my-lift/engine.js')), P = await import(R('my-lift/paper.js'));
+  let own; if (HERE) { own = await require('./mylift-lib.js').serve(); AT = own.url; }
   /* 1. the pages, as they stand in this copy of the repository */
   const V = s => (s.match(/^const V = '([0-9a-f]+)'/m) || [])[1], mine = V(fs.readFileSync(path.join(__dirname, '../my-lift/sw.js'), 'utf8'));
   if (process.env.SAME !== '0') { let got; for (let i = 0; i < 36 && (got = V(await (await get('sw.js?t=' + Date.now())).text())) !== mine; i++) await new Promise(r => setTimeout(r, 15000)); assert.strictEqual(got, mine, 'the public address does not show the newest version'); ok('the newest version is out: ' + mine); }
@@ -20,5 +21,5 @@ const get = async p => { const r = await fetch(new URL(p, AT), { cache: 'no-stor
   await f({ k: 'drawing', pics: await pics('draw') }); await c({ k: 'drawok' }); await f({ k: 'filed', no: 'CHECK-1' }); await f({ k: 'permit', no: 'CHECK-2', pics: await pics('gov') }); for (const s of ['rails', 'doors', 'motor']) { await c({ k: 'pay' }); await f({ k: 'fit', pics: await pics(s, 2) }); }
   await f({ k: 'tests', ok: { load: true, power: true, door: true, gear: true, alarm: true }, pics: await pics('tests') }); await f({ k: 'licence', no: 'CHECK-3', pics: await pics('lic') }); await c({ k: 'pay' }); await f({ k: 'hand', code: o.code }); o = (await api('/order/' + id, { k })).order; assert.strictEqual(o.s, 'done'); assert.strictEqual((await api('/lift/' + o.plate)).stops, 4);
   const no = await fetch(server + '/order/' + id, { method: 'POST', body: JSON.stringify({ k: 'x'.repeat(20) }) }); assert.strictEqual(no.status, 403, 'nobody without the key'); ok(`from booking to key without the owner; the slowest answer took ${(slow / 1000).toFixed(1)} s`);
-  console.log('PASSED ' + n);
+  console.log('PASSED ' + n); if (own) own.close();
 })().catch(e => { console.log('::error::My Lift: ' + e.message + (e.cause ? ' ' + (e.cause.code || e.cause.message || '') : '')); console.log(e.stack); process.exit(1); });

@@ -1,0 +1,21 @@
+/* My Lift on its public address, as people meet it: four phones, a real browser, the real server. Nothing here counts as a visitor: the counters are not called.
+   Usage: node tests/mylift-live-phone.js [address of the app, or "here": the pages of this folder with the real server]        SHOTS=folder keeps pictures */
+const assert = require('assert'), { phone, chrome, serve } = require('./mylift-lib.js'); let n = 0; const ok = s => { n++; console.log('ok - ' + s); };
+(async () => {
+  const arg = process.argv[2], own = arg === 'here' ? await serve() : null, AT = own ? own.url : (arg || 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/my-lift/').replace(/\/*$/, '/'), b = await chrome(), all = []; let bad = 0;
+  const make = async (name, x = {}) => { const P = await phone(b, name, { ...x, mem: { met: 1, ...x.mem } }); await P.ctx.route(/functions\/v1\/mylift\/(hit|climb|poll)/, r => r.request().method() === 'POST' ? r.fulfill({ json: { ok: true, m: 0, n: 0 }, headers: { 'access-control-allow-origin': '*' } }) : r.continue()); all.push(P); return P; };
+  try {
+    const [C, F, N, E] = await Promise.all([make('customer'), make('firm', { lang: 'hi' }), make('neighbour', { w: 320, h: 568 }), make('english', { lang: 'en', w: 412, h: 915 })]);
+    /* the price comes from the real server, in three languages, on three widths */
+    await Promise.all(all.map(async P => { const t = Date.now(); await P.p.goto(AT); await P.p.waitForFunction(() => /₹\s?[\d,.]{4,}/.test(document.querySelector('#sum b')?.textContent || ''), null, { timeout: 20000 }); P.took = Date.now() - t; await P.fits('home'); await P.shot('live-home-' + P.name); })); ok('the price stands on the first page after ' + all.map(P => (P.took / 1000).toFixed(1)).join(' / ') + ' s');
+    /* a society: one phone asks, another votes */
+    await C.do('go', 'lift'); await C.see('.cabs'); await C.p.goto(AT + '#/vnew'); await C.see('input'); await C.shot('live-vnew', 1);
+    await C.p.goto(AT + '#/make/stairs'); await C.see('[data-do=sendcard]'); await C.p.waitForTimeout(900); await C.do('sendcard'); await C.p.waitForFunction(() => window.__sent.length); const s = await C.sent(); assert.strictEqual(s.files.length, 1); const url = s.text.match(/https?:\/\/\S+/)[0]; assert(url.startsWith(AT)); await N.p.goto(url); await N.see('#cv'); await N.fits('a card'); await N.shot('live-card'); ok('a card made, sent and opened on another phone');
+    /* booking, paying, and the firm's phone */
+    await C.p.goto(AT + '#/book'); await C.see('#slots', 20000); await C.do('sample'); await C.do('booknow'); await C.see('dialog [data-do=paynow]', 20000); await C.do('paynow'); await C.see('[data-do=move]', 20000); const key = await C.p.evaluate(() => location.hash.slice(4)); await F.p.goto(AT + 'partner/#o.' + key); await F.see('[data-do=take]', 20000); await F.do('take'); await F.see('[data-do=canyes]', 20000); await F.fits('the firm'); await F.shot('live-firm', 1);
+    await C.p.reload(); await C.see('.now h1', 20000); await C.fits('the order'); await C.shot('live-order', 1); ok('booked, paid, accepted by the firm');
+    /* the pages for builders, the owner's door, the order that plays by itself */
+    await E.p.goto(AT + '#/b'); await E.see('.tools, [data-do=go]'); await E.shot('live-builder', 1); await E.p.goto(AT + 'owner/'); await E.see('[data-do=enter]'); await E.shot('live-owner'); await E.p.goto(AT + 'watch/?l=en&go'); await E.p.waitForFunction(() => window.watched || window.watchError, null, { timeout: 80000 }); assert(!await E.p.evaluate(() => window.watchError), 'watch'); assert.strictEqual(await E.p.evaluate(() => { const w = window.watched; return w.owner + w.probs; }), 0); await E.shot('live-watch'); ok('builder tools, the owner’s door, one whole order by itself');
+  } catch (e) { bad++; console.log('::error::My Lift on phones: ' + e.message.split('\n')[0]); console.log(e.stack); for (const P of all) await P.shot('live-failed-' + P.name).catch(() => {}); }
+  const errs = [...new Set(all.flatMap(P => P.bad))]; if (errs.length) { bad++; console.log('errors on the phones:\n' + errs.join('\n')); } await b.close(); if (own) own.close(); console.log(bad ? 'FAILED' : 'PASSED ' + n); process.exit(bad ? 1 : 0);
+})();

@@ -20,6 +20,11 @@ async function start({ mode = 'practice', env = {} } = {}) {
   W.api = async (p, body) => { const r = await fetch(W.host + '/api' + p, body ? { method: 'POST', body: JSON.stringify(body) } : {}), j = await r.json(); if (!r.ok) throw Object.assign(new Error(p + ' ' + JSON.stringify(j)), j); return j; };
   W.close = () => new Promise(ok => { srv.closeAllConnections(); srv.close(ok); }); return W;
 }
+/* only the files of this folder, with their real settings: the pages from here, the order server from wherever config.json points */
+async function serve() {
+  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('no'); } r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+  await new Promise(ok => srv.listen(0, ok)); return { url: `http://localhost:${srv.address().port}/my-lift/`, close: () => { srv.closeAllConnections(); srv.close(); } };
+}
 /* a phone: its own memory, its own language. bad = everything that went wrong on it */
 async function phone(browser, name, { w = 390, h = 844, lang = 'mr', scale = 1, mem = {}, sw = false, ...more } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, locale: { mr: 'mr-IN', hi: 'hi-IN', en: 'en-IN' }[lang], timezoneId: 'Asia/Kolkata', serviceWorkers: sw ? 'allow' : 'block', geolocation: { latitude: 18.5074, longitude: 73.8077 }, permissions: ['geolocation'], ...more }), p = await ctx.newPage(), P = { ctx, p, bad: [], may: [], name, taps: 0 };
@@ -38,4 +43,4 @@ async function phone(browser, name, { w = 390, h = 844, lang = 'mr', scale = 1, 
   return P;
 }
 const chrome = () => require('playwright').chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-module.exports = { start, phone, chrome, ROOT };
+module.exports = { start, serve, phone, chrome, ROOT };
