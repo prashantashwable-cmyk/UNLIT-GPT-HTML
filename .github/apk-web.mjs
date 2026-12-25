@@ -1,0 +1,5 @@
+/* this branch under the web address of the app, only for the phone check */
+import https from 'node:https'; import fs from 'node:fs'; import path from 'node:path';
+const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2' };
+https.createServer({ key: fs.readFileSync('k.pem'), cert: fs.readFileSync('c.pem') }, (q, r) => { let u = decodeURIComponent(q.url.split('?')[0]).replace('/UNLIT-GPT-HTML', ''); if (u.endsWith('/')) u += 'index.html'; const f = path.join(process.cwd(), path.normalize(u)); console.log(new Date().toISOString().slice(11, 19), u);
+  if (/\.pem$/.test(f) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[f.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); fs.createReadStream(f).pipe(r); }).listen(8443, () => console.log('ready'));

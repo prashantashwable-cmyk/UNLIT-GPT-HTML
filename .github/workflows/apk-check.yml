@@ -32,7 +32,7 @@ jobs:
           nohup $ANDROID_HOME/emulator/emulator -avd t -memory 4096 -cores 4 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated > out/emu.txt 2>&1 &
           for i in $(seq 100); do [ "$(timeout 10 $A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; $A devices | tee -a out/avd.txt; tail -30 out/emu.txt; [ "$($A shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
       - name: Open it on the phone
-        run: export PATH=$PATH:$ANDROID_HOME/platform-tools; (adb logcat -v time > logcat.txt 2>&1 &); timeout 720 node .github/apk-check.mjs 2>&1 | tee out/result.txt; grep -E 'FATAL|crash|ANR|am_kill|lowmemory|has died|allindiaelevators' logcat.txt | tail -300 > out/log.txt || true; pgrep -fa qemu | cut -c1-80 >> out/log.txt || echo 'the Android system is not running any more' >> out/log.txt; free -m >> out/log.txt; sudo dmesg | tail -15 >> out/log.txt
+        run: export PATH=$PATH:$ANDROID_HOME/platform-tools; (adb logcat -b main,system,crash,events -v time > logcat.txt 2>&1 &); openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 2 -subj /CN=prashantashwable-cmyk.github.io 2>/dev/null; (node .github/apk-web.mjs > out/web.txt 2>&1 &); timeout 720 node .github/apk-check.mjs 2>&1 | tee out/result.txt; gzip -c logcat.txt > out/logcat.txt.gz; pgrep -fa qemu | cut -c1-80 >> out/log.txt || echo 'the Android system is not running any more' >> out/log.txt; free -m >> out/log.txt; sudo dmesg | tail -15 >> out/log.txt
       - name: Keep the result as a draft only the owner sees
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
