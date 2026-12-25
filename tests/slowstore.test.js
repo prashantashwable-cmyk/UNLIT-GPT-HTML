@@ -5,13 +5,13 @@ const { chromium, APP } = require('./lib');
 const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('ok -', m); };
 (async () => {
   const errors = [], dirs = [];
-  /* one phone = one folder. wait: how long the store takes to answer; the app's own long waits are made short */
+  /* one phone = one folder. wait: how long the store takes to answer. Where it takes too long, the app's own long waits are made short */
   const phone = async () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiec-slow-')); dirs.push(dir); return dir; };
   const open = async (dir, wait = 0, init) => {
     const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata' });
     if (init) await ctx.addInitScript(init);
     if (wait) await ctx.addInitScript(wait => {
-      const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 12000 ? 1200 : ms === 30000 ? 3000 : ms, ...a);
+      const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, wait > 3000 && ms === 12000 ? 1200 : wait > 3000 && ms === 30000 ? 3000 : ms, ...a);
       const o = IDBFactory.prototype.open; IDBFactory.prototype.open = function (...a) { const out = {}; st(() => { const r = o.apply(this, a); r.onupgradeneeded = () => out.onupgradeneeded && out.onupgradeneeded(); r.onsuccess = () => { out.result = r.result; out.onsuccess && out.onsuccess(); }; Object.defineProperty(out, 'result', { get: () => r.result, set() { } }); }, wait); return out; };
     }, wait);
     const page = ctx.pages()[0] || await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));

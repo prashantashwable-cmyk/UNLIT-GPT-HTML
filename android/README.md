@@ -10,6 +10,7 @@ What the Android app adds to the web app:
 - the back button goes back inside the app (press twice on the first page to close);
 - full screen, Marathi / Hindi / English messages;
 - a copy of both looks is inside the APK: the very first open works without internet too. As soon as the internet answers, the live page is used, at the same address, so work done before stays;
+- when Android closes the page part of the app (little memory), the page opens again by itself instead of the app shutting;
 - it opens with the look used last (the first time with the new look). "Go back to the old look" on Me is remembered.
 
 ## 1. Get the APK (no computer setup needed)

@@ -25,6 +25,7 @@ import android.view.WindowInsetsController
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -73,6 +74,8 @@ class MainActivity : Activity() {
     private var lastBack = 0L
     /* true while the pages come from the copy inside the APK, because the internet did not answer */
     @Volatile private var inside = false
+    /* true when Android closed the page part of the app; this screen is then built again */
+    private var pageGone = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -120,8 +123,7 @@ class MainActivity : Activity() {
             }
         }
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState)
-        else web.loadUrl(startUrlFrom(intent))
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(startUrlFrom(intent))
     }
 
     /* a lift QR sticker or join link opened from another app lands on that page inside the app */
@@ -169,7 +171,7 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        web.saveState(outState)
+        if (!pageGone) web.saveState(outState)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -246,6 +248,17 @@ class MainActivity : Activity() {
                 inside = true
                 view.post { view.loadUrl(request.url.toString()) }
             } else offline.visibility = View.VISIBLE
+        }
+
+        /* a phone with little memory may close the page part of the app. Without this the whole app would shut;
+           now the page opens again. Work is saved record by record, so nothing is lost */
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (pageGone) return true
+            pageGone = true
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            if (!isFinishing) recreate()
+            return true
         }
 
         override fun onPageFinished(view: WebView, url: String) {
