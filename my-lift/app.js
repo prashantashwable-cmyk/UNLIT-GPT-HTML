@@ -4,7 +4,7 @@
 import { LIFT, MINSTOPS, MAXSTOPS, CABINS, badLift, flatsOf, price, building, shares, stages, withGst, unpack, inr } from './engine.js';
 import { $, $$, esc, t, br, L, ic, img, bar, stepper, toast, say, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf } from './ui.js';
 import { api, getBook, hit } from './net.js';
-import { app, S, soc, B, practice, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
+import { app, S, ask, soc, B, practice, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
 import { festNow } from './fest.js';
 
@@ -158,9 +158,11 @@ const here = new Set(), spot = {}; let cur = { p: '', a: [], h: '' }, turn = 0;
 const safe = s => { try { return decodeURIComponent(s); } catch { return ''; } };
 function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.split('/').map(safe); return p === '' || p === 'lift' || Object.hasOwn(NEED, p) ? { p, a, h } : { p: '', a: [], h: '' }; }
 /* the same button keeps the focus when a page is drawn again */
-const same = a => !a || a === document.body || !app.contains(a) ? '' : a.id ? '#' + CSS.escape(a.id) : a.dataset.do ? `[data-do="${a.dataset.do}"]` + (a.dataset.id ? `[data-id="${CSS.escape(a.dataset.id)}"]` : '') + (a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`) : '';
-function render(stay, y = 0) {
-  const P = PAGES[cur.p], keepY = stay ? scrollY : y, f = stay ? same(document.activeElement) : ''; app.innerHTML = P.html(...cur.a); scrollTo(0, keepY); if (f) $(f, app)?.focus({ preventScroll: true });
+const same = a => !a || a === document.body || !app.contains(a) ? '' : a.id ? '#' + CSS.escape(a.id) : a.dataset.do ? `[data-do="${a.dataset.do}"]` + (a.dataset.id ? `[data-id="${CSS.escape(a.dataset.id)}"]` : '') + (a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`) : a.dataset.txt ? `[data-txt="${CSS.escape(a.dataset.txt)}"]` : a.dataset.mk ? `input[data-mk="${CSS.escape(a.dataset.mk)}"]` : '';
+/* late: the price book came while somebody may be typing: the letters and the cursor stay where they are */
+function render(stay, y = 0, late) {
+  const P = PAGES[cur.p], keepY = stay ? scrollY : y, a = document.activeElement, f = stay ? same(a) : '', typed = late && f && a.matches('input[inputmode],input[type=text],input:not([type]),textarea') ? [a.value, a.selectionStart, a.selectionEnd] : null; app.innerHTML = P.html(...cur.a); scrollTo(0, keepY);
+  const n = f && $(f, app); if (n) { n.focus({ preventScroll: true }); if (typed && 'value' in n) { n.value = typed[0]; try { n.setSelectionRange(typed[1], typed[2]); } catch { /* a field without a cursor */ } } }
   const r = P.after && P.after(...cur.a); if (r && r.catch) r.catch(fail);
 }
 /* a new version came while the page was open: the next step loads it, so old and new parts never meet */
@@ -171,8 +173,11 @@ async function open() {
   try {
     if (/^(make|got)$/.test(next.p) && k === 'film') return swap('film' + (next.p === 'got' && next.a[1] ? '/' + next.a[1] : ''));
     if (need.length) { app.innerHTML = wait(); await Promise.all(need.map(n => FILES[n]().then(() => here.add(n), e => { console.warn(e); throw Object.assign(new Error(n), { code: 'offline' }); }))); if (my !== turn) return; }
-    const P = PAGES[next.p]; render(false, y);
-    if (!S.shop) { try { S.shop = await getBook(); } catch (e) { if (my !== turn) return; if (P.soft) return fail(e); throw e; } if (my !== turn) return; if (P.fresh) P.fresh(); else render(true); }
+    const P = PAGES[next.p], known = !!S.shop; ask.must = ask.want = false; render(false, y);
+    if (!known) {
+      let d = null, no; try { d = await getBook(); } catch (e) { no = e; } if (my !== turn) return;
+      if (d) { S.shop = d; if (P.fresh) P.fresh(); else if (ask.must || ask.want || !practice()) render(true, 0, true); } else if (P.soft) return fail(no); else if (ask.must) throw no;
+    }
     if (P.load) { const quiet = await P.load(...next.a); if (my !== turn) return; if (!quiet) render(true); }
   } catch (e) { if (my !== turn) return; console.warn(e && (e.code || e)); app.innerHTML = oops(e); }
 }

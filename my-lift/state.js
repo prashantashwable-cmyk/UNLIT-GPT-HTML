@@ -3,10 +3,14 @@ import { LIFT, badLift, price } from './engine.js';
 import { $, t, L, bar, ic, mem, keep, toast, ROOT, DEMO, lang } from './ui.js';
 
 export const app = $('#app');
-export const S = { lift: { ...LIFT }, deals: {}, stair: { who: 'aai', floor: 3, trips: 4, years: 15 }, shop: null, plan: null, fam: null, poll: null, order: null, slots: null, draft: { part: 'am' }, flat: '', got: null };
+export const S = { lift: { ...LIFT }, deals: {}, stair: { who: 'aai', floor: 3, trips: 4, years: 15 }, plan: null, fam: null, poll: null, order: null, slots: null, draft: { part: 'am' }, flat: '', got: null };
 if (mem.lift && !badLift({ ...LIFT, ...mem.lift })) S.lift = { ...LIFT, ...mem.lift };
 if (mem.stair) Object.assign(S.stair, mem.stair);
-export const soc = () => S.lift.for === 'soc', B = () => S.shop && S.shop.book, practice = () => !S.shop || S.shop.practice;
+/* the price book comes from the order server a moment after the page. A page that asks for B() cannot stand without it; one that only looks at S.shop can.
+   So a link to a quiz, a drawing or a card opens at once, also when that server is slow or down */
+let shop = null; export const ask = { must: false, want: false };
+Object.defineProperty(S, 'shop', { enumerable: true, get: () => { if (!shop) ask.want = true; return shop; }, set: v => { shop = v; } });
+export const soc = () => S.lift.for === 'soc', B = () => { if (!shop) ask.must = true; return shop && shop.book; }, practice = () => !shop || shop.practice;
 export const gplus = n => t('gplus', { n: n - 1 });
 export const strip = () => practice() ? `<p class="prac">${t('prac')}</p>` : '';
 /* the price as the owner wants it shown: exact, or from the lowest to the first price */
