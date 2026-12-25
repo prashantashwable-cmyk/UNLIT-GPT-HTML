@@ -13,7 +13,7 @@ export const bellButton = (ty, id, k, words) => (mem.bells || []).includes(name(
 
 export async function read() { try { const r = await (await caches.open(BOX)).match(AT); return r ? await r.json() : { list: [] }; } catch { return { list: [] }; } }
 /* the words the helper may need, in the language of now */
-async function write(list) { const c = await conf(), i = IX[lang], words = Object.fromEntries(Object.keys(W).filter(k => /^(m|f|w|fk|rs|why|al)_|^(app|am|pm|dow|mon)$/.test(k)).map(k => [k, W[k][i]])), old = await read(); await (await caches.open(BOX)).put(AT, new Response(JSON.stringify({ server: c.server, words: { ...(old.lang === lang ? old.words : {}), ...words }, lang, me: mem.aid || '', list }), { headers: { 'content-type': 'application/json' } })); }
+async function write(list) { const c = await conf(), i = IX[lang], words = Object.fromEntries(Object.keys(W).filter(k => /^(m|f|w|fk|rs|why|al)_|^(app|am|pm|dow|mon)$/.test(k)).map(k => [k, W[k][i]])), old = await read(); await (await caches.open(BOX)).put(AT, new Response(JSON.stringify({ server: c.server, q: c.q, words: { ...(old.lang === lang ? old.words : {}), ...words }, lang, me: mem.aid || '', list }), { headers: { 'content-type': 'application/json' } })); }
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), alike = (a, b) => { const x = new Uint8Array(a || []); return x.length === b.length && x.every((q, i) => q === b[i]); };
 
 /* true when this phone will ring. last = what has been seen already: a time for orders, a number of answers for votes */

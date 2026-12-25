@@ -1,3 +1,1 @@
-{
-  "server": "https://eaegpzhreroetfmmhodc.supabase.co/functions/v1/mylift"
-}
+{ "server": "https://eaegpzhreroetfmmhodc.supabase.co/functions/v1/mylift", "q": "?forceFunctionRegion=ap-south-1" }

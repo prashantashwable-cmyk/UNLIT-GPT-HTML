@@ -1,7 +1,7 @@
 /* sw.js: the helper in the background. It keeps the app for a phone without network, takes a photo that is shared to the app, and shows alerts.
    V is made from the content of all files (source/stamp.mjs writes it): one version is always complete, old and new are never mixed. */
 importScripts('msg.js');
-const V = '86b443f22d', ROOT = self.registration.scope, CODE = 'mylift-code-' + V, PICS = 'mylift-pics-' + V;
+const V = '5baa74b2a0', ROOT = self.registration.scope, CODE = 'mylift-code-' + V, PICS = 'mylift-pics-' + V;
 const FILES = ['app.js', 'bell.js', 'builder.js', 'canvas.js', 'cards.js', 'config.json', 'door.js', 'engine.js', 'fest.js', 'film.js', 'font/dev.woff2', 'font/lat.woff2', 'icon.svg', './', 'live.js', 'look.css', 'manifest.webmanifest', 'msg.js', 'net.js', 'order.js', 'owner/index.html', 'owner/owner.js', 'owner/rules.js', 'paper.js', 'papers.js', 'partner/index.html', 'partner/partner.js', 'path.js', 'photo.js', 'poll.js', 'qr.js', 'share.js', 'sheet.js', 'shrink.js', 'stage.js', 'state.js', 'tower.js', 'ui.js', 'vote.js', 'words-cards.js', 'words-order.js', 'words.js'];
 const SEEN = ['img/hroof.webp', 'img/hfoot.webp', 'img/hills.webp', 'img/cab4.webp', 'img/cab6.webp', 'img/cab8.webp', 'img/t_home.webp', 'img/t_tower.webp', 'img/t_plan.webp', 'img/t_calc.webp', 'img/t_tape.webp', 'img/t_pen.webp', 'img/t_key.webp', 'img/c_good.webp', 'img/c_better.webp', 'img/c_best.webp', 'img/h0.webp', 'img/h0b.webp', 'img/h1.webp', 'img/h1b.webp', 'img/h2.webp', 'img/h2b.webp', 'img/h3.webp', 'img/h3b.webp', 'img/h4.webp', 'img/h4b.webp', 'img/h5.webp', 'img/h5b.webp', 'img/h6.webp', 'img/h6b.webp', 'img/h7.webp', 'img/h7b.webp'];
 const own = u => u.startsWith(ROOT), rel = u => u.slice(ROOT.length).split(/[?#]/)[0];
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
 /* ---------- alerts ---------- */
 const BOX = 'mylift-bell', AT = ROOT + 'bell-list';
 async function news(s, it) {
-  const ask = async (path, body) => { const r = await soon(fetch(s.server + path, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body) }), 9000); if (!r.ok) throw new Error('http ' + r.status); return r.json(); };
+  const ask = async (path, body) => { const r = await soon(fetch(s.server + path + (s.q || ''), { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body) }), 9000); if (!r.ok) throw new Error('http ' + r.status); return r.json(); };
   const w = (k, v = {}) => String(s.words[k] || '').replace(/\{(\w+)\}/g, (_, n) => v[n] === undefined ? '' : String(v[n])), say = list => { const m = list.filter(x => x.t > it.last).pop(); if (!m) return null; it.last = m.t; return self.msgText(m, w); };
   if (it.t === 'o') { const { order } = await ask('/order/' + it.id, { k: it.k }); return { text: say(order.msgs), url: '#/o/' + it.id + '.' + it.k }; }
   if (it.t === 'f') { const { jobs } = await ask('/firm', { k: it.k }); return { text: say(jobs.flatMap(j => j.msgs).sort((a, b) => a.t - b.t)), url: 'partner/#' + it.k }; }
