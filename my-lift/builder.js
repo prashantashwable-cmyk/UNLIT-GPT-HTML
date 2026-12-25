@@ -96,11 +96,11 @@ const left = o => Array.from({ length: 12 }, (_, i) => i).filter(i => !(o.m >> i
 
 /* ---------- all lifts of one builder on one page ---------- */
 export const myOrders = () => (mem.orders || []).filter(o => o.pub);
-const TOOLS = [['make/rush', 'rush', 't_hourglass'], ['make/date', 'date', 't_cal'], ['make/sqft', 'sqft', 't_calc'], ['make/quote', 'quote', 't_search'], ['door/name', 'name', 't_door'], ['make/arch', 'arch', 't_plan'], ['make/plan', 'plan', 't_tape'], ['docs', 'docs', 't_paper'], ['make/bill', 'bill', 't_spark'], ['b/all', 'all', 't_chart'], ['poll/two', 'poll', 't_help'], ['b/box', 'box', 't_card'], ['make/gate', 'gate', 't_qr'], ['make/paati', 'paati', 't_star']];
+const TOOLS = [['make/job', 'job', 't_team'], ['make/fit', 'fit', 't_tape'], ['quiz/site', 'quiz', 't_medal'], ['make/rush', 'rush', 't_hourglass'], ['make/date', 'date', 't_cal'], ['make/sqft', 'sqft', 't_calc'], ['make/quote', 'quote', 't_search'], ['door/name', 'name', 't_door'], ['make/arch', 'arch', 't_clip'], ['make/plan', 'plan', 't_plan'], ['docs', 'docs', 't_paper'], ['make/bill', 'bill', 't_spark'], ['b/all', 'all', 't_chart'], ['poll/two', 'poll', 't_help'], ['b/box', 'box', 't_card'], ['make/gate', 'gate', 't_qr'], ['make/paati', 'paati', 't_star']];
 PAGES.b = {
   html(k) {
     if (k === 'all') return all(); if (k === 'box') return box();
-    return `${strip()}<div class="bluehead">${bar(1)}<div class="bh"><div><p>${t('bl_t')}</p><h1>${t('bl_h')}</h1></div>${img('t_tower', '', 'width="112"')}</div></div><div class="pad"><p class="mut" style="margin-bottom:12px">${t('bl_s')}</p><div class="tools">${TOOLS.map(([h, w, p]) => `<button data-do="go" data-v="${h}">${img(p)}<b>${t('bl_' + w)}</b>${w === 'paati' ? '' : `<small>${t('bs_' + w)}</small>`}</button>`).join('')}</div><button class="b gold" data-do="go" data-v="lift" style="margin-top:16px">${t('see_lift')}</button></div>`;
+    return `${strip()}<div class="bluehead">${bar(1)}<div class="bh"><div><p>${t('bl_t')}</p><h1>${t('bl_h')}</h1></div>${img('t_tower', '', 'width="112"')}</div></div><div class="pad"><p class="mut" style="margin-bottom:12px">${t('bl_s')}</p><div class="tools">${TOOLS.map(([h, w, p]) => `<button data-do="go" data-v="${h}">${img(p)}<b>${t('bl_' + w)}</b>${w === 'paati' ? '' : `<small>${t('bs_' + w)}</small>`}</button>`).join('')}</div><button class="card rowb" data-do="go" data-v="pass" style="margin-top:16px">${img('t_deal', '', 'width="58"')}<span><b>${t('pass_b')}</b></span>${ic('next')}</button><button class="b gold" data-do="go" data-v="lift">${t('see_lift')}</button></div>`;
   },
   after(k) { if (k === 'box') $('#bx')?.setAttribute('src', boxUrl()); }
 };

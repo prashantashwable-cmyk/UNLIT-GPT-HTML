@@ -4,8 +4,8 @@ import { ROOT, lang, mem, keep, rnd, t, toast, waLink } from './ui.js';
 import { hit } from './net.js';
 
 /* every kind of link has its own folder, because WhatsApp shows the picture and the headline it finds there. [folder, is it the folder's main kind] */
-export const FOLD = { vote: 'v', notice: 'v', stairs: 's', steps: 's', film: 'f', lift: 'l', paati: 'p', poll: 'q', carry: 'c', photo: 'h', fam: 'm', follow: 't', floor: 't', gate: 't', done: 't', album: 't', plate: 'x', near: 'n', fest: 'e', rush: 'b', sqft: 'b', date: 'b', quote: 'b', arch: 'b', box: 'b', plan: 'b', bill: 'u', docs: 'g', form: 'g', door: 'd' };
-export const MAIN = { v: 'vote', s: 'stairs', f: 'film', l: 'lift', p: 'paati', q: 'poll', c: 'carry', h: 'photo', m: 'fam', t: 'follow', x: 'plate', n: 'near', e: 'fest', b: 'arch', d: 'door', u: 'bill', g: 'docs', a: 'app' };
+export const FOLD = { vote: 'v', notice: 'v', stairs: 's', steps: 's', film: 'f', lift: 'l', paati: 'p', poll: 'q', carry: 'c', photo: 'h', fam: 'm', follow: 't', floor: 't', gate: 't', done: 't', album: 't', plate: 'x', near: 'n', fest: 'e', rush: 'b', sqft: 'b', date: 'b', quote: 'b', arch: 'b', box: 'b', plan: 'b', bill: 'u', docs: 'g', form: 'g', door: 'd', job: 'j', fit: 'j', quiz: 'k', board: 'k', guess: 'z', ac: 'z' };
+export const MAIN = { v: 'vote', s: 'stairs', f: 'film', l: 'lift', p: 'paati', q: 'poll', c: 'carry', h: 'photo', m: 'fam', t: 'follow', x: 'plate', n: 'near', e: 'fest', b: 'arch', d: 'door', u: 'bill', g: 'docs', j: 'job', k: 'quiz', z: 'guess', a: 'app' };
 const ANY = ['ride', 'button', 'draw', 'farewell'];          // these live in the folder of the app itself
 export const myCode = () => { if (!mem.code) keep({ code: rnd(6) }); return mem.code; };
 /* d = what is on the card, in a few letters. The words of a lift door stand after the #: a browser never sends that part to any server. */

@@ -39,7 +39,7 @@ PAGES.docs = {
       <div class="card"><h2>${t('dc_law')}<small class="mut sm" style="display:block;font-weight:560">${t('dq_rule', { r: RULE[D.g] })}</small></h2><ul>${l.map(line).join('')}</ul></div>
       <div class="card"><h2>${t('dc_more')}</h2><p class="mut sm" style="margin:-4px 0 4px">${t('dc_more2')}</p><ul>${m.map(([k, who, more]) => line([k, '', who, 0, more])).join('')}</ul></div>
       <p class="note" style="margin-bottom:12px">${img('t_coins')}<span>${t('dc_fee')}</span></p><p class="good" style="margin-bottom:14px">${img('t_shield')}<span>${t('dc_note')}</span></p>
-      <div class="card"><h2>${t('dc_all')}</h2><div class="cabs two" style="margin-top:0">${SAMPLES.map(k => `<button data-do="go" data-v="make/form/${k}.${lang === 'en' ? 0 : 1}.${D.b}.1">${t('dq_' + k)}</button>`).join('')}</div></div></div>
+      <button class="card rowb" data-do="go" data-v="quiz/site">${img('t_medal', '', 'width="58"')}<span><b>${t('bl_quiz')}</b><small>${t('bs_quiz')}</small></span>${ic('next')}</button><div class="card"><h2>${t('dc_all')}</h2><div class="cabs two" style="margin-top:0">${SAMPLES.map(k => `<button data-do="go" data-v="make/form/${k}.${lang === 'en' ? 0 : 1}.${D.b}.1">${t('dq_' + k)}</button>`).join('')}</div></div></div>
       <div class="dock duo"><button class="b line" data-do="go" data-v="make/plan">${t('dc_draw')}</button>${waB('dsend', t('dc_send'))}</div>`;
   }, leave() { D.from = ''; }
 };
