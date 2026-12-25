@@ -39,7 +39,7 @@ export function watch(f, fast = 5000) {
   return () => { on = false; clearTimeout(timer); for (const e of ['pointerdown', 'visibilitychange', 'online']) document.removeEventListener(e, touch); removeEventListener('online', touch); };
 }
 /* the ideas: name → page that makes it. A tile shows a small picture of the real card, in the language of the phone */
-export const IDEA = { stairs: 'make/stairs', film: 'film', photo: 'make/photo', vote: 'vnew', paati: 'make/paati', carry: 'make/carry', poll: 'poll/ground', ride: 'make/ride', fam: 'fam', button: 'make/button', draw: 'make/draw', farewell: 'make/farewell', door: 'door/house' };
+export const IDEA = { stairs: 'make/stairs', film: 'film', photo: 'make/photo', vote: 'vnew', paati: 'make/paati', bill: 'make/bill', carry: 'make/carry', poll: 'poll/ground', ride: 'make/ride', fam: 'fam', button: 'make/button', draw: 'make/draw', farewell: 'make/farewell', door: 'door/house' };
 export const tile = ([to, pic, words]) => `<button class="tile" data-do="go" data-v="${to}"><img src="${ROOT}img/i_${pic}_${lang}.webp" alt="" loading="lazy" width="216" height="270"><b>${words}</b></button>`;
 /* the orders of this phone, the newest first */
 export const orders = () => (mem.orders || []);

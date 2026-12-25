@@ -6,7 +6,7 @@ import { $, $$, t, L, img, bar, mem, keep, ic, esc, dayOf } from './ui.js';
 import './words-cards.js';
 import { S, B, PAGES, DO, go, swap, soc, gplus, strip, wait, quote, busy, waB, draw } from './state.js';
 import { W, NAVY, GOLD, INK, F, got, ready, put, rr, grad, stand, shade, plate, shape, foot, toFile } from './canvas.js';
-import { link, send } from './share.js';
+import { link, send, saveFile } from './share.js';
 import { api, me, hit } from './net.js';
 import { STEPS, TOP } from './path.js';
 import { FEST, festNow } from './fest.js';
@@ -211,27 +211,35 @@ KIND.poll = {
 };
 
 /* ---------- the page that makes a card ---------- */
-const M = { kind: '', o: null, tall: false, file: null, turn: 0, got: false };
+const M = { kind: '', o: null, tall: false, file: null, pics: null, make: null, turn: 0, got: false };
 const boxOf = () => shape(M.tall), urlOf = () => link(M.kind, KIND[M.kind].write(M.o));
 export const A4 = { W: 1240, H: 1754 };
 export function drawCard(cv, kind, o, tall, url = link(kind, KIND[kind].write(o)), page = 0) {
-  const K = KIND[kind], x = shape(tall); if (K.a4) { cv.width = A4.W; cv.height = A4.H; return K.draw(cv.getContext('2d'), A4, o, page, url); }
+  const K = KIND[kind], x = shape(tall); if (K.a4) { const z = K.z || 1, g = cv.getContext('2d'); cv.width = Math.round(A4.W * z); cv.height = Math.round(A4.H * z); g.setTransform(cv.width / A4.W, 0, 0, cv.height / A4.H, 0, 0); return K.draw(g, A4, o, page, url); }
   cv.width = W; cv.height = x.H; const g = cv.getContext('2d'); K.draw(g, x, o); foot(g, x, K.call(o), url);
 }
+/* the card is drawn at once. The files for sending come after it: one page right away, many pages when the finger rests, or at the latest when "send" is pressed */
+const stale = () => { clearTimeout(M.later); M.file = M.pics = M.make = null; };
 async function paint() {
-  const my = ++M.turn, K = KIND[M.kind], cv = $('#cv'); if (!K || !cv) return; M.file = null;
+  const my = ++M.turn, K = KIND[M.kind], cv = $('#cv'); if (!K || !cv) return; stale();
   try { await ready(K.names(M.o), '₹0A'); } catch (e) { if (my === M.turn && $('#cv')) $('#cv').setAttribute('aria-label', t('e_offline')); throw e; }
-  if (my !== M.turn || $('#cv') !== cv) return; drawCard(cv, M.kind, M.o, M.tall); cv.setAttribute('aria-label', K.text(M.o)); const all = [await toFile(cv, 'my-lift-' + M.kind + '.jpg')];
-  for (let i = 1; i < (K.pages ? K.pages(M.o) : 1); i++) { const c = document.createElement('canvas'); drawCard(c, M.kind, M.o, false, undefined, i); all.push(await toFile(c, `my-lift-${M.kind}-${i + 1}.jpg`)); } if (my === M.turn) M.file = all;
+  if (my !== M.turn || $('#cv') !== cv) return; const { kind, tall, o } = M, n = K.pages ? K.pages(o) : 1, now = K.page ? K.page(o) : 0, url = urlOf(); drawCard(cv, kind, o, tall, url, now); cv.setAttribute('aria-label', K.text(o));
+  const make = async () => {
+    const all = []; for (let i = 0; i < n; i++) { if (my !== M.turn) return; let c = cv; if (i !== now) { c = document.createElement('canvas'); drawCard(c, kind, o, false, url, i); } all.push(await toFile(c, `my-lift-${kind}${i ? '-' + (i + 1) : ''}.jpg`)); if (i !== now) c.width = c.height = 1; }
+    const f = K.pdf ? [await (await import('./pdf.js')).pdf(all, url, K.pdf(o))] : all; if (my === M.turn) { M.pics = all; M.file = f; }
+  };
+  let made = null; M.make = () => made || (made = make().catch(e => { made = null; throw e; })); if (n === 1 && !K.pdf) await M.make(); else M.later = setTimeout(() => M.make && M.make().catch(() => {}), 700);
 }
+/* the files of what is on the page now */
+const files = async () => { for (let i = 0; i < 4 && !M.file; i++) { if (!M.make) await paint(); if (M.make) await M.make(); } if (!M.file) throw new Error('files'); return M.file; };
 const wantBook = k => ['lift', 'ride', 'sqft'].includes(k);
 PAGES.make = {
   html(k, d) {
     const K = KIND[k], first = K ? K.need && K.need() : ''; if (!K || first) { queueMicrotask(() => swap(first || '')); return wait(); } if (wantBook(k) && !B()) return wait();
     if (M.kind !== k || !M.o || d || M.got || S.give && S.give.kind === k) { M.kind = k; M.o = d && K.read(d) || S.give && S.give.kind === k && { ...K.def(), ...S.give.o } || K.def(); M.got = false; } S.give = null;
-    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:0"><div class="cardpic${K.a4 ? ' a4' : M.tall ? ' tall' : ''}"><canvas id="cv" width="1080" height="${M.tall ? 1920 : 1350}" role="img" data-do="tapcard"></canvas></div>${K.a4 ? '' : `<div class="seg small">${[['0', 'wide'], ['1', 'tall']].map(([v, w]) => `<button data-do="tall" data-v="${v}" aria-pressed="${M.tall === (v === '1')}">${t(w)}</button>`).join('')}</div>`}</div></div><div class="pad" id="form">${K.form(M.o)}</div>${K.climb ? `<div class="pad" id="all" style="padding-top:0"></div>` : ''}${K.more ? `<div class="pad" id="more" style="padding-top:0">${K.more(M.o)}</div>` : ''}<div class="dock${K.a4 ? ' duo' : ''}">${K.a4 ? `<button class="b line" data-do="printcard">${t('print')}</button>` : ''}${waB('sendcard', t('send'))}</div>`;
+    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:0"><div class="cardpic${K.a4 ? ' a4' : M.tall ? ' tall' : ''}"><canvas id="cv" width="1080" height="${M.tall ? 1920 : 1350}" role="img" data-do="tapcard"></canvas></div>${K.a4 ? '' : `<div class="seg small">${[['0', 'wide'], ['1', 'tall']].map(([v, w]) => `<button data-do="tall" data-v="${v}" aria-pressed="${M.tall === (v === '1')}">${t(w)}</button>`).join('')}</div>`}</div></div>${K.tabs ? `<div class="tabs" id="tabs">${K.tabs(M.o)}</div>` : ''}<div class="pad" id="form">${K.form(M.o)}</div>${K.climb ? `<div class="pad" id="all" style="padding-top:0"></div>` : ''}${K.more ? `<div class="pad" id="more" style="padding-top:0">${K.more(M.o)}</div>` : ''}<div class="dock${K.a4 ? ' duo' : ''}">${K.a4 ? `<button class="b line" data-do="printcard">${t('print')}</button>` : ''}${waB('sendcard', t(K.pdf ? 'send_pdf' : 'send'))}</div>`;
   },
-  after() { const K = KIND[M.kind]; if (K) { if (K.climb) allUp(); if (K.after) K.after(M.o); return paint(); } }, leave() { M.turn++; const K = KIND[M.kind]; if (K && K.leave) K.leave(); }
+  after() { const K = KIND[M.kind]; if (K) { if (K.climb) allUp(); if (K.after) K.after(M.o); return paint(); } }, leave() { M.turn++; stale(); const K = KIND[M.kind]; if (K && K.leave) K.leave(); }
 };
 /* a card somebody sent: first exactly that card, then "make yours" */
 PAGES.got = {
@@ -241,16 +249,28 @@ PAGES.got = {
   },
   after: () => paint()
 };
-const redo = () => { const K = KIND[M.kind]; if (K.change) K.change(M.o); if (K.keep) K.keep(M.o); const f = $('#form'), a = document.activeElement, id = a && a.dataset && a.dataset.id, v = a && a.dataset && a.dataset.v, up = a && a.previousElementSibling; if (f) { const sc = $('.whos', f)?.scrollLeft; f.innerHTML = K.form(M.o); if (sc) $('.whos', f).scrollLeft = sc; if (id) { const all = $$(`[data-id="${id}"]`, f); (all.length === 2 ? all[up ? 1 : 0] : all.find(b => b.dataset.v === v))?.focus({ preventScroll: true }); } } clearTimeout(M.wait); M.wait = setTimeout(() => paint().catch(() => {}), 60); if (K.more && $('#more')) $('#more').innerHTML = K.more(M.o); if (K.after) K.after(M.o); };
-function set(k, v) { const K = KIND[M.kind]; if (K.set) K.set(M.o, k, v); else M.o[k] = typeof M.o[k] === 'number' ? +v : v; redo(); }
+/* something was chosen: the form, the words below and the picture follow. typed = a number was written: the form stays as it is, so the tap that comes next is not lost */
+const redo = typed => {
+  const K = KIND[M.kind]; M.turn++; stale(); if (K.change) K.change(M.o); if (K.keep) K.keep(M.o); const f = $('#form'), a = document.activeElement, id = a && a.dataset && a.dataset.id, v = a && a.dataset && a.dataset.v, up = a && a.previousElementSibling;
+  if (f && !typed) { const sc = $('.whos', f)?.scrollLeft; f.innerHTML = K.form(M.o); if (sc) $('.whos', f).scrollLeft = sc; if (id) { const all = $$(`[data-id="${id}"]`, f); (all.length === 2 ? all[up ? 1 : 0] : all.find(b => b.dataset.v === v))?.focus({ preventScroll: true }); } }
+  if (K.tabs && $('#tabs')) $('#tabs').innerHTML = K.tabs(M.o); clearTimeout(M.wait); M.wait = setTimeout(() => paint().catch(() => {}), typed ? 160 : 60); const more = () => { if (KIND[M.kind] !== K) return; if (K.more && $('#more')) $('#more').innerHTML = K.more(M.o); if (K.after) K.after(M.o); }; if (typed) setTimeout(more, 160); else more();
+};
+function set(k, v, typed) { const K = KIND[M.kind]; if (K.set) K.set(M.o, k, v); else M.o[k] = typeof M.o[k] === 'number' ? +v : v; redo(typed); }
 Object.assign(DO, {
   mk: (v, b) => set(b.dataset.id, v),
   tall: v => { M.tall = v === '1'; draw(true); },
   tapcard: (v, cv, e) => { const K = KIND[M.kind]; if (!K.tap || !e) return; const r = cv.getBoundingClientRect(), k = W / r.width; if (K.tap(M.o, (e.clientX - r.left) * k, (e.clientY - r.top) * k, boxOf())) redo(); },
-  printcard: (v, b) => busy(b, async () => { if (!M.file) await paint(); $('#pr')?.remove(); const d = document.createElement('div'); d.id = 'pr'; document.body.append(d); await Promise.all(M.file.map(f => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = URL.createObjectURL(f); d.append(i); }))); hit('share', { c: M.kind }); window.print(); }),
-  sendcard: (v, b) => busy(b, async () => { if (!M.file) await paint(); const K = KIND[M.kind]; await send(M.kind, K.text(M.o), urlOf(), M.file); if (K.climb) add(K.climb(M.o)); })
+  printcard: (v, b) => busy(b, async () => { await files(); $('#pr')?.remove(); const d = document.createElement('div'); d.id = 'pr'; document.body.append(d); await Promise.all(M.pics.map(f => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = URL.createObjectURL(f); d.append(i); }))); hit('share', { c: M.kind }); window.print(); }),
+  savepdf: (v, b) => busy(b, async () => { const [f] = await files(); saveFile(f, f.name); }),
+  sendcard: (v, b) => busy(b, async () => { const f = await files(), K = KIND[M.kind]; await send(M.kind, K.text(M.o), urlOf(), f); if (K.climb) add(K.climb(M.o)); })
 });
-document.addEventListener('change', async e => { const s = e.target; if (s.dataset.mk) set(s.dataset.mk, s.value); if (s.dataset.pic === 'draw' && s.files[0]) { try { await KIND.draw.file(s.files[0]); redo(); } catch { const { toast } = await import('./ui.js'); toast(t('e_pic')); } } });
+document.addEventListener('change', async e => { const s = e.target; if (s.dataset.mk) { set(s.dataset.mk, s.value, true); if (s.tagName === 'INPUT' && M.o[s.dataset.mk] !== undefined) s.value = M.o[s.dataset.mk]; } if (s.dataset.pic === 'draw' && s.files[0]) { try { await KIND.draw.file(s.files[0]); redo(); } catch { const { toast } = await import('./ui.js'); toast(t('e_pic')); } } });
+
+/* while a slider moves, the number beside it follows; while a name is written, the sheet follows */
+document.addEventListener('input', e => {
+  const s = e.target, K = KIND[M.kind]; if (s.dataset.out) { const q = $('#' + s.dataset.out); if (q) q.textContent = s.value; s.style.setProperty('--p', (s.value - s.min) / (s.max - s.min) * 100 + '%'); }
+  if (s.dataset.txt && K && K.txt) { K.txt(M.o, s.dataset.txt, s.value); M.turn++; stale(); clearTimeout(M.wait); M.wait = setTimeout(() => paint().catch(() => {}), 260); }
+});
 
 /* ---------- all together: how often everybody climbed Everest. Only real entries, one for each phone ---------- */
 let sum = null;

@@ -96,7 +96,7 @@ const left = o => Array.from({ length: 12 }, (_, i) => i).filter(i => !(o.m >> i
 
 /* ---------- all lifts of one builder on one page ---------- */
 export const myOrders = () => (mem.orders || []).filter(o => o.pub);
-const TOOLS = [['make/rush', 'rush', 't_hourglass'], ['make/date', 'date', 't_cal'], ['make/sqft', 'sqft', 't_calc'], ['make/quote', 'quote', 't_search'], ['door/name', 'name', 't_door'], ['make/arch', 'arch', 't_plan'], ['b/all', 'all', 't_chart'], ['poll/two', 'poll', 't_help'], ['b/box', 'box', 't_card'], ['make/gate', 'gate', 't_qr'], ['make/paati', 'paati', 't_star']];
+const TOOLS = [['make/rush', 'rush', 't_hourglass'], ['make/date', 'date', 't_cal'], ['make/sqft', 'sqft', 't_calc'], ['make/quote', 'quote', 't_search'], ['door/name', 'name', 't_door'], ['make/arch', 'arch', 't_plan'], ['make/plan', 'plan', 't_tape'], ['docs', 'docs', 't_paper'], ['make/bill', 'bill', 't_spark'], ['b/all', 'all', 't_chart'], ['poll/two', 'poll', 't_help'], ['b/box', 'box', 't_card'], ['make/gate', 'gate', 't_qr'], ['make/paati', 'paati', 't_star']];
 PAGES.b = {
   html(k) {
     if (k === 'all') return all(); if (k === 'box') return box();

@@ -47,6 +47,8 @@ function under() {
     <div class="uh"><h2>${t('mk_t')}</h2><button data-do="go" data-v="all">${t('mk_all')}</button></div><div class="strip">${tiles().map(tile).join('')}</div>
     ${a && a.n ? `<button class="card together" data-do="go" data-v="make/stairs">${img('t_medal', '', 'width="64" height="64"')}<p><b>${t('all_up', { n: inr(Math.floor(a.m / 8849)).slice(1) })}</b><small>${t('all_p', { p: inr(a.n).slice(1) })} ${t('all_me')}.</small></p></button>` : ''}
     <div class="card"><h2>${t('hw_t')}</h2><ol class="how">${[['t_calc', 'hw1'], ['t_tape', 'hw2'], ['t_pen', 'hw3'], ['t_key', 'hw4']].map(([p, w]) => `<li>${img(p)}<span>${t(w)}</span></li>`).join('')}</ol>${practice() ? `<a class="b pale" href="${ROOT}watch/?l=${lang}">${ic('next')}${t('watch_b')}</a>` : ''}</div>
+    <button class="card rowb" data-do="go" data-v="make/bill">${img('t_calc', '', 'width="58"')}<span><b>${t('mo_bill')}</b></span>${ic('next')}</button>
+    <button class="card rowb" data-do="go" data-v="docs">${img('t_paper', '', 'width="58"')}<span><b>${t('mo_home')}</b></span>${ic('next')}</button>
     <button class="card rowb" data-do="go" data-v="b">${img('t_plan', '', 'width="58"')}<span><b>${t('arch_b')}</b></span>${ic('next')}</button>
     <button class="b gold" id="keepb" data-do="keepapp"${canKeep() ? '' : ' hidden'}>${t('keep_b')}</button>
     <button class="b line" data-do="go" data-v="about">${t('about_b')}</button>`;
@@ -128,7 +130,8 @@ function body() {
     <div class="card"><h2>${t('sh_q')}</h2><div class="cabs" style="margin-top:0">${['yes', 'no', 'unk'].map(v => `<button data-do="shaft" data-v="${v}" aria-pressed="${l.shaft === v}">${t(v)}</button>`).join('')}</div>
       <h2>${t('in_it')}</h2><ul class="tick">${[t('in1', { n: l.stops }), t('in2'), t('in3'), t('in4', { n: b.warranty }), t('in5')].map(x => `<li>${ic('tick')}<span>${x}</span></li>`).join('')}</ul>
       <h2>${t('notin')}</h2><ul class="tick">${[t(l.shaft === 'yes' ? 'not_civ' : 'not_shaft', { a: L(ca), b: L(cb) }), t('not_pow')].map(x => `<li class="x">${ic('minus')}<span>${x}</span></li>`).join('')}</ul></div>
-    <div class="card"><h2>${t('pay4')}</h2><ol class="pays">${st.parts.map((a, i) => `<li>${img(['t_rail', 't_door', 't_motor', 't_key'][i])}<span>${t('pp' + (i + 1))}</span><b>${inr(a)}</b></li>`).join('')}</ol></div>`;
+    <div class="card"><h2>${t('pay4')}</h2><ol class="pays">${st.parts.map((a, i) => `<li>${img(['t_rail', 't_door', 't_motor', 't_key'][i])}<span>${t('pp' + (i + 1))}</span><b>${inr(a)}</b></li>`).join('')}</ol></div>
+    <div class="card"><h2>${t('mo_t')}</h2>${[['make/bill', 't_calc', 'mo_bill'], ['make/plan', 't_plan', 'mo_plan'], ['docs', 't_paper', 'mo_docs']].map(([v, p, w]) => `<button class="deal" data-do="go" data-v="${v}">${img(p)}<span>${t(w)}</span>${ic('next')}</button>`).join('')}</div>`;
 }
 /* the price row by row; the names of the rows are those of the agreement */
 async function rows() {
@@ -147,9 +150,9 @@ PAGES.lift = {
 document.addEventListener('scroll', e => { if (e.target.id !== 'snap') return; const s = e.target, i = Math.round(s.scrollLeft / s.clientWidth); if (CABINS[i] && CABINS[i] !== S.lift.cabin && Math.abs(s.scrollLeft - i * s.clientWidth) < 2) { S.lift.cabin = CABINS[i]; save(); relift(); } }, true);
 
 /* ---------- which page: the first word after the # ---------- */
-const NEED = { make: 'cards', got: 'cards', film: 'film', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', book: 'order', o: 'order' };
-const KIND_IN = { rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo' };
-const FILES = { cards: () => import('./cards.js'), film: () => import('./film.js'), door: () => import('./door.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), order: () => import('./order.js') };
+const NEED = { make: 'cards', got: 'cards', film: 'film', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', book: 'order', o: 'order' };
+const KIND_IN = { rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', plan: 'plans', form: 'docs' };
+const FILES = { cards: () => import('./cards.js'), film: () => import('./film.js'), door: () => import('./door.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), order: () => import('./order.js') };
 const here = new Set(), spot = {}; let cur = { p: '', a: [], h: '' }, turn = 0;
 const safe = s => { try { return decodeURIComponent(s); } catch { return ''; } };
 function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.split('/').map(safe); return p === '' || p === 'lift' || Object.hasOwn(NEED, p) ? { p, a, h } : { p: '', a: [], h: '' }; }
@@ -198,7 +201,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); asked = e; of
 /* ---------- where a link leads ---------- */
 const BUILD = ['rush', 'sqft', 'date', 'quote', 'arch', 'album'];
 export function target({ kind, d }) {
-  const q = encodeURIComponent(d), page = { vote: ['v', 'vnew'], notice: ['v', 'vnew'], fam: ['fam', 'fam'], poll: ['poll', 'poll/ground'], follow: ['t', ''], floor: ['t', ''], gate: ['t', ''], done: ['t', ''], album: ['t', 'b'], plate: ['x', ''], near: ['n', ''], door: ['d', 'door'], film: ['film', 'film'], arch: ['make/arch', 'b'], steps: ['make/steps', 'make/steps'] }[kind];
+  const q = encodeURIComponent(d), page = { vote: ['v', 'vnew'], notice: ['v', 'vnew'], fam: ['fam', 'fam'], poll: ['poll', 'poll/ground'], follow: ['t', ''], floor: ['t', ''], gate: ['t', ''], done: ['t', ''], album: ['t', 'b'], plate: ['x', ''], near: ['n', ''], door: ['d', 'door'], film: ['film', 'film'], arch: ['make/arch', 'b'], steps: ['make/steps', 'make/steps'], plan: ['make/plan', 'make/plan'], form: ['make/form', 'docs'], docs: ['docs', 'docs'] }[kind];
   if (page) return d ? page[0] + '/' + q : page[1]; if (kind === 'app') return ''; if (kind === 'box') return d ? 'lift' : ''; return d ? `got/${kind}/${q}` : BUILD.includes(kind) ? 'b' : 'make/' + kind;
 }
 (() => {

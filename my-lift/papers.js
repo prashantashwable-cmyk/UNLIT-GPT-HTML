@@ -4,8 +4,9 @@ import { t, L, ROOT, ic, mem } from './ui.js';
 import './words-cards.js';
 import { S, B, gplus, quote, DO, practice } from './state.js';
 import { NAVY, GOLD, INK, F, got, put, rr, grad, stand, plate } from './canvas.js';
+import { USUAL, PIT, HEAD, usual, geo, write } from './shaft.js';
 import { drawQr } from './qr.js';
-import { saveFile, myCode } from './share.js';
+import { saveFile, link } from './share.js';
 import { KIND, nums, row, card, chips, house } from './cards.js';
 
 /* these sheets carry a code that opens one lift, so there must be one */
@@ -59,7 +60,6 @@ KIND.steps = {
 };
 
 /* ---------- the architect's sheet. Sizes are samples until the licensed firm has confirmed them, and the sheet says so ---------- */
-export const SHAFT = { 4: [1900, 1300], 6: [1900, 1600], 8: [1900, 1900], 10: [1900, 2100], 13: [2500, 1900] }, PIT = 1350, HEAD = 4200, DOOR = { 4: 700, 6: 800, 8: 800, 10: 900, 13: 900 };
 const line = (g, c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); p.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](a, b)); g.stroke(); };
 function size(g, a, b, c, d, txt, off = 0) {                 // a measure line with its number
   line(g, '#1D6FD8', 3, [a, b], [c, d]); const up = a === c; for (const [X, Y, s] of [[a, b, 1], [c, d, -1]]) { g.fillStyle = '#1D6FD8'; g.beginPath(); if (up) { g.moveTo(X, Y); g.lineTo(X - 8, Y + s * 20); g.lineTo(X + 8, Y + s * 20); } else { g.moveTo(X, Y); g.lineTo(X + s * 20, Y - 8); g.lineTo(X + s * 20, Y + 8); } g.fill(); }
@@ -67,29 +67,22 @@ function size(g, a, b, c, d, txt, off = 0) {                 // a measure line w
 }
 KIND.arch = {
   a4: 1, def: () => ({ l: { ...S.lift } }), read: d => { const l = unpack(d); return l && { l }; }, write: o => pack(o.l), names: () => ['t_plan'], call: () => '', text: o => t('tx_arch', { g: gplus(o.l.stops), c: t('ppl', { n: o.l.cap }) }),
-  form: o => card(row('stops', 'floors_l', o.l.stops, 2, 10) + `<p class="q" style="margin-top:12px">${t('who_rides')}</p>` + chips('cap', CAPS.map(c => [c, c]), o.l.cap).replace('three', 'five')) + `<button class="b pale" data-do="dxf">${ic('next')}${t('ar_dxf')}</button>`, set(o, k, v) { o.l[k] = +v; KIND.arch.now = o; }, more: o => { KIND.arch.now = o; return ''; },
+  form: o => card(row('stops', 'floors_l', o.l.stops, 2, 10) + `<p class="q" style="margin-top:12px">${t('who_rides')}</p>` + chips('cap', CAPS.map(c => [c, c]), o.l.cap).replace('three', 'five')) + `<button class="b pale" data-do="dxf">${ic('next')}${t('ar_dxf')}</button><button class="b line" data-do="archplan" style="margin-top:10px">${t('bl_plan')}</button>`, set(o, k, v) { o.l[k] = +v; KIND.arch.now = o; }, more: o => { KIND.arch.now = o; return ''; },
   draw(g, x, o, page, u) {
-    sheet(g, x); const l = o.l, [w, d] = SHAFT[l.cap], dw = DOOR[l.cap]; put(g, t('ar_t'), 70, 56, { s: 78, max: 800 }); put(g, `${gplus(l.stops)} · ${t('ppl', { n: l.cap })}`, 72, 150, { s: 46, w: 660, max: 800, c: MUT }); if (B()) put(g, `${L(quote(l, {}).total)} · ${t('allin')}`, 72, 208, { s: 46, w: 740, max: 800, c: '#13703A' }); code(g, u, 930, 60, 236); put(g, t('ar_c').replace(/:$/, ''), 1048, 330, { s: 24, w: 640, max: 300, lines: 2, al: 'center', c: MUT });
+    sheet(g, x); const l = o.l, Z = usual(l.cap, l.stops), G = geo(Z), w = Z.w, d = Z.d, dw = Z.door; put(g, t('ar_t'), 70, 56, { s: 78, max: 800 }); put(g, `${gplus(l.stops)} · ${t('ppl', { n: l.cap })}`, 72, 150, { s: 46, w: 660, max: 800, c: MUT }); if (B()) put(g, `${L(quote(l, {}).total)} · ${t('allin')}`, 72, 208, { s: 46, w: 740, max: 800, c: '#13703A' }); code(g, u, 930, 60, 236); put(g, t('ar_c').replace(/:$/, ''), 1048, 330, { s: 24, w: 640, max: 300, lines: 2, al: 'center', c: MUT });
     /* from above */
-    const k = 440 / Math.max(w, d), X = 190, Y = 470, ww = w * k, dd = d * k, th = 24; g.fillStyle = '#C9D3DF'; g.fillRect(X - th, Y - th, ww + th * 2, dd + th * 2); g.fillStyle = '#fff'; g.fillRect(X, Y, ww, dd); g.fillRect(X + ww / 2 - dw * k / 2, Y + dd - 1, dw * k, th + 3); line(g, NAVY, 6, [X - th, Y - th], [X + ww + th, Y - th], [X + ww + th, Y + dd + th], [X - th, Y + dd + th], [X - th, Y - th]);
-    const cx = X + ww * .12, cy = Y + dd * .1, cw = ww * .66, cd = dd * .68; rr(g, cx, cy, cw, cd, 8, '#FFF3D0', '#C8922B', 6); line(g, '#C8922B', 4, [cx, cy], [cx + cw, cy + cd]); line(g, '#C8922B', 4, [cx + cw, cy], [cx, cy + cd]); rr(g, X + ww * .84, Y + dd * .15, ww * .09, dd * .6, 4, '#8FA3BA', NAVY, 4); line(g, '#1C918A', 9, [X + ww / 2 - dw * k / 2, Y + dd + 6], [X + ww / 2 + dw * k / 2, Y + dd + 6]);
-    size(g, X, Y - 62, X + ww, Y - 62, String(w)); size(g, X - 66, Y, X - 66, Y + dd, String(d)); size(g, X + ww / 2 - dw * k / 2, Y + dd + 62, X + ww / 2 + dw * k / 2, Y + dd + 62, String(dw)); put(g, t('ar_sh'), X + ww / 2, Y + dd + 96, { s: 34, w: 700, max: 460, al: 'center' });
+    const k = 440 / Math.max(w, d), X = 190, Y = 470, ww = w * k, dd = d * k, th = 24, [da, db] = G.door.map(q => X + q * k); g.fillStyle = '#C9D3DF'; g.fillRect(X - th, Y - th, ww + th * 2, dd + th * 2); g.fillStyle = '#fff'; g.fillRect(X, Y, ww, dd); g.fillRect(da, Y + dd - 1, dw * k, th + 3); line(g, NAVY, 6, [X - th, Y - th], [X + ww + th, Y - th], [X + ww + th, Y + dd + th], [X - th, Y + dd + th], [X - th, Y - th]);
+    const [cx, cy, cw, cd] = [X + G.car[0] * k, Y + G.car[1] * k, G.car[2] * k, G.car[3] * k]; rr(g, cx, cy, cw, cd, 8, '#FFF3D0', '#C8922B', 6); line(g, '#C8922B', 4, [cx, cy], [cx + cw, cy + cd]); line(g, '#C8922B', 4, [cx + cw, cy], [cx, cy + cd]); rr(g, X + G.cw[0] * k, Y + G.cw[1] * k, G.cw[2] * k, G.cw[3] * k, 4, '#8FA3BA', NAVY, 4); line(g, '#1C918A', 9, [da, Y + dd + 6], [db, Y + dd + 6]);
+    size(g, X, Y - 62, X + ww, Y - 62, String(w)); size(g, X - 66, Y, X - 66, Y + dd, String(d)); size(g, da, Y + dd + 62, db, Y + dd + 62, String(dw)); put(g, t('ar_sh'), X + ww / 2, Y + dd + 96, { s: 34, w: 700, max: 460, al: 'center' });
     /* from the side */
     const sx = 800, sw = 200, top = 440, hh = 900, tot = PIT + HEAD + (l.stops - 1) * 3000, q = hh / tot, y0 = top + hh; g.fillStyle = '#EAF2FC'; g.fillRect(sx, top, sw, hh); line(g, NAVY, 7, [sx, top], [sx, y0], [sx + sw, y0], [sx + sw, top], [sx, top]); for (let f = 0; f < l.stops; f++) { const fy = y0 - (PIT + f * 3000) * q; line(g, NAVY, 7, [sx + sw, fy], [sx + sw + 90, fy]); line(g, '#9FB3C9', 2, [sx, fy], [sx + sw, fy]); g.fillStyle = '#1C918A'; g.fillRect(sx + sw - 5, fy - 2000 * q, 10, 2000 * q); put(g, String(f), sx + sw + 104, fy - 1500 * q, { s: Math.min(34, 2600 * q), w: 740, max: 60, va: 'mid', min: 16 }); }
     const ty = y0 - (PIT + (l.stops - 1) * 3000) * q; rr(g, sx + 24, ty - 2300 * q, sw - 48, 2300 * q, 6, '#FFE3A0', '#C8922B', 5); size(g, sx - 46, y0 - PIT * q, sx - 46, y0, String(PIT), -34); size(g, sx - 46, top, sx - 46, ty, String(HEAD), -34);
     const T = [['ar_sh', `${w} × ${d}`], ['ar_pit', PIT], ['ar_head', HEAD], ['ar_door', `${dw} × 2000`]]; T.forEach(([a, b], i) => { const YY = 1084 + i * 72; g.fillStyle = i % 2 ? '#fff' : '#EEF4FB'; g.fillRect(70, YY, 560, 72); put(g, t(a), 88, YY + 38, { s: 32, w: 620, max: 330, va: 'mid', c: MUT }); put(g, String(b), 616, YY + 38, { s: 38, w: 780, max: 230, va: 'mid', al: 'right' }); });
-    g.fillStyle = '#E3EDFA'; g.fillRect(70, 1396, 1100, 50); const head = [t('who_rides').replace(/\?$/, ''), t('ar_sh'), t('ar_door')]; [90, 520, 900].forEach((a, i) => put(g, head[i], a, 1422, { s: 27, w: 700, max: 360, va: 'mid' })); CAPS.forEach((c, i) => { const YY = 1446 + i * 36; if (c === l.cap) { g.fillStyle = '#FFF0C4'; g.fillRect(70, YY, 1100, 36); } [[90, c], [520, SHAFT[c].join(' × ')], [900, DOOR[c]]].forEach(([a, b]) => put(g, String(b), a, YY + 18, { s: 25, w: c === l.cap ? 780 : 600, max: 360, va: 'mid', c: INK })); });
+    g.fillStyle = '#E3EDFA'; g.fillRect(70, 1396, 1100, 50); const head = [t('who_rides').replace(/\?$/, ''), t('ar_sh'), t('ar_door')]; [90, 520, 900].forEach((a, i) => put(g, head[i], a, 1422, { s: 27, w: 700, max: 360, va: 'mid' })); CAPS.forEach((c, i) => { const YY = 1446 + i * 36; if (c === l.cap) { g.fillStyle = '#FFF0C4'; g.fillRect(70, YY, 1100, 36); } [[90, c], [520, USUAL[c].shaft.join(' × ')], [900, USUAL[c].door]].forEach(([a, b]) => put(g, String(b), a, YY + 18, { s: 25, w: c === l.cap ? 780 : 600, max: 360, va: 'mid', c: INK })); });
     put(g, t('ar_smp'), 72, 278, { s: 27, w: 640, max: 780, lines: 2, c: '#8A5A00' }); end(g, x);
   }
 };
-/* the same drawing for CAD programs: DXF R12, text form, 1 unit = 1 mm. The address of the app stands in it as a text */
-export function dxf(l) {
-  const [w, d] = SHAFT[l.cap], dw = DOOR[l.cap], T = 200, o = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', '5'];
-  for (const [n, c] of [['WALL', 7], ['CAR', 2], ['DOOR', 3], ['SIZE', 5], ['TEXT', 6]]) o.push('0', 'LAYER', '2', n, '70', '0', '62', String(c), '6', 'CONTINUOUS'); o.push('0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES');
-  const li = (n, a, b, c, e) => o.push('0', 'LINE', '8', n, '10', String(a), '20', String(b), '30', '0', '11', String(c), '21', String(e), '31', '0'), box = (n, a, b, c, e) => { li(n, a, b, c, b); li(n, c, b, c, e); li(n, c, e, a, e); li(n, a, e, a, b); }, tx = (n, a, b, h, s) => o.push('0', 'TEXT', '8', n, '10', String(a), '20', String(b), '30', '0', '40', String(h), '1', s.replace(/[^\x20-\x7e]/g, '?'));
-  const a = w / 2 - dw / 2, b = w / 2 + dw / 2; li('WALL', 0, d, w, d); li('WALL', 0, 0, 0, d); li('WALL', w, 0, w, d); li('WALL', 0, 0, a, 0); li('WALL', b, 0, w, 0); li('WALL', -T, d + T, w + T, d + T); li('WALL', -T, -T, -T, d + T); li('WALL', w + T, -T, w + T, d + T); li('WALL', -T, -T, a, -T); li('WALL', b, -T, w + T, -T); li('WALL', a, -T, a, 0); li('WALL', b, -T, b, 0); li('DOOR', a, -T / 2, b, -T / 2);
-  box('CAR', Math.round(w * .12), Math.round(d * .22), Math.round(w * .78), Math.round(d * .9)); li('SIZE', 0, d + 500, w, d + 500); tx('SIZE', w / 2 - 200, d + 560, 120, String(w)); li('SIZE', -500, 0, -500, d); tx('SIZE', -900, d / 2, 120, String(d)); tx('SIZE', w / 2 - 150, -520, 120, String(dw)); tx('TEXT', 0, -900, 140, `LIFT ${l.cap} PERSONS, G+${l.stops - 1}, SHAFT ${w} x ${d} mm INSIDE`);
-  const X = w + 3000, top = PIT + (l.stops - 1) * 3000 + HEAD; li('WALL', X, 0, X + d, 0); li('WALL', X, 0, X, top); li('WALL', X + d, 0, X + d, top); li('WALL', X, top, X + d, top); for (let f = 0; f < l.stops; f++) { const y = PIT + f * 3000; li('WALL', X + d, y, X + d + 1500, y); li('DOOR', X + d, y, X + d, y + 2000); tx('TEXT', X + d + 300, y + 150, 200, f ? 'FLOOR ' + f : 'GROUND'); } tx('SIZE', X - 1300, PIT / 2, 140, 'PIT ' + PIT); tx('SIZE', X - 1700, top - HEAD / 2, 140, 'TOP ' + HEAD);
-  tx('TEXT', 0, -1250, 120, 'SAMPLE SIZES. THE LICENSED LIFT FIRM CONFIRMS THEM FOR THE SITE.'); tx('TEXT', 0, -1550, 120, 'PRICE AND SHEET: ' + ROOT + 'b/?r=' + myCode()); o.push('0', 'ENDSEC', '0', 'EOF'); return o.join('\r\n') + '\r\n';
-}
-DO.dxf = () => { const l = (KIND.arch.now || KIND.arch.def()).l; saveFile(new Blob([dxf(l)], { type: 'application/dxf' }), `lift-${l.cap}-persons.dxf`); };
+/* the same sizes for CAD programs. The address of the app stands in the drawing as a text */
+DO.dxf = async () => { const { cad } = await import('./cad.js'), l = (KIND.arch.now || KIND.arch.def()).l; saveFile(new Blob([cad(usual(l.cap, l.stops), { url: link('arch', pack(l)) })], { type: 'application/dxf' }), `lift-${l.cap}-persons.dxf`); };
+/* on to the five sheets, with the same lift */
+DO.archplan = () => { const l = (KIND.arch.now || KIND.arch.def()).l; location.hash = '#/make/plan/' + write(usual(l.cap, l.stops)); };
