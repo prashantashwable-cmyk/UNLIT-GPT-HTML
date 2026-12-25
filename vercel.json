@@ -17,7 +17,21 @@
       ]
     },
     {
-      "source": "/(sw\\.js|server\\.json|aiec-new-customer-app/sw\\.js|aiec-new-customer-app/config\\.json)",
+      "source": "/my-lift/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'; object-src 'none'; base-uri 'none'" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
+      "source": "/my-lift/box/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "frame-ancestors *; object-src 'none'; base-uri 'none'" }
+      ]
+    },
+    {
+      "source": "/(sw\\.js|server\\.json|aiec-new-customer-app/sw\\.js|aiec-new-customer-app/config\\.json|my-lift/sw\\.js|my-lift/config\\.json)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
       ]

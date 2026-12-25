@@ -3,3 +3,5 @@ tests/out/
 dist/
 server/.wrangler/
 server/node_modules/
+my-lift/source/pictures/out/
+__pycache__/

@@ -1,0 +1,24 @@
+# My Lift on Cloudflare: pages, order server and clock in one Worker. Steps: README.md in this folder.
+name = "my-lift"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "../../my-lift"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+run_worker_first = ["/api/*", "/config.json", "/", "/*/", "/source/*", "/watch/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "my-lift"
+database_id = "PASTE-THE-DATABASE-ID-HERE"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+MODE = "practice"                      # "live" only when every line of the go-live list is ticked
+SITE = "https://PASTE-THE-ADDRESS/"
+
+# Secrets, never in this file:   npx wrangler secret put CASHFREE_ID      npx wrangler secret put CASHFREE_SECRET

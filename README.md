@@ -546,6 +546,21 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 
 ---
 
+## My Lift (माझी लिफ्ट): the customer app that takes orders by itself
+* **Folder `my-lift/`**, public practice address `https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/my-lift/`. It is a separate app for
+  customers: price in a minute, sharing, society vote, booking, agreement, payments, and every step until the key. Until
+  the go-live list is done it says PRACTICE on every page, takes no money and stays out of Google.
+* **Three pages:** `my-lift/` (customers), `my-lift/partner/` (the licensed firm, opened with its own link) and `my-lift/owner/`
+  (sliders, problems, stop button; opened with a PIN).
+* **Order server `server/orders/`:** the same `core.mjs` runs on Supabase (practice), on Cloudflare (real orders), in the
+  tests and in `my-lift/watch/`, the page that plays one whole order in two minutes. Go-live list: `server/orders/README.md`.
+* **After every change in `my-lift/`** run `node my-lift/source/share.mjs pages` (if `index.html` changed) and, last,
+  `node my-lift/source/stamp.mjs`. The static test fails when that was forgotten.
+* **Tests:** `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had
+  to press anything. The `mylift-check` workflow does the same on the public address every two days and emails when it fails.
+
+---
+
 ## Files
 | File | Purpose |
 |---|---|

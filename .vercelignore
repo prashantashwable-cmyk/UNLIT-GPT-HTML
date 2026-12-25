@@ -1,5 +1,8 @@
-# Vercel serves only the two apps; code for the server, tests, Android builds and docs stay in the repository
-server/
+# Vercel serves only the apps; code for the server, tests, Android builds and docs stay in the repository.
+# server/orders is needed by my-lift/watch/, which plays one whole order inside the page
+server/*
+!server/orders/
+my-lift/source/
 tests/
 docs/
 android/
