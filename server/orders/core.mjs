@@ -241,7 +241,7 @@ async function climb(x, b) {
 async function together(x) { const s = await x.store.sum('up:'); return { m: s['up:m'] || 0, n: s['up:n'] || 0 }; }
 
 /* ---------- the ideas sort themselves: which one brings the most new people for each time it is sent. A new idea starts in the middle (0.5) ---------- */
-const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
+const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'bill', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
 export const rank = (sent, fresh) => (fresh + 5) / (sent + 10);
 async function best(x) { const s = await x.store.sum('c:'), q = k => rank(s[`c:${k}:sent`] || 0, s[`c:${k}:new`] || 0); return IDEAS.map((k, i) => [k, q(k), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(r => r[0]); }
 
@@ -261,7 +261,7 @@ async function poll(x, b) {
   const s = await x.store.sum(`poll:${q}:`); return { ...Object.fromEntries(POLLS[q].map(k => [k, s[`poll:${q}:${k}`] || 0])), mine: my };
 }
 /* counts without names: how many came, how many of them through a link somebody sent, and which idea brought them */
-export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote'];
+export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form'];
 async function hit(x, b) {
   await limit(x, 'hit', 1500); const d = F.dayOf(x.now), c = KINDS.includes(b.c) ? b.c : '', r = code(b.r, 12);
   if (b.k === 'new') { await x.store.add('n:' + d); if (r) await x.store.add('nr:' + d); if (c && r) await x.store.add(`c:${c}:new`); }

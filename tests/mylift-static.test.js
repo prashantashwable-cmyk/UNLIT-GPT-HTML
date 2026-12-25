@@ -6,7 +6,7 @@ const files = (function walk(d) { return fs.readdirSync(at(d) || at('.')).flatMa
 (async () => {
   const js = files.filter(f => f.endsWith('.js')), all = js.map(f => [f, read(f)]);
   /* words */
-  const { W } = await import('file://' + at('words.js')); for (const f of ['words-cards.js', 'words-order.js', 'watch/words-watch.js']) await import('file://' + at(f));
+  const { W } = await import('file://' + at('words.js')); for (const f of ['words-cards.js', 'words-order.js', 'words-tools.js', 'watch/words-watch.js']) await import('file://' + at(f));
   const holes = s => (s.match(/\{\w+\}/g) || []).sort().join(); for (const k in W) { assert(Array.isArray(W[k]) && W[k].length === 3 && W[k].every(s => typeof s === 'string' && s.trim()), 'word ' + k); assert.strictEqual(new Set(W[k].map(holes)).size, 1, 'holes of ' + k + ': ' + W[k]); assert(!/[०-९]/.test(W[k].join('')), 'numbers are written 0-9: ' + k); assert(!/[\u2014]/.test(W[k].join('')), 'long dash in ' + k); }
   for (const k in W) assert(!/[\u0900-\u097f]/.test(W[k][0]) || ['lang', 'app'].includes(k) || /name|mr|hi/.test(k), 'the English word of ' + k + ' has Devanagari letters'); ok(Object.keys(W).length + ' words, each in English, Hindi and Marathi');
   const miss = new Set(); for (const [f, s] of all) for (const m of s.matchAll(/\bt\('([a-z0-9_]+)'/gi)) if (!W[m[1]]) { const more = s.slice(m.index + m[0].length, m.index + m[0].length + 3); if (!/^\s*\+/.test(more)) miss.add(f + ': ' + m[1]); } assert.deepStrictEqual([...miss], []); ok('no page asks for a word that is not there');

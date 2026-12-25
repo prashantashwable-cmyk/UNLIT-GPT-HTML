@@ -554,6 +554,9 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   (sliders, problems, stop button; opened with a PIN).
 * **Order server `server/orders/`:** the same `core.mjs` runs on Supabase (practice), on Cloudflare (real orders), in the
   tests and in `my-lift/watch/`, the page that plays one whole order in two minutes. Go-live list: `server/orders/README.md`.
+* **Tools for customers, architects and builders:** `#/make/bill` (electricity of the lift per month; rates and rules in `my-lift/power.js`, change
+  them there when MSEDCL gets new rates), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
+  by the rules of 28 October 2026) and `#/make/form` (eight papers to fill). Test: `node tests/mylift-tools.test.js`.
 * **After every change in `my-lift/`** run `node my-lift/source/share.mjs pages` (if `index.html` changed) and, last,
   `node my-lift/source/stamp.mjs`. The static test fails when that was forgotten.
 * **Tests:** `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had
