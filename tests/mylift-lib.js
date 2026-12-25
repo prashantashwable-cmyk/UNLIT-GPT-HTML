@@ -7,7 +7,7 @@ async function start({ mode = 'practice', env = {} } = {}) {
   const srv = http.createServer(async (q, r) => {
     const u = new URL(q.url, W.url); let p = decodeURIComponent(u.pathname);
     if (p.startsWith('/api/')) {
-      if (W.down) return q.socket.destroy(); const all = []; for await (const c of q) all.push(c);
+      if (W.down) return q.socket.destroy(); if (W.slow) await new Promise(ok => setTimeout(ok, W.slow)); const all = []; for await (const c of q) all.push(c);
       const res = await handle(new Request('http://x' + p.slice(4) + u.search, { method: q.method, headers: { ...q.headers, 'x-forwarded-for': '10.0.0.1' }, ...(q.method === 'POST' ? { body: Buffer.concat(all) } : {}) }), { MODE: mode, now: () => Date.now() + W.add, SITE: W.url, later: x => x.catch(() => {}), ...env }, W.store);
       W.log.push([p, res.status]); r.writeHead(res.status, Object.fromEntries(res.headers)); return r.end(Buffer.from(await res.arrayBuffer()));
     }

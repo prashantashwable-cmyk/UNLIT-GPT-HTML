@@ -17,7 +17,7 @@ const proj = () => (mem.fill || {}).proj || '', by = () => (mem.fill || {}).by |
 const len = (k, w, v) => `<div class="rowq"><span>${t(w)}</span><span class="mmf"><input class="nr" inputmode="numeric" maxlength="5" data-mk="${k}" value="${v}" aria-label="${t(w)}, mm"><small>mm</small></span></div>`;
 /* what this lift takes from the meter of a building with so many flats: six rides a flat every day, 300 units for lamps and pump */
 const power = o => month({ stops: o.stops, cap: o.cap, machine: 'gearless', rides: Math.min(600, Math.max(10, o.flats * 6)), light: 'auto', sleep: 0, meter: 'soc', other: 300, flats: o.flats, alone: 0, phase: 0, own: 0 });
-const priced = o => { o.tot = B() && o.stops <= NEW ? quote({ ...S.lift, stops: o.stops, cap: o.cap }, {}).total : 0; return o; };
+const priced = o => { o.tot = S.shop && o.stops <= NEW ? quote({ ...S.lift, stops: o.stops, cap: o.cap }, {}).total : 0; return o; };
 
 /* the sheet of one person: the number that matters most, the others in rows, and what to look after. Numbers only, all from shaft.js, power.js and the price rules */
 export function sheet(o) {
