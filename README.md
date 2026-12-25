@@ -554,6 +554,9 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   (sliders, problems, stop button; opened with a PIN).
 * **Order server `server/orders/`:** the same `core.mjs` runs on Supabase (practice), on Cloudflare (real orders), in the
   tests and in `my-lift/watch/`, the page that plays one whole order in two minutes. Go-live list: `server/orders/README.md`.
+* **The living house on the first page:** tap a floor or a button of the lift and it comes, with sounds; every room has its own word, sound and
+  small play. The ride and the camera are in `my-lift/app.js`, the sounds (made by the phone, no sound files) in `my-lift/life.js`, the
+  words `lf_…` in `my-lift/words.js`. Nothing sounds before the first tap. Test: `node tests/mylift-house.test.js`.
 * **Tools for customers, architects and builders:** `#/make/bill` (electricity of the lift per month; rates and rules in `my-lift/power.js`, change
   them there when MSEDCL gets new rates), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
   by the rules of 28 October 2026) and `#/make/form` (eight papers to fill). Test: `node tests/mylift-tools.test.js`.
