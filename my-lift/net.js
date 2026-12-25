@@ -1,7 +1,7 @@
 /* net.js: talks to the order server. Everything private goes inside the message, never into an address, so it stands in no log. */
 import { ROOT, DEMO, mem, keep, rnd } from './ui.js';
 let cfg = null;
-export async function conf() { if (!cfg) cfg = await (await fetch(ROOT + 'config.json', { cache: 'no-cache' })).json(); return cfg; }
+export async function conf() { if (!cfg) try { cfg = await (await fetch(ROOT + 'config.json', { cache: 'no-cache' })).json(); } catch { throw Object.assign(new Error('offline'), { code: 'offline' }); } return cfg; }
 
 /* gives the answer, or throws an error with .code: 'offline' when the server cannot be reached, else the server's own reason */
 export async function api(path, body, ms = 20000) {

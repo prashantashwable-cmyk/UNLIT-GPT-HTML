@@ -4,8 +4,8 @@
   "private": true,
   "description": "AIEC Elevator OS - single-file offline app, lead to handover",
   "scripts": {
-    "check": "node tests/static.test.js",
-    "test": "node tests/static.test.js && node tests/run-all.js",
+    "check": "node tests/static.test.js && node tests/mylift-static.test.js",
+    "test": "npm run check && node tests/run-all.js",
     "shots": "node tests/shots-signin.js"
   },
   "devDependencies": {

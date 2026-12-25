@@ -1,0 +1,22 @@
+name: mylift-check
+# Every two days: open the public pages of My Lift and take one practice order from booking to key on the real server.
+# That also keeps the free practice server awake. A red run means customers cannot order: GitHub emails the owner.
+on:
+  schedule:
+    - cron: '43 4 */2 * *'
+  push:
+    branches: [main]
+    paths: ['my-lift/**', 'server/orders/**', 'tests/mylift-live.js', '.github/workflows/mylift-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  order:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/mylift-live.js

@@ -48,5 +48,5 @@ Object.assign(DO, {
   })
 });
 /* a phone lets a page open the share sheet only right after a tap, so the finished video waits for one more */
-export function offer(b, file, url, kind = 'door', text = t('tx_door')) { const n = document.createElement('button'); n.className = 'b wa'; n.style.marginTop = '12px'; n.innerHTML = ic('wa') + t('fi_send'); n.onclick = () => send(kind, text, url, file); b.after(n); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.focus({ preventScroll: true }); }
+export function offer(b, file, url, kind = 'door', text = t('tx_door')) { const n = document.createElement('button'); n.className = 'b wa'; n.style.cssText = 'margin-top:12px;grid-column:1/-1'; n.innerHTML = ic('wa') + t('fi_send'); n.onclick = () => send(kind, text, url, file); b.after(n); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.focus({ preventScroll: true }); }
 export { words as doorWords };

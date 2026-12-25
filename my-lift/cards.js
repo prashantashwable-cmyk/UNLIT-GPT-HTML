@@ -228,7 +228,7 @@ const wantBook = k => ['lift', 'ride', 'sqft'].includes(k);
 PAGES.make = {
   html(k, d) {
     const K = KIND[k], first = K ? K.need && K.need() : ''; if (!K || first) { queueMicrotask(() => swap(first || '')); return wait(); } if (wantBook(k) && !B()) return wait();
-    if (M.kind !== k || !M.o || d || M.got) { M.kind = k; M.o = d && K.read(d) || S.give && S.give.kind === k && { ...K.def(), ...S.give.o } || K.def(); M.got = false; } S.give = null;
+    if (M.kind !== k || !M.o || d || M.got || S.give && S.give.kind === k) { M.kind = k; M.o = d && K.read(d) || S.give && S.give.kind === k && { ...K.def(), ...S.give.o } || K.def(); M.got = false; } S.give = null;
     return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:0"><div class="cardpic${K.a4 ? ' a4' : M.tall ? ' tall' : ''}"><canvas id="cv" width="1080" height="${M.tall ? 1920 : 1350}" role="img" data-do="tapcard"></canvas></div>${K.a4 ? '' : `<div class="seg small">${[['0', 'wide'], ['1', 'tall']].map(([v, w]) => `<button data-do="tall" data-v="${v}" aria-pressed="${M.tall === (v === '1')}">${t(w)}</button>`).join('')}</div>`}</div></div><div class="pad" id="form">${K.form(M.o)}</div>${K.climb ? `<div class="pad" id="all" style="padding-top:0"></div>` : ''}${K.more ? `<div class="pad" id="more" style="padding-top:0">${K.more(M.o)}</div>` : ''}<div class="dock${K.a4 ? ' duo' : ''}">${K.a4 ? `<button class="b line" data-do="printcard">${t('print')}</button>` : ''}${waB('sendcard', t('send'))}</div>`;
   },
   after() { const K = KIND[M.kind]; if (K) { if (K.climb) allUp(); if (K.after) K.after(M.o); return paint(); } }, leave() { M.turn++; const K = KIND[M.kind]; if (K && K.leave) K.leave(); }

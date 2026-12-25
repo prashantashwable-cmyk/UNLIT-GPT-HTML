@@ -80,7 +80,7 @@ h2{font-size:21px;line-height:1.25;font-weight:750;color:var(--navy);margin:18px
 /* stair card */
 .cardpic{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--sh);background:linear-gradient(#3D9BE6,#A6D9FA 55%,#E8F5E2 90%);aspect-ratio:4/5}.cardpic canvas{width:100%;height:100%;display:block}
 .whos{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 6px;margin:0 -16px;scrollbar-width:none}.whos button{flex:0 0 auto;min-width:74px;border-radius:17px;background:#fff;box-shadow:0 0 0 1.5px var(--line) inset;padding:7px 9px;text-align:center;font-weight:680;font-size:16px}.whos img{width:46px;height:46px;border-radius:23px;margin:0 auto 2px;background:#E3EEFB;object-fit:cover}.whos [aria-pressed=true]{background:#FFF5DA;box-shadow:0 0 0 2.5px var(--gold2) inset}
-.rowq{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #E6EDF5;font-weight:650}.rowq:first-child{border-top:0}
+.rowq{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #E6EDF5;font-weight:650}.rowq:first-child{border-top:0}.rowq.fl{min-height:62px;align-items:center}.rowq.fl img{width:42px;height:42px;object-fit:contain;flex:none}.rowq.fl span{flex:1;min-width:0;line-height:1.25}.rowq.fl .b{flex:none;width:auto;padding:0 14px}
 /* the society's house */
 .soc{background:var(--sky);padding-bottom:0;position:relative}
 .front{margin:0 8px;border-radius:16px 16px 0 0;overflow:hidden;background:#FCEBD2;box-shadow:0 -2px 0 #fff inset,0 18px 40px -20px rgba(16,42,84,.55);border:5px solid #FFFDF7;border-bottom:0;position:relative}
