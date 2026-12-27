@@ -4,7 +4,7 @@ import { WAY, WAYS, doorOf, doorLine, withDoor, openOf, say as say2 } from '../d
 import { usual, doorNeeds } from '../shaft.js';
 import { fold } from '../spec.js';
 import { CAPS, MINSTOPS, MAXSTOPS, inr } from '../engine.js';
-import { $, $$, esc, t, ic, img, day, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, stepper, brand } from '../ui.js';
+import { $, $$, esc, t, ic, img, day, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, stepper, brand, sizeRow } from '../ui.js';
 import '../words-order.js';
 import { S, DO, app, busy, fail, watch, redraw, draw, strip, gplus, why } from '../state.js';
 import { api } from '../net.js';
@@ -98,7 +98,7 @@ const listPage = d => { const l = d.jobs; return `<div class="now">${top()}<h1>$
 const oops = e => `<div class="pad" style="text-align:center;padding-top:80px">${img('t_lock', '', 'width="110" style="margin:0 auto 12px"')}<p class="q" style="justify-content:center;font-size:20px">${why(e)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button></div>`;
 function render(stay) {
   const y = stay ? scrollY : 0, a = document.activeElement, id = a && a.id; document.title = P.d ? P.d.firm.name : t('app'); const j = job();
-  app.innerHTML = P.err ? oops(P.err) : !P.d ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : j ? jobPage(j) : listPage(P.d); scrollTo(0, y); if (id) $('#' + CSS.escape(id))?.focus({ preventScroll: true });
+  app.innerHTML = P.err ? oops(P.err) : !P.d ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : j ? jobPage(j) : listPage(P.d); app.insertAdjacentHTML('beforeend', sizeRow()); scrollTo(0, y); if (id) $('#' + CSS.escape(id))?.focus({ preventScroll: true });
   $$('[data-pic-id]').forEach(i => src(i.dataset.picId).then(d => { i.src = d; }).catch(() => {}));
 }
 redraw.f = render;

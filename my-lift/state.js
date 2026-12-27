@@ -21,6 +21,8 @@ export const save = () => keep({ lift: S.lift, stair: S.stair });
 /* pages: name → { html(...args), load?(...args), after?(...args), leave?() }.  buttons: name → function(value, button) */
 export const PAGES = {}, DO = {};
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && Object.hasOwn(DO, b.dataset.do) && !b.disabled) DO[b.dataset.do](b.dataset.v, b, e); });
+/* the slider for the size of everything. It is loaded when somebody asks for it, or when all is so small that the way back must be big */
+DO.size = () => import('./sizer.js').then(m => m.open()).catch(e => fail(Object.assign(e, { code: 'offline' }))); if (window.SIZE && !SIZE.off && SIZE.small) import('./sizer.js').then(m => m.way()).catch(() => {});
 let steps = 0; export const deep = () => steps > 0, nav = { fresh: true };             // fresh: a new page starts at its top; after "back" it stands where it was left
 export const go = h => { if (DEMO) return swap(h); steps++; nav.fresh = true; if (location.hash === '#/' + h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = '#/' + h; };
 export const swap = h => { nav.fresh = true; history.replaceState(null, '', '#/' + h); dispatchEvent(new HashChangeEvent('hashchange')); };

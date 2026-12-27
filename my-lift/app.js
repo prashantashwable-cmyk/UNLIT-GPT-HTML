@@ -62,8 +62,8 @@ async function myOrder() { const o = orders()[0]; if (!o || H.asked) return; H.a
 
 /* the camera: rooms stay large on every phone. A house that is higher than the picture is not made small: the picture follows the cabin, and the hills sink */
 function fit() {
-  const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight, rows = Math.ceil(n / 2), name = (h - 60) / rows >= 40 ? 12 : 0, b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - name - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(84, room / 3.5);
-  H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--c', Math.max(b + 5, Math.min(42, (h - 48 - name) / rows)).toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); y.classList.toggle('bare', !name); look();
+  const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight, rows = Math.ceil(n / 2), name = (h - 60) / rows >= 40 ? 12 : 0, b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - name - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(y.clientWidth > 620 ? 132 : 84, room / 3.5);
+  H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, 84, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--c', Math.max(b + 5, Math.min(42, (h - 48 - name) / rows)).toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); y.classList.toggle('bare', !name); look();
 }
 function look() {
   const y = $('.yard'); if (!y) return; const h = y.clientHeight, cam = Math.max(0, Math.min(H.u * (S.lift.stops + 1.36) + 10 - h, H.u * (H.pos + .75) - h * .46)); const n = S.lift.stops, to = (s, v) => { const e = $(s); if (e) e.style.transform = v; };
@@ -159,7 +159,7 @@ document.addEventListener('pointermove', e => {
 let slid = 0;
 for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => {
   if (!pull || e.pointerId !== pull.id) return; const { was, on, shaft } = pull; pull = null; $('.house')?.classList.remove('drag'); if (on) slid = Date.now();
-  if (on && was !== S.lift.stops) { life.chime(true); wave(top()); } else if (!on && shaft && k === 'pointerup') { const r = $('.house').getBoundingClientRect(); return call(Math.max(0, Math.min(top(), Math.floor((r.bottom - e.clientY) / H.u - .2)))); } arm(9000);
+  if (on && was !== S.lift.stops) { life.chime(true); wave(top()); } else if (!on && shaft && k === 'pointerup') { const r = $('.house').getBoundingClientRect(); return call(Math.max(0, Math.min(top(), Math.floor((r.bottom - e.clientY) * $('.house').offsetHeight / r.height / H.u - .2)))); } arm(9000);
 });
 document.addEventListener('keydown', e => { if (e.target.closest?.('.cab') && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); setStops(S.lift.stops + (e.key === 'ArrowUp' ? 1 : -1)); arm(9000); } });
 
@@ -250,7 +250,7 @@ Object.assign(DO, {
   cabin: v => { S.lift.cabin = v; save(); const s = $('#snap'); if (s) s.scrollTo({ left: CABINS.indexOf(v) * s.clientWidth, behavior: calm ? 'auto' : 'smooth' }); relift(); }, relift: () => relift(), deal: v => { S.deals[v] = !S.deals[v]; relift(); }, shaft: v => { S.lift.shaft = v; save(); relift(); },
   keepapp: async () => { if (!asked) return; asked.prompt(); await asked.userChoice.catch(() => {}); asked = null; offerKeep(); }
 });
-addEventListener('hashchange', open); addEventListener('resize', fit); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+addEventListener('hashchange', open); addEventListener('resize', () => fit()); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* "keep the app on this phone": offered only after something was sent, voted or ordered */
 let asked = null; const canKeep = () => !!(asked && mem.won);

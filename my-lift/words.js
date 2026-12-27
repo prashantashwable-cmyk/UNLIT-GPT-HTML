@@ -3,6 +3,8 @@ export const W = {
   app: ['AIEC My Lift', 'AIEC मेरी लिफ्ट', 'AIEC माझी लिफ्ट'], co_in: ['Lifts for homes and societies', 'घर और सोसायटी की लिफ्ट', 'घर आणि सोसायटीची लिफ्ट'], co_go: ['Who we are', 'हम कौन हैं', 'आम्ही कोण'],
   prac: ['Practice app: no real money, no real order', 'अभ्यास ऐप: असली पैसे नहीं, असली ऑर्डर नहीं', 'सराव ॲप: खरे पैसे नाहीत, खरी ऑर्डर नाही'],
   back: ['Back', 'पीछे', 'मागे'], close: ['Close', 'बंद करें', 'बंद करा'], more: ['One more', 'एक और', 'एक वाढवा'], less1: ['One less', 'एक कम', 'एक कमी करा'], speak: ['Read this page aloud', 'पेज पढ़कर सुनाएँ', 'पान वाचून दाखवा'], langb: ['Language', 'भाषा', 'भाषा'],
+  sz_t: ['Screen size', 'स्क्रीन साइज़', 'स्क्रीन साइज'], sz_s: ['Slide until everything fits your screen.', 'तब तक सरकाएँ जब तक सब आपकी स्क्रीन पर ठीक दिखे।', 'सगळं तुमच्या स्क्रीनवर नीट बसेपर्यंत सरकवा.'], sz_fit: ['Fit my screen', 'मेरी स्क्रीन पर फ़िट', 'माझ्या स्क्रीनला फिट'], sz_ok: ['Done', 'हो गया', 'झालं'], sz_dn: ['Smaller', 'छोटा करें', 'लहान करा'], sz_up: ['Bigger', 'बड़ा करें', 'मोठं करा'],
+  sz_low: ['The buttons on the page are small now. This slider stays big, so you can always come back.', 'पेज के बटन अब छोटे हैं। यह स्लाइडर बड़ा ही रहता है, ताकि आप कभी भी वापस आ सकें।', 'पानावरची बटणं आता लहान आहेत. हा स्लायडर मोठाच राहतो, म्हणजे कधीही परत येता येतं.'],
   yes: ['Yes', 'हाँ', 'हो'], no: ['No', 'नहीं', 'नाही'], unk: ['Don’t know', 'पता नहीं', 'माहीत नाही'],
   /* home */
   h_home: ['Pull the lift up.\nSee the price.', 'लिफ्ट ऊपर खींचें।\nकीमत देखें।', 'लिफ्ट वर ओढा.\nकिंमत पहा.'],
