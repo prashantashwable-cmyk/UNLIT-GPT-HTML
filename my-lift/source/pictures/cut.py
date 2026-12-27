@@ -43,6 +43,10 @@ for n in ('aai', 'baba', 'aaji', 'ajoba', 'me'):
         if os.path.exists(O+'c_%s_%s.png' % (n, p)): save(lively(Image.open(O+'c_%s_%s.png' % (n, p)).convert('RGBA'), 1.12, 1.03).resize((300, 480), Image.LANCZOS), 'c_%s_%s' % (n, p), 82)
 for n in ('elephant', 'kite', 'ladoo', 'chai', 'can', 'gas', 'bag', 'gudi', 'diya', 'modak'):
     if os.path.exists(O+'b_%s.png' % n): save(lively(Image.open(O+'b_%s.png' % n).convert('RGBA'), 1.14, 1.04).resize((240, 240) if n in ('chai', 'can', 'gas', 'bag') else (420, 420), Image.LANCZOS), 'b_'+n, 82)
+if os.path.exists(O+'t_sun.png'):            # the solar page: one panel of many, the sun, two signs
+    fit = lambda n, c=1.22, b=1.10: (lambda im: im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()))(lively(Image.open(O+n+'.png').convert('RGBA'), c, b))
+    im = fit('panel', 1.2, 1.12); save(im.resize((300, round(300*im.height/im.width)), Image.LANCZOS), 'b_panel', 84); save(fit('sun', 1.35, 1.16).resize((420, 420), Image.LANCZOS), 'b_sun', 82)
+    for n in ('t_sun', 't_batt', 't_inv', 't_bat'): im = fit(n); im.thumbnail((232, 232), Image.LANCZOS); q = Image.new('RGBA', (240, 240), (0, 0, 0, 0)); q.paste(im, ((240-im.width)//2, (240-im.height)//2)); save(q, n, 84)
 if os.path.exists(O+'d_wall.png'):           # the lift door of the invitation: wall, cabin, two door leaves, flowers. All sizes are parts of the whole picture (door.js knows the same numbers)
     q = lambda n, a, b, w: lively(Image.open(O+'d_%s.png' % n).convert('RGBA'), 1.10, 1.02).crop((round(a[0]*W), round(a[1]*H), round(b[0]*W), round(b[1]*H))).resize(w, Image.LANCZOS)
     W, H = Image.open(O+'d_wall.png').size; save(q('wall', (0, 0), (1, 1), (810, 1440)), 'd_wall', 78, 90); save(q('in', (.195, .175), (.805, .89), (494, 1030)).convert('RGB'), 'd_in', 76)

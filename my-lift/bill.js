@@ -1,6 +1,7 @@
 /* bill.js: what the lift adds to the electricity bill every month, for this lift, these rides and this meter. The rules stand in power.js. */
 import { CAPS, flatsOf, inr } from './engine.js';
-import { MACH, LAMP, RATES, month, savers, solar } from './power.js';
+import { MACH, LAMP, RATES, month, savers } from './power.js';
+import { kwFor } from './sun.js';
 import { t, ic, img, mem, keep } from './ui.js';
 import './words-tools.js';
 import { S, DO, gplus, soc } from './state.js';
@@ -40,7 +41,7 @@ KIND.bill = {
     const rows = R.slabs.map(([to, p]) => { const w = R.slabs.length === 1 ? t('eb_all') : to === Infinity ? t('eb_over', { a: from }) : t('eb_slab', { a: from + 1, b: to }); from = to; return `<tr><td>${w}</td><td>₹${p.toFixed(2)}</td></tr>`; }).join('');
     return `<div class="big2">${[['eb_year', rs(r.year)], ['eb_ride', one(r.ride)], ...(r.flat ? [['eb_each', rs(r.flat)]] : [])].map(([w, v]) => `<div class="num"><small>${t(w)}</small><b style="font-size:23px">${v}</b></div>`).join('')}</div>
       <div class="card" style="margin-top:12px"><h2>${t('eb_eat')}</h2><ul class="eat">${part(r.u).map(([k, n, p]) => `<li><span>${t('ea_' + k)}<small>${t('eb_u', { n: Math.round(n) })}</small></span><i><b style="width:${Math.max(2, p * 100).toFixed(1)}%"></b></i><em>${Math.round(p * 100)}%</em></li>`).join('')}</ul>${r.u.wait > r.u.rides + r.u.light ? `<p class="mut" style="margin-top:10px">${t('eb_wait')}</p>` : ''}</div>
-      <div class="card"><h2>${t('eb_save')}</h2>${s.length ? s.map(q => `<div class="save"><span>${t('sv_' + q.k)}<small>${t('sv_rs', { a: rs(q.rs) })}</small></span><button class="b pale" data-do="saver" data-v="${q.k}">${t('eb_try')}</button></div>`).join('') : `<p class="good">${img('t_ok')}<span>${t('eb_best')}</span></p>`}<p class="mut sm" style="margin-top:10px">${t('eb_sun', { n: solar(r.u.all) })}</p></div>
+      <div class="card"><h2>${t('eb_save')}</h2>${s.length ? s.map(q => `<div class="save"><span>${t('sv_' + q.k)}<small>${t('sv_rs', { a: rs(q.rs) })}</small></span><button class="b pale" data-do="saver" data-v="${q.k}">${t('eb_try')}</button></div>`).join('') : `<p class="good">${img('t_ok')}<span>${t('eb_best')}</span></p>`}<button class="deal" style="margin-top:6px" data-do="go" data-v="make/sun">${img('t_sun')}<span>${t('eb_sunb')}<small>${t('eb_sun', { n: Math.ceil(kwFor(r.u.all) * 10) / 10 })}</small></span>${ic('next')}</button></div>
       <details class="card det"><summary>${t('eb_rates')}</summary><table class="pbt">${rows}<tr><td>${t('eb_fix')}</td><td>₹${R.fix1} / ₹${R.fix3}</td></tr><tr><td>${t('eb_duty')}</td><td>${R.duty}%</td></tr></table><p class="mut sm" style="margin-top:8px">${t('eb_from')}${o.meter === 'shop' ? ' ' + t('eb_shop') : ''}</p></details><div class="card"><h2>${t('mk_t')}</h2>${[['guess', 't_help', 'i_guess'], ['make/ac', 't_chart', 'bl_ac']].map(([v, p, w]) => `<button class="deal" data-do="go" data-v="${v}">${img(p)}<span>${t(w)}</span>${ic('next')}</button>`).join('')}</div><p class="mut sm">${t('eb_how')}</p>`;
   },
   draw(g, x, o) {

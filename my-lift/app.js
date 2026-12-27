@@ -51,6 +51,7 @@ function under() {
     <div class="card"><h2>${t('hw_t')}</h2><ol class="how">${[['t_calc', 'hw1'], ['t_tape', 'hw2'], ['t_pen', 'hw3'], ['t_key', 'hw4']].map(([p, w]) => `<li>${img(p)}<span>${t(w)}</span></li>`).join('')}</ol>${practice() ? `<a class="b pale" href="${ROOT}watch/?l=${lang}">${ic('next')}${t('watch_b')}</a>` : ''}</div>
     <button class="card rowb" data-do="go" data-v="pass">${img('t_team', '', 'width="58"')}<span><b>${t('pass_b')}</b></span>${ic('next')}</button>
     <button class="card rowb" data-do="go" data-v="make/bill">${img('t_calc', '', 'width="58"')}<span><b>${t('mo_bill')}</b></span>${ic('next')}</button>
+    <button class="card rowb" data-do="go" data-v="make/sun">${img('t_sun', '', 'width="58"')}<span><b>${t('mo_sun')}</b></span>${ic('next')}</button>
     <button class="card rowb" data-do="go" data-v="docs">${img('t_paper', '', 'width="58"')}<span><b>${t('mo_home')}</b></span>${ic('next')}</button>
     <button class="card rowb" data-do="go" data-v="b">${img('t_plan', '', 'width="58"')}<span><b>${t('arch_b')}</b></span>${ic('next')}</button>
     <button class="b gold" id="keepb" data-do="keepapp"${canKeep() ? '' : ' hidden'}>${t('keep_b')}</button>
@@ -177,7 +178,7 @@ function body() {
       <h2>${t('in_it')}</h2><ul class="tick">${[t('in1', { n: l.stops }), t('in2'), t('in3'), t('in4', { n: b.warranty }), t('in5')].map(x => `<li>${ic('tick')}<span>${x}</span></li>`).join('')}</ul>
       <h2>${t('notin')}</h2><ul class="tick">${[t(l.shaft === 'yes' ? 'not_civ' : 'not_shaft', { a: L(ca), b: L(cb) }), t('not_pow')].map(x => `<li class="x">${ic('minus')}<span>${x}</span></li>`).join('')}</ul></div>
     <div class="card"><h2>${t('pay4')}</h2><ol class="pays">${st.parts.map((a, i) => `<li>${img(['t_rail', 't_door', 't_motor', 't_key'][i])}<span>${t('pp' + (i + 1))}</span><b>${inr(a)}</b></li>`).join('')}</ol></div>
-    <div class="card"><h2>${t('mo_t')}</h2>${[['make/bill', 't_calc', 'mo_bill'], ['make/plan', 't_plan', 'mo_plan'], ['docs', 't_paper', 'mo_docs']].map(([v, p, w]) => `<button class="deal" data-do="go" data-v="${v}">${img(p)}<span>${t(w)}</span>${ic('next')}</button>`).join('')}</div>`;
+    <div class="card"><h2>${t('mo_t')}</h2>${[['make/bill', 't_calc', 'mo_bill'], ['make/sun', 't_sun', 'mo_sun'], ['make/plan', 't_plan', 'mo_plan'], ['docs', 't_paper', 'mo_docs']].map(([v, p, w]) => `<button class="deal" data-do="go" data-v="${v}">${img(p)}<span>${t(w)}</span>${ic('next')}</button>`).join('')}</div>`;
 }
 /* the price row by row; the names of the rows are those of the agreement */
 async function rows() {
@@ -197,8 +198,8 @@ document.addEventListener('scroll', e => { if (e.target.id !== 'snap') return; c
 
 /* ---------- which page: the first word after the # ---------- */
 const NEED = { make: 'cards', got: 'cards', film: 'film', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order' };
-const KIND_IN = { rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', plan: 'plans', form: 'docs', job: 'team', fit: 'team', guess: 'fun', ac: 'fun', quiz: 'fun' };
-const FILES = { cards: () => import('./cards.js'), film: () => import('./film.js'), door: () => import('./door.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js') };
+const KIND_IN = { rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', sun: 'roof', plan: 'plans', form: 'docs', job: 'team', fit: 'team', guess: 'fun', ac: 'fun', quiz: 'fun' };
+const FILES = { cards: () => import('./cards.js'), film: () => import('./film.js'), door: () => import('./door.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), roof: () => import('./roof.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js') };
 const here = new Set(), spot = {}; let cur = { p: '', a: [], h: '' }, turn = 0;
 const safe = s => { try { return decodeURIComponent(s); } catch { return ''; } };
 function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.split('/').map(safe); return p === '' || p === 'lift' || Object.hasOwn(NEED, p) ? { p, a, h } : { p: '', a: [], h: '' }; }
