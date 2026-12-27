@@ -24,6 +24,8 @@ export function doorMore(part, s) { const d = part && part.door; return d ? (d.k
 
 /* the names that the drawings use, one for each way and side. The place in the list is the number in a link: only add at the end */
 export const OPENS = { centre: 'cl', side: 'tl', three: 'hl', four: 'ql', swing: 'wl', hand: 'ml', sideR: 'tr', threeR: 'hr', swingR: 'wr', handR: 'mr' };
+/* metal, glass and colour of a door for a drawing: three letters that stay possible when the way of opening changes */
+export const wholeDoor = (open, fin) => OPENS[open][0] + fin + OPENS[open][1], finish = (open, fin) => fixDoor(wholeDoor(open, fin)).slice(1, 4);
 export const openOf = s => Object.keys(OPENS).find(k => OPENS[k] === s[0] + s[4]) || 'centre';
 /* short = without the side */
 export const openWords = (k, lang, short) => { const [w, d] = OPENS[k]; return say(w, lang) + (short || !sided(w) ? '' : ', ' + say(d, lang)); };

@@ -35,9 +35,12 @@ PAGES.book = {
       <div class="pad"><div class="card" id="slots">${slotBox(S.slots, d)}</div>
         <div class="card"><div class="q" style="font-size:19px;margin:0"><span>${t('b_where')}</span><button class="b pale" id="gps" style="width:auto;min-height:48px;font-size:16px" data-do="gps">${d.gps ? ic('tick') : ic('pin')}${t('b_gps')}</button></div>
           ${FIELDS.map(([k, w, n, a]) => `<label class="f">${t(w)}<input id="${k}" data-draft="${k}" maxlength="${n}" autocomplete="${a}"${k === 'phone' ? ' type="tel" inputmode="tel"' : ''} value="${esc(d[k] || '')}"></label>`).join('')}<p class="err" id="err" role="alert" hidden></p>${practice() ? `<button class="b line" data-do="sample" style="margin-top:12px;min-height:48px;font-size:16px">${t('b_fill')}</button>` : ''}</div>
-        ${fold(S.lift)}${b.fee ? `<p class="good">${img('t_shield')}<span>${t('b_back', { a: inr(b.fee), p: b.leave })}</span></p>` : ''}</div>
+        <div class="card yourl"><canvas data-mini="${doorOf(S.lift)}" width="220" height="250" role="img" aria-label="${esc(doorLine(doorOf(S.lift), lang))}"></canvas><div><h2>${t('my_t')}</h2><p><b>${gplus(S.lift.stops)}, ${t('ppl', { n: S.lift.cap })}</b></p><p>${esc(doorLine(doorOf(S.lift), lang))}</p><button class="b pale" data-do="go" data-v="lift">${t('ow_edit')}</button></div></div>
+        ${fold(S.lift, null, true)}${b.fee ? `<p class="good">${img('t_shield')}<span>${t('b_back', { a: inr(b.fee), p: b.leave })}</span></p>` : ''}</div>
       <div class="dock"><button class="b gold" data-do="booknow">${payFirst(b) ? t('b_pay', { a: inr(payFirst(b)) }) : t('b_free')}</button></div>`;
   },
+  /* the chosen door opens and shuts beside the words */
+  after: () => import('./doors.js').then(m => m.live(), () => {}),
   async load() { if (S.shop && !S.shop.open) return true; S.slots = (await api('/slots')).days; }
 };
 const payFirst = b => b.fee + (b.tokenWhen === 'check' ? b.token : 0);

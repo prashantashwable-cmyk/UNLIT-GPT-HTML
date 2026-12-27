@@ -54,7 +54,7 @@ function gate(g, x, y, w, h, m, c, turn, q) {
   for (let i = 0; i < N; i++) { const p = at(i), k = i === N - 1 ? 2.2 : 1.3; g.fillStyle = dark; g.fillRect(p - u * k, y, u * k * 2, h); g.fillStyle = col; g.fillRect(p - u * k + 1, y, u * k * 2 - 2, h); } rr(g, at(N - 1) - u * 3, y + h * .5, u * 6, h * .13, u * 2, '#2E3A46'); g.restore();
 }
 /* the whole picture in the box [x, y, w, h]: landing wall, frame, floor sign, button, door open by q.
-   o = { who: pictures of people inside, floor: what the sign shows, up: arrow of the sign, ghost: where the panels go inside the wall, hand: a hand pulls, name: AIEC over the door } */
+   o = { who: pictures of people inside, floor: what the sign shows, up: arrow of the sign, ghost: where the panels go inside the wall, hand: a hand pulls, name: the company's sign and AIEC over the door } */
 export function doorPic(g, [x, y, w, h], s, q, o = {}) {
   const [way, m, , c, side] = s, K = WAY[way], fl = y + h * .915, H = h * .72, D = Math.min(H * .47, w * .5), L = x + w / 2 - D / 2, T = fl - H, fr = Math.max(3, D * .075), z = H / 640; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   /* wall and floor */
@@ -72,7 +72,7 @@ export function doorPic(g, [x, y, w, h], s, q, o = {}) {
   /* the sign over the door and the button beside it */
   const sw = D * .5, sh = h * .062, sx = L + D / 2 - sw / 2, sy = T - fr - sh - h * .022; rr(g, sx, sy, sw, sh, sh * .22, '#0A2142', '#C8D0D8', Math.max(1, 2 * z)); g.fillStyle = '#FFC23D'; g.font = F(sh * .72, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(o.floor ?? 2), sx + sw * .66, sy + sh * .55); const ar = sh * .24, ax = sx + sw * .3, ay = sy + sh / 2; g.globalAlpha = o.up === false ? .3 : 1; g.beginPath(); g.moveTo(ax, ay - ar); g.lineTo(ax + ar, ay + ar * .8); g.lineTo(ax - ar, ay + ar * .8); g.fill(); g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   const bx = L + D + fr + D * (side === 'r' && K.n || K.both ? .2 : .16), by = T + H * .5, bw = D * .13; rr(g, bx - bw / 2, by - bw, bw, bw * 2, bw * .22, '#EEF2F5', '#8D99A5', Math.max(1, 2 * z)); g.fillStyle = q > .02 && q < .98 ? '#FFC23D' : '#fff'; g.beginPath(); g.arc(bx, by, bw * .3, 0, TAU); g.fill(); g.strokeStyle = '#B87C00'; g.lineWidth = Math.max(1, 2 * z); g.stroke();
-  if (o.name) { const k = D * .3 / 390; letters(g, L + D / 2 - 195 * k, sy - h * .075, k, '#0B3A78'); } g.restore();
+  if (o.name) { const k = D * .36 / 390, i = got.icon ? h * .07 : 0, a = L + D / 2 - (i * 1.2 + 390 * k) / 2; if (i) g.drawImage(got.icon, a, sy - h * .078, i, i); letters(g, a + i * 1.2, sy - h * .075 + Math.max(0, h * .064 - 126 * k) / 2, k, '#0B3A78'); } g.restore();
 }
 /* the same door from above: the cut wall, the panels, and where they go. Box [x, y, w, h] */
 export function topPic(g, [x, y, w, h], s, q) {

@@ -562,7 +562,8 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   words `lf_…` in `my-lift/words.js`. Nothing sounds before the first tap. Test: `node tests/mylift-house.test.js`.
 * **Tools for customers, architects and builders:** `#/make/bill` (electricity of the lift per month; rates and rules in `my-lift/power.js`, change
   them there when MSEDCL gets new rates), `#/make/sun` (solar panels for the lift, the inverter and battery that run it in a power cut, savings and payback;
-  sun, government help with its end date and prices in `my-lift/sun.js`, the page in `my-lift/roof.js`), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
+  sun, government help with its end date and prices in `my-lift/sun.js`, the page in `my-lift/roof.js`), `#/doors` (all lift doors, opening when tapped: seven ways, glass, metal, colour, side; which door can be made and what it is
+  called in `my-lift/doorway.js`, the moving picture in `my-lift/doorpic.js`, costs of doors on the owner's page), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
   by the rules of 28 October 2026) and `#/make/form` (eight papers to fill). Test: `node tests/mylift-tools.test.js`.
 * **For builders to pass on, and their friends and relatives:** `#/make/job` (one sheet each for architect, structural engineer, RCC, electrician,
   partner and flat buyers), `#/make/fit` (which lift goes into a shaft that is already cast), `#/quiz/site` and `#/quiz/home` (seven questions each,

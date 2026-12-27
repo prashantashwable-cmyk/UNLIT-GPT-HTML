@@ -50,9 +50,11 @@ function settle(first) { const r = $('.dstrip'); if (!r) return; if (first || D.
 const line = s => { const d = doorWords(s, lang); return `${esc(d.name)}, ${esc(d.metal)}, ${esc(d.glass)}`; };
 /* the box on the lift's page. It is drawn at once when this file is here already, so nothing jumps */
 export function box(el) {
-  const s = doorOf(S.lift), first = D.on !== 'lift'; D.on = 'lift'; el.innerHTML = `<p class="mut sm" style="margin-bottom:8px">${t('dr_all')}</p>${types(s)}<p class="dline" role="status">${line(s)}</p><button class="b pale" data-do="go" data-v="doors">${img('t_door', '', 'width="34"')}${t('dr_more')}</button>`; settle(first); load().then(() => { now(); wake(); }, () => {}); wake();
+  const s = doorOf(S.lift), first = D.on !== 'lift'; D.on = 'lift'; el.innerHTML = `<p class="mut sm" style="margin-bottom:8px">${t('dr_all')}</p>${types(s)}<p class="dline" role="status">${line(s)}</p><button class="b pale" data-do="go" data-v="doors">${img('t_door', '', 'width="34"')}${t('dr_more')}</button>`; settle(first); live(); wake();
 }
-let pics = null; const load = () => pics || (pics = ready([...new Set(Object.values(INSIDE))].map(w => 'c_' + w + '_w')).then(() => { D.pics = true; }).catch(e => { pics = null; throw e; }));
+/* other pages may show a door too: a canvas with data-mini is enough */
+export const live = () => load().then(() => { now(); wake(); }, () => {});
+let pics = null; const load = () => pics || (pics = ready([...new Set(Object.values(INSIDE))].map(w => 'c_' + w + '_w').concat('icon')).then(() => { D.pics = true; }).catch(e => { pics = null; throw e; }));
 
 /* ---------- the page ---------- */
 const chip = (act, v, on, words, small = '') => `<button data-do="${act}" data-v="${v}" aria-pressed="${on}">${words}${small ? `<small>${small}</small>` : ''}</button>`;

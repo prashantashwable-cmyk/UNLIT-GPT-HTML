@@ -10,6 +10,8 @@ import { KIND, nums, row, card, chips, M, redo } from './cards.js';
 import { blue, LEAD } from './builder.js';
 import { usual, right, read, write, warn, fits, fix, car, geo, mass, kw, amp, travel, best, almost, HOLE, DOORH } from './shaft.js';
 import { month } from './power.js';
+import { doorOf } from './doorway.js';
+import { lastSizes } from './spec.js';
 
 export const ROLES = ['arch', 'eng', 'civ', 'ele', 'own', 'flat'];
 const PIC = { arch: 't_plan', eng: 'p_qc', civ: 't_tape', ele: 't_spark', own: 't_coins', flat: 't_tower' }, NEW = 10;          // the price rules go up to ten stops
@@ -34,10 +36,10 @@ export function sheet(o) {
 const word = k => /^jr_/.test(k) ? t(k) : k;
 
 KIND.job = {
-  def: () => priced({ r: ROLES.find(r => !done().includes(r)) || 'arch', ...(mem.sizes && read(mem.sizes) || usual(S.lift.cap, S.lift.stops)), flats: soc() ? flatsOf(S.lift) : Math.min(240, mem.flats || Math.max(2, (S.lift.stops - 1) * 2)) }),
+  def: () => priced({ r: ROLES.find(r => !done().includes(r)) || 'arch', ...lastSizes(), flats: soc() ? flatsOf(S.lift) : Math.min(240, mem.flats || Math.max(2, (S.lift.stops - 1) * 2)) }),
   read(d) { const p = String(d).split('.'); if (p.length !== 13) return null; const a = nums([p[0], p[11], p[12]].join('.'), [0, ROLES.length - 1], [2, 240], [0, 999999]), z = read(p.slice(1, 11).join('.')); return a && z && { r: ROLES[a[0]], ...z, flats: a[1], tot: a[2] * 100 }; },
   write: o => [ROLES.indexOf(o.r), write(o), o.flats, Math.round((o.tot || 0) / 100)].join('.'),
-  names: o => [PIC[o.r], 't_ok'], call: () => t('jo_c'), text: o => t('jo_tx', { w: t('jt_' + o.r) }), keep: o => keep({ sizes: write(o), flats: o.flats }), change: priced, txt: (o, k, v) => keep({ fill: { ...(mem.fill || {}), [k]: String(v).slice(0, 160) } }),
+  names: o => [PIC[o.r], 't_ok'], call: () => t('jo_c'), text: o => t('jo_tx', { w: t('jt_' + o.r) }), keep: o => keep({ sizes: write(o), sizedoor: doorOf(S.lift), flats: o.flats }), change: priced, txt: (o, k, v) => keep({ fill: { ...(mem.fill || {}), [k]: String(v).slice(0, 160) } }),
   tabs: o => ROLES.map(r => `<button data-do="mk" data-id="r" data-v="${r}" aria-pressed="${o.r === r}">${done().includes(r) ? `<span class="sentt">${ic('tick')}</span>` : ''}${t('jw_' + r)}</button>`).join(''),
   set(o, k, v) {
     if (k === 'r') { if (ROLES.includes(v)) o.r = v; const c = $('.cardpic'); if (c && c.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: 'auto' }); }

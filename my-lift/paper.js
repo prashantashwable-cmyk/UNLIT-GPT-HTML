@@ -34,7 +34,7 @@ export function paper(x, lang) {
   add('h1', w('title')); add('p', w('no', { i: x.id, d: `${+d}.${+m}.${y}` })); if (x.practice) add('b', w('prac'));
   add('p', w('sell', { s: x.seller.name })); add('p', w('buy', { n: x.name, a: x.addr })); add('p', w('firm', { f: x.firm.name, l: x.firm.lic }));
   add('h2', w('h1')); add('p', w('t1', { n: x.lift.stops - 1, c: x.lift.cap, k: w(x.lift.cabin), s: x.lift.stops })); add('p', w('t1d', { d: doorLine(doorOf(x.lift), lang) }));
-  add('h2', w('h2')); for (const [k, n] of q.rows) add('row', w(k), inr(n)); if (q.on.length) add('row', w('less', { w: q.on.map(k => w(k)).join(', ') }), '-' + inr(q.step * q.on.length)); add('row', w('gst', { g: x.book.gst }), inr(q.gst)); add('sum', w('total'), inr(q.total)); add('p', w('fixed'));
+  add('h2', w('h2')); for (const [k, n] of q.rows) add('row', w(k), inr(n)); if (q.on.length) add('row', w('less', { w: q.on.map(k => w(k)).join(', ') }), inr(-q.step * q.on.length)); add('row', w('gst', { g: x.book.gst }), inr(q.gst)); add('sum', w('total'), inr(q.total)); add('p', w('fixed'));
   add('h2', w('h3')); if (x.before) add('p', w('before', { a: inr(x.before) })); if (token) add('p', w('tok', { a: inr(token) })); st.due.forEach((n, i) => add('p', w('p' + (i + 1), { a: inr(n) }))); add('p', w('perm'));
   add('h2', w('h4')); add('p', w('t4')); add('h2', w('h5')); add('p', w('t5', { d: x.days })); add('h2', w('h6')); add('p', w('t6'));
   add('h2', w('h7')); add('p', w('t7', { w: x.book.warranty })); if (x.deals.amc) add('p', w('t7b', { v: x.book.visits, a: inr(withGst(x.book.amc, x.book.gst)) }));

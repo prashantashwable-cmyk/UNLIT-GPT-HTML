@@ -54,7 +54,7 @@ const cut = (from, to) => { const a = big.indexOf(from); if (a < 0) throw new Er
   const costs = Object.values(SAMPLE.cost).flatMap(x => typeof x === 'object' ? Object.values(x) : [x]).filter(x => x > 0); assert(!costs.some(x => new RegExp('[:,\\[]' + x + '[,\\]}]').test(txt.replace(/"(civil|shaft)":\[[^\]]*\]|"amc":\d+/g, ''))), 'and none of our cost numbers (the yearly service is a selling price)');
 
   /* ---- small things people see ---- */
-  assert(E.inr(962880) === '₹9,62,880' && E.inr(499) === '₹499' && E.inr(12345678) === '₹1,23,45,678' && E.inr(100000) === '₹1,00,000' && E.inr(0) === '₹0' && E.inr(-1500) === '-₹1,500', 'rupees the Indian way');
+  assert(E.inr(962880) === '₹9,62,880' && E.inr(499) === '₹499' && E.inr(12345678) === '₹1,23,45,678' && E.inr(100000) === '₹1,00,000' && E.inr(0) === '₹0' && E.inr(-1500) === '−₹1,500', 'rupees the Indian way');
   assert(E.lakh(962880) === '9.63' && E.lakh(700000) === '7' && E.lakh(1050000) === '10.5' && E.lakh(1000000) === '10', 'lakhs without needless zeros');
   const s = E.stairs({ floor: 3, trips: 4, years: 15 }); assert(s.m === 197100 && E.timesText(s.times) === '22', 'floor 3, four times a day, 15 years: 22 times Everest');
   assert(E.timesText(.67) === '0.6' && E.timesText(3.99) === '3.9' && E.timesText(1) === '1' && E.timesText(9.96) === '9.9' && E.timesText(10.9) === '10', 'the number on the card is never more than the truth');

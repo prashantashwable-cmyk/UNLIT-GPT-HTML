@@ -74,7 +74,7 @@ export function stairs({ floor, trips, years }) { const m = Math.round(floor * F
 export const timesText = x => x >= 10 ? String(Math.floor(x)) : (Math.floor(x * 10 + 1e-9) / 10).toFixed(1).replace(/\.0$/, '');
 
 /* rupees the Indian way */
-export const inr = n => { const s = String(Math.abs(Math.round(n))), h = s.slice(0, -3), t = s.slice(-3); return (n < 0 ? '-' : '') + '₹' + (h ? h.replace(/\B(?=(\d\d)+$)/g, ',') + ',' : '') + t; };
+export const inr = n => { const s = String(Math.abs(Math.round(n))), h = s.slice(0, -3), t = s.slice(-3); return (n < 0 ? '−' : '') + '₹' + (h ? h.replace(/\B(?=(\d\d)+$)/g, ',') + ',' : '') + t; };
 /* 962880 → 9.63 (lakh) */
 export const lakh = n => (Math.round(n / 1000) / 100).toFixed(2).replace(/\.?0+$/, '');
 
