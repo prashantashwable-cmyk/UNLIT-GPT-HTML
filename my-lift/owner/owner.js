@@ -1,7 +1,7 @@
 /* owner.js: the owner's page. On a good day there is nothing to do here: the numbers of today, and below them everything that can be set.
    Only what stands outside the rules comes up as a question with two buttons. */
 import { price } from '../engine.js';
-import { $, $$, esc, t, inr, L, ic, img, day, dayOf, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, waLink, brand } from '../ui.js';
+import { $, $$, esc, t, inr, L, ic, img, day, dayOf, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, waLink, brand, sizeRow } from '../ui.js';
 import '../words-order.js';
 import '../msg.js';
 import { S, DO, app, busy, fail, watch, redraw, draw, strip, gplus, why } from '../state.js';
@@ -67,12 +67,12 @@ function page() {
       <button class="b ${c.open ? 'red' : 'gold'}" data-do="${c.open ? 'stopask' : 'opennow'}">${img(c.open ? 't_stop' : 't_ok', '', 'width="34"')}${t(c.open ? 'ow_stop' : 'ow_go')}</button><button class="b line" data-do="out" style="margin-top:12px">${ic('lock')}${t('ow_out')}</button></div>
     <div class="dock" id="save"${dirty() ? '' : ' hidden'}><button class="b gold" data-do="save">${t('ow_save')}</button></div>`;
 }
-const door = () => `<div style="background:var(--sky);min-height:100dvh"><header class="bar"><span class="brand">${brand(t('app'))}</span><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header><div class="pad" style="padding-top:26px"><div class="card">${img('t_lock', '', 'width="96" style="margin:0 auto 6px"')}
+const door = () => `<div style="background:var(--sky);min-height:calc(100dvh/var(--z) - 54px)"><header class="bar"><span class="brand">${brand(t('app'))}</span><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header><div class="pad" style="padding-top:26px;max-width:520px;margin:auto"><div class="card">${img('t_lock', '', 'width="96" style="margin:0 auto 6px"')}
     <h2 style="text-align:center">${t(V.first ? 'ow_claim' : 'ow_in')}</h2>${V.first ? `<label class="f">${t('ow_code')}<input id="code" autocomplete="off" autocapitalize="characters" maxlength="40"></label>` : ''}<label class="f">${t('ow_pin')}<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="${V.first ? 'new-password' : 'current-password'}"></label><p class="err" id="err" role="alert" hidden></p>
     <button class="b gold" data-do="enter" style="margin-top:14px">${t('ow_inb')}</button><button class="b line" data-do="other" style="margin-top:10px">${t(V.first ? 'ow_haspin' : 'ow_first1')}</button></div></div></div>`;
 function render(stay) {
   const y = stay ? scrollY : 0, id = document.activeElement && document.activeElement.id; document.title = t('app');
-  app.innerHTML = V.err ? `<div class="pad" style="text-align:center;padding-top:80px"><p class="q" style="justify-content:center;font-size:20px">${why(V.err)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button></div>` : V.d ? page() : mem.os ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : door();
+  app.innerHTML = V.err ? `<div class="pad" style="text-align:center;padding-top:80px"><p class="q" style="justify-content:center;font-size:20px">${why(V.err)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button></div>` : V.d ? page() : mem.os ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : door(); app.insertAdjacentHTML('beforeend', sizeRow());
   scrollTo(0, y); if (id) $('#' + CSS.escape(id))?.focus({ preventScroll: true });
 }
 redraw.f = render;
