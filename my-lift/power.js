@@ -64,5 +64,3 @@ export function savers(o) {
   if (o.alone) { /* a meter of its own is not made dearer by the others */ } else if (o.meter === 'soc' && o.other + units(o).all > 300) add('alone', { alone: true });
   return out.sort((a, b) => b.rs - a.rs);
 }
-/* kilowatts of solar panels that make this much in a year: one kilowatt makes about 120 units a month here */
-export const solar = n => Math.max(.1, Math.ceil(n / 120 * 10) / 10);

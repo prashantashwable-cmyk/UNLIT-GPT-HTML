@@ -558,7 +558,8 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   small play. The ride and the camera are in `my-lift/app.js`, the sounds (made by the phone, no sound files) in `my-lift/life.js`, the
   words `lf_…` in `my-lift/words.js`. Nothing sounds before the first tap. Test: `node tests/mylift-house.test.js`.
 * **Tools for customers, architects and builders:** `#/make/bill` (electricity of the lift per month; rates and rules in `my-lift/power.js`, change
-  them there when MSEDCL gets new rates), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
+  them there when MSEDCL gets new rates), `#/make/sun` (solar panels for the lift, the inverter and battery that run it in a power cut, savings and payback;
+  sun, government help with its end date and prices in `my-lift/sun.js`, the page in `my-lift/roof.js`), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
   by the rules of 28 October 2026) and `#/make/form` (eight papers to fill). Test: `node tests/mylift-tools.test.js`.
 * **For builders to pass on, and their friends and relatives:** `#/make/job` (one sheet each for architect, structural engineer, RCC, electrician,
   partner and flat buyers), `#/make/fit` (which lift goes into a shaft that is already cast), `#/quiz/site` and `#/quiz/home` (seven questions each,

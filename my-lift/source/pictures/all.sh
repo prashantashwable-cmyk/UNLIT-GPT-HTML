@@ -9,5 +9,6 @@ $PY tower.py -- $O/tower.png $(q '560 60' '300 12'); $PY climbers.py -- $(q 40 8
 $PY everest.py -- $O/everest.png $(q '1500 1500 30' '640 640 8'); $PY flats.py -- $O/flats.png $(q '2000 28' '900 8'); $PY hills.py -- $O/hills.png $(q '1800 600 24' '900 300 8')
 $PY faces.py -- $(q 40 8) aai:$O/w_aai.png baba:$O/w_baba.png aaji:$O/w_aaji.png aajoba:$O/w_ajoba.png tai:$O/w_me.png
 for n in elephant kite ladoo chai can gas bag gudi diya modak; do $PY bits.py -- $n $O/b_$n.png $(q '640 48' '260 10'); done
+for n in panel sun t_sun t_batt t_inv t_bat; do $PY sun.py -- $n $O/$n.png $(q '640 48' '300 12'); done
 for p in wall in doors toran; do $PY door.py -- $p $O/d_$p.png $(q '1000 40' '420 14'); done
 $PY cut.py
