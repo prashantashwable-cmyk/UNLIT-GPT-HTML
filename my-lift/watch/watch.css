@@ -1,7 +1,7 @@
 /* the page "watch one order": three phones in a row, the one that works now stands in the middle */
 html,body{height:100%;margin:0;overflow:hidden;background:#0B2347}
 #app{max-width:none;height:100dvh;min-height:0;padding:0;display:grid;grid-template-rows:auto auto auto 1fr auto;color:#fff;background:radial-gradient(120% 60% at 50% 0,#1B4C8F,#0B2347 70%);overflow:clip}
-.wh{display:flex;align-items:center;gap:10px;padding:8px 14px 0}.wh h1{flex:1;font-size:20px;margin:0;color:#fff}.wh .ic{background:rgba(255,255,255,.14);color:#fff}
+.wh{display:flex;align-items:center;gap:10px;padding:8px 14px 0}.wh h1{flex:1;font-size:20px;line-height:1.1;margin:0;color:#fff}.wh h1 small{display:block;font-size:10.5px;font-weight:700;color:#B9CDE8;margin-top:2px}.wh>img{flex:none}.wh .ic{background:rgba(255,255,255,.14);color:#fff}
 .score{display:flex;align-items:center;gap:12px;margin:8px 14px 0;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.1);font-weight:660;font-size:16px}.score b{margin-left:auto;font-size:30px;line-height:1;color:#FFC23D;font-weight:820}.score small{font-size:14px;opacity:.8;font-weight:600}
 .cap2{min-height:58px;display:grid;place-items:center;text-align:center;padding:6px 18px 0;font-size:19px;line-height:1.25;font-weight:740;text-wrap:balance}.cap2 small{display:block;font-size:14px;font-weight:640;color:#FFD97A}
 .row3{position:relative;overflow:clip;min-height:0}.phones{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,.8,.3,1)}

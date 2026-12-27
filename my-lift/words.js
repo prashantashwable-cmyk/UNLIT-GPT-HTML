@@ -1,6 +1,6 @@
 /* words.js: every word the app shows, in English, Hindi and Marathi: key: [en, hi, mr]. {x} is filled in by the app. */
 export const W = {
-  app: ['My Lift', 'मेरी लिफ्ट', 'माझी लिफ्ट'],
+  app: ['AIEC My Lift', 'AIEC मेरी लिफ्ट', 'AIEC माझी लिफ्ट'], co_in: ['Lifts for homes and societies', 'घर और सोसायटी की लिफ्ट', 'घर आणि सोसायटीची लिफ्ट'], co_go: ['Who we are', 'हम कौन हैं', 'आम्ही कोण'],
   prac: ['Practice app: no real money, no real order', 'अभ्यास ऐप: असली पैसे नहीं, असली ऑर्डर नहीं', 'सराव ॲप: खरे पैसे नाहीत, खरी ऑर्डर नाही'],
   back: ['Back', 'पीछे', 'मागे'], close: ['Close', 'बंद करें', 'बंद करा'], more: ['One more', 'एक और', 'एक वाढवा'], less1: ['One less', 'एक कम', 'एक कमी करा'], speak: ['Read this page aloud', 'पेज पढ़कर सुनाएँ', 'पान वाचून दाखवा'], langb: ['Language', 'भाषा', 'भाषा'],
   yes: ['Yes', 'हाँ', 'हो'], no: ['No', 'नहीं', 'नाही'], unk: ['Don’t know', 'पता नहीं', 'माहीत नाही'],

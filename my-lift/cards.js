@@ -5,7 +5,7 @@ import { LIFT, CABINS, badLift, pack, unpack, flatsOf, shares, stairs, timesText
 import { $, $$, t, L, img, bar, mem, keep, ic, esc, dayOf } from './ui.js';
 import './words-cards.js';
 import { S, B, PAGES, DO, go, swap, soc, gplus, strip, wait, quote, busy, waB, draw } from './state.js';
-import { W, NAVY, GOLD, INK, F, got, ready, put, rr, grad, stand, shade, plate, shape, foot, toFile } from './canvas.js';
+import { W, NAVY, GOLD, INK, F, got, ready, put, rr, grad, stand, shade, plate, shape, foot, toFile, letters } from './canvas.js';
 import { link, send, saveFile } from './share.js';
 import { api, me, hit } from './net.js';
 import { STEPS, TOP } from './path.js';
@@ -178,7 +178,7 @@ KIND.near = {
 };
 /* the house of the first page, drawn on a card: floors from below, the cabin on floor at */
 export function house(g, x, base, u, rooms, at, cab = 'cab6', dim = 0) {
-  const w = u * 3.5, fh = w * 217 / 760, top = base - fh * rooms.length; g.drawImage(got.hfoot, x, base - 3, w, w * 43 / 760); rooms.forEach((r, i) => { g.drawImage(got['h' + r], x, base - fh * (i + 1), w, fh + 1); if (dim && i !== at) { g.fillStyle = `rgba(10,24,60,${dim * .5})`; g.fillRect(x + w * .3474, base - fh * (i + 1) + 4, w * .61, fh - 8); } }); g.drawImage(got.hroof, x, top - w * 252 / 760 + 1, w, w * 252 / 760);
+  const w = u * 3.5, fh = w * 217 / 760, top = base - fh * rooms.length; g.drawImage(got.hfoot, x, base - 3, w, w * 43 / 760); rooms.forEach((r, i) => { g.drawImage(got['h' + r], x, base - fh * (i + 1), w, fh + 1); if (dim && i !== at) { g.fillStyle = `rgba(10,24,60,${dim * .5})`; g.fillRect(x + w * .3474, base - fh * (i + 1) + 4, w * .61, fh - 8); } }); g.drawImage(got.hroof, x, top - w * 252 / 760 + 1, w, w * 252 / 760); letters(g, x + w * 72 / 760, top - w * 130 / 760, w * .42 / 760, '#fff');
   const cw = w * .303, ch = cw * 390 / 318; g.drawImage(got[cab], x + w * .049, base - fh * at - ch - u * .01, cw, ch); return { top, fh, w };
 }
 
@@ -225,7 +225,7 @@ async function paint() {
   try { await ready(K.names(M.o), '₹0A'); } catch (e) { if (my === M.turn && $('#cv')) $('#cv').setAttribute('aria-label', t('e_offline')); throw e; }
   if (my !== M.turn || $('#cv') !== cv) return; const { kind, tall, o } = M, n = K.pages ? K.pages(o) : 1, now = K.page ? K.page(o) : 0, url = urlOf(); drawCard(cv, kind, o, tall, url, now); cv.setAttribute('aria-label', K.text(o));
   const make = async () => {
-    const all = []; for (let i = 0; i < n; i++) { if (my !== M.turn) return; let c = cv; if (i !== now) { c = document.createElement('canvas'); drawCard(c, kind, o, false, url, i); } all.push(await toFile(c, `my-lift-${kind}${i ? '-' + (i + 1) : ''}.jpg`)); if (i !== now) c.width = c.height = 1; }
+    const all = []; for (let i = 0; i < n; i++) { if (my !== M.turn) return; let c = cv; if (i !== now) { c = document.createElement('canvas'); drawCard(c, kind, o, false, url, i); } all.push(await toFile(c, `AIEC-lift-${kind}${i ? '-' + (i + 1) : ''}.jpg`)); if (i !== now) c.width = c.height = 1; }
     const f = K.pdf ? [await (await import('./pdf.js')).pdf(all, url, K.pdf(o))] : all; if (my === M.turn) { M.pics = all; M.file = f; }
   };
   let made = null; M.make = () => made || (made = make().catch(e => { made = null; throw e; })); if (n === 1 && !K.pdf) await M.make(); else M.later = setTimeout(() => M.make && M.make().catch(() => {}), 700);

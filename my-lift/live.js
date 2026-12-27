@@ -1,6 +1,6 @@
 /* live.js: the pages that a link from somebody else opens: a lift that is being built, a finished lift, a neighbour's lift. And two pages of our own: all ideas, and who we are. */
 import { inr } from './engine.js';
-import { $, esc, t, img, bar, ic, mem, keep, dayOf } from './ui.js';
+import { $, esc, t, img, bar, brand, ic, mem, keep, dayOf, ROOT, CO } from './ui.js';
 import { S, B, PAGES, DO, go, gplus, strip, wait, busy, waB, draw, watch, IDEA, tile } from './state.js';
 import { api } from './net.js';
 import { link, send } from './share.js';
@@ -26,7 +26,7 @@ PAGES.t = {
 PAGES.x = {
   html(c) {
     const p = S.plate; if (!p || p.c !== c) return wait();
-    return `${strip()}<div class="hero"><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button>${img('c_' + p.cabin, '', 'style="width:100%;aspect-ratio:1000/640;object-fit:cover"')}</div><div class="pad over"><div class="card"><h1 class="h1" style="margin:0">${t('pl_t')}</h1><p class="chips" style="margin-top:8px"><span class="chip">${gplus(p.stops)}</span><span class="chip">${t('ppl', { n: p.cap })}</span><span class="chip">${t('pl_since', { d: dm(p.t) + ' ' + dayOf(p.t).slice(0, 4) })}</span></p></div>
+    return `${strip()}<div class="hero"><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="brand in onpic" data-do="home">${brand()}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button>${img('c_' + p.cabin, '', 'style="width:100%;aspect-ratio:1000/640;object-fit:cover"')}</div><div class="pad over"><div class="card"><h1 class="h1" style="margin:0">${t('pl_t')}</h1><p class="chips" style="margin-top:8px"><span class="chip">${gplus(p.stops)}</span><span class="chip">${t('ppl', { n: p.cap })}</span><span class="chip">${t('pl_since', { d: dm(p.t) + ' ' + dayOf(p.t).slice(0, 4) })}</span></p></div>
       <div class="card"><ul class="safe">${[['t_spark', 'pl_1'], ['t_bell', 'pl_2'], ['t_warn', 'pl_3']].map(([i, w]) => `<li>${img(i)}<span>${t(w)}</span></li>`).join('')}</ul></div>
       <div class="card rowb">${img('t_medal', '', 'width="58"')}<span><b>${esc(p.firm)}</b><small>${esc(p.lic)}</small></span></div><button class="b line" data-do="go" data-v="make/stairs">${t('i_stairs')}</button></div><div class="dock"><button class="b gold" data-do="go" data-v="">${t('see_price')}</button></div>`;
   },
@@ -52,7 +52,7 @@ PAGES.all = {
 PAGES.about = {
   html() {
     const s = B() && S.shop; if (!s || !PAGES.about.ok) return wait(); const c = s.seller && s.seller.care ? ', ' + s.seller.care : '', pt = (h, p, i) => `<div class="card abt">${img(i, '', 'width="56"')}<h2>${t(h)}</h2><p>${p}</p></div>`;
-    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('ab_t')}</h1></div></div><div class="pad">${pt('ab_1', t('ab_1p', { s: s.seller.name, f: s.firm.name, l: s.firm.lic }), 't_medal')}${pt('ab_2', t('ab_2p', { p: s.book.leave }), 't_coins')}${pt('ab_3', t('ab_3p', { c }), 't_help')}${pt('ab_4', t('ab_4p') + (s.practice ? ' ' + t('ab_4x') : ''), 't_lock')}</div>`;
+    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('ab_t')}</h1></div></div><div class="pad"><div class="card cohd"><img src="${ROOT}icon.svg" alt="" width="92" height="92"><h2>${CO}</h2><p>AIEC. ${t('co_in')}</p></div>${pt('ab_1', t('ab_1p', { s: s.seller.name, f: s.firm.name, l: s.firm.lic }), 't_medal')}${pt('ab_2', t('ab_2p', { p: s.book.leave }), 't_coins')}${pt('ab_3', t('ab_3p', { c }), 't_help')}${pt('ab_4', t('ab_4p') + (s.practice ? ' ' + t('ab_4x') : ''), 't_lock')}</div>`;
   },
   async load() { await import('./words-order.js'); PAGES.about.ok = true; }
 };

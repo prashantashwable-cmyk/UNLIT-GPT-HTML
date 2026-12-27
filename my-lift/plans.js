@@ -5,7 +5,7 @@ import { usual, geo, car, fits, warn, fix, most, travel, total, mass, kw, amp, r
 import { t, img, mem, keep, day, dayOf, esc, toast } from './ui.js';
 import './words-tools.js';
 import { S, DO, gplus, practice } from './state.js';
-import { NAVY, GOLD, INK, F, got, put, rr, plate } from './canvas.js';
+import { NAVY, GOLD, INK, F, got, put, rr, plate, mark } from './canvas.js';
 import { drawQr } from './qr.js';
 import { saveFile, link } from './share.js';
 import { KIND, card, row, chips, M, redo } from './cards.js';
@@ -28,7 +28,7 @@ const mm = n => String(Math.round(n)), names = () => mem.fill || {};
 function frame(g, x, i, o, u) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, x.W, x.H); rr(g, 34, 34, x.W - 68, x.H - 68, 4, null, NAVY, 5); put(g, t('pt_' + SHEETS[i]), 70, 62, { s: 58, w: 800, max: 830 }); put(g, `${gplus(o.stops)}, ${t('px_car', { c: o.cap, k: mass(o).q })}`, 72, 134, { s: 34, w: 640, max: 830, c: MUT });
   g.save(); g.translate(1080, 104); g.rotate(-.09); rr(g, -104, -38, 208, 76, 10, null, '#C4341F', 6); put(g, t('fo_smp'), 0, 2, { s: 44, w: 840, max: 186, al: 'center', va: 'mid', c: '#C4341F' }); g.restore(); put(g, t('ps_smp'), 72, 184, { s: 26, w: 620, max: 1090, lines: 2, c: '#8A5A00', min: 20 });
-  const y = 1546, n = names(); line(g, NAVY, 5, [34, y], [x.W - 34, y]); for (const X of [430, 770, 1036]) line(g, NAVY, 3, [X, y], [X, x.H - 34]); g.drawImage(got.icon, 58, y + 24, 60, 60); g.font = F(38, 780); g.fillStyle = NAVY; g.textBaseline = 'alphabetic'; g.fillText(t('app'), 132, y + 68); if (practice()) plate(g, t('prac_s'), 58, y + 102, { s: 26, h: 50, bg: '#FFD66B', max: 350 });
+  const y = 1546, n = names(); line(g, NAVY, 5, [34, y], [x.W - 34, y]); for (const X of [430, 770, 1036]) line(g, NAVY, 3, [X, y], [X, x.H - 34]); mark(g, 54, y + 18, 78, { c: NAVY, c2: MUT, max: 366, z: 26, lines: 2, sub: t('app') }); if (practice()) plate(g, t('prac_s'), 58, y + 102, { s: 26, h: 50, bg: '#FFD66B', max: 350 });
   const f = (k, v, X, Y, w) => { put(g, t(k), X, Y, { s: 20, w: 560, max: w, c: MUT, min: 16 }); put(g, v || '–', X, Y + 23, { s: 28, w: 720, max: w, min: 18, lines: 1 }); }, d = day(dayOf(Date.now()));
   f('na_proj', n.proj, 448, y + 12, 306); f('na_arch', n.arch, 448, y + 70, 306); put(g, n.place || '', 448, y + 126, { s: 22, w: 600, max: 306, c: MUT, min: 16 }); f('na_no', n.no, 788, y + 12, 232); f('ps_date', `${d.n} ${d.m} ${new Date().getFullYear()}`, 788, y + 70, 232); put(g, t('ps_sheet', { a: i + 1, b: N }), 788, y + 126, { s: 22, w: 700, max: 232, min: 16 });
   drawQr(g, u, 1064, y + 12, 112); put(g, t('ps_scan'), 1120, y + 126, { s: 16, w: 640, max: 144, lines: 2, al: 'center', c: MUT, min: 13, lh: 1.05 });
@@ -108,7 +108,7 @@ export const noteName = (k, v) => keep({ fill: { ...names(), [k]: String(v).slic
 const say = q => q.k === 'car' && !q.v.n ? t('pw_car0') : t('pw_' + q.k, q.v); let said = '';
 const tell = o => { const q = warn(o).find(a => a.kind === 'no'), now = q ? say(q) : ''; if (now && now !== said) toast(now); said = now; };
 KIND.plan = {
-  a4: 1, z: 1.35, pages: () => N, page: o => o.pg || 0, pdf: () => 'my-lift-drawings.pdf', def: () => ({ ...from(), pg: 0 }), read: d => { const o = read(d); return o && { ...o, pg: 0 }; }, write, change: tell, keep: o => keep({ sizes: write(o) }), names: () => [], call: () => '', text: o => t('pn_tx', { g: gplus(o.stops), c: o.cap, w: o.w, d: o.d }), txt: (o, k, v) => noteName(k, v),
+  a4: 1, z: 1.35, pages: () => N, page: o => o.pg || 0, pdf: () => 'AIEC-lift-drawings.pdf', def: () => ({ ...from(), pg: 0 }), read: d => { const o = read(d); return o && { ...o, pg: 0 }; }, write, change: tell, keep: o => keep({ sizes: write(o) }), names: () => [], call: () => '', text: o => t('pn_tx', { g: gplus(o.stops), c: o.cap, w: o.w, d: o.d }), txt: (o, k, v) => noteName(k, v),
   tabs: o => SHEETS.map((s, i) => `<button data-do="mk" data-id="pg" data-v="${i}" aria-pressed="${o.pg === i}">${t('pl_' + s)}</button>`).join(''),
   set(o, k, v) { if (k === 'pg') { o.pg = Math.max(0, Math.min(N - 1, +v)); $scroll(); } else if (k === 'cap') { const was = usual(o.cap, o.stops), now = usual(+v, o.stops), same = o.w === was.w && o.d === was.d; o.cap = +v; if (same) Object.assign(o, { w: now.w, d: now.d, door: now.door, cw: now.cw }); } else if (k === 'stops' || k === 'door') o[k] = +v; else if (k === 'open' || k === 'cw') o[k] = v; else o[k] = right(k, v, o[k]); },
   form: o => card(`<h2>${t('pn_size')}</h2><p class="q">${t('who_rides')}</p>` + chips('cap', CAPS.map(c => [c, c]), o.cap).replace('three', 'five') + row('stops', 'floors_l', o.stops, 2, 20) + len('w', 'pn_w', o.w) + len('d', 'pn_d', o.d) + len('pit', 'pn_pit', o.pit) + len('head', 'pn_head', o.head) + len('fl', 'pn_fl', o.fl) + `<p class="q" style="margin-top:12px">${t('pn_door')}</p>` + chips('door', DOORS.map(d => [d, d]), o.door).replace('three', 'quad') + `<p class="q" style="margin-top:12px">${t('pn_open')}</p>` + chips('open', ['centre', 'side'].map(k => [k, t('op_' + k)]), o.open).replace('three', 'two') + `<p class="q" style="margin-top:12px">${t('pn_cw')}</p>` + chips('cw', ['side', 'back'].map(k => [k, t('cw_' + k)]), o.cw).replace('three', 'two')),
@@ -124,5 +124,5 @@ KIND.plan = {
 const $scroll = () => { const c = document.querySelector('.cardpic'); if (c && c.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: 'auto' }); };
 Object.assign(DO, {
   fixsize: () => { Object.assign(M.o, fix(M.o)); redo(); }, fewer: () => { M.o.cap = most(M.o); if (!fits(M.o)) M.o.door = usual(M.o.cap).door; redo(); }, usual: () => { Object.assign(M.o, usual(M.o.cap, M.o.stops)); redo(); },
-  cadfile: async () => { const { cad } = await import('./cad.js'), n = names(); saveFile(new Blob([cad(M.o, { url: link('plan', write(M.o)), proj: n.proj, arch: n.arch, no: n.no })], { type: 'application/dxf' }), `lift-${M.o.cap}-persons.dxf`); }
+  cadfile: async () => { const { cad } = await import('./cad.js'), n = names(); saveFile(new Blob([cad(M.o, { url: link('plan', write(M.o)), proj: n.proj, arch: n.arch, no: n.no })], { type: 'application/dxf' }), `AIEC-lift-${M.o.cap}-persons.dxf`); }
 });

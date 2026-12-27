@@ -1,5 +1,5 @@
 /* canvas.js: drawing on a card: letters that fit, pictures, the footer with the code to scan. All sizes are for a card 1080 wide. */
-import { ROOT, t } from './ui.js';
+import { ROOT, t, CO, AIEC } from './ui.js';
 import { drawQr } from './qr.js';
 import { practice } from './state.js';
 
@@ -33,13 +33,18 @@ export function plate(g, txt, x, y, o = {}) { const { s = 40, pad = 26, h = s * 
 
 /* the two shapes of a card: for a group 4:5, for Status 9:16. On a Status the phone writes over the top and the bottom, so nothing important stands there */
 export const FOOT = 236;
+/* AIEC in the letters of the sign, k = their size (1 = 390 wide), in one colour */
+export function letters(g, x, y, k, c) { g.save(); g.translate(x - 60 * k, y - 352 * k); g.scale(k, k); g.fillStyle = g.strokeStyle = c; g.lineWidth = 30; g.lineJoin = 'round'; g.fill(new Path2D(AIEC[0]), 'evenodd'); g.stroke(new Path2D(AIEC[1])); g.restore(); }
+/* whose app: the sign, the company's name and a line under it. Gives back where the name ends */
+export function mark(g, x, y, s, { c = '#fff', c2 = '#B9CDE8', sub = '', max = 700, z = Math.round(s * .235) * 2, lines = 1 } = {}) {
+  g.drawImage(got.icon, x, y, s, s); const X = x + Math.round(s * 1.2), a = put(g, CO, X, y + s * .02, { s: z, w: 800, max: max - s * 1.2, c, min: 12, lines, lh: 1.06 }); if (sub) put(g, sub, X, a.y + s * .03, { s: Math.round(z * .4) * 2, w: 580, max: max - s * 1.2, c: c2, min: 12 }); return X + a.w;
+}
 export const shape = tall => ({ tall, H: tall ? 1920 : 1350, t: tall ? 168 : 48, b: tall ? 1520 : 1350 - FOOT });
 export function foot(g, box, call, url, dark) {
   const y = box.b; g.fillStyle = dark || NAVY; g.fillRect(0, y, W, box.H - y); g.fillStyle = GOLD; g.fillRect(0, y, W, 7);
   rr(g, W - 36 - 196, y + 25, 196, 196, 22, '#fff'); drawQr(g, url, W - 36 - 196 + 12, y + 37, 172);
-  const one = fits(g, call, 770, 44), z = y + (one ? 146 : 152); put(g, call, 48, y + (one ? 34 : 20), { s: 58, max: 770, w: 780, c: GOLD, lines: one ? 1 : 2, min: one ? 44 : 34, lh: 1.08 }); g.drawImage(got.icon, 48, z, 66, 66);
-  g.font = F(34, 760); g.fillStyle = '#fff'; g.fillText(t('app'), 128, z + 32); g.font = F(26, 560); g.fillStyle = '#B9CDE8'; g.fillText(t('scan'), 128, z + 62);
-  if (practice()) { g.font = F(34, 760); const x = 128 + g.measureText(t('app')).width + 16; plate(g, t('prac_s'), x, z + 2, { s: 24, pad: 14, h: 38, bg: '#FFD66B' }); }
+  const one = fits(g, call, 770, 44), z = y + (one ? 146 : 152); put(g, call, 48, y + (one ? 34 : 20), { s: 58, max: 770, w: 780, c: GOLD, lines: one ? 1 : 2, min: one ? 44 : 34, lh: 1.08 }); mark(g, 44, z - 4, 76, { max: 790, z: 38, sub: t('scan') });
+  if (practice()) { g.font = F(30, 580); plate(g, t('prac_s'), 135 + g.measureText(t('scan')).width + 18, z + 39, { s: 23, pad: 12, h: 36, bg: '#FFD66B' }); }
 }
 /* card → JPEG file, ready before the finger comes down */
 export const toFile = (cv, name) => new Promise((ok, no) => cv.toBlob(b => b ? ok(new File([b], name, { type: 'image/jpeg' })) : no(new Error('blob')), 'image/jpeg', .88));

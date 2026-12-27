@@ -27,7 +27,7 @@ export const swap = h => { nav.fresh = true; history.replaceState(null, '', '#/'
 export const back = () => { if (steps > 0) { steps--; history.back(); } else swap(''); };
 export const redraw = { f: () => {} }; export const draw = stay => redraw.f(stay);
 
-export const wait = () => `${strip()}${bar(1)}<p class="pad mut" style="text-align:center;padding-top:80px" role="status">${t('waitw')}</p>`;
+export const wait = () => `${strip()}${bar(1)}<p class="pad mut" style="text-align:center;padding-top:80px" role="status"><img class="waits" src="${ROOT}icon.svg" alt="">${t('waitw')}</p>`;
 /* what went wrong, in the person's language, with a way on */
 const KNOWN = ['offline', 'name', 'phone', 'addr', 'slot', 'slow', 'full', 'stopped', 'setup', 'none', 'key', 'gone', 'taken', 'many', 'pic'];
 export const why = e => t('e_' + (KNOWN.includes(e && e.code) ? e.code : 'server'));

@@ -1,7 +1,7 @@
 /* owner.js: the owner's page. On a good day there is nothing to do here: the numbers of today, and below them everything that can be set.
    Only what stands outside the rules comes up as a question with two buttons. */
 import { price } from '../engine.js';
-import { $, $$, esc, t, inr, L, ic, img, day, dayOf, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, waLink } from '../ui.js';
+import { $, $$, esc, t, inr, L, ic, img, day, dayOf, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, waLink, brand } from '../ui.js';
 import '../words-order.js';
 import '../msg.js';
 import { S, DO, app, busy, fail, watch, redraw, draw, strip, gplus, why } from '../state.js';
@@ -52,7 +52,7 @@ const logBox = d => `<ul class="msgs">${d.msgs.map(m => `<li><small>${dm(m.t)}<b
 
 function page() {
   const d = V.d, c = d.cfg, w = d.today, n = d.probs.length + d.odd.length;
-  return `${strip()}<div style="background:var(--sky);padding-bottom:4px"><header class="bar"><span class="brand"><img src="${ROOT}icon.svg" alt="">${t('app')}</span><button class="ic" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header>
+  return `${strip()}<div style="background:var(--sky);padding-bottom:4px"><header class="bar"><span class="brand">${brand(t('app'))}</span><button class="ic" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header>
       <div class="owh"><h1>${n ? t('ow_n', { n }) : t('ow_zero')}</h1>${img(n ? 't_bell' : 't_ok', '', 'width="92"')}</div></div>
     <div class="pad">${c.open ? '' : `<p class="note" style="margin-bottom:14px">${img('t_stop')}<span>${t('ow_stopped')}</span></p>`}${d.probs.map(probBox).join('')}${d.odd.length ? `<div class="card prob"><h2>${t('ow_odd')}</h2>${d.odd.map(q => `<p class="q">${inr(q.n)}<small class="mut sm">${esc(q.ref || q.id)}</small></p><button class="b line" data-do="oddok" data-v="${esc(q.id)}">${t('ow_oddok')}</button>`).join('')}</div>` : ''}
       <div class="big2"><div class="num"><b>${w.fresh}</b><small>${t('ow_new')}</small></div><div class="num"><b>${w.k}</b><small>${t('ow_k')}</small></div><div class="num"><b>${w.open}<span style="font-size:18px;color:#5B6F86"> / ${c.maxOpen}</span></b><small>${t('ow_open')}</small></div><div class="num"><b>${w.sent}</b><small>${t('ow_sent0')}</small></div></div>
@@ -65,7 +65,7 @@ function page() {
       <button class="b ${c.open ? 'red' : 'gold'}" data-do="${c.open ? 'stopask' : 'opennow'}">${img(c.open ? 't_stop' : 't_ok', '', 'width="34"')}${t(c.open ? 'ow_stop' : 'ow_go')}</button><button class="b line" data-do="out" style="margin-top:12px">${ic('lock')}${t('ow_out')}</button></div>
     <div class="dock" id="save"${dirty() ? '' : ' hidden'}><button class="b gold" data-do="save">${t('ow_save')}</button></div>`;
 }
-const door = () => `<div style="background:var(--sky);min-height:100dvh"><header class="bar"><span class="brand"><img src="${ROOT}icon.svg" alt="">${t('app')}</span><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header><div class="pad" style="padding-top:26px"><div class="card">${img('t_lock', '', 'width="96" style="margin:0 auto 6px"')}
+const door = () => `<div style="background:var(--sky);min-height:100dvh"><header class="bar"><span class="brand">${brand(t('app'))}</span><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header><div class="pad" style="padding-top:26px"><div class="card">${img('t_lock', '', 'width="96" style="margin:0 auto 6px"')}
     <h2 style="text-align:center">${t(V.first ? 'ow_claim' : 'ow_in')}</h2>${V.first ? `<label class="f">${t('ow_code')}<input id="code" autocomplete="off" autocapitalize="characters" maxlength="40"></label>` : ''}<label class="f">${t('ow_pin')}<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="${V.first ? 'new-password' : 'current-password'}"></label><p class="err" id="err" role="alert" hidden></p>
     <button class="b gold" data-do="enter" style="margin-top:14px">${t('ow_inb')}</button><button class="b line" data-do="other" style="margin-top:10px">${t(V.first ? 'ow_haspin' : 'ow_first1')}</button></div></div></div>`;
 function render(stay) {

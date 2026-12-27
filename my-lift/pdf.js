@@ -10,7 +10,8 @@ export async function pdf(pics, url, name) {
     obj(k(i) + 1, `<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>\nstream\n`, d, '\nendstream');
     obj(k(i) + 2, `<</Length ${c.length}>>\nstream\n${c}\nendstream`); obj(k(i) + 3, `<</Type/Annot/Subtype/Link/Rect[20 12 575 88]/Border[0 0 0]/A<</S/URI/URI(${safe})>>>>`);
   }
-  const x = n, all = at.length; add(`xref\n0 ${all}\n0000000000 65535 f \n${at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${all}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+  obj(k(pics.length), `<</Title(${name.replace(/\.pdf$/, '')})/Author(ALL INDIA ELEVATORS COMPANY, AIEC)/Creator(AIEC My Lift)>>`);
+  const x = n, all = at.length; add(`xref\n0 ${all}\n0000000000 65535 f \n${at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${all}/Root 1 0 R/Info ${k(pics.length)} 0 R>>\nstartxref\n${x}\n%%EOF\n`);
   return new File(parts, name, { type: 'application/pdf' });
 }
 /* width and height stand inside the picture file itself */
