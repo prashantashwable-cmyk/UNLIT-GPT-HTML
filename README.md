@@ -552,6 +552,9 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   the go-live list is done it says PRACTICE on every page, takes no money and stays out of Google.
 * **Three pages:** `my-lift/` (customers), `my-lift/partner/` (the licensed firm, opened with its own link) and `my-lift/owner/`
   (sliders, problems, stop button; opened with a PIN).
+* **The company's name**, ALL INDIA ELEVATORS COMPANY (AIEC), stands on every page, card, film, drawing, paper and link picture. Name and letters are
+  in `my-lift/ui.js` (`CO`, `AIEC`), the sign is `my-lift/icon.svg`; after a change of the sign run `my-lift/source/icons.mjs` and `share.mjs`.
+  The licensed firm is always named separately: the tests refuse a text that calls the company licensed.
 * **Order server `server/orders/`:** the same `core.mjs` runs on Supabase (practice), on Cloudflare (real orders), in the
   tests and in `my-lift/watch/`, the page that plays one whole order in two minutes. Go-live list: `server/orders/README.md`.
 * **The living house on the first page:** tap a floor or a button of the lift and it comes, with sounds; every room has its own word, sound and
