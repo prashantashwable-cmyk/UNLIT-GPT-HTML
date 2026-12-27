@@ -1,7 +1,7 @@
 /* stage.js: the moving pictures. The lift door that opens on a message, the sounds, and the recorder that makes a video on the phone itself.
    Every scene is a function of time, drawn on a canvas 720 × 1280: so the page, the video and the test show exactly the same. */
 import { t } from './ui.js';
-import { F, got, put, rr, stand, shade, NAVY, GOLD } from './canvas.js';
+import { F, got, put, rr, stand, shade, mark, NAVY, GOLD } from './canvas.js';
 import { drawQr } from './qr.js';
 
 export const VW = 720, VH = 1280;
@@ -29,8 +29,10 @@ export function doorScene(g, T, o, now = 0) {
   const p = T - DOOR.open - .5; if (p > 0 && p < 5) petals(g, p);
 }
 export function petals(g, p, n = 80, top = -40) { let s = 77; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const x = r() * VW, d = r() * 1.6, v = 420 + r() * 260, w = r() * 6, z = 9 + r() * 11, y = top + (p - d) * v; if (p < d || y > VH) { r(); continue; } g.save(); g.translate(x + Math.sin(p * 2 + w) * 34, y); g.rotate(w + p * 3); g.fillStyle = COL[i % 6]; g.beginPath(); g.ellipse(0, 0, z, z * (.3 + .4 * Math.abs(Math.cos(p * 4 + w))), 0, 0, 7); g.fill(); g.restore(); r(); } }
+/* the company's sign in the corner of every picture of a film. cut = what the phone's screen cuts off at the side when the film fills it */
+const corner = (f, cut = () => 0) => (g, T) => { f(g, T); g.save(); g.globalAlpha = .94; g.drawImage(got.icon, 20 + cut(), 20, 74, 74); g.restore(); };
 /* the end of every video: whose app it is, and the code to scan. It lies over the lower wall */
-export function sign(g, url, p, call) { const a = ease(p); if (a <= 0) return; const y = VH - 214 + (1 - a) * 230; g.fillStyle = NAVY; g.fillRect(0, y, VW, 260); g.fillStyle = GOLD; g.fillRect(0, y, VW, 6); rr(g, VW - 186, y + 22, 158, 158, 18, '#fff'); drawQr(g, url, VW - 176, y + 32, 138); put(g, call, 30, y + 22, { s: 42, w: 780, max: 480, lines: 2, c: GOLD, lh: 1.1 }); g.drawImage(got.icon, 30, y + 128, 52, 52); g.font = F(29, 760); g.fillStyle = '#fff'; g.fillText(t('app'), 94, y + 164); }
+export function sign(g, url, p, call) { const a = ease(p); if (a <= 0) return; const y = VH - 214 + (1 - a) * 230; g.fillStyle = NAVY; g.fillRect(0, y, VW, 260); g.fillStyle = GOLD; g.fillRect(0, y, VW, 6); rr(g, VW - 186, y + 22, 158, 158, 18, '#fff'); drawQr(g, url, VW - 176, y + 32, 138); put(g, call, 30, y + 22, { s: 42, w: 780, max: 480, lines: 2, c: GOLD, lh: 1.1 }); mark(g, 30, y + 130, 54, { max: 490, sub: t('app') }); }
 
 /* ---------- sounds, made here: a ding, and a few soft notes under a film ---------- */
 let ac = null;
@@ -43,12 +45,12 @@ export function tune(out, secs) { const a = sound(); if (!a) return; const n = a
 const TYPES = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4;codecs=avc1'];
 /* only a kind of video that WhatsApp plays: MP4 with H.264. Everything else would arrive as a file nobody can open */
 export const canFilm = () => { try { return typeof MediaRecorder !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream && (TYPES.find(x => MediaRecorder.isTypeSupported(x)) || ''); } catch { return ''; } };
-export async function record(frame, secs, { audio, progress, type = canFilm(), stop = () => false } = {}) {
-  const cv = document.createElement('canvas'); cv.width = VW; cv.height = VH; const g = cv.getContext('2d'); frame(g, 0); const st = cv.captureStream(30), a = sound(); let dest = null;
+export async function record(plain, secs, { audio, progress, type = canFilm(), stop = () => false } = {}) {
+  const frame = corner(plain), cv = document.createElement('canvas'); cv.width = VW; cv.height = VH; const g = cv.getContext('2d'); frame(g, 0); const st = cv.captureStream(30), a = sound(); let dest = null;
   if (a && audio) { dest = a.createMediaStreamDestination(); dest.stream.getAudioTracks().forEach(q => st.addTrack(q)); }
   const rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 2600000 }), parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data); const done = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = e => no(e.error || new Error('recorder')); }); rec.start(500); if (dest) audio(dest);
   const t0 = performance.now(); await new Promise(ok => { const step = () => { const T = (performance.now() - t0) / 1000; if (T >= secs || stop()) return ok(); frame(g, T); if (progress) progress(Math.min(99, Math.round(T / secs * 100))); requestAnimationFrame(step); }; requestAnimationFrame(step); }); frame(g, secs);
-  await new Promise(r => setTimeout(r, 120)); rec.stop(); await done; st.getTracks().forEach(q => q.stop()); if (stop()) return null; return new File([new Blob(parts, { type: 'video/mp4' })], 'my-lift.mp4', { type: 'video/mp4' });
+  await new Promise(r => setTimeout(r, 120)); rec.stop(); await done; st.getTracks().forEach(q => q.stop()); if (stop()) return null; return new File([new Blob(parts, { type: 'video/mp4' })], 'AIEC-lift.mp4', { type: 'video/mp4' });
 }
 /* plays a scene on the page: frame(g, T) until end() says stop. Gives back a function that stops it */
-export function run(cv, frame) { let on = true; const g = cv.getContext('2d'), t0 = performance.now(); const step = now => { if (!on || !cv.isConnected) return; frame(g, (now - t0) / 1000); requestAnimationFrame(step); }; requestAnimationFrame(step); return () => { on = false; }; }
+export function run(cv, plain) { let on = true; const frame = corner(plain, () => Math.max(0, (VW - VH * cv.clientWidth / (cv.clientHeight || 1)) / 2)), g = cv.getContext('2d'), t0 = performance.now(); const step = now => { if (!on || !cv.isConnected) return; frame(g, (now - t0) / 1000); requestAnimationFrame(step); }; requestAnimationFrame(step); return () => { on = false; }; }

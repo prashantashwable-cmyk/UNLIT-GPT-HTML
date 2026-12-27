@@ -1,7 +1,7 @@
 /* sw.js: the helper in the background. It keeps the app for a phone without network, takes a photo that is shared to the app, and shows alerts.
    V is made from the content of all files (source/stamp.mjs writes it): one version is always complete, old and new are never mixed. */
 importScripts('msg.js');
-const V = '6a9d142f01', ROOT = self.registration.scope, CODE = 'mylift-code-' + V, PICS = 'mylift-pics-' + V;
+const V = 'f370fa2dfb', ROOT = self.registration.scope, CODE = 'mylift-code-' + V, PICS = 'mylift-pics-' + V;
 const FILES = ['app.js', 'bell.js', 'bill.js', 'builder.js', 'cad.js', 'canvas.js', 'cards.js', 'config.json', 'docs.js', 'door.js', 'engine.js', 'fest.js', 'film.js', 'font/dev.woff2', 'font/lat.woff2', 'fun.js', 'icon.svg', './', 'life.js', 'live.js', 'look.css', 'manifest.webmanifest', 'msg.js', 'net.js', 'order.js', 'owner/index.html', 'owner/owner.js', 'owner/rules.js', 'paper.js', 'papers.js', 'partner/index.html', 'partner/partner.js', 'path.js', 'pdf.js', 'photo.js', 'plans.js', 'poll.js', 'power.js', 'qr.js', 'roof.js', 'shaft.js', 'share.js', 'sheet.js', 'shrink.js', 'stage.js', 'state.js', 'sun.js', 'team.js', 'tower.js', 'ui.js', 'vote.js', 'words-cards.js', 'words-order.js', 'words-sun.js', 'words-team.js', 'words-tools.js', 'words.js'];
 const SEEN = ['img/hroof.webp', 'img/hfoot.webp', 'img/hills.webp', 'img/cab4.webp', 'img/cab6.webp', 'img/cab8.webp', 'img/t_home.webp', 'img/t_tower.webp', 'img/t_plan.webp', 'img/t_calc.webp', 'img/t_tape.webp', 'img/t_pen.webp', 'img/t_key.webp', 'img/c_good.webp', 'img/c_better.webp', 'img/c_best.webp', 'img/h0.webp', 'img/h0b.webp', 'img/h1.webp', 'img/h1b.webp', 'img/h2.webp', 'img/h2b.webp', 'img/h3.webp', 'img/h3b.webp', 'img/h4.webp', 'img/h4b.webp', 'img/h5.webp', 'img/h5b.webp', 'img/h6.webp', 'img/h6b.webp', 'img/h7.webp', 'img/h7b.webp'];
 const own = u => u.startsWith(ROOT), rel = u => u.slice(ROOT.length).split(/[?#]/)[0];
@@ -38,7 +38,7 @@ async function news(s, it) {
 }
 async function rang() {
   const c = await caches.open(BOX), r = await c.match(AT), s = r ? await r.json() : { list: [], words: {} }, got = (await Promise.all(s.list.map(async it => { try { const n = await news(s, it); return n.text ? { ...n, tag: it.t + it.id } : null; } catch { return null; } }))).filter(Boolean).slice(0, 3);
-  if (r) await c.put(AT, new Response(JSON.stringify(s), { headers: { 'content-type': 'application/json' } })); const title = s.words.app || 'My Lift', opt = { icon: ROOT + 'img/icon192.png', badge: ROOT + 'img/badge.png' };
+  if (r) await c.put(AT, new Response(JSON.stringify(s), { headers: { 'content-type': 'application/json' } })); const title = s.words.app || 'AIEC My Lift', opt = { icon: ROOT + 'img/icon192.png', badge: ROOT + 'img/badge.png' };
   if (!got.length) return self.registration.showNotification(title, { ...opt, body: s.words.al_any || '', tag: 'any', data: '' });       // a phone that is rung must show something
   for (const n of got) await self.registration.showNotification(title, { ...opt, body: n.text, tag: n.tag, renotify: true, data: n.url });
 }

@@ -41,7 +41,7 @@ async function limit(x, what, max, per = 'day') {
   if (await x.store.add(`l:${d}:${what}${slot}:${who}`) > max) no('slow');
 }
 const phoneId = async (x, a) => typeof a === 'string' && /^[a-z0-9]{8,32}$/.test(a) ? (await print256(a + x.sys.salt)).slice(0, 20) : no('a');
-async function rules(x) { let r = await x.store.get('cfg', 'main'); if (!r) { await x.store.put('cfg', 'main', { ...SAMPLE, maxOpen: x.live ? SAMPLE.maxOpen : 50, seller: { name: x.live ? '' : 'My Lift (practice)', care: '' } }, 0); r = await x.store.get('cfg', 'main'); } return r.d; }
+async function rules(x) { let r = await x.store.get('cfg', 'main'); if (!r) { await x.store.put('cfg', 'main', { ...SAMPLE, maxOpen: x.live ? SAMPLE.maxOpen : 50, seller: { name: x.live ? '' : 'ALL INDIA ELEVATORS COMPANY (practice)', care: '' } }, 0); r = await x.store.get('cfg', 'main'); } return r.d; }
 async function firms(x) {
   let l = await x.store.list('firm'); if (!l.length && !x.live) { await x.store.put('firm', 'f1', { id: 'f1', name: 'Sample Lifts (practice)', lic: 'SAMPLE-0001', phone: '', on: true, cap: 20, keyh: '' }, 0); l = await x.store.list('firm'); }
   return l.map(r => r.d);

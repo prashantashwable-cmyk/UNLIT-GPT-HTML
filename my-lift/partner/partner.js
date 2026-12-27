@@ -1,7 +1,7 @@
 /* partner.js: the licensed firm's page. The jobs come by themselves; each one asks for the one thing that is wanted now: an answer, measures, photos, a number.
    The app makes the price, tells the customer, and says when the next part is paid. */
 import { CAPS, MINSTOPS, MAXSTOPS, inr } from '../engine.js';
-import { $, $$, esc, t, ic, img, day, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, stepper } from '../ui.js';
+import { $, $$, esc, t, ic, img, day, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, stepper, brand } from '../ui.js';
 import '../words-order.js';
 import { S, DO, app, busy, fail, watch, redraw, draw, strip, gplus, why } from '../state.js';
 import { api } from '../net.js';
@@ -72,7 +72,7 @@ const TITLE = { ask: 'p_job_ask', set: 'p_measure', draw: 'p_draw', file: 'p_fil
 const PIC = { ask: 't_cal', set: 'p_qc', draw: 't_plan', file: 't_clip', gov: 't_bank', rails: 's4', doors: 's9', motor: 's10', tests: 't_shield', lic: 't_paper', hand: 't_key' };
 const wanted = j => j.who !== 'us' && !!FORM[j.s], word = j => wanted(j) ? t(TITLE[j.s]) : t(j.who === 'us' ? 'p_w_us' : j.s === 'done' || j.s === 'closed' ? 'p_w_none' : 'p_w_you');
 const when = j => { const q = day(j.slot.d); return `${q.w} ${q.n} ${q.m}, ${t(j.slot.p)}`; };
-const top = back => `${strip()}<header class="bar" style="padding:0 0 8px">${back ? `<button class="ic" data-do="list" aria-label="${t('back')}">${ic('back')}</button><span class="brand"></span>` : `<span class="brand" style="color:#fff"><img src="${ROOT}icon.svg" alt="">${esc(P.d.firm.name)}</span>`}<button class="ic" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header>`;
+const top = back => `${strip()}<header class="bar" style="padding:0 0 8px">${back ? `<button class="ic" data-do="list" aria-label="${t('back')}">${ic('back')}</button><span class="brand in">${brand()}</span>` : `<span class="brand">${brand(esc(P.d.firm.name))}</span>`}<button class="ic" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header>`;
 /* the way there: the exact point if the customer gave one, else the address */
 const way = j => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(j.gps ? j.gps.lat + ',' + j.gps.lng : j.addr);
 

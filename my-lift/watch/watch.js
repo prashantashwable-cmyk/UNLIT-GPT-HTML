@@ -4,7 +4,7 @@
 import { handle, setClaim } from '../../server/orders/core.mjs';
 import { memStore } from '../../server/orders/store.mjs';
 import { LIFT, inr } from '../engine.js';
-import { $, t, ic, img, lang, setLang, LANGS, ROOT } from '../ui.js';
+import { $, t, ic, img, lang, setLang, LANGS, ROOT, CO } from '../ui.js';
 import './words-watch.js';
 
 const want = new URLSearchParams(location.search).get('l'); if (LANGS.includes(want)) setLang(want); else setLang(); document.title = t('wt_t');
@@ -17,7 +17,7 @@ window.myliftDemo = {
   ask: (path, body) => handle(new Request('https://practice.invalid' + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}), { MODE: 'practice', now: () => Date.now() + R.add, SITE: ROOT, later: p => p.catch(() => {}) }, R.store)
 };
 
-const page = () => `<header class="wh"><a class="ic" href="${ROOT}" aria-label="${t('back')}">${ic('back')}</a><h1>${t('wt_t')}</h1></header>
+const page = () => `<header class="wh"><a class="ic" href="${ROOT}" aria-label="${t('back')}">${ic('back')}</a><h1>${t('wt_t')}<small>${CO}</small></h1><img src="${ROOT}icon.svg" alt="AIEC" width="40" height="40"></header>
   <div class="score"><span>${t('wt_own')}<br><small id="day">${t('wt_day', { n: 1 })}</small></span><b id="zero">0</b></div>
   <div class="cap2" id="cap" role="status" aria-live="polite">${t('wt_real')}</div>
   <div class="row3"><div class="phones"></div></div>

@@ -2,7 +2,7 @@
    Everything else is fetched only when somebody goes there, so the first page opens fast on a weak network.
    A page is { html, load?, after?, fresh?, leave? } in PAGES; every button says in data-do what it does. */
 import { LIFT, MINSTOPS, MAXSTOPS, CABINS, badLift, flatsOf, price, building, shares, stages, withGst, unpack, inr } from './engine.js';
-import { $, $$, esc, t, br, L, ic, img, bar, stepper, toast, say, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf } from './ui.js';
+import { $, $$, esc, t, br, L, ic, img, bar, brand, cofoot, letters, stepper, toast, say, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf } from './ui.js';
 import { api, getBook, hit } from './net.js';
 import { app, S, ask, soc, B, practice, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
@@ -22,7 +22,7 @@ PAGES[''] = {
     return `<section class="home${SKY}${H.big ? ' big' : ''}">${strip()}${bar()}
       <h1>${br(t(soc() ? 'h_soc' : 'h_home')).replace('<br>', ' <br>')}</h1>
       <div class="seg">${[['home', 't_home', 'f_home'], ['soc', 't_tower', 'f_soc']].map(([v, p, w]) => `<button data-do="for" data-v="${v}" aria-pressed="${l.for === v}">${img(p)}${t(w)}</button>`).join('')}</div>
-      <div class="yard"><div class="view">${img('hills', '', 'class="hills"')}<div class="house ride">${img('hroof', '', 'class="hroof"')}${fl.join('')}${img('hfoot', '', 'class="hfoot"')}<div class="shaft"></div><i class="cw"></i><i class="rope"></i>
+      <div class="yard"><div class="view">${img('hills', '', 'class="hills"')}<div class="house ride">${img('hroof', '', 'class="hroof"')}${letters('bsgn', '0 0 760 252', 'translate(47 -26) scale(.42)')}${fl.join('')}${img('hfoot', '', 'class="hfoot"')}<div class="shaft"></div><i class="cw"></i><i class="rope"></i>
         <button class="cab" data-do="call" data-v="here" role="slider" aria-label="${t('floors_l')}" aria-valuemin="${MINSTOPS}" aria-valuemax="${MAXSTOPS}" aria-valuenow="${l.stops}" aria-valuetext="${gplus(l.stops)}">${mem.pulled ? '' : `<span class="hint">${ic('up')}</span>`}${img(cabPic())}<span class="drs"><i></i><i></i></span></button>
         <div class="nos"></div></div></div>
         <div class="cop${mem.tapped ? '' : ' try'}" role="group" aria-label="${t('lf_cop')}"><p class="dsp" aria-hidden="true"><i></i><b></b></p><div class="keys"></div></div>
@@ -62,8 +62,8 @@ async function myOrder() { const o = orders()[0]; if (!o || H.asked) return; H.a
 
 /* the camera: rooms stay large on every phone. A house that is higher than the picture is not made small: the picture follows the cabin, and the hills sink */
 function fit() {
-  const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight, rows = Math.ceil(n / 2), b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(84, room / 3.5);
-  H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--c', Math.max(b + 5, Math.min(42, (h - 48) / rows)).toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); look();
+  const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight, rows = Math.ceil(n / 2), name = (h - 60) / rows >= 40 ? 12 : 0, b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - name - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(84, room / 3.5);
+  H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--c', Math.max(b + 5, Math.min(42, (h - 48 - name) / rows)).toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); y.classList.toggle('bare', !name); look();
 }
 function look() {
   const y = $('.yard'); if (!y) return; const h = y.clientHeight, cam = Math.max(0, Math.min(H.u * (S.lift.stops + 1.36) + 10 - h, H.u * (H.pos + .75) - h * .46)); const n = S.lift.stops, to = (s, v) => { const e = $(s); if (e) e.style.transform = v; };
@@ -189,7 +189,7 @@ async function rows() {
 /* only what has changed is drawn again, so the big picture never blinks */
 function relift() { const el = $('#lb'); if (!el) return draw(true); const f = same(document.activeElement); el.innerHTML = body(); rows().catch(fail); if (f) $(f, app)?.focus({ preventScroll: true }); }
 PAGES.lift = {
-  html: () => !B() ? wait() : `${strip()}<div class="hero"><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button>
+  html: () => !B() ? wait() : `${strip()}<div class="hero"><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="brand in onpic" data-do="home">${brand()}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button>
       <div class="snap" id="snap">${CABINS.map(c => `<figure>${img('c_' + c, t('c_' + c))}</figure>`).join('')}</div></div><div class="pad over" id="lb">${body()}</div>
     <div class="dock duo">${soc() ? `<button class="b line" data-do="go" data-v="book">${t('book_b')}</button><button class="b gold" data-do="go" data-v="vnew">${t('ask_soc')}</button>` : `<button class="b wa" data-do="go" data-v="make/lift">${ic('wa')}${t('send_fam')}</button><button class="b gold" data-do="go" data-v="book">${t('book_b')}</button>`}</div>`,
   after() { const s = $('#snap'); if (s) s.scrollLeft = CABINS.indexOf(S.lift.cabin) * s.clientWidth; return rows(); }
@@ -207,7 +207,7 @@ function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.s
 const same = a => !a || a === document.body || !app.contains(a) ? '' : a.id ? '#' + CSS.escape(a.id) : a.dataset.do ? `[data-do="${a.dataset.do}"]` + (a.dataset.id ? `[data-id="${CSS.escape(a.dataset.id)}"]` : '') + (a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`) : a.dataset.txt ? `[data-txt="${CSS.escape(a.dataset.txt)}"]` : a.dataset.mk ? `input[data-mk="${CSS.escape(a.dataset.mk)}"]` : '';
 /* late: the price book came while somebody may be typing: the letters and the cursor stay where they are */
 function render(stay, y = 0, late) {
-  const P = PAGES[cur.p], keepY = stay ? scrollY : y, a = document.activeElement, f = stay ? same(a) : '', typed = late && f && a.matches('input[inputmode],input[type=text],input:not([type]),textarea') ? [a.value, a.selectionStart, a.selectionEnd] : null; app.innerHTML = P.html(...cur.a); scrollTo(0, keepY);
+  const P = PAGES[cur.p], keepY = stay ? scrollY : y, a = document.activeElement, f = stay ? same(a) : '', typed = late && f && a.matches('input[inputmode],input[type=text],input:not([type]),textarea') ? [a.value, a.selectionStart, a.selectionEnd] : null; const h = P.html(...cur.a); app.innerHTML = h + (h === wait() ? '' : cofoot()); scrollTo(0, keepY);
   const n = f && $(f, app); if (n) { n.focus({ preventScroll: true }); if (typed && 'value' in n) { n.value = typed[0]; try { n.setSelectionRange(typed[1], typed[2]); } catch { /* a field without a cursor */ } } }
   const r = P.after && P.after(...cur.a); if (r && r.catch) r.catch(fail);
 }
@@ -225,7 +225,7 @@ async function open() {
       if (d) { S.shop = d; if (P.fresh) P.fresh(); else if (ask.must || ask.want || !practice()) render(true, 0, true); } else if (P.soft) return fail(no); else if (ask.must) throw no;
     }
     if (P.load) { const quiet = await P.load(...next.a); if (my !== turn) return; if (!quiet) render(true); }
-  } catch (e) { if (my !== turn) return; console.warn(e && (e.code || e)); app.innerHTML = oops(e); }
+  } catch (e) { if (my !== turn) return; console.warn(e && (e.code || e)); app.innerHTML = oops(e) + cofoot(); }
 }
 redraw.f = render;
 

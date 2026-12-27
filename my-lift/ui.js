@@ -43,11 +43,18 @@ const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 export const ic = n => n === 'wa' ? WA : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[n] + '"/></svg>';
 export const img = (n, alt = '', more = '') => '<img src="' + ROOT + 'img/' + n + '.webp" alt="' + esc(alt) + '" ' + more + '>';
 
-/* the top bar: sign or back, voice, language */
+/* the company. Its name is written the same in every language, as on its board; AIEC is drawn, so it looks the same everywhere (the sign itself is icon.svg) */
+export const CO = 'ALL INDIA ELEVATORS COMPANY', AIEC = ['M60 470L106 352H138L184 470H151L142 446H102L93 470ZM111 420H133L122 389Z', 'M209 352V470M319 367H258V455H319M258 411H310M434 384A52 45 0 1 0 434 438'];
+export const letters = (cls, box, at) => '<svg class="' + cls + '" viewBox="' + box + '" aria-hidden="true"><g transform="' + at + '"><path d="' + AIEC[0] + '" fill="currentColor" fill-rule="evenodd"/><path d="' + AIEC[1] + '" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="round"/></g></svg>';
+export const brand = (first = 'AIEC') => '<img src="' + ROOT + 'icon.svg" alt=""><span><b>' + first + '</b><small>' + CO + '</small></span>';
+/* the last line of every page: whose app it is */
+export const cofoot = () => '<button class="coft" data-do="go" data-v="about">' + '<img src="' + ROOT + 'icon.svg" alt=""><span><b>' + CO + '</b><small>AIEC. ' + t('co_in') + '</small></span>' + ic('next') + '</button>';
+
+/* the top bar: sign or back, voice, language. The sign leads home, on the first page to who we are */
 export function bar(back) {
   const left = back
-    ? '<button class="ic" data-do="back" aria-label="' + t('back') + '">' + ic('back') + '</button><span class="brand"></span>'
-    : '<span class="brand"><img src="' + ROOT + 'icon.svg" alt="">' + t('app') + '</span>';
+    ? '<button class="ic" data-do="back" aria-label="' + t('back') + '">' + ic('back') + '</button><button class="brand in" data-do="home">' + brand() + '</button>'
+    : '<button class="brand" data-do="go" data-v="about">' + brand(t('app')) + '</button>';
   return '<header class="bar">' + left + '<button class="ic" data-do="speak" aria-label="' + t('speak') + '">' + ic('speak') + '</button><button class="ic" data-do="lang" aria-label="' + t('langb') + '">' + { mr: 'म', hi: 'हि', en: 'EN' }[lang] + '</button></header>';
 }
 export const stepper = (id, v, a, b) => '<span class="step"><button data-do="step" data-id="' + id + '" data-v="-1" aria-label="' + t('less1') + '"' + (v <= a ? ' disabled' : '') + '>' + ic('minus') + '</button><output id="' + id + '">' + v + '</output><button data-do="step" data-id="' + id + '" data-v="1" aria-label="' + t('more') + '"' + (v >= b ? ' disabled' : '') + '>' + ic('plus') + '</button></span>';
