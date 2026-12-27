@@ -565,6 +565,11 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   sun, government help with its end date and prices in `my-lift/sun.js`, the page in `my-lift/roof.js`), `#/doors` (all lift doors, opening when tapped: seven ways, glass, metal, colour, side; which door can be made and what it is
   called in `my-lift/doorway.js`, the moving picture in `my-lift/doorpic.js`, costs of doors on the owner's page), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
   by the rules of 28 October 2026) and `#/make/form` (eight papers to fill). Test: `node tests/mylift-tools.test.js`.
+* **Quotation (PDF):** `#/make/quo`, one page A4, opened by the button on the first page. The paper is drawn in `my-lift/quo.js`, its words are in
+  `my-lift/words-quo.js`. Each quotation has a number and a last day. When the prices change, the server keeps the old price rules until that day
+  (`ratesOf` and `promised` in `server/orders/core.mjs`), so the link and the booking keep the price of the paper; a lower price of today wins.
+  The seal in the link stops a made-up date. The customer's name stays on the phone and on the paper, it is never in the link. The company's phone and GST number are typed
+  on the owner's page and are then printed on the paper. Tests: `node tests/mylift-server.test.js` and `node tests/mylift-share.test.js papers`.
 * **For builders to pass on, and their friends and relatives:** `#/make/job` (one sheet each for architect, structural engineer, RCC, electrician,
   partner and flat buyers), `#/make/fit` (which lift goes into a shaft that is already cast), `#/quiz/site` and `#/quiz/home` (seven questions each,
   with a score board for one group at `#/board/…`, kept 60 days on the order server), `#/guess` and `#/make/ac` (guess the lift's bill, lift or AC),

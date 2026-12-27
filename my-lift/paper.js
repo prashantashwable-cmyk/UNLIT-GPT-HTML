@@ -45,4 +45,6 @@ export const paperFor = (v, amc) => ({ id: v.id, name: v.name, addr: v.addr, lif
 export const paperText = (x, lang) => paper(x, lang).map(l => l.slice(1).join(': ')).join('\n');
 /* the fingerprint of a text */
 export async function print256(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
+/* the sentence about the licensed firm, the same on the quotation as in the agreement */
+export const FIRM = T.firm;
 export const ROWS = Object.fromEntries(['machine', 'doors', 'cabin', 'rescue', 'fit', 'pit', 'head', 'door', 'rail', 'cable', 'access'].map(k => [k, T[k]]));

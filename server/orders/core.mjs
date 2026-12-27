@@ -3,7 +3,7 @@
    env: { MODE: 'live' or anything else for practice, SITE, bank (live), now (tests: a fast clock), tell(order, who, word, values), later(promise), net (tests: the way out) }
    Rules it keeps: an order opens only with its own secret key (kept here only as a fingerprint) · a payment counts only with the bank's signature ·
    costs and profit go to nobody but the owner · whoever writes second must read again · what must happen outside is kept in the order until it is done. */
-import { LIFT, CABINS, badLift, cleanLift, flatNames } from '../../my-lift/engine.js';
+import { LIFT, CABINS, badLift, cleanLift, flatNames, price, quoteEnd, quoteHolds } from '../../my-lift/engine.js';
 import { doorOf } from '../../my-lift/doorway.js';
 import { paperFor, paperText, print256 } from '../../my-lift/paper.js';
 import { SAMPLE, book, change as setRules } from './costs.mjs';
@@ -18,12 +18,14 @@ export const rnd = n => { let s = ''; while (s.length < n) for (const b of crypt
 const digits = n => { let s = ''; while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n))) if (b < 250 && s.length < n) s += b % 10; return s; };
 const HEAD = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' };
 const J = (status, o) => new Response(JSON.stringify(o), { status, headers: HEAD });
-const STATUS = { key: 403, who: 403, sig: 401, login: 401, pin: 401, claim: 401, lock: 429, slow: 429, none: 404, path: 404, big: 413, slot: 409, busy: 409, state: 409, changed: 409, full: 409, stopped: 409, setup: 409, code: 409, taken: 409, gone: 410 };
+const STATUS = { key: 403, who: 403, sig: 401, login: 401, pin: 401, claim: 401, lock: 429, slow: 429, none: 404, path: 404, big: 413, slot: 409, busy: 409, state: 409, changed: 409, full: 409, stopped: 409, setup: 409, code: 409, taken: 409, gone: 410, over: 410 };
 
 /* ---------- checking what comes in ---------- */
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : no('body');
 const clean = (v, max, min = 1) => { const s = typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ').replace(/\s+/g, ' ').trim() : ''; return s.length >= min && s.length <= max ? s : no('text'); };
 export function phone10(v) { let d = String(v ?? '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : no('phone'); }
+/* the company's GST number, as it stands on the quotation */
+const gstin = v => { const s = String(v).replace(/\s/g, '').toUpperCase(); return /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[\dA-Z]$/.test(s) ? s : no('gstin'); };
 const place = g => g && Number.isFinite(g.lat) && Number.isFinite(g.lng) && Math.abs(g.lat) <= 90 && Math.abs(g.lng) <= 180 ? { lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6) } : null;
 const langOf = l => ['en', 'hi', 'mr'].includes(l) ? l : 'mr';
 const code = (v, n = 40) => typeof v === 'string' && new RegExp(`^[a-z0-9]{1,${n}}$`).test(v) ? v : '';
@@ -45,6 +47,21 @@ const phoneId = async (x, a) => typeof a === 'string' && /^[a-z0-9]{8,32}$/.test
 /* settings that were saved before the doors had prices get the sample ones; everything the owner has set stays */
 const whole = d => d.cost.door ? d : { ...d, cost: { ...d.cost, door: structuredClone(SAMPLE.cost.door) } };
 async function rules(x) { let r = await x.store.get('cfg', 'main'); if (!r) { await x.store.put('cfg', 'main', { ...SAMPLE, maxOpen: x.live ? SAMPLE.maxOpen : 50, seller: { name: x.live ? '' : 'ALL INDIA ELEVATORS COMPANY (practice)', care: '' } }, 0); r = await x.store.get('cfg', 'main'); } return whole(r.d); }
+/* a quotation is a promise: its price stays true to its last day, whatever the owner changes meanwhile. So price rules that were replaced are kept as long as a paper with them can still be good.
+   n = when they were replaced: the rules of a moment are the first ones that were replaced after it, or else those of today */
+const RATES = ['cost', 'extra', 'gst', 'first', 'low', 'pay', 'warranty', 'amc', 'visits', 'valid', 'fastDays', 'civil', 'shaft'], rates = d => JSON.stringify(RATES.map(k => d[k]));
+async function keepRates(x, r) {
+  const d = whole(r.d), id = String(r.v), was = await x.store.get('rates', id); await x.store.put('rates', id, { ...pick(d, RATES), sample: !!d.sample }, was ? was.v : 0, { n: x.now });
+  for (const q of await x.store.list('rates', { upto: x.now - (d.valid + 2) * DAY })) await x.store.del('rates', q.id);
+}
+async function ratesOf(x, at, c) { const [r] = await x.store.list('rates', { from: at + 1, max: 1 }), q = r ? { ...c, ...r.d } : c; return { q, until: quoteEnd(at, q.valid), ok: quoteHolds(at, q.valid, x.now) && !(x.live && q.sample) }; }
+/* every answer with prices carries a seal of its moment. A quotation without it does not count: nobody can say "I had one last week", when prices were lower, and be believed */
+const sealOf = async (x, at) => (await print256(`${x.sys.hook}:quo:${at}`)).slice(0, 8);
+/* the rules for a new order. Whoever comes with a quotation gets its price, or that of today when it is lower */
+async function promised(x, b, lift, c) {
+  b = b && typeof b === 'object' ? b : {}; const no1 = code(b.no, 4), w = no1.length === 4 && Number.isInteger(b.at) && same(String(b.seal || ''), await sealOf(x, b.at)) ? await ratesOf(x, b.at, c) : null; if (!w || !w.ok) return { rule: c, quo: null }; const q = w.q;
+  const sum = r => price(book(r), lift).total; return { rule: sum(q) < sum(c) ? { ...c, ...pick(q, RATES) } : c, quo: { at: b.at, no: no1 } };
+}
 async function firms(x) {
   let l = await x.store.list('firm'); if (!l.length && !x.live) { await x.store.put('firm', 'f1', { id: 'f1', name: 'Sample Lifts (practice)', lic: 'SAMPLE-0001', phone: '', on: true, cap: 20, keyh: '' }, 0); l = await x.store.list('firm'); }
   return l.map(r => r.d);
@@ -158,8 +175,8 @@ async function newOrder(x, b) {
   const c = await rules(x), fs = await firms(x), why = await shut(x, c, fs); if (why) no(why); await limit(x, 'order', x.live ? 8 : 40);
   const lift = { ...LIFT, ...pick(obj(b.lift), Object.keys(LIFT)) }, bad = badLift(lift); if (bad) no('lift');
   const name = clean(b.name, 60, 2), phone = phone10(b.phone), addr = clean(b.addr, 200, 5), f = fs.find(q => q.on), id = rnd(10), k = rnd(24);
-  const near = code(b.near, 16) && await x.store.get('near', b.near), slot = await takeSlot(x, f, b.slot, id);
-  const o = F.fresh({ id, keyh: await print256(k), lang: langOf(b.lang), lift, deals: { amc: !!(b.deals && b.deals.amc === true) }, name, phone, addr, gps: place(b.gps), slot, plan: code(b.plan, 16), twin: near ? near.d.o : '', from: code(b.r, 16), firm: f.id, code: digits(4), pub: rnd(10), near: rnd(10) }, c, x.now);
+  const near = code(b.near, 16) && await x.store.get('near', b.near), way = await promised(x, b.quo, lift, c), slot = await takeSlot(x, f, b.slot, id);
+  const o = F.fresh({ id, keyh: await print256(k), lang: langOf(b.lang), lift, deals: { amc: !!(b.deals && b.deals.amc === true) }, name, phone, addr, gps: place(b.gps), slot, plan: code(b.plan, 16), twin: near ? near.d.o : '', from: code(b.r, 16), firm: f.id, code: digits(4), pub: rnd(10), near: rnd(10), quo: way.quo }, way.rule, x.now);
   if (!await put(x, o, 0)) no('busy'); await x.store.put('pub', o.pub, { o: id }, 0); await x.store.put('near', o.near, { o: id }, 0); await x.store.add('orders:' + F.dayOf(x.now));
   return { id, k, order: await view(x, await drain(x, id)) };
 }
@@ -283,7 +300,7 @@ async function poll(x, b) {
   const s = await x.store.sum(`poll:${q}:`); return { ...Object.fromEntries(POLLS[q].map(k => [k, s[`poll:${q}:${k}`] || 0])), mine: my };
 }
 /* counts without names: how many came, how many of them through a link somebody sent, and which idea brought them */
-export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board', 'sun', 'doors'];
+export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board', 'sun', 'doors', 'quo'];
 async function hit(x, b) {
   await limit(x, 'hit', 1500); const d = F.dayOf(x.now), c = KINDS.includes(b.c) ? b.c : '', r = code(b.r, 12);
   if (b.k === 'new') { await x.store.add('n:' + d); if (r) await x.store.add('nr:' + d); if (c && r) await x.store.add(`c:${c}:new`); }
@@ -322,12 +339,12 @@ async function ownerView(x) {
     msgs: all.flatMap(o => o.msgs.filter(m => !x.live || m.who === 'owner').map(m => ({ ...m, o: o.id }))).sort((a, b) => b.t - a.t).slice(0, 30)
   };
 }
-async function editCfg(x, f) { for (let i = 0; i < 8; i++) { await rules(x); const r = await x.store.get('cfg', 'main'), n = f(structuredClone(whole(r.d))); if (await x.store.put('cfg', 'main', n, r.v)) return; } no('busy'); }
+async function editCfg(x, f) { for (let i = 0; i < 8; i++) { await rules(x); const r = await x.store.get('cfg', 'main'), n = f(structuredClone(whole(r.d))); if (rates(n) !== rates(whole(r.d))) await keepRates(x, r); if (await x.store.put('cfg', 'main', n, r.v)) return; } no('busy'); }
 async function editFirm(x, id, f) { for (let i = 0; i < 8; i++) { const r = await x.store.get('firm', id), n = f(r ? structuredClone(r.d) : null); if (await x.store.put('firm', id, n, r ? r.v : 0)) return; } no('busy'); }
 async function ownerDo(x, e) {
   const out = {}; obj(e);
   if (e.k === 'set') await editCfg(x, c => { const { seller, terms, esign, ...cfg } = c, r = setRules(cfg, obj(e.d)); if (r.err) no('bad_' + r.err); return { ...r.cfg, seller, terms, esign }; });
-  else if (e.k === 'seller') await editCfg(x, c => ({ ...c, seller: { name: clean(e.name, 80, 2), care: clean(e.care, 120, 2) } }));
+  else if (e.k === 'seller') await editCfg(x, c => ({ ...c, seller: { name: clean(e.name, 80, 2), care: clean(e.care, 120, 2), tel: e.tel ? phone10(e.tel) : '', gstin: e.gstin ? gstin(e.gstin) : '' } }));
   else if (e.k === 'terms' || e.k === 'esign') await editCfg(x, c => ({ ...c, [e.k]: e.v === true }));
   else if (e.k === 'pick' || e.k === 'goon' || e.k === 'settle') { const r = await x.store.get('order', String(e.o || '')); if (!r) no('none'); await act(x, r.d.id, 'owner', { k: e.k, id: e.id, b: e.b }); }
   else if (e.k === 'settleall') { for (const r of await x.store.list('order')) for (const q of r.d.owed) if (!q.paid && (!e.ids || e.ids.includes(r.id + '.' + q.id))) await act(x, r.id, 'owner', { k: 'settle', id: q.id }); }
@@ -341,7 +358,9 @@ async function ownerDo(x, e) {
 /* ---------- addresses ---------- */
 const ROUTE = {
   health: async x => ({ ok: true, v: VERSION, mode: x.live ? 'live' : 'practice' }),
-  book: async x => { const c = await rules(x), fs = await firms(x), f = fs.find(q => q.on) || {}, why = await shut(x, c, fs); return { practice: !x.live, open: !why, why, book: book(c), firm: { name: f.name || '', lic: f.lic || '' }, seller: c.seller, site: x.site, best: await best(x), all: await together(x), v: VERSION, now: x.now }; },
+  book: async x => { const c = await rules(x), fs = await firms(x), f = fs.find(q => q.on) || {}, why = await shut(x, c, fs); return { practice: !x.live, open: !why, why, book: book(c), firm: { name: f.name || '', lic: f.lic || '' }, seller: c.seller, site: x.site, best: await best(x), all: await together(x), v: VERSION, now: x.now, seal: await sealOf(x, x.now) }; },
+  /* a quotation once more, out of our own price rules of that moment: a changed link can never show a price that we did not make */
+  rates: async (x, { id }) => { const m = /^([0-9a-z]{8})([0-9a-f]{8})$/.exec(id || ''), at = m ? parseInt(m[1], 36) : 0; if (!m || !same(m[2], await sealOf(x, at))) no('none'); const c = await rules(x), { q, until, ok } = await ratesOf(x, at, c); if (!ok) no('over', { until }); const f = (await firms(x)).find(w => w.on) || {}; return { practice: !x.live, book: book(q), until, firm: { name: f.name || '', lic: f.lic || '' }, seller: c.seller, now: x.now }; },
   slots: async x => { const f = (await firms(x)).find(q => q.on); return { days: f ? await freeSlots(x, f) : [] }; },
   hit: (x, r) => hit(x, r.b), poll: (x, r) => poll(x, r.b), plan: (x, r) => plan(x, r.id, r.sub, r.b), fam: (x, r) => fam(x, r.id, r.sub, r.b), board: (x, r) => board(x, r.id, r.sub, r.b), climb: (x, r) => climb(x, r.b), bell: (x, r) => bell(x, r.b),
   async order(x, { id, sub, b }) {
@@ -370,7 +389,7 @@ const ROUTE = {
   hook: (x, r) => hook(x, r.raw, r.headers),
   tick: async x => { await limit(x, 'tick', 200, 'hour'); await sweep(x); return { ok: true }; }
 };
-const GETS = ['health', 'book', 'slots', 'near', 'follow', 'lift', 'plan', 'fam', 'board', 'bell'];
+const GETS = ['health', 'book', 'rates', 'slots', 'near', 'follow', 'lift', 'plan', 'fam', 'board', 'bell'];
 
 export async function handle(req, env, store) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...HEAD, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST', 'access-control-max-age': '86400' } });

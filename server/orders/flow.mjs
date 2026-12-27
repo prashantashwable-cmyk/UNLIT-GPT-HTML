@@ -109,7 +109,7 @@ export const leftOf = o => o.final ? priceOf(o, 0, o.sign ? o.sign.deals : { fas
 export function fresh(x, rule, now) {
   const o = {
     v: 1, id: x.id, keyh: x.keyh, made: now, lang: x.lang, lift: cleanLift(x.lift), deals: { amc: !!(x.deals && x.deals.amc), two: false }, name: x.name, phone: x.phone, addr: x.addr, gps: x.gps || null, slot: x.slot, moves: 0, cant: 0,
-    plan: x.plan || '', twin: x.twin || '', from: x.from || '', code: x.code, pub: x.pub, near: x.near, firm: x.firm, tried: [x.firm], firmOk: 0, rule: structuredClone(rule), final: null, sign: null, draw: [], gov: {}, pays: [], owed: [], credit: 0, done: {}, probs: [], msgs: [], log: [], pics: [], todo: [], tries: 0
+    plan: x.plan || '', twin: x.twin || '', from: x.from || '', code: x.code, pub: x.pub, near: x.near, quo: x.quo || null, firm: x.firm, tried: [x.firm], firmOk: 0, rule: structuredClone(rule), final: null, sign: null, draw: [], gov: {}, pays: [], owed: [], credit: 0, done: {}, probs: [], msgs: [], log: [], pics: [], todo: [], tries: 0
   };
   const parts = {}; if (rule.fee > 0) parts.fee = rule.fee; if (rule.tokenWhen === 'check' && rule.token > 0) parts.token = rule.token;
   log(o, now, 'cust', 'new');
@@ -284,7 +284,7 @@ export const target = o => WHO[o.s] === 'firm' ? o.s === 'set' ? slotEnd(o.slot)
 export function forCustomer(o, now) {
   const p = openBill(o), q = priceOf(o, now), d = o.sign ? o.sign.deals : wantDeals(o, now), b = bookOf(o), st = o.sign ? stages(o.sign.total, o.rule.pay, o.sign.before) : null;
   return {
-    id: o.id, lang: o.lang, name: o.name, addr: o.addr, phone: o.phone, made: o.made, s: o.s, why: o.why || '', who: o.pause ? 'us' : WHO[o.s], floor: FLOOR[o.s], since: o.since, by: target(o), lift: o.final ? o.final.lift : o.lift, asked: o.lift, slot: o.slot, moves: o.moves, pub: o.pub, near: o.near, book: b, extra: o.final ? extraRows(o.rule, o.final.found) : [], firmOk: !!o.firmOk, plan: o.plan, floors: FLOORS.map(k => ({ k, t: o.done[k] || 0 })),
+    id: o.id, lang: o.lang, name: o.name, addr: o.addr, phone: o.phone, made: o.made, s: o.s, why: o.why || '', who: o.pause ? 'us' : WHO[o.s], floor: FLOOR[o.s], since: o.since, by: target(o), lift: o.final ? o.final.lift : o.lift, asked: o.lift, slot: o.slot, moves: o.moves, pub: o.pub, near: o.near, book: b, extra: o.final ? extraRows(o.rule, o.final.found) : [], firmOk: !!o.firmOk, plan: o.plan, quo: o.quo || null, floors: FLOORS.map(k => ({ k, t: o.done[k] || 0 })),
     price: { first: firstOf(o, d), now: q.total, rows: q.rows, step: q.stepTotal, deals: d, two: !!o.deals.two, twinCut: o.twinCut || 0, free: freeLeave(o, now), found: o.final ? o.final.found : [], at: o.final ? o.final.at : 0, fast: o.final ? o.final.fast : 0, end: o.final ? o.final.end : 0, without: q.fullTotal, amc: withGst(b.amc, b.gst), visits: b.visits, leave: b.leave },
     chk: o.chk ? { w: o.chk.w, d: o.chk.d, pit: o.chk.pit, head: o.chk.head, power: o.chk.power } : null, pay: p ? { id: p.id, k: p.k, n: p.n, parts: p.parts } : null,
     money: o.pays.filter(x => !x.off).map(x => ({ id: x.id, k: x.k, n: x.n, parts: x.parts, got: x.got, back: x.back ? { n: x.back.n, got: x.back.got } : null })), next: st ? st.due.map((n, i) => ({ k: 'p' + (i + 1), n, amc: i === 3 ? amcOf(o) : 0 })).filter(x => !o.pays.some(y => y.k === x.k && !y.off)) : [], credit: o.credit,
@@ -300,7 +300,7 @@ export function forFirm(o, now) {
 }
 export function forOwner(o, now) {
   return {
-    id: o.id, name: o.name, phone: o.phone, addr: o.addr, made: o.made, s: o.s, why: o.why || '', who: o.pause ? 'us' : WHO[o.s], floor: FLOOR[o.s], since: o.since, lift: o.final ? o.final.lift : o.lift, slot: o.slot, first: firstOf(o, wantDeals(o, now)), total: o.sign ? o.sign.total - (o.twinCut || 0) : priceOf(o, now).total, left: leftOf(o), signed: o.sign ? o.sign.t : 0,
+    id: o.id, name: o.name, phone: o.phone, addr: o.addr, quo: o.quo || null, made: o.made, s: o.s, why: o.why || '', who: o.pause ? 'us' : WHO[o.s], floor: FLOOR[o.s], since: o.since, lift: o.final ? o.final.lift : o.lift, slot: o.slot, first: firstOf(o, wantDeals(o, now)), total: o.sign ? o.sign.total - (o.twinCut || 0) : priceOf(o, now).total, left: leftOf(o), signed: o.sign ? o.sign.t : 0,
     got: o.pays.filter(p => p.got).reduce((a, p) => a + p.n - (p.back ? p.back.n : 0), 0), owed: o.owed, probs: o.probs.filter(p => p.open).map(p => ({ id: p.id, k: p.k, t: p.t, v: p.v, mine: p.mine || 0 })), taps: o.log.filter(l => l.by === 'owner' && l.k !== 'settle').length, msgs: o.msgs.slice(-20)
   };
 }
