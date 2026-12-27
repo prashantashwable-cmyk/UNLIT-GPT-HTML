@@ -1,6 +1,6 @@
 /* state.js: what all pages of the customer app share: the chosen lift, the price book, the way from page to page. */
-import { LIFT, badLift, price } from './engine.js';
-import { $, t, L, bar, ic, mem, keep, toast, ROOT, DEMO, lang } from './ui.js';
+import { LIFT, badLift, price, pack } from './engine.js';
+import { $, t, L, bar, ic, mem, keep, toast, ROOT, DEMO, lang, dayOf } from './ui.js';
 
 export const app = $('#app');
 export const S = { lift: { ...LIFT }, deals: {}, stair: { who: 'aai', floor: 3, trips: 4, years: 15 }, plan: null, fam: null, poll: null, order: null, slots: null, draft: { part: 'am' }, flat: '', got: null };
@@ -31,7 +31,7 @@ export const redraw = { f: () => {} }; export const draw = stay => redraw.f(stay
 
 export const wait = () => `${strip()}${bar(1)}<p class="pad mut" style="text-align:center;padding-top:80px" role="status"><img class="waits" src="${ROOT}icon.svg" alt="">${t('waitw')}</p>`;
 /* what went wrong, in the person's language, with a way on */
-const KNOWN = ['offline', 'name', 'phone', 'addr', 'slot', 'slow', 'full', 'stopped', 'setup', 'none', 'key', 'gone', 'taken', 'many', 'pic'];
+const KNOWN = ['offline', 'name', 'phone', 'addr', 'slot', 'slow', 'full', 'stopped', 'setup', 'none', 'key', 'gone', 'taken', 'many', 'pic', 'gstin'];
 export const why = e => t('e_' + (KNOWN.includes(e && e.code) ? e.code : 'server'));
 export const oops = e => `${strip()}${bar(1)}<div class="pad" style="text-align:center;padding-top:70px"><p class="q" style="justify-content:center;font-size:20px">${why(e)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button><button class="b line" data-do="home" style="margin-top:10px">${t('home_b')}</button></div>`;
 export const fail = e => { console.warn(e && (e.code || e)); toast(why(e)); };
@@ -50,4 +50,7 @@ export const tile = ([to, pic, words]) => `<button class="tile" data-do="go" dat
 /* the orders of this phone, the newest first */
 export const orders = () => (mem.orders || []);
 export const noteOrder = o => keep({ orders: [{ ...(orders().find(q => q.id === o.id) || {}), ...o }, ...orders().filter(q => q.id !== o.id)].slice(0, 30) });
+/* the quotations this phone made or took, as long as their price holds, the newest first. The best one for this very lift goes with the booking */
+export const quotes = () => (mem.quos || []).filter(q => dayOf(Date.now()) <= q.until);
+export const quoFor = l => quotes().filter(q => q.l === pack(l)).sort((a, b) => a.b - b.b)[0] || null;
 export const waB = (act, words, more = '') => `<button class="b wa" data-do="${act}"${more}>${ic('wa')}${words}</button>`;

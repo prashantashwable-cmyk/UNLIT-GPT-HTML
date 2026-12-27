@@ -73,6 +73,12 @@ export function stairs({ floor, trips, years }) { const m = Math.round(floor * F
 /* 22.3 → 22, 3.44 → 3.4, 0.62 → 0.6 : never more than what is true */
 export const timesText = x => x >= 10 ? String(Math.floor(x)) : (Math.floor(x * 10 + 1e-9) / 10).toFixed(1).replace(/\.0$/, '');
 
+/* a quotation keeps the prices of one moment (at) for so many days, to the end of the last Indian day. Its number: the day, and four letters */
+const indian = ms => new Date(ms + 198e5).toISOString().slice(0, 10);
+export const quoteEnd = (at, days) => indian(at + days * 864e5);
+export const quoteHolds = (at, days, now) => at > 0 && at <= now && indian(now) <= quoteEnd(at, days);
+export const quoteNo = q => { const [y, m, d] = indian(q.at).split('-'); return `AIEC-${d}${m}${y.slice(2)}-${q.no.toUpperCase()}`; };
+
 /* rupees the Indian way */
 export const inr = n => { const s = String(Math.abs(Math.round(n))), h = s.slice(0, -3), t = s.slice(-3); return (n < 0 ? '−' : '') + '₹' + (h ? h.replace(/\B(?=(\d\d)+$)/g, ',') + ',' : '') + t; };
 /* 962880 → 9.63 (lakh) */

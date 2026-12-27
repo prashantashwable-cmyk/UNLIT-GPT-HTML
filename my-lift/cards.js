@@ -248,13 +248,13 @@ async function paint() {
 }
 /* the files of what is on the page now */
 const files = async () => { for (let i = 0; i < 4 && !M.file; i++) { if (!M.make) await paint(); if (M.make) await M.make(); } if (!M.file) throw new Error('files'); return M.file; };
-const wantBook = k => ['lift', 'ride', 'sqft'].includes(k);
+const wantBook = k => ['lift', 'ride', 'sqft', 'quo'].includes(k), made = () => { const K = KIND[M.kind]; if (K.made) K.made(M.o); };
 /* with many tabs the chosen one may stand outside the phone */
 const tabSeen = () => { const l = $('#tabs'), b = l && $('[aria-pressed=true]', l); if (b) l.scrollLeft = b.offsetLeft - l.offsetLeft - (l.clientWidth - b.offsetWidth) / 2; };
 PAGES.make = {
   html(k, d) {
-    const K = KIND[k], first = K ? K.need && K.need(d) : ''; if (!K || first) { queueMicrotask(() => swap(first || '')); return wait(); } if (wantBook(k) && !B()) return wait();
-    if (M.kind !== k || !M.o || d || M.got || S.give && S.give.kind === k) { M.kind = k; M.o = d && K.read(d) || S.give && S.give.kind === k && { ...K.def(), ...S.give.o } || K.def(); M.got = false; } S.give = null; if (K.priced && !M.o.tot) K.priced(M.o);
+    const K = KIND[k], first = K ? K.need && K.need(d) : ''; if (!K || first) { queueMicrotask(() => swap(first || '')); return wait(); } if (wantBook(k) && !B()) return wait(); if (K.shut && K.shut()) return K.shut();
+    if (M.kind !== k || !M.o || d || M.got || S.give && S.give.kind === k || K.anew) { M.kind = k; M.o = d && K.read(d) || S.give && S.give.kind === k && { ...K.def(), ...S.give.o } || K.def(); M.got = false; } S.give = null; if (K.priced && !M.o.tot) K.priced(M.o);
     return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:0"><div class="cardpic${K.a4 ? ' a4' : M.tall ? ' tall' : ''}"><canvas id="cv" width="1080" height="${M.tall ? 1920 : 1350}" role="img" data-do="tapcard"></canvas></div>${K.a4 ? '' : `<div class="seg small">${[['0', 'wide'], ['1', 'tall']].map(([v, w]) => `<button data-do="tall" data-v="${v}" aria-pressed="${M.tall === (v === '1')}">${t(w)}</button>`).join('')}</div>`}</div></div>${K.tabs ? `<div class="tabs" id="tabs">${K.tabs(M.o)}</div>` : ''}<div class="pad" id="form">${K.form(M.o)}</div>${K.climb ? `<div class="pad" id="all" style="padding-top:0"></div>` : ''}${K.more ? `<div class="pad" id="more" style="padding-top:0">${K.more(M.o)}</div>` : ''}<div class="dock${K.a4 ? ' duo' : ''}">${K.a4 ? `<button class="b line" data-do="printcard">${t('print')}</button>` : ''}${waB('sendcard', t(K.pdf ? 'send_pdf' : 'send'))}</div>`;
   },
   after() { const K = KIND[M.kind]; if (K) { if (K.climb) allUp(); if (K.after) K.after(M.o); tabSeen(); return paint(); } }, leave() { M.turn++; stale(); const K = KIND[M.kind]; if (K && K.leave) K.leave(); }
@@ -278,9 +278,9 @@ Object.assign(DO, {
   mk: (v, b) => set(b.dataset.id, v),
   tall: v => { M.tall = v === '1'; draw(true); },
   tapcard: (v, cv, e) => { const K = KIND[M.kind]; if (!K.tap || !e) return; const r = cv.getBoundingClientRect(), k = W / r.width; if (K.tap(M.o, (e.clientX - r.left) * k, (e.clientY - r.top) * k, boxOf())) redo(); },
-  printcard: (v, b) => busy(b, async () => { await files(); $('#pr')?.remove(); const d = document.createElement('div'); d.id = 'pr'; document.body.append(d); await Promise.all(M.pics.map(f => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = URL.createObjectURL(f); d.append(i); }))); hit('share', { c: M.kind }); window.print(); }),
-  savepdf: (v, b) => busy(b, async () => { const [f] = await files(); saveFile(f, f.name); }),
-  sendcard: (v, b) => busy(b, async () => { const f = await files(), K = KIND[M.kind], how = await send(M.kind, K.text(M.o), urlOf(), f); if (K.climb) add(K.climb(M.o)); if (how && K.sent) K.sent(M.o); })
+  printcard: (v, b) => busy(b, async () => { await files(); $('#pr')?.remove(); const d = document.createElement('div'); d.id = 'pr'; document.body.append(d); await Promise.all(M.pics.map(f => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = URL.createObjectURL(f); d.append(i); }))); hit('share', { c: M.kind }); made(); window.print(); }),
+  savepdf: (v, b) => busy(b, async () => { const [f] = await files(); saveFile(f, f.name); made(); }),
+  sendcard: (v, b) => busy(b, async () => { const f = await files(), K = KIND[M.kind], how = await send(M.kind, K.text(M.o), urlOf(), f); if (K.climb) add(K.climb(M.o)); if (how && K.sent) K.sent(M.o); if (how) made(); })
 });
 document.addEventListener('change', async e => { const s = e.target; if (s.dataset.mk) { set(s.dataset.mk, s.value, true); if (s.tagName === 'INPUT' && M.o[s.dataset.mk] !== undefined) s.value = M.o[s.dataset.mk]; } if (s.dataset.pic === 'draw' && s.files[0]) { try { await KIND.draw.file(s.files[0]); redo(); } catch { const { toast } = await import('./ui.js'); toast(t('e_pic')); } } });
 

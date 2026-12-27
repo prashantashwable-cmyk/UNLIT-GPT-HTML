@@ -30,7 +30,7 @@ PAGES[''] = {
       <div class="sheet">${soc()
         ? `<div class="rowq"><span>${t('per_floor')}</span>${stepper('per', l.per, 1, 12)}</div><button class="deal" data-do="gf" aria-pressed="${l.gf}" style="padding:8px 0 0"><span>${t('gf')}</span><i class="tg"></i></button>`
         : `<p class="q">${t('who_rides')}</p><div class="pick">${[4, 6, 8].map(n => `<button data-do="cap" data-v="${n}" aria-pressed="${l.cap === n}">${img('cab' + n)}${t('ppl', { n })}</button>`).join('')}</div>`}
-        <div class="sum"><div id="sum"></div><button class="b gold" data-do="go" data-v="lift">${t('mk_quot')}</button></div></div></section><section class="under">${under()}</section>`;
+        <div class="sum"><button id="sum" data-do="go" data-v="lift"></button><button class="b gold" data-do="go" data-v="make/quo">${t('mk_quot')}</button></div></div></section><section class="under">${under()}</section>`;
   },
   after() { paint(); if (H.seen) { arm(); tip(); const h = $('.house'); requestAnimationFrame(() => requestAnimationFrame(() => H.busy || h.classList.remove('ride'))); } else opening(); myOrder(); },
   fresh() { paint(); $('.under').innerHTML = under(); },
@@ -171,7 +171,8 @@ function body() {
       <p class="tot" style="margin-top:8px">${soc() ? inr(shares(p.total, n, l.free).each) : b.show === 'range' && !p.on.length ? show(p) : inr(p.total)}${p.on.length ? `<s>${inr(soc() ? shares(p.fullTotal, n, l.free).each : p.fullTotal)}</s>` : ''}</p>
       <p class="mut">${soc() ? t('each') + ', ' : ''}${t('fitted')}</p>
       <div class="cabs">${CABINS.map(c => { const d = price(b, { ...l, cabin: c }).fullTotal - base; return `<button data-do="cabin" data-v="${c}" aria-pressed="${l.cabin === c}">${t('c_' + c)}<small>${d ? t('plus', { a: inr(d) }) : t('base_p')}</small></button>`; }).join('')}</div>
-      <details class="det" id="rows"${H.rows ? ' open' : ''}><summary>${t('pb_t')}</summary><div></div></details></div>
+      <details class="det" id="rows"${H.rows ? ' open' : ''}><summary>${t('pb_t')}</summary><div></div></details>
+      <button class="b gold" data-do="go" data-v="make/quo" style="margin-top:12px">${img('t_paper', '', 'width="34"')}${t('mk_quot')} (PDF)</button></div>
     <section class="doorc" aria-label="${t('mo_door')}"><div id="dbox"></div></section>
     ${mem.near ? `<p class="good" style="margin-bottom:14px">${img('t_deal')}<span>${t('nr_on')}</span></p>` : ''}
     <div class="card"><h2>${t('cheaper')}</h2>${deal('fast', 't_pen', t('d_fast', { n: b.fastDays }))}${deal('amc', 't_wrench', t('d_amc', { n: b.visits, a: inr(withGst(b.amc, b.gst)) }))}${deal('two', 't_home', t('d_two'))}</div>
@@ -202,9 +203,9 @@ PAGES.lift = {
 document.addEventListener('scroll', e => { if (e.target.id !== 'snap') return; const s = e.target, i = Math.round(s.scrollLeft / s.clientWidth); if (CABINS[i] && CABINS[i] !== S.lift.cabin && Math.abs(s.scrollLeft - i * s.clientWidth) < 2) { S.lift.cabin = CABINS[i]; save(); relift(); } }, true);
 
 /* ---------- which page: the first word after the # ---------- */
-const NEED = { make: 'cards', got: 'cards', film: 'film', doors: 'doors', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order' };
-const KIND_IN = { rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', sun: 'roof', plan: 'plans', form: 'docs', job: 'team', fit: 'team', guess: 'fun', ac: 'fun', quiz: 'fun' };
-const FILES = { cards: () => import('./cards.js'), film: () => import('./film.js'), door: () => import('./door.js'), doors: () => import('./doors.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), roof: () => import('./roof.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js') };
+const NEED = { make: 'cards', got: 'cards', quo: 'quo', film: 'film', doors: 'doors', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order' };
+const KIND_IN = { quo: 'quo', rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', sun: 'roof', plan: 'plans', form: 'docs', job: 'team', fit: 'team', guess: 'fun', ac: 'fun', quiz: 'fun' };
+const FILES = { cards: () => import('./cards.js'), quo: () => import('./quo.js'), film: () => import('./film.js'), door: () => import('./door.js'), doors: () => import('./doors.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), roof: () => import('./roof.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js') };
 const here = new Set(), spot = {}; let cur = { p: '', a: [], h: '' }, turn = 0;
 const safe = s => { try { return decodeURIComponent(s); } catch { return ''; } };
 function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.split('/').map(safe); return p === '' || p === 'lift' || Object.hasOwn(NEED, p) ? { p, a, h } : { p: '', a: [], h: '' }; }
@@ -260,7 +261,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); asked = e; of
 /* ---------- where a link leads ---------- */
 const BUILD = ['rush', 'sqft', 'date', 'quote', 'arch', 'album'];
 export function target({ kind, d }) {
-  const q = encodeURIComponent(d), page = { vote: ['v', 'vnew'], notice: ['v', 'vnew'], fam: ['fam', 'fam'], poll: ['poll', 'poll/ground'], follow: ['t', ''], floor: ['t', ''], gate: ['t', ''], done: ['t', ''], album: ['t', 'b'], plate: ['x', ''], near: ['n', ''], door: ['d', 'door'], doors: ['doors', 'doors'], film: ['film', 'film'], arch: ['make/arch', 'b'], steps: ['make/steps', 'make/steps'], plan: ['make/plan', 'make/plan'], form: ['make/form', 'docs'], docs: ['docs', 'docs'], guess: ['guess', 'guess'], quiz: ['quiz', 'quiz/home'], board: ['board', 'quiz/site'] }[kind];
+  const q = encodeURIComponent(d), page = { vote: ['v', 'vnew'], notice: ['v', 'vnew'], fam: ['fam', 'fam'], poll: ['poll', 'poll/ground'], follow: ['t', ''], floor: ['t', ''], gate: ['t', ''], done: ['t', ''], album: ['t', 'b'], plate: ['x', ''], near: ['n', ''], door: ['d', 'door'], doors: ['doors', 'doors'], quo: ['quo', 'make/quo'], film: ['film', 'film'], arch: ['make/arch', 'b'], steps: ['make/steps', 'make/steps'], plan: ['make/plan', 'make/plan'], form: ['make/form', 'docs'], docs: ['docs', 'docs'], guess: ['guess', 'guess'], quiz: ['quiz', 'quiz/home'], board: ['board', 'quiz/site'] }[kind];
   if (page) return d ? page[0] + '/' + q : page[1]; if (kind === 'app') return ''; if (kind === 'box') return d ? 'lift' : ''; return d ? `got/${kind}/${q}` : BUILD.includes(kind) ? 'b' : 'make/' + kind;
 }
 (() => {

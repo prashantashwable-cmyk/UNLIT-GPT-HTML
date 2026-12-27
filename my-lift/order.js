@@ -2,11 +2,12 @@
    The server knows the steps; this page only shows where the order stands, and the one thing that can be done now. */
 import { doorOf, doorLine } from './doorway.js';
 import { fold } from './spec.js';
-import { LIFT, cleanLift, price, inr } from './engine.js';
+import { LIFT, cleanLift, price, inr, quoteNo } from './engine.js';
 import { $, $$, esc, t, L, img, bar, ic, mem, keep, lang, toast, day, dayOf, waLink } from './ui.js';
 import './words-order.js';
+import './words-quo.js';
 import './msg.js';
-import { S, B, PAGES, DO, go, swap, save, gplus, strip, wait, busy, waB, draw, watch, noteOrder, practice, fail, why } from './state.js';
+import { S, B, PAGES, DO, go, swap, save, gplus, strip, wait, busy, waB, draw, watch, noteOrder, practice, fail, why, quoFor } from './state.js';
 import { api } from './net.js';
 import { link, send } from './share.js';
 import { paper, paperFor, paperText, print256, ROWS } from './paper.js';
@@ -36,7 +37,7 @@ PAGES.book = {
         <div class="card"><div class="q" style="font-size:19px;margin:0"><span>${t('b_where')}</span><button class="b pale" id="gps" style="width:auto;min-height:48px;font-size:16px" data-do="gps">${d.gps ? ic('tick') : ic('pin')}${t('b_gps')}</button></div>
           ${FIELDS.map(([k, w, n, a]) => `<label class="f">${t(w)}<input id="${k}" data-draft="${k}" maxlength="${n}" autocomplete="${a}"${k === 'phone' ? ' type="tel" inputmode="tel"' : ''} value="${esc(d[k] || '')}"></label>`).join('')}<p class="err" id="err" role="alert" hidden></p>${practice() ? `<button class="b line" data-do="sample" style="margin-top:12px;min-height:48px;font-size:16px">${t('b_fill')}</button>` : ''}</div>
         <div class="card yourl"><canvas data-mini="${doorOf(S.lift)}" width="220" height="250" role="img" aria-label="${esc(doorLine(doorOf(S.lift), lang))}"></canvas><div><h2>${t('my_t')}</h2><p><b>${gplus(S.lift.stops)}, ${t('ppl', { n: S.lift.cap })}</b></p><p>${esc(doorLine(doorOf(S.lift), lang))}</p><button class="b pale" data-do="go" data-v="lift">${t('ow_edit')}</button></div></div>
-        ${fold(S.lift, null, true)}${b.fee ? `<p class="good">${img('t_shield')}<span>${t('b_back', { a: inr(b.fee), p: b.leave })}</span></p>` : ''}</div>
+        ${fold(S.lift, null, true)}${quoFor(S.lift) ? `<p class="good" style="margin-bottom:12px">${img('t_paper')}<span>${t('qn_on', { n: quoteNo(quoFor(S.lift)) })}</span></p>` : ''}${b.fee ? `<p class="good">${img('t_shield')}<span>${t('b_back', { a: inr(b.fee), p: b.leave })}</span></p>` : ''}</div>
       <div class="dock"><button class="b gold" data-do="booknow">${payFirst(b) ? t('b_pay', { a: inr(payFirst(b)) }) : t('b_free')}</button></div>`;
   },
   /* the chosen door opens and shuts beside the words */
@@ -51,7 +52,7 @@ Object.assign(DO, {
   sample: () => { Object.assign(S.draft, { addr: lang === 'en' ? 'Shree Residency, Lane 5, Karve Nagar, Pune' : lang === 'hi' ? 'श्री रेसिडेंसी, गली 5, कर्वे नगर, पुणे' : 'श्री रेसिडेन्सी, गल्ली 5, कर्वेनगर, पुणे', name: lang === 'en' ? 'Sunita Patil' : 'सुनीता पाटील', phone: '9800000000' }); for (const [k] of FIELDS) $('#' + k).value = S.draft[k]; $('#err').hidden = true; },
   booknow: (v, b) => busy(b, async () => {
     const d = S.draft, name = (d.name || '').trim(), addr = (d.addr || '').trim(), phone = tel(d.phone); if (addr.length < 5) return wrong('addr', 'addr'); if (name.length < 2) return wrong('name', 'name'); if (!phone) return wrong('phone', 'phone');
-    let r; try { r = await api('/order', { lift: cleanLift({ ...LIFT, ...S.lift }), deals: { amc: !!S.deals.amc }, name, phone, addr, gps: d.gps || null, slot: { d: d.day, p: d.part }, lang, plan: d.plan || '', near: mem.near || '', r: mem.ref || '' }); } catch (e) { if (e.code === 'slot') { S.slots = (await api('/slots')).days; pickSlots(); } throw e; }
+    let r; try { r = await api('/order', { lift: cleanLift({ ...LIFT, ...S.lift }), deals: { amc: !!S.deals.amc }, name, phone, addr, gps: d.gps || null, slot: { d: d.day, p: d.part }, lang, plan: d.plan || '', near: mem.near || '', r: mem.ref || '', quo: quoFor(S.lift) || undefined }); } catch (e) { if (e.code === 'slot') { S.slots = (await api('/slots')).days; pickSlots(); } throw e; }
     if (!practice()) keep({ who: { name, phone, addr } }); keep({ won: 1 }); dispatchEvent(new Event('won')); O.k = r.k; set(r.order); swap(`o/${r.id}.${r.k}`); if (r.order.pay) setTimeout(() => payBox(), 350);
   })
 });
