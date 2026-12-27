@@ -18,7 +18,7 @@ export const W = {
   lf_all: ['You rode to every floor!', 'आप हर मंज़िल पर हो आए!', 'तुम्ही प्रत्येक मजल्यावर जाऊन आलात!'], lf_send: ['Show my family', 'घरवालों को दिखाएँ', 'घरच्यांना दाखवा'],
   who_rides: ['How many ride together?', 'एक बार में कितने लोग?', 'एका वेळी किती जण?'], ppl: ['{n} people', '{n} लोग', '{n} जण'],
   allin: ['with GST, fitted', 'GST के साथ, लगाकर', 'GST सह, बसवून'], gplus: ['Ground + {n}', 'ग्राउंड + {n}', 'तळ + {n}'], floors_l: ['Floors the lift goes to', 'लिफ्ट कितनी मंज़िल जाए', 'लिफ्ट किती मजल्यांना जाते'],
-  see_lift: ['See my lift', 'लिफ्ट देखें', 'लिफ्ट पहा'], per_floor: ['Flats on one floor', 'एक मंज़िल पर घर', 'एका मजल्यावर घरं'], gf: ['Flats on the ground floor too', 'ग्राउंड फ़्लोर पर भी घर हैं', 'तळमजल्यावरही घरं आहेत'],
+  mk_quot: ['Create quotation', 'कोटेशन बनाएँ', 'कोटेशन बनवा'], see_lift: ['See my lift', 'लिफ्ट देखें', 'लिफ्ट पहा'], per_floor: ['Flats on one floor', 'एक मंज़िल पर घर', 'एका मजल्यावर घरं'], gf: ['Flats on the ground floor too', 'ग्राउंड फ़्लोर पर भी घर हैं', 'तळमजल्यावरही घरं आहेत'],
   each: ['Each flat’s share', 'हर घर का हिस्सा', 'प्रत्येक घराचा वाटा'], all_n: ['{a} in all, {n} flats', 'कुल {a}, {n} घर', 'एकूण {a}, {n} घरं'], lakh: ['lakh', 'लाख', 'लाख'],
   /* the lift and its price */
   c_good: ['Simple', 'सादी', 'साधी'], c_better: ['Steel', 'स्टील', 'स्टील'], c_best: ['Wood', 'लकड़ी', 'लाकडी'], same: ['same price', 'यही कीमत', 'हीच किंमत'], plus: ['+{a}', '+{a}', '+{a}'], base_p: ['in the price', 'कीमत में', 'किमतीत'],

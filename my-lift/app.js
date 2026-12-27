@@ -30,7 +30,7 @@ PAGES[''] = {
       <div class="sheet">${soc()
         ? `<div class="rowq"><span>${t('per_floor')}</span>${stepper('per', l.per, 1, 12)}</div><button class="deal" data-do="gf" aria-pressed="${l.gf}" style="padding:8px 0 0"><span>${t('gf')}</span><i class="tg"></i></button>`
         : `<p class="q">${t('who_rides')}</p><div class="pick">${[4, 6, 8].map(n => `<button data-do="cap" data-v="${n}" aria-pressed="${l.cap === n}">${img('cab' + n)}${t('ppl', { n })}</button>`).join('')}</div>`}
-        <div class="sum"><div id="sum"></div><button class="b gold" data-do="go" data-v="lift">${t('see_lift')}</button></div></div></section><section class="under">${under()}</section>`;
+        <div class="sum"><div id="sum"></div><button class="b gold" data-do="go" data-v="lift">${t('mk_quot')}</button></div></div></section><section class="under">${under()}</section>`;
   },
   after() { paint(); if (H.seen) { arm(); tip(); const h = $('.house'); requestAnimationFrame(() => requestAnimationFrame(() => H.busy || h.classList.remove('ride'))); } else opening(); myOrder(); },
   fresh() { paint(); $('.under').innerHTML = under(); },
