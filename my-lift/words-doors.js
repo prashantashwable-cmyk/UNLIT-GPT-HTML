@@ -1,6 +1,7 @@
 /* words-doors.js: the words of the doors and of the list "all details of this lift". [English, Hindi, Marathi]. The names of the doors stand in doorway.js, because the agreement needs them too */
 import { W } from './words.js';
 export const T = {
+  dr_big: ['On the whole screen', 'पूरी स्क्रीन पर', 'पूर्ण स्क्रीनवर'], dr_this: ['Choose this door', 'यही दरवाज़ा चुनें', 'हाच दरवाजा निवडा'], dr_next: ['Next door', 'अगला दरवाज़ा', 'पुढचा दरवाजा'], dr_prev: ['The door before', 'पिछला दरवाज़ा', 'आधीचा दरवाजा'],
   dr_pick: ['Choose the lift door', 'लिफ्ट का दरवाज़ा चुनें', 'लिफ्टचा दरवाजा निवडा'], dr_tap: ['Tap the door', 'दरवाज़े को छुएँ', 'दरवाजाला हात लावा'], dr_open: ['Open the door', 'दरवाज़ा खोलें', 'दरवाजा उघडा'], dr_shut: ['Close the door', 'दरवाज़ा बंद करें', 'दरवाजा बंद करा'],
   dr_top: ['Seen from above: where the panels go', 'ऊपर से: पल्ले कहाँ जाते हैं', 'वरून: झडपा कुठे जातात'], dr_all: ['All types. Tap one, it opens.', 'सारे प्रकार। छुएँ, खुल जाएगा।', 'सगळे प्रकार. हात लावा, उघडेल.'], dr_more: ['Glass, metal, colour, side', 'काँच, धातु, रंग, दिशा', 'काच, धातू, रंग, बाजू'],
   dr_glass: ['Glass in the door', 'दरवाज़े में काँच', 'दरवाजातली काच'], dr_metal: ['What is it made of?', 'किस चीज़ का?', 'कशाचा?'], dr_col: ['Colour of the paint', 'पेंट का रंग', 'पेंटचा रंग'], dr_side: ['Opens to which side?', 'किस तरफ़ खुले?', 'कोणत्या बाजूला उघडेल?'], dr_l: ['Left', 'बाएँ', 'डावीकडे'], dr_r: ['Right', 'दाएँ', 'उजवीकडे'],

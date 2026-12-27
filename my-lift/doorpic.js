@@ -54,9 +54,9 @@ function gate(g, x, y, w, h, m, c, turn, q) {
   for (let i = 0; i < N; i++) { const p = at(i), k = i === N - 1 ? 2.2 : 1.3; g.fillStyle = dark; g.fillRect(p - u * k, y, u * k * 2, h); g.fillStyle = col; g.fillRect(p - u * k + 1, y, u * k * 2 - 2, h); } rr(g, at(N - 1) - u * 3, y + h * .5, u * 6, h * .13, u * 2, '#2E3A46'); g.restore();
 }
 /* the whole picture in the box [x, y, w, h]: landing wall, frame, floor sign, button, door open by q.
-   o = { who: pictures of people inside, floor: what the sign shows, up: arrow of the sign, ghost: where the panels go inside the wall, hand: a hand pulls, name: the company's sign and AIEC over the door } */
+   o = { who: pictures of people inside, floor: what the sign shows, up: arrow of the sign, ghost: where the panels go inside the wall, hand: a hand pulls, name: the company's sign and AIEC over the door, wide: how much of the box the door may take (0.5 when nothing is said) } */
 export function doorPic(g, [x, y, w, h], s, q, o = {}) {
-  const [way, m, , c, side] = s, K = WAY[way], fl = y + h * .915, H = h * .72, D = Math.min(H * .47, w * .5), L = x + w / 2 - D / 2, T = fl - H, fr = Math.max(3, D * .075), z = H / 640; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  const [way, m, , c, side] = s, K = WAY[way], fl = y + h * .915, H = h * .72, D = Math.min(H * .47, w * (o.wide || .5)), L = x + w / 2 - D / 2, T = fl - H, fr = Math.max(3, D * .075), z = H / 640; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   /* wall and floor */
   g.save(); g.translate(x, y); g.fillStyle = down(g, h, ['#FBF3E4', '#F3E6CF', '#E9D7B9']); g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(150,112,60,.12)'; for (let i = 1; i < 6; i++) g.fillRect(w * i / 6, 0, 1.5, h); g.fillRect(0, h * .32, w, 1.5); g.fillRect(0, h * .62, w, 1.5); g.fillStyle = down(g, h, ['#B8A98F', '#8F7F66']); g.fillRect(0, fl - y, w, h); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, fl - y, w, 2); g.restore();
   /* the cabin, only seen through the opening */

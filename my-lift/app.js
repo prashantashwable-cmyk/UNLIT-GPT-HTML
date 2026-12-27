@@ -172,7 +172,7 @@ function body() {
       <p class="mut">${soc() ? t('each') + ', ' : ''}${t('fitted')}</p>
       <div class="cabs">${CABINS.map(c => { const d = price(b, { ...l, cabin: c }).fullTotal - base; return `<button data-do="cabin" data-v="${c}" aria-pressed="${l.cabin === c}">${t('c_' + c)}<small>${d ? t('plus', { a: inr(d) }) : t('base_p')}</small></button>`; }).join('')}</div>
       <details class="det" id="rows"${H.rows ? ' open' : ''}><summary>${t('pb_t')}</summary><div></div></details></div>
-    <div class="card doorc"><h2>${t('mo_door')}</h2><div id="dbox"></div></div>
+    <section class="doorc" aria-label="${t('mo_door')}"><div id="dbox"></div></section>
     ${mem.near ? `<p class="good" style="margin-bottom:14px">${img('t_deal')}<span>${t('nr_on')}</span></p>` : ''}
     <div class="card"><h2>${t('cheaper')}</h2>${deal('fast', 't_pen', t('d_fast', { n: b.fastDays }))}${deal('amc', 't_wrench', t('d_amc', { n: b.visits, a: inr(withGst(b.amc, b.gst)) }))}${deal('two', 't_home', t('d_two'))}</div>
     <div class="card"><h2>${t('sh_q')}</h2><div class="cabs" style="margin-top:0">${['yes', 'no', 'unk'].map(v => `<button data-do="shaft" data-v="${v}" aria-pressed="${l.shaft === v}">${t(v)}</button>`).join('')}</div>
