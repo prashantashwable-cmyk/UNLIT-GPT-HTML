@@ -42,7 +42,7 @@ async function phone(browser, name, { w = 390, h = 844, lang = 'mr', scale = 1, 
   P.see = (sel, ms = 8000) => p.waitForSelector(sel, { timeout: ms }); P.text = sel => p.locator(sel).first().innerText(); P.sent = () => p.evaluate(() => window.__sent.pop() || null); P.link = async () => { const s = await P.sent(); if (!s) throw new Error(name + ': nothing was sent'); return s.text.match(/https?:\/\/\S+/)[0]; };
   P.shot = async (n, full) => { if (process.env.SHOTS) { await p.waitForTimeout(350); await p.screenshot({ path: path.join(process.env.SHOTS, n + '.png'), fullPage: !!full }); } };
   /* nothing may be wider than the phone, no key without a word */
-  P.fits = async where => { const r = await p.evaluate(() => ({ w: document.documentElement.scrollWidth - innerWidth, k: (document.body.innerText.match(/\{\w+\}|undefined|NaN|\[object/g) || []).slice(0, 3) })); if (r.w > 0) throw new Error(`${name}: ${where} is ${r.w} px too wide`); if (r.k.length) throw new Error(`${name}: ${where} shows ${r.k}`); };
+  P.fits = async where => { const r = await p.evaluate(() => ({ w: document.documentElement.scrollWidth - innerWidth, k: (document.body.innerText.match(/\{\w+\}|undefined|NaN|\[object|(?<![\w.@/-])[a-z]{2}_[a-z0-9]+(?![\w./-])/g) || []).slice(0, 3) })); if (r.w > 0) throw new Error(`${name}: ${where} is ${r.w} px too wide`); if (r.k.length) throw new Error(`${name}: ${where} shows ${r.k}`); };
   return P;
 }
 const chrome = () => require('playwright').chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });

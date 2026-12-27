@@ -10,6 +10,8 @@ import { KIND, nums, row, card, chips, M, redo } from './cards.js';
 import { blue, LEAD } from './builder.js';
 import { usual, right, read, write, warn, fits, fix, car, geo, mass, kw, amp, travel, best, almost, HOLE, DOORH } from './shaft.js';
 import { month } from './power.js';
+import { doorOf } from './doorway.js';
+import { lastSizes } from './spec.js';
 
 export const ROLES = ['arch', 'eng', 'civ', 'ele', 'own', 'flat'];
 const PIC = { arch: 't_plan', eng: 'p_qc', civ: 't_tape', ele: 't_spark', own: 't_coins', flat: 't_tower' }, NEW = 10;          // the price rules go up to ten stops
@@ -34,10 +36,10 @@ export function sheet(o) {
 const word = k => /^jr_/.test(k) ? t(k) : k;
 
 KIND.job = {
-  def: () => priced({ r: ROLES.find(r => !done().includes(r)) || 'arch', ...(mem.sizes && read(mem.sizes) || usual(S.lift.cap, S.lift.stops)), flats: soc() ? flatsOf(S.lift) : Math.min(240, mem.flats || Math.max(2, (S.lift.stops - 1) * 2)) }),
+  def: () => priced({ r: ROLES.find(r => !done().includes(r)) || 'arch', ...lastSizes(), flats: soc() ? flatsOf(S.lift) : Math.min(240, mem.flats || Math.max(2, (S.lift.stops - 1) * 2)) }),
   read(d) { const p = String(d).split('.'); if (p.length !== 13) return null; const a = nums([p[0], p[11], p[12]].join('.'), [0, ROLES.length - 1], [2, 240], [0, 999999]), z = read(p.slice(1, 11).join('.')); return a && z && { r: ROLES[a[0]], ...z, flats: a[1], tot: a[2] * 100 }; },
   write: o => [ROLES.indexOf(o.r), write(o), o.flats, Math.round((o.tot || 0) / 100)].join('.'),
-  names: o => [PIC[o.r], 't_ok'], call: () => t('jo_c'), text: o => t('jo_tx', { w: t('jt_' + o.r) }), keep: o => keep({ sizes: write(o), flats: o.flats }), change: priced, txt: (o, k, v) => keep({ fill: { ...(mem.fill || {}), [k]: String(v).slice(0, 160) } }),
+  names: o => [PIC[o.r], 't_ok'], call: () => t('jo_c'), text: o => t('jo_tx', { w: t('jt_' + o.r) }), keep: o => keep({ sizes: write(o), sizedoor: doorOf(S.lift), flats: o.flats }), change: priced, txt: (o, k, v) => keep({ fill: { ...(mem.fill || {}), [k]: String(v).slice(0, 160) } }),
   tabs: o => ROLES.map(r => `<button data-do="mk" data-id="r" data-v="${r}" aria-pressed="${o.r === r}">${done().includes(r) ? `<span class="sentt">${ic('tick')}</span>` : ''}${t('jw_' + r)}</button>`).join(''),
   set(o, k, v) {
     if (k === 'r') { if (ROLES.includes(v)) o.r = v; const c = $('.cardpic'); if (c && c.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: 'auto' }); }
@@ -101,10 +103,10 @@ KIND.fit = {
 
 /* ---------- to whom do you send? The best things for each kind of person ---------- */
 export const TO = [
-  ['1', [['make/job', 't_team', 'jo_t', 'job'], ['make/fit', 't_tape', 'bl_fit', 'fit'], ['make/plan', 't_plan', 'bl_plan', 'plan'], ['docs', 't_paper', 'bl_docs', 'docs']]],
+  ['1', [['make/job', 't_team', 'jo_t', 'job'], ['make/fit', 't_tape', 'bl_fit', 'fit'], ['make/plan', 't_plan', 'bl_plan', 'plan'], ['docs', 't_paper', 'bl_docs', 'docs'], ['doors', 't_door', 'bl_doors', 'doors']]],
   ['2', [['quiz/site', 't_medal', 'qz_site', 'quiz'], ['poll/two', 't_help', 'bl_poll', 'two'], ['make/rush', 't_hourglass', 'bl_rush', 'rush'], ['door/name', 't_door', 'bl_name', 'door']]],
   ['3', [['guess', 't_spark', 'i_guess', 'guess'], ['make/ac', 't_chart', 'ac_t', 'ac'], ['quiz/home', 't_star', 'qz_home', 'qh'], ['film', 't_camera', 'i_film', 'film']]],
-  ['4', [['make/bill', 't_calc', 'bl_bill', 'bill'], ['make/sun', 't_sun', 'bl_sun', 'sun'], ['vnew', 't_tower', 'i_vote', 'vote'], ['job/flat', 't_card', 'jt_flat', 'flat'], ['make/photo', 't_image', 'i_photo', 'photo']]]
+  ['4', [['make/bill', 't_calc', 'bl_bill', 'bill'], ['make/sun', 't_sun', 'bl_sun', 'sun'], ['doors', 't_door', 'mo_doors', 'doors'], ['vnew', 't_tower', 'i_vote', 'vote'], ['job/flat', 't_card', 'jt_flat', 'flat'], ['make/photo', 't_image', 'i_photo', 'photo']]]
 ];
 PAGES.pass = {
   html: () => `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('wo_t')}</h1><p class="lead">${t('wo_s')}</p></div></div><div class="pad">${TO.map(([n, l], i) => `<h2 class="who4" style="margin-top:${i ? 24 : 4}px">${img(['t_wrench', 't_deal', 't_home', 't_tower'][i], '', 'width="44" height="44"')}${t('wo_' + n)}</h2><div class="tools">${l.map(([h, p, w, s]) => `<button data-do="${h === 'job/flat' ? 'jobflat' : 'go'}" data-v="${h}">${img(p)}<b>${t(w)}</b><small>${t('wo_' + s)}</small></button>`).join('')}</div>`).join('')}</div>`

@@ -6,6 +6,7 @@
      check: hold → ask → set (time = the firm cannot come then)     sign: offer → token      draw: draw → look      permit: file → gov
      rails: pay1 → rails    doors: pay2 → doors    motor: pay3 → motor    tests: tests    lic: lic    key: pay4 → hand      then done, or closed
    Everything that must happen outside (a message, a refund) is put into order.todo in the same write, so nothing gets lost if a machine stops in between. */
+import { okDoor, doorOf } from '../../my-lift/doorway.js';
 import { CAPS, MINSTOPS, MAXSTOPS, cleanLift, price, stages, withGst, mayLeave } from '../../my-lift/engine.js';
 import { book, cost, extraRows } from './costs.mjs';
 
@@ -151,11 +152,11 @@ const FIRM = {
     if (o.s !== 'set') no('state');
     if (e.can === false) { if (!['permit', 'space', 'wish'].includes(e.why)) no('why'); owe(o, 'visit', o.rule.visit || 0, now); return close(o, 'no_' + e.why, now); }
     if (e.can !== true) no('can');
-    const c = { w: int(e.w, 600, 6000), d: int(e.d, 600, 6000), pit: int(e.pit, 0, 4000), head: int(e.head, 1800, 9000) }, stops = int(e.stops, MINSTOPS, MAXSTOPS), cap = CAPS.includes(e.cap) ? e.cap : no('cap');
+    const c = { w: int(e.w, 600, 6000), d: int(e.d, 600, 6000), pit: int(e.pit, 0, 4000), head: int(e.head, 1800, 9000) }, stops = int(e.stops, MINSTOPS, MAXSTOPS), cap = CAPS.includes(e.cap) ? e.cap : no('cap'), door = e.door === undefined ? doorOf(o.lift) : okDoor(e.door) ? e.door : no('door');
     const found = [...new Set(Array.isArray(e.found) ? e.found : [])]; if (!found.every(k => Object.hasOwn(o.rule.extra, k))) no('found');
     for (const [k, low] of [['pit', 1200], ['head', 3800]]) if (c[k] < low && !found.includes(k)) found.push(k);
     c.pics = pics(o, e, 'check', 2); c.power = e.power === true; c.near = e.near === true; c.t = now; o.chk = c;
-    o.final = { lift: { ...o.lift, stops, cap, ...(o.lift.for === 'soc' ? { free: Math.min(o.lift.free, Math.max(0, o.lift.per * (stops - 1 + (o.lift.gf ? 1 : 0)) - 1)) } : {}) }, found: found.sort(), at: now, fast: now + o.rule.fastDays * DAY, end: now + o.rule.valid * DAY };
+    o.final = { lift: { ...o.lift, stops, cap, door, ...(o.lift.for === 'soc' ? { free: Math.min(o.lift.free, Math.max(0, o.lift.per * (stops - 1 + (o.lift.gf ? 1 : 0)) - 1)) } : {}) }, found: found.sort(), at: now, fast: now + o.rule.fastDays * DAY, end: now + o.rule.valid * DAY };
     owe(o, 'visit', o.rule.visit || 0, now); solved(o, now, ['novisit']); go(o, 'offer', now); tell(o, 'cust', 'm_offer', { n: priceOf(o, now).total }, now);
   },
   drawing(o, e, now) { if (o.s !== 'draw') no('state'); o.draw.push({ t: now, pics: pics(o, e, 'draw', 1) }); solved(o, now, ['late', 'drawing']); go(o, 'look', now); tell(o, 'cust', 'm_look', {}, now); },

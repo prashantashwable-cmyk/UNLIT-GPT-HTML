@@ -54,7 +54,7 @@ const cut = (from, to) => { const a = big.indexOf(from); if (a < 0) throw new Er
   const costs = Object.values(SAMPLE.cost).flatMap(x => typeof x === 'object' ? Object.values(x) : [x]).filter(x => x > 0); assert(!costs.some(x => new RegExp('[:,\\[]' + x + '[,\\]}]').test(txt.replace(/"(civil|shaft)":\[[^\]]*\]|"amc":\d+/g, ''))), 'and none of our cost numbers (the yearly service is a selling price)');
 
   /* ---- small things people see ---- */
-  assert(E.inr(962880) === '₹9,62,880' && E.inr(499) === '₹499' && E.inr(12345678) === '₹1,23,45,678' && E.inr(100000) === '₹1,00,000' && E.inr(0) === '₹0' && E.inr(-1500) === '-₹1,500', 'rupees the Indian way');
+  assert(E.inr(962880) === '₹9,62,880' && E.inr(499) === '₹499' && E.inr(12345678) === '₹1,23,45,678' && E.inr(100000) === '₹1,00,000' && E.inr(0) === '₹0' && E.inr(-1500) === '−₹1,500', 'rupees the Indian way');
   assert(E.lakh(962880) === '9.63' && E.lakh(700000) === '7' && E.lakh(1050000) === '10.5' && E.lakh(1000000) === '10', 'lakhs without needless zeros');
   const s = E.stairs({ floor: 3, trips: 4, years: 15 }); assert(s.m === 197100 && E.timesText(s.times) === '22', 'floor 3, four times a day, 15 years: 22 times Everest');
   assert(E.timesText(.67) === '0.6' && E.timesText(3.99) === '3.9' && E.timesText(1) === '1' && E.timesText(9.96) === '9.9' && E.timesText(10.9) === '10', 'the number on the card is never more than the truth');
@@ -70,5 +70,22 @@ const cut = (from, to) => { const a = big.indexOf(from); if (a < 0) throw new Er
   const names = E.flatNames({ ...soc, stops: 3, per: 2, gf: true }); assert(JSON.stringify(names) === '[["201","202"],["101","102"],["G1","G2"]]' && E.flatNames(soc).flat().length === E.flatsOf(soc), 'the flats and their numbers');
   const c = E.carried({ cans: 7, gas: 1, bags: 5, years: 15 }); assert(c.kg === Math.round((7 * 20 * 52 + 30 * 12 + 5 * 10 * 52) * 15) && Math.floor(c.elephants) === 38, 'what was carried up the stairs');
   assert(Math.abs(E.perRide({ share: 80240, service: 17700, flats: 12, rides: 4, years: 20 }) - (80240 + 17700 / 12 * 20) / (4 * 365 * 20)) < 1e-9, 'the price of one ride');
+  /* ---- the doors: every door that can be ordered ---- */
+  const D = await import('../my-lift/doorway.js'), doors = []; for (const w of D.WAYS) for (const m of D.METALS) for (const g of D.GLASS) for (const c of '012345') for (const s of 'lr') if (D.okDoor(w + m + g + c + s)) doors.push(w + m + g + c + s);
+  assert(doors.length === new Set(doors).size && doors.length === 324 && doors.includes(D.STD), 'the doors that can be ordered: ' + doors.length);
+  assert(!doors.some(s => s[0] === 'k') && ['kpn0l', 'cpn0r', 'wpn0l', 'msn0l', 'csn3l', 'cpn6l', 'cpn0', 'cpn0ll', 'CPN0L', '', null, 5, {}, '__proto__'].every(s => !D.okDoor(s) && E.badLift({ ...ex, door: s === undefined ? null : s }) === 'door'), 'no collapsible gate, no hand door without glass to look through, no colour on steel, nothing made up');
+  assert(D.WAYS.every(w => D.METALS.every(m => D.GLASS.every(g => D.okDoor(D.fixDoor(w + m + g + '3r'))))) && D.fixDoor('zz') === D.STD && D.doorOf({}) === D.STD && D.doorOf({ door: 'kpn0l' }) === D.STD, 'whatever is chosen becomes a door that can be made');
+  assert(doors.every(s => [0, 1, 2, 3, 4].every(i => [...(['cthqwm', 'psrg', 'nshf', '012345', 'lr'][i])].every(v => D.okDoor(D.withDoor(s, i, v))))), 'one thing changed: still a door that can be made');
+  assert(doors.every(s => ['en', 'hi', 'mr'].every(l => { const q = D.doorWords(s, l); return q.name && q.metal && q.glass && !/undefined/.test(JSON.stringify(q)); })), 'every door has its words in three languages');
+  assert(doors.every(s => { const l = { ...ex, door: s }, back = E.unpack(E.pack(l)); return back && back.door === s && E.pack(back) === E.pack(l); }) && !E.unpack('h4-6-good-yes-new-dkpn0l') && !E.unpack('h4-6-good-yes-new-d') && E.pack(ex) === 'h4-6-good-yes-new' && E.unpack('h4-6-good-yes-new').door === D.STD, 'the door travels in the link; a link from before means the usual door');
+  const plain = E.price(b, { ...ex, door: undefined }); assert(plain.total === 962880 && !p.rows.some(r => r[0] === 'doors') && E.price(b, { ...ex, door: 'wps0l' }).total < p.total && E.price(b, { ...ex, door: 'cgf0l' }).total > p.total, 'the usual door changes no price, a swing door is cheaper, gold with full glass costs more');
+  const four = E.price(b, { ...ex, door: 'tsh0r' }).rows.find(r => r[0] === 'doors')[1], five = E.price(b, { ...ex, stops: 5, door: 'tsh0r' }).rows.find(r => r[0] === 'doors')[1]; assert(four / 4 === five / 5 && four > 0, 'the doors are counted by the floor');
+  let below = 0, sums = 0, runs = 0; for (const s of doors.filter((_, i) => i % 3 === 0)) for (let i = 0; i < 12; i++) {
+    const first = rnd(115, 250), lowS = rnd(105, first), c = R.change(SAMPLE, { first, low: lowS, cost: { door: { k: { c: rnd(12000, 40000), w: rnd(5000, 30000) }, f: { s: rnd(0, 9000) } } } }).cfg, l = { ...lifts[rnd(0, 134)], door: s }, q = E.price(R.book(c), l, { fast: 1, amc: rnd(0, 1), two: 1 }), cost = R.cost(c, l); runs++;
+    if (q.net < cost * lowS / 100 - 1e-6 || q.net <= cost) below++; if (q.rows.reduce((a, r) => a + r[1], 0) - q.step * q.on.length !== q.net) sums++;
+  }
+  assert(!below && !sums, runs + ' prices with every kind of door: never below cost × lowest slider, and the rows add up. below ' + below + ', sums ' + sums);
+  assert(R.change(SAMPLE, { cost: { door: { k: { k: 5 } } } }).err === 'cost' && R.change(SAMPLE, { cost: { door: { k: { c: -1 } } } }).err === 'cost' && R.change(SAMPLE, { cost: { door: 5 } }).err === 'cost' && R.change(SAMPLE, { cost: { door: { f: { p: 1 } } } }).err === 'cost', 'the owner cannot save a wrong door cost by mistake');
+  const { door: _, ...oldCost } = SAMPLE.cost, oldCfg = { ...SAMPLE, cost: oldCost }, oldBook = R.book(oldCfg); assert(!oldBook.part.door && E.price(oldBook, { ...ex, door: 'tsh0r' }).total === 962880 && !JSON.stringify(R.book(SAMPLE)).includes('22000'), 'a price book from before the doors still works, and no cost of a door is in what customers receive');
   console.log('MY LIFT: MONEY RULES PASSED');
 })().catch(e => { console.error(e.message); process.exit(1); });

@@ -44,6 +44,16 @@ export const motor = play((T, far) => {
 });
 export function hush() { if (!moving || !ac) return; const { v, all } = moving, n = ac.currentTime; moving = null; try { v.gain.cancelScheduledValues(n); v.gain.setTargetAtTime(0, n, .03); all.forEach(o => o.stop(n + .2)); } catch { /* it had stopped already */ } }
 const tick = (at, f, vol = .2) => { hiss(at, .03, vol, f, f, 3); tone(f * .8, at, .035, vol * .4); };
+/* the doors of a lift, each with its own sound. way = the first letter of a door (doorway.js), open or shut, T = seconds it moves */
+const clank = (at, vol = .3) => { tone(410, at, .16, vol * .5, 'square', 300); tone(1180, at, .22, vol * .35, 'triangle', 980); hiss(at, .05, vol, 2400, 1500, 2); }, thud = (at, vol = .5) => { tone(125, at, .16, vol, 'sine', 58); hiss(at, .05, vol * .4, 420, 200, 1, 'lowpass'); };
+const slide = (at, T, vol, open) => { hiss(at, T, vol, open ? 480 : 1100, open ? 1100 : 480, 1.3); tone(open ? 96 : 128, at, T, vol * .42, 'triangle', open ? 128 : 96, 1); };
+const WAYS = {
+  c: (o, T) => { slide(0, T, .2, o); thud(T - .04, o ? .28 : .42); }, t: (o, T) => { slide(0, T, .22, o); thud(T * .52, .16); thud(T - .04, .4); }, h: (o, T) => { slide(0, T, .22, o); thud(T * .36, .13); thud(T * .68, .16); thud(T - .04, .4); }, q: (o, T) => { slide(0, T, .22, o); thud(T * .52, .14); thud(T - .04, .34); },
+  w: (o, T) => { if (o) { slide(0, T * .34, .13, true); tick(T * .3, 1900, .4); tone(150, T * .34, T * .5, .05, 'sawtooth', 205, 1); hiss(T * .4, T * .5, .07, 300, 520); } else { hiss(0, T * .6, .07, 520, 300); thud(T * .66, .6); tick(T * .68, 1700, .4); slide(T * .7, T * .3, .12, false); } },
+  m: (o, T) => { for (let i = 0; i < 9; i++) tick(T * i / 9, 1300 + i % 3 * 240, .13); hiss(0, T, .12, 700, 900, .9); if (o) thud(T - .04, .3); else { thud(T - .04, .45); tick(T, 2000, .35); } },
+  k: (o, T) => { for (let i = 0; i < 22; i++) { const at = T * (i / 22) ** (o ? 1.1 : .92); tone(1500 + i * 83 % 900, at, .05, .07, 'square'); hiss(at, .03, .16, 2600 + i * 131 % 1200, 2200, 3); } clank(T, .45); }
+};
+export const door = play((way, open, T = 1.7) => WAYS[way](open, T));
 const ROOM = [
   () => { for (const at of [0, .24]) { tone(415, at, .17, .07, 'square', 415, 1); tone(523, at, .17, .055, 'square', 523, 1); } },                                       // the scooter in the parking
   () => { for (let i = 0; i < 7; i++) { tone(2217, i * .12, .42, .12); tone(3520, i * .12 + .01, .25, .05); tone(5230, i * .12, .1, .02); } },                          // the puja bell
