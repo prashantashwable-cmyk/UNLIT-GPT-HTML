@@ -1,5 +1,7 @@
 /* order.js: booking the visit, and the page of one order from the first day to the key.
    The server knows the steps; this page only shows where the order stands, and the one thing that can be done now. */
+import { doorOf, doorLine } from './doorway.js';
+import { fold } from './spec.js';
 import { LIFT, cleanLift, price, inr } from './engine.js';
 import { $, $$, esc, t, L, img, bar, ic, mem, keep, lang, toast, day, dayOf, waLink } from './ui.js';
 import './words-order.js';
@@ -33,7 +35,7 @@ PAGES.book = {
       <div class="pad"><div class="card" id="slots">${slotBox(S.slots, d)}</div>
         <div class="card"><div class="q" style="font-size:19px;margin:0"><span>${t('b_where')}</span><button class="b pale" id="gps" style="width:auto;min-height:48px;font-size:16px" data-do="gps">${d.gps ? ic('tick') : ic('pin')}${t('b_gps')}</button></div>
           ${FIELDS.map(([k, w, n, a]) => `<label class="f">${t(w)}<input id="${k}" data-draft="${k}" maxlength="${n}" autocomplete="${a}"${k === 'phone' ? ' type="tel" inputmode="tel"' : ''} value="${esc(d[k] || '')}"></label>`).join('')}<p class="err" id="err" role="alert" hidden></p>${practice() ? `<button class="b line" data-do="sample" style="margin-top:12px;min-height:48px;font-size:16px">${t('b_fill')}</button>` : ''}</div>
-        ${b.fee ? `<p class="good">${img('t_shield')}<span>${t('b_back', { a: inr(b.fee), p: b.leave })}</span></p>` : ''}</div>
+        ${fold(S.lift)}${b.fee ? `<p class="good">${img('t_shield')}<span>${t('b_back', { a: inr(b.fee), p: b.leave })}</span></p>` : ''}</div>
       <div class="dock"><button class="b gold" data-do="booknow">${payFirst(b) ? t('b_pay', { a: inr(payFirst(b)) }) : t('b_free')}</button></div>`;
   },
   async load() { if (S.shop && !S.shop.open) return true; S.slots = (await api('/slots')).days; }
@@ -72,7 +74,7 @@ const cardOf = (h, x) => x ? `<div class="card"><h2>${h}</h2>${x}</div>` : '';
 const calc = (o, amc) => price(o.book, o.lift, { ...o.price.deals, ...(amc === undefined ? {} : { amc }) }, o.extra);
 function priceBox(o) {
   const p = calc(o), q = o.price, same = q.now === q.first;
-  return `<p class="tot">${inr(p.total)}</p><p class="mut">${t('fitted')}</p><p class="mut" style="margin-top:4px">${same ? t('of_same') : `${t('of_first')}: ${inr(q.first)}`}</p>${o.extra.length ? `<h2>${t('of_found')}</h2><ul class="tick">${o.extra.map(x => `<li>${ic('plus')}<span>${t('x_' + x.k)}</span></li>`).join('')}</ul>` : ''}${q.free ? `<p class="note" style="margin-top:10px">${img('t_shield')}<span>${t('of_free', { p: q.leave })}</span></p>` : ''}
+  return `<p class="tot">${inr(p.total)}</p><p class="mut">${t('fitted')}</p><p class="mut" style="margin-top:4px">${same ? t('of_same') : `${t('of_first')}: ${inr(q.first)}`}</p>${doorOf(o.asked) !== doorOf(o.lift) ? `<p class="note" style="margin-top:10px">${img('t_door')}<span>${t('dr_chg', { w: doorLine(doorOf(o.lift), lang) })}</span></p>` : ''}${o.extra.length ? `<h2>${t('of_found')}</h2><ul class="tick">${o.extra.map(x => `<li>${ic('plus')}<span>${t('x_' + x.k)}</span></li>`).join('')}</ul>` : ''}${q.free ? `<p class="note" style="margin-top:10px">${img('t_shield')}<span>${t('of_free', { p: q.leave })}</span></p>` : ''}
     <p class="${q.deals.fast ? 'good' : 'mut'}" style="margin-top:12px">${q.deals.fast ? img('t_pen') + `<span>${t('of_fast', { a: inr(q.step), d: dm(q.fast) })}</span>` : t('of_fastx')}</p>${table(o, p)}<p class="mut sm" style="margin-top:8px">${t('of_end', { d: dm(q.end) })}</p>`;
 }
 const table = (o, p) => `<table class="pbt">${p.rows.map(([k, n]) => `<tr><td>${esc(ROWS[k][LX[lang]])}</td><td>${inr(n)}</td></tr>`).join('')}${p.on.length ? `<tr class="ok"><td>${t('of_cut')}</td><td>−${inr(p.step * p.on.length)}</td></tr>` : ''}<tr><td>GST ${o.book.gst}%</td><td>${inr(p.gst)}</td></tr><tr class="sumr"><td>${t('fitted')}</td><td>${inr(p.total)}</td></tr></table>`;
@@ -90,6 +92,7 @@ PAGES.o = {
       ${o.s === 'closed' ? '' : `<div class="pad" style="padding-right:4px">${tower(o.id, o.floors, o.floor)}</div>`}
       <div class="pad" style="padding-top:0">${end ? '' : `<div class="col" style="margin-bottom:14px">${b1('watchme', ic('wa') + t('o_follow'), 'wa')}${bellButton('o', o.id, O.k, t('o_alert'))}${near ? b1('nearcard', t('o_neigh', { p: pct }), 'line') : ''}</div>`}
         ${cardOf(t('o_pics'), site.length ? thumbs(site.map(p => p.id)) : '')}${cardOf(t('o_money'), o.money.length || o.next.length ? `<ul class="mny">${moneyBox(o)}</ul>` : '')}${o.s !== 'offer' && o.signed ? `<div class="card"><h2>${t('of_what')}</h2>${table(o, calc(o))}${b1('seepaper', t('o_paper'), 'line', ' style="margin-top:12px"')}</div>` : ''}
+        ${o.s === 'closed' ? '' : fold(o.lift, o.chk)}
         ${o.firm.name ? `<div class="card rowb">${img('t_medal', '', 'width="54"')}<span><small>${t('o_firm')}</small><b>${esc(o.firm.name)}</b><small>${esc(o.firm.lic)}</small></span>${o.firmOk && o.firm.phone ? `<a class="ic" style="background:#E3EDFA" href="tel:${esc(o.firm.phone)}" aria-label="${t('p_call')}">${ic('call')}</a>` : ''}</div>` : ''}
         ${cardOf(t('o_msgs'), o.msgs.length ? `<ul class="msgs">${o.msgs.slice().reverse().map(m => `<li><small>${dm(m.t)}</small><span>${say(m)}</span></li>`).join('')}</ul>` : '')}
         <div class="duo">${o.s === 'closed' ? '' : b1('help', ic('call') + t('o_help'), 'line', o.help ? ' disabled' : '')}${end || o.quit ? '' : b1('stop', t('o_stop'), 'line')}</div></div>`;

@@ -4,6 +4,7 @@
    Rules it keeps: an order opens only with its own secret key (kept here only as a fingerprint) · a payment counts only with the bank's signature ·
    costs and profit go to nobody but the owner · whoever writes second must read again · what must happen outside is kept in the order until it is done. */
 import { LIFT, CABINS, badLift, cleanLift, flatNames } from '../../my-lift/engine.js';
+import { doorOf } from '../../my-lift/doorway.js';
 import { paperFor, paperText, print256 } from '../../my-lift/paper.js';
 import { SAMPLE, book, change as setRules } from './costs.mjs';
 import * as F from './flow.mjs';
@@ -41,7 +42,9 @@ async function limit(x, what, max, per = 'day') {
   if (await x.store.add(`l:${d}:${what}${slot}:${who}`) > max) no('slow');
 }
 const phoneId = async (x, a) => typeof a === 'string' && /^[a-z0-9]{8,32}$/.test(a) ? (await print256(a + x.sys.salt)).slice(0, 20) : no('a');
-async function rules(x) { let r = await x.store.get('cfg', 'main'); if (!r) { await x.store.put('cfg', 'main', { ...SAMPLE, maxOpen: x.live ? SAMPLE.maxOpen : 50, seller: { name: x.live ? '' : 'ALL INDIA ELEVATORS COMPANY (practice)', care: '' } }, 0); r = await x.store.get('cfg', 'main'); } return r.d; }
+/* settings that were saved before the doors had prices get the sample ones; everything the owner has set stays */
+const whole = d => d.cost.door ? d : { ...d, cost: { ...d.cost, door: structuredClone(SAMPLE.cost.door) } };
+async function rules(x) { let r = await x.store.get('cfg', 'main'); if (!r) { await x.store.put('cfg', 'main', { ...SAMPLE, maxOpen: x.live ? SAMPLE.maxOpen : 50, seller: { name: x.live ? '' : 'ALL INDIA ELEVATORS COMPANY (practice)', care: '' } }, 0); r = await x.store.get('cfg', 'main'); } return whole(r.d); }
 async function firms(x) {
   let l = await x.store.list('firm'); if (!l.length && !x.live) { await x.store.put('firm', 'f1', { id: 'f1', name: 'Sample Lifts (practice)', lic: 'SAMPLE-0001', phone: '', on: true, cap: 20, keyh: '' }, 0); l = await x.store.list('firm'); }
   return l.map(r => r.d);
@@ -175,12 +178,12 @@ async function orderDo(x, id, b) {
   } else await act(x, id, 'cust', { k: e.k, ...(e.say === undefined ? {} : { say: clean(e.say, 500) }) });
   return { order: await view(x, await look(x, id)) };
 }
-const FIRM = { take: [], cannot: ['why'], check: ['can', 'why', 'w', 'd', 'pit', 'head', 'stops', 'cap', 'found', 'pics', 'power', 'near'], drawing: ['pics'], filed: ['no'], permit: ['no', 'pics'], refused: ['say'], fit: ['pics'], tests: ['ok', 'pics'], licence: ['no', 'pics'], hand: ['code'] };
+const FIRM = { take: [], cannot: ['why'], check: ['can', 'why', 'w', 'd', 'pit', 'head', 'stops', 'cap', 'door', 'found', 'pics', 'power', 'near'], drawing: ['pics'], filed: ['no'], permit: ['no', 'pics'], refused: ['say'], fit: ['pics'], tests: ['ok', 'pics'], licence: ['no', 'pics'], hand: ['code'] };
 async function firmDo(x, w, id, e) {
   const r = await x.store.get('order', String(id || '')); if (!r || w.only && w.only !== id || r.d.firm !== w.firm.id) no('none'); obj(e); if (!Object.hasOwn(FIRM, e.k)) no('what');
   await run(x, id); const ev = { k: e.k, ...pick(e, FIRM[e.k]) }; for (const k of ['no', 'say']) if (ev[k] !== undefined) ev[k] = clean(ev[k], 300, 3); if (e.k === 'hand') ev.plate = rnd(8);
   const o = await act(x, id, 'firm', ev); if (e.k === 'hand' && o.bad) no('code', { left: Math.max(0, 5 - o.tries) });
-  if (e.k === 'hand') await x.store.put('plate', o.plate, { o: id, stops: o.final.lift.stops, cap: o.final.lift.cap, cabin: o.final.lift.cabin, soc: o.final.lift.for === 'soc', t: x.now, firm: w.firm.name, lic: w.firm.lic }, 0);
+  if (e.k === 'hand') await x.store.put('plate', o.plate, { o: id, stops: o.final.lift.stops, cap: o.final.lift.cap, cabin: o.final.lift.cabin, door: doorOf(o.final.lift), soc: o.final.lift.for === 'soc', t: x.now, firm: w.firm.name, lic: w.firm.lic }, 0);
   return { job: F.forFirm(await look(x, id), x.now) };
 }
 /* a photo: only a real JPEG, only up to about 230 KB, only for this order */
@@ -260,7 +263,7 @@ async function climb(x, b) {
 async function together(x) { const s = await x.store.sum('up:'); return { m: s['up:m'] || 0, n: s['up:n'] || 0 }; }
 
 /* ---------- the ideas sort themselves: which one brings the most new people for each time it is sent. A new idea starts in the middle (0.5) ---------- */
-const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'guess', 'quiz', 'bill', 'sun', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
+const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'guess', 'quiz', 'doors', 'bill', 'sun', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
 export const rank = (sent, fresh) => (fresh + 5) / (sent + 10);
 async function best(x) { const s = await x.store.sum('c:'), q = k => rank(s[`c:${k}:sent`] || 0, s[`c:${k}:new`] || 0); return IDEAS.map((k, i) => [k, q(k), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(r => r[0]); }
 
@@ -280,7 +283,7 @@ async function poll(x, b) {
   const s = await x.store.sum(`poll:${q}:`); return { ...Object.fromEntries(POLLS[q].map(k => [k, s[`poll:${q}:${k}`] || 0])), mine: my };
 }
 /* counts without names: how many came, how many of them through a link somebody sent, and which idea brought them */
-export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board', 'sun'];
+export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board', 'sun', 'doors'];
 async function hit(x, b) {
   await limit(x, 'hit', 1500); const d = F.dayOf(x.now), c = KINDS.includes(b.c) ? b.c : '', r = code(b.r, 12);
   if (b.k === 'new') { await x.store.add('n:' + d); if (r) await x.store.add('nr:' + d); if (c && r) await x.store.add(`c:${c}:new`); }
@@ -319,7 +322,7 @@ async function ownerView(x) {
     msgs: all.flatMap(o => o.msgs.filter(m => !x.live || m.who === 'owner').map(m => ({ ...m, o: o.id }))).sort((a, b) => b.t - a.t).slice(0, 30)
   };
 }
-async function editCfg(x, f) { for (let i = 0; i < 8; i++) { await rules(x); const r = await x.store.get('cfg', 'main'), n = f(structuredClone(r.d)); if (await x.store.put('cfg', 'main', n, r.v)) return; } no('busy'); }
+async function editCfg(x, f) { for (let i = 0; i < 8; i++) { await rules(x); const r = await x.store.get('cfg', 'main'), n = f(structuredClone(whole(r.d))); if (await x.store.put('cfg', 'main', n, r.v)) return; } no('busy'); }
 async function editFirm(x, id, f) { for (let i = 0; i < 8; i++) { const r = await x.store.get('firm', id), n = f(r ? structuredClone(r.d) : null); if (await x.store.put('firm', id, n, r ? r.v : 0)) return; } no('busy'); }
 async function ownerDo(x, e) {
   const out = {}; obj(e);

@@ -101,10 +101,10 @@ KIND.fit = {
 
 /* ---------- to whom do you send? The best things for each kind of person ---------- */
 export const TO = [
-  ['1', [['make/job', 't_team', 'jo_t', 'job'], ['make/fit', 't_tape', 'bl_fit', 'fit'], ['make/plan', 't_plan', 'bl_plan', 'plan'], ['docs', 't_paper', 'bl_docs', 'docs']]],
+  ['1', [['make/job', 't_team', 'jo_t', 'job'], ['make/fit', 't_tape', 'bl_fit', 'fit'], ['make/plan', 't_plan', 'bl_plan', 'plan'], ['docs', 't_paper', 'bl_docs', 'docs'], ['doors', 't_door', 'bl_doors', 'doors']]],
   ['2', [['quiz/site', 't_medal', 'qz_site', 'quiz'], ['poll/two', 't_help', 'bl_poll', 'two'], ['make/rush', 't_hourglass', 'bl_rush', 'rush'], ['door/name', 't_door', 'bl_name', 'door']]],
   ['3', [['guess', 't_spark', 'i_guess', 'guess'], ['make/ac', 't_chart', 'ac_t', 'ac'], ['quiz/home', 't_star', 'qz_home', 'qh'], ['film', 't_camera', 'i_film', 'film']]],
-  ['4', [['make/bill', 't_calc', 'bl_bill', 'bill'], ['make/sun', 't_sun', 'bl_sun', 'sun'], ['vnew', 't_tower', 'i_vote', 'vote'], ['job/flat', 't_card', 'jt_flat', 'flat'], ['make/photo', 't_image', 'i_photo', 'photo']]]
+  ['4', [['make/bill', 't_calc', 'bl_bill', 'bill'], ['make/sun', 't_sun', 'bl_sun', 'sun'], ['doors', 't_door', 'mo_doors', 'doors'], ['vnew', 't_tower', 'i_vote', 'vote'], ['job/flat', 't_card', 'jt_flat', 'flat'], ['make/photo', 't_image', 'i_photo', 'photo']]]
 ];
 PAGES.pass = {
   html: () => `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('wo_t')}</h1><p class="lead">${t('wo_s')}</p></div></div><div class="pad">${TO.map(([n, l], i) => `<h2 class="who4" style="margin-top:${i ? 24 : 4}px">${img(['t_wrench', 't_deal', 't_home', 't_tower'][i], '', 'width="44" height="44"')}${t('wo_' + n)}</h2><div class="tools">${l.map(([h, p, w, s]) => `<button data-do="${h === 'job/flat' ? 'jobflat' : 'go'}" data-v="${h}">${img(p)}<b>${t(w)}</b><small>${t('wo_' + s)}</small></button>`).join('')}</div>`).join('')}</div>`

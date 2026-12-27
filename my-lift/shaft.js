@@ -2,6 +2,7 @@
    Only rules, no page: the drawings, the CAD file, the forms and the tests read the same numbers. All lengths in mm, all masses in kg.
    Usual sizes for lifts of 1 metre a second with automatic doors. They are samples: the licensed firm measures and confirms them for every site. */
 import { motor, HOME_KG } from './power.js';
+import { OPENS, beside } from './doorway.js';
 
 /* persons: cabin inside (width, depth), usual shaft inside (width, depth), clear door, side of the counterweight */
 export const USUAL = {
@@ -10,6 +11,8 @@ export const USUAL = {
 };
 export const PIT = 1500, HEAD = 4200, FLOOR = 3000, DOORH = 2000, CARH = 2300, WALL = 200, DOORS = [700, 800, 900, 1000], HOLE = 150, LADDER = 1500, HIGH = 24000;
 /* room beside the cabin: rails and wall of the cabin (one side), the counterweight more, doors in front, air behind */
+/* o.open = a name of OPENS: way and side of the door. pocket = room in the wall beside the opening for its panels, in mm: [left, right] */
+export const pocket = o => beside(...OPENS[o.open]).map(k => k * o.door);
 const SIDE = 200, CW = 200, FRONT = 280, BACK = 100, CWBACK = 250;
 export const LIMIT = { w: [1000, 4000], d: [1000, 4000], pit: [300, 3000], head: [2600, 6000], fl: [2400, 6000], stops: [2, 20] };
 
@@ -28,11 +31,13 @@ export const most = o => [13, 10, 8, 6, 4].find(c => car(o, c)) || 0;
 /* where everything stands, seen from above: x from the left wall, y from the back wall to the door. bad = the cabin is drawn, but it does not fit */
 export function geo(o) {
   const own = car(o), c = own || USUAL[o.cap].car, x = SIDE + Math.max(0, (room(o)[0] - c[0]) / 2), y = o.d - FRONT - c[1], long = o.cw === 'side' ? Math.min(900, o.d - 400) : Math.min(900, c[0]);
-  const m = Math.max(o.door + 100, Math.min(o.open === 'centre' ? o.w - o.door - 100 : o.w - o.door / 2 - 100, x + c[0] / 2));
+  const [pl, pr] = pocket(o), m = Math.max(o.door / 2 + pl + 100, Math.min(o.w - o.door / 2 - pr - 100, x + c[0] / 2));
   return { bad: !own, car: [x, y, c[0], c[1]], cw: o.cw === 'side' ? [o.w - 170, y + c[1] / 2 - long / 2, 130, long] : [x + c[0] / 2 - long / 2, 50, long, 130], rails: [[x - 100, y + c[1] / 2], [x + c[0] + 100, y + c[1] / 2]], door: [m - o.door / 2, m + o.door / 2] };
 }
 /* does this door fit: its panels need room to slide, and it must open into the cabin */
-export function doorOk(o) { const g = geo(o), [a, b] = g.door, wide = o.open === 'centre' ? 2 * o.door + 200 : 1.5 * o.door + 200; return wide <= o.w && a >= g.car[0] - 1 && b <= g.car[0] + g.car[2] + 1 && b <= o.w - 100; }
+export function doorOk(o) { const g = geo(o), [a, b] = g.door, [pl, pr] = pocket(o); return doorWide(o) <= o.w && a >= g.car[0] - 1 && b <= g.car[0] + g.car[2] + 1 && a - pl >= 99 && b + pr <= o.w - 99; }
+/* the shaft width that a door needs by itself */
+export const doorWide = o => Math.ceil((o.door + pocket(o)[0] + pocket(o)[1] + 200) / 10 - 1e-9) * 10;
 /* the narrowest shaft in which it fits, 0 = none */
 export function doorNeeds(o) { for (let w = LIMIT.w[0]; w <= LIMIT.w[1]; w += 50) if (car({ ...o, w }) && doorOk({ ...o, w })) return w; return 0; }
 /* everything that is not usual, the worst first: 'no' = it does not fit, 'ask' = the firm must look at it */
@@ -64,7 +69,7 @@ export const SPEED = 1, kw = o => motor(o.cap, SPEED);
 export const amp = o => Math.ceil(kw(o) * 1000 / (Math.sqrt(3) * 415 * .85 * .8));
 
 /* the choices as numbers for a link, and back with limits */
-const O = ['centre', 'side'], C = ['side', 'back'];
+const O = Object.keys(OPENS), C = ['side', 'back'];
 export const write = o => [o.cap, o.stops, o.w / 10, o.d / 10, o.pit / 10, o.head / 10, o.fl / 10, o.door / 100, O.indexOf(o.open), C.indexOf(o.cw)].join('.');
 export function read(s) {
   const v = String(s).split('.').map(q => /^\d{1,4}$/.test(q) ? +q : NaN); if (v.length !== 10 || v.some(Number.isNaN)) return null; const o = { cap: v[0], stops: v[1], w: v[2] * 10, d: v[3] * 10, pit: v[4] * 10, head: v[5] * 10, fl: v[6] * 10, door: v[7] * 100, open: O[v[8]], cw: C[v[9]] };

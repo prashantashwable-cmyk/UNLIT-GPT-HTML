@@ -1,6 +1,7 @@
 /* paper.js: the agreement, in the customer's language. The phone shows it and the server makes the same text again from its own numbers:
    only when both are letter for letter the same does a signature count. So what was read is what was signed. */
 import { price, stages, withGst, inr } from './engine.js';
+import { doorOf, doorLine } from './doorway.js';
 const IX = { en: 0, hi: 1, mr: 2 };
 const T = {
   title: ['Agreement for one lift', 'एक लिफ्ट का करार', 'एका लिफ्टचा करार'],
@@ -9,7 +10,8 @@ const T = {
   sell: ['Seller: {s}', 'बेचने वाला: {s}', 'विक्रेता: {s}'], buy: ['Buyer: {n}, {a}', 'ख़रीदार: {n}, {a}', 'खरेदीदार: {n}, {a}'],
   firm: ['Checked, fitted and signed by the licensed lift contractor {f}, licence {l}.', 'जाँच, फिटिंग और सही: लाइसेंस वाले लिफ्ट ठेकेदार {f}, लाइसेंस {l}।', 'तपासणी, फिटिंग आणि सही: परवानाधारक लिफ्ट ठेकेदार {f}, परवाना {l}.'],
   h1: ['1. The lift', '1. लिफ्ट', '1. लिफ्ट'],
-  t1: ['Ground floor and {n} floors, {c} people, {k} cabin, {s} automatic doors, and a device that brings the cabin to a floor in a power cut.', 'ग्राउंड और {n} मंज़िलें, {c} लोग, {k} केबिन, {s} अपने आप खुलने वाले दरवाज़े, और बिजली जाने पर केबिन को मंज़िल तक लाने वाला यंत्र।', 'तळमजला आणि {n} मजले, {c} जण, {k} केबिन, {s} आपोआप उघडणारे दरवाजे, आणि वीज गेल्यावर केबिन मजल्यावर आणणारं यंत्र.'],
+  t1: ['Ground floor and {n} floors, {c} people, {k} cabin, {s} doors, and a device that brings the cabin to a floor in a power cut.', 'ग्राउंड और {n} मंज़िलें, {c} लोग, {k} केबिन, {s} दरवाज़े, और बिजली जाने पर केबिन को मंज़िल तक लाने वाला यंत्र।', 'तळमजला आणि {n} मजले, {c} जण, {k} केबिन, {s} दरवाजे, आणि वीज गेल्यावर केबिन मजल्यावर आणणारं यंत्र.'],
+  t1d: ['The doors: {d}', 'दरवाज़े: {d}', 'दरवाजे: {d}'], doors: ['The doors you chose', 'आपके चुने दरवाज़े', 'तुम्ही निवडलेले दरवाजे'],
   good: ['simple', 'सादी', 'साधी'], better: ['steel', 'स्टील', 'स्टील'], best: ['wood', 'लकड़ी', 'लाकडी'],
   h2: ['2. The price', '2. कीमत', '2. किंमत'], machine: ['Machine, rails and doors', 'मशीन, रेल और दरवाज़े', 'मशीन, रेल्स आणि दरवाजे'], cabin: ['Cabin finish', 'केबिन की सजावट', 'केबिनची सजावट'], rescue: ['Power-cut device', 'बिजली जाने पर बचाव यंत्र', 'वीज गेल्यावरचं बचाव यंत्र'], fit: ['Transport and fitting', 'ढुलाई और फिटिंग', 'वाहतूक आणि फिटिंग'],
   pit: ['Kit for a low pit', 'कम गहरे गड्ढे का किट', 'कमी खोल खड्ड्याचा किट'], head: ['Kit for a low top', 'कम ऊँची छत का किट', 'कमी उंच छताचा किट'], door: ['One more door', 'एक और दरवाज़ा', 'आणखी एक दरवाजा'], rail: ['Longer rail brackets', 'लंबे रेल ब्रैकेट', 'लांब रेल ब्रॅकेट'], cable: ['Longer power cable', 'लंबी बिजली की केबल', 'लांब वीज केबल'], access: ['Difficult way to the site', 'जगह तक पहुँचना मुश्किल', 'जागेपर्यंत पोहोचणं अवघड'],
@@ -31,7 +33,7 @@ export function paper(x, lang) {
   const token = x.book.tokenWhen === 'sign' ? Math.min(x.book.token, q.total) : 0, st = stages(q.total, x.book.pay, x.before + token), [y, m, d] = new Date(x.at + 198e5).toISOString().slice(0, 10).split('-');
   add('h1', w('title')); add('p', w('no', { i: x.id, d: `${+d}.${+m}.${y}` })); if (x.practice) add('b', w('prac'));
   add('p', w('sell', { s: x.seller.name })); add('p', w('buy', { n: x.name, a: x.addr })); add('p', w('firm', { f: x.firm.name, l: x.firm.lic }));
-  add('h2', w('h1')); add('p', w('t1', { n: x.lift.stops - 1, c: x.lift.cap, k: w(x.lift.cabin), s: x.lift.stops }));
+  add('h2', w('h1')); add('p', w('t1', { n: x.lift.stops - 1, c: x.lift.cap, k: w(x.lift.cabin), s: x.lift.stops })); add('p', w('t1d', { d: doorLine(doorOf(x.lift), lang) }));
   add('h2', w('h2')); for (const [k, n] of q.rows) add('row', w(k), inr(n)); if (q.on.length) add('row', w('less', { w: q.on.map(k => w(k)).join(', ') }), '-' + inr(q.step * q.on.length)); add('row', w('gst', { g: x.book.gst }), inr(q.gst)); add('sum', w('total'), inr(q.total)); add('p', w('fixed'));
   add('h2', w('h3')); if (x.before) add('p', w('before', { a: inr(x.before) })); if (token) add('p', w('tok', { a: inr(token) })); st.due.forEach((n, i) => add('p', w('p' + (i + 1), { a: inr(n) }))); add('p', w('perm'));
   add('h2', w('h4')); add('p', w('t4')); add('h2', w('h5')); add('p', w('t5', { d: x.days })); add('h2', w('h6')); add('p', w('t6'));
@@ -43,4 +45,4 @@ export const paperFor = (v, amc) => ({ id: v.id, name: v.name, addr: v.addr, lif
 export const paperText = (x, lang) => paper(x, lang).map(l => l.slice(1).join(': ')).join('\n');
 /* the fingerprint of a text */
 export async function print256(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
-export const ROWS = Object.fromEntries(['machine', 'cabin', 'rescue', 'fit', 'pit', 'head', 'door', 'rail', 'cable', 'access'].map(k => [k, T[k]]));
+export const ROWS = Object.fromEntries(['machine', 'doors', 'cabin', 'rescue', 'fit', 'pit', 'head', 'door', 'rail', 'cable', 'access'].map(k => [k, T[k]]));

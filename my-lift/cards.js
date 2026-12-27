@@ -2,7 +2,7 @@
    KIND[name] = { def() first choices · read(letters) → choices or null · write(choices) → letters for the link · names(choices) pictures · form(choices) · draw(g, box, choices) · call, text }
    What a stranger's link brings is always read again with limits, and never holds words of theirs: only numbers and choices. */
 import { LIFT, CABINS, badLift, pack, unpack, flatsOf, shares, stairs, timesText, carried, perRide, withGst, inr } from './engine.js';
-import { $, $$, t, L, img, bar, mem, keep, ic, esc, dayOf } from './ui.js';
+import { $, $$, t, lang, L, img, bar, mem, keep, ic, esc, dayOf } from './ui.js';
 import './words-cards.js';
 import { S, B, PAGES, DO, go, swap, soc, gplus, strip, wait, quote, busy, waB, draw } from './state.js';
 import { W, NAVY, GOLD, INK, F, got, ready, put, rr, grad, stand, shade, plate, shape, foot, toFile, letters } from './canvas.js';
@@ -11,6 +11,9 @@ import { api, me, hit } from './net.js';
 import { STEPS, TOP } from './path.js';
 import { FEST, festNow } from './fest.js';
 import { ASK } from './poll.js';
+import './words-doors.js';
+import { WAY, okDoor, doorOf, doorWords } from './doorway.js';
+import { doorPic } from './doorpic.js';
 
 export const KIND = {};
 export const WHO = ['aai', 'baba', 'aaji', 'ajoba', 'me'], KALSU = 1646;
@@ -168,6 +171,19 @@ KIND.lift = {
     rr(g, 0, ih - 46, W, x.b - ih + 90, 46, '#fff'); let y = ih - 14; const soc1 = o.l.for === 'soc', n = flatsOf(o.l);
     let X = 52; for (const w of [gplus(o.l.stops), t('ppl', { n: o.l.cap }), t('c_' + o.l.cabin)]) X += plate(g, w, X, y, { s: 40, h: 70, bg: '#E3EDFA', c: NAVY, max: 420 }) + 14;
     y = put(g, soc1 ? inr(shares(o.n, n, o.l.free).each) : inr(o.n), 48, y + 80, { s: x.tall ? 176 : 150, w: 820, max: 980, lh: 1.08 }).y; put(g, soc1 ? t('each') + ' · ' + t('all_n', { a: L(o.n), n }) : t('fitted'), 52, y - 4, { s: 44, w: 620, max: 980, lines: 2, c: '#475C75' });
+  }
+};
+
+/* ---------- the door I want: half open, somebody inside. The link opens the door that moves ---------- */
+KIND.doors = {
+  def: () => ({ s: doorOf(S.lift) }), read: d => okDoor(d) ? { s: d } : null, write: o => o.s, names: o => [{ c: 'c_aai_w', t: 'c_baba_w', h: 'c_ajoba_w', q: 'c_aaji_w', w: 'c_me_w', m: 'c_baba_w' }[o.s[0]]],
+  form: () => `<button class="b line" data-do="go" data-v="doors">${img('t_door', '', 'width="34"')}${t('dr_other')}</button>`, call: () => t('dr_cc'), text: o => { const d = doorWords(o.s, lang); return t('dr_tx', { w: d.name, m: d.metal, g: d.glass }); },
+  draw(g, x, o) {
+    /* the words are written twice: first to know where they end, then again over the wall. So the sign over the door always stands free */
+    const d = doorWords(o.s, lang), T = x.tall; g.fillStyle = '#FBF3E4'; g.fillRect(0, 0, W, x.H);
+    const words = () => { let y = put(g, t('dr_ct'), 52, x.t, { s: 60, w: 700, max: 976 }).y; y = put(g, d.name, 52, y - 4, { s: T ? 104 : 88, w: 820, max: 976, lines: 2, lh: 1.08, c: '#0B3A78' }).y + 12;
+    let X = 48; for (const w of [d.metal, d.glass]) { const s = 40; g.font = F(s, 760); const need = Math.min(976, g.measureText(w).width + 52); if (X > 48 && X + need > 1032) { X = 48; y += 84; } X += plate(g, w, X, y, { s, h: 72, bg: X === 48 ? NAVY : GOLD, c: X === 48 ? '#fff' : '#1B1400', max: 984 }) + 14; } return y + 72; };
+    const y0 = words(), h = (x.b - y0 - 40) / .829; doorPic(g, [-200, x.b - 14 - .915 * h, W + 400, h], o.s, WAY[o.s[0]].n ? .58 : .8, { who: KIND.doors.names(o) }); words();
   }
 };
 
