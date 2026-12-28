@@ -217,8 +217,13 @@ function render(stay, y = 0, late) {
   const n = f && $(f, app); if (n) { n.focus({ preventScroll: true }); if (typed && 'value' in n) { n.value = typed[0]; try { n.setSelectionRange(typed[1], typed[2]); } catch { /* a field without a cursor */ } } }
   const r = P.after && P.after(...cur.a); if (r && r.catch) r.catch(fail);
 }
-/* a new version came while the page was open: the next step loads it, so old and new parts never meet */
-let renew = false; if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { renew = true; });
+/* a new version came while the page was open. A page that nobody has touched yet shows it at once; any other takes it with the next step, so old and new parts never meet and nothing that was typed is lost.
+   A phone that comes back to an open page after a while asks for the newest version */
+const SW = !DEMO && 'serviceWorker' in navigator && navigator.serviceWorker, PLAIN = ['', 'lift', 'doors', 'all', 'about', 'b', 'docs', 'pass']; let renew = false, still = true, left = 0;
+const newest = () => { if (!renew || !still || S.give || document.hidden || !PLAIN.includes(cur.p) || $('dialog[open]')) return; try { if (Date.now() - (sessionStorage.mlnew || 0) < 6e5) return; sessionStorage.mlnew = Date.now(); } catch { return; } location.reload(); };
+if (SW && SW.controller) SW.addEventListener('controllerchange', () => { renew = true; newest(); });
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { still = false; }, { capture: true, passive: true });
+if (SW) document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } const gone = Date.now() - left; if (gone > 3e5) still = true; if (renew) newest(); else if (gone > 6e4 && SW.controller) SW.getRegistration(ROOT).then(r => r && r.update()).catch(() => {}); });
 async function open() {
   if (renew && !S.give) return location.reload(); const my = ++turn, was = cur, next = route(); spot[was.h] = scrollY; if (was.on && PAGES[was.p] && PAGES[was.p].leave) PAGES[was.p].leave(); cur = { ...next, on: true };
   const y = nav.fresh ? 0 : spot[next.h] || 0, k = next.a[0] || '', need = [NEED[next.p], /^(make|got)$/.test(next.p) && Object.hasOwn(KIND_IN, k) ? KIND_IN[k] : ''].filter(n => n && !here.has(n)); nav.fresh = false;
@@ -275,5 +280,5 @@ setLang(); document.title = t('app'); myCode(); open();
 /* later, when the first page stands: pictures of the other floors, and the helper that keeps the app for a phone without network */
 addEventListener('load', () => setTimeout(() => {
   if (cur.p === '' && !(navigator.connection && navigator.connection.saveData)) for (const n of new Set(ROOMS)) for (const s of ['', 'b']) new Image().src = `${ROOT}img/h${n}${s}.webp`;
-  if (!DEMO && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT, updateViaCache: 'none' }).catch(e => console.warn('sw', e.message));
 }, 1800));
+if (SW && window.isSecureContext) addEventListener('load', () => setTimeout(() => SW.register(ROOT + 'sw.js', { scope: ROOT, updateViaCache: 'none' }).catch(e => console.warn('sw', e.message)), SW.controller ? 100 : 1800));
