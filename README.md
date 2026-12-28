@@ -578,6 +578,8 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 * **Screen size slider, 30 to 120 %:** the row "Screen size" at the foot of every page and the sign in the top bar. `my-lift/size.js` runs in the head and makes the page
   wider or narrower (phones: the viewport; computers: zoom), `my-lift/sizer.js` is the panel. The size is kept on that phone only. Wide pages put their cards in 2, 3 or 4 columns
   (`data-cols`, end of `look.css`). Heights counted from the screen must be written `calc(50dvh/var(--z))`. Test: `node tests/mylift-size.test.js`.
+* **Newest version, newest prices:** an untouched page shows a new version at once, a page in use with its next step. The price list that a phone has kept
+  is asked for again when it is older than five minutes, and the page changes by itself (`newest` and `recheck` in `my-lift/app.js`).
 * **After every change in `my-lift/`** run `node my-lift/source/share.mjs pages` (if `index.html` changed) and, last,
   `node my-lift/source/stamp.mjs`. The static test fails when that was forgotten.
 * **Tests:** `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had

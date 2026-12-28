@@ -8,9 +8,9 @@ if (mem.lift && !badLift({ ...LIFT, ...mem.lift })) S.lift = { ...LIFT, ...mem.l
 if (mem.stair) Object.assign(S.stair, mem.stair);
 /* the price book comes from the order server a moment after the page. A page that asks for B() cannot stand without it; one that only looks at S.shop can.
    So a link to a quiz, a drawing or a card opens at once, also when that server is slow or down */
-let shop = null; export const ask = { must: false, want: false };
-Object.defineProperty(S, 'shop', { enumerable: true, get: () => { if (!shop) ask.want = true; return shop; }, set: v => { shop = v; } });
-export const soc = () => S.lift.for === 'soc', B = () => { if (!shop) ask.must = true; return shop && shop.book; }, practice = () => !shop || shop.practice;
+let shop = null; export const ask = { must: false, want: false, saw: false };
+Object.defineProperty(S, 'shop', { enumerable: true, get: () => { ask.saw = true; if (!shop) ask.want = true; return shop; }, set: v => { shop = v; } });
+export const soc = () => S.lift.for === 'soc', B = () => { ask.saw = true; if (!shop) ask.must = true; return shop && shop.book; }, practice = () => !shop || shop.practice;
 export const gplus = n => t('gplus', { n: n - 1 });
 export const strip = () => practice() ? `<p class="prac">${t('prac')}</p>` : '';
 /* the price as the owner wants it shown: exact, or from the lowest to the first price */

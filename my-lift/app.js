@@ -217,20 +217,33 @@ function render(stay, y = 0, late) {
   const n = f && $(f, app); if (n) { n.focus({ preventScroll: true }); if (typed && 'value' in n) { n.value = typed[0]; try { n.setSelectionRange(typed[1], typed[2]); } catch { /* a field without a cursor */ } } }
   const r = P.after && P.after(...cur.a); if (r && r.catch) r.catch(fail);
 }
-/* a new version came while the page was open: the next step loads it, so old and new parts never meet */
-let renew = false; if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { renew = true; });
+/* a new version came while the page was open. A page that nobody has touched yet shows it at once; any other takes it with the next step, so old and new parts never meet and nothing that was typed is lost.
+   A phone that comes back to an open page after a while asks for the newest version */
+const SW = !DEMO && 'serviceWorker' in navigator && navigator.serviceWorker, PLAIN = ['', 'lift', 'doors', 'all', 'about', 'b', 'docs', 'pass']; let renew = false, still = true, left = 0;
+const newest = () => { if (!renew || !still || S.give || document.hidden || !PLAIN.includes(cur.p) || $('dialog[open]')) return; try { if (Date.now() - (sessionStorage.mlnew || 0) < 6e5) return; sessionStorage.mlnew = Date.now(); } catch { return; } location.reload(); };
+if (SW && SW.controller) SW.addEventListener('controllerchange', () => { renew = true; newest(); });
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { still = false; }, { capture: true, passive: true });
+if (SW) document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } const gone = Date.now() - left; if (gone > 6e4) recheck(); if (gone > 3e5) still = true; if (renew) newest(); else if (gone > 6e4 && SW.controller) SW.getRegistration(ROOT).then(r => r && r.update()).catch(() => {}); });
+/* the price list that the phone has kept stands at once. When it is older than five minutes, the newest is asked for behind the page: nobody shall see a price that is no longer true and then book another one */
+let lookedAt = 0, stands = false; const says = d => JSON.stringify([d.book, d.open, d.why, d.firm, d.seller, d.practice]);
+function recheck() {
+  if (DEMO || !mem.shop || Date.now() - mem.shop.at < 3e5 || Date.now() - lookedAt < 6e4 || cur.p === 'make' && cur.a[0] === 'quo') return; lookedAt = Date.now();
+  getBook(true).then(function take(d) {
+    const was = S.shop, same = was && says(was) === says(d), box = $('dialog[open]'); if (box && !same) return box.addEventListener('close', () => take(d), { once: true }); S.shop = d; if (!same && stands && ask.saw) { const P = PAGES[cur.p]; if (P.fresh) P.fresh(); else render(true, 0, true); }
+  }).catch(() => {});
+}
 async function open() {
-  if (renew && !S.give) return location.reload(); const my = ++turn, was = cur, next = route(); spot[was.h] = scrollY; if (was.on && PAGES[was.p] && PAGES[was.p].leave) PAGES[was.p].leave(); cur = { ...next, on: true };
+  stands = false; if (renew && !S.give) return location.reload(); const my = ++turn, was = cur, next = route(); spot[was.h] = scrollY; if (was.on && PAGES[was.p] && PAGES[was.p].leave) PAGES[was.p].leave(); cur = { ...next, on: true };
   const y = nav.fresh ? 0 : spot[next.h] || 0, k = next.a[0] || '', need = [NEED[next.p], /^(make|got)$/.test(next.p) && Object.hasOwn(KIND_IN, k) ? KIND_IN[k] : ''].filter(n => n && !here.has(n)); nav.fresh = false;
   try {
     if (/^(make|got)$/.test(next.p) && k === 'film') return swap('film' + (next.p === 'got' && next.a[1] ? '/' + next.a[1] : ''));
     if (need.length) { app.innerHTML = wait(); await Promise.all(need.map(n => FILES[n]().then(() => here.add(n), e => { console.warn(e); throw Object.assign(new Error(n), { code: 'offline' }); }))); if (my !== turn) return; }
-    const P = PAGES[next.p], known = !!S.shop; ask.must = ask.want = false; render(false, y);
+    const P = PAGES[next.p], known = !!S.shop; ask.must = ask.want = ask.saw = false; render(false, y); stands = true;
     if (!known) {
       let d = null, no; try { d = await getBook(); } catch (e) { no = e; } if (my !== turn) return;
       if (d) { S.shop = d; if (P.fresh) P.fresh(); else if (ask.must || ask.want || !practice()) render(true, 0, true); } else if (P.soft) return fail(no); else if (ask.must) throw no;
     }
-    if (P.load) { const quiet = await P.load(...next.a); if (my !== turn) return; if (!quiet) render(true); }
+    recheck(); if (P.load) { const quiet = await P.load(...next.a); if (my !== turn) return; if (!quiet) render(true); }
   } catch (e) { if (my !== turn) return; console.warn(e && (e.code || e)); app.innerHTML = oops(e) + cofoot(); }
 }
 redraw.f = render;
@@ -275,5 +288,5 @@ setLang(); document.title = t('app'); myCode(); open();
 /* later, when the first page stands: pictures of the other floors, and the helper that keeps the app for a phone without network */
 addEventListener('load', () => setTimeout(() => {
   if (cur.p === '' && !(navigator.connection && navigator.connection.saveData)) for (const n of new Set(ROOMS)) for (const s of ['', 'b']) new Image().src = `${ROOT}img/h${n}${s}.webp`;
-  if (!DEMO && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT, updateViaCache: 'none' }).catch(e => console.warn('sw', e.message));
 }, 1800));
+if (SW && window.isSecureContext) addEventListener('load', () => setTimeout(() => SW.register(ROOT + 'sw.js', { scope: ROOT, updateViaCache: 'none' }).catch(e => console.warn('sw', e.message)), SW.controller ? 100 : 1800));
