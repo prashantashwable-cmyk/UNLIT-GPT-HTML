@@ -94,6 +94,7 @@ function big() { const a = $('#cv'); if (!a) return; const c = document.createEl
 /* ---------- a quotation somebody opens: only what the server says about it is shown ---------- */
 const G = { d: '', src: null, bad: '' };
 PAGES.quo = {
+  help: d => read(d || '') && !(G.d === d && G.bad) ? 'quo' : 'quo_bad',
   html(d) {
     const o = read(d || ''); if (!o || G.d === d && G.bad) { const over = o && G.bad === 'over'; return `${strip()}${bar(1)}<div class="pad" style="text-align:center;padding-top:40px">${img(over ? 't_hourglass' : 't_shield', '', 'width="130" style="margin:0 auto 14px"')}<h1 class="h1" style="text-align:center">${t(over ? 'qn_over' : 'qn_bad')}</h1><p class="lead" style="margin:8px 0 18px">${over ? t('qn_over2', { d: fmt(G.until || quoteEnd(o.at, 30)) }) : t('qn_bad2')}</p><button class="b gold" data-do="${over ? 'qtake' : 'go'}" data-v="make/quo">${t(over ? 'qn_again' : 'qn_new')}</button></div>`; }
     if (G.d !== d || !G.src) return wait(); o.src = G.src; M.kind = 'quo'; M.o = o; M.tall = false; M.got = true; const p = sum(o);

@@ -50,8 +50,10 @@ export const brand = (first = 'AIEC') => '<img src="' + ROOT + 'icon.svg" alt=""
 /* how big everything is on this screen: a row at the foot of every page, and a sign in the bar where there is room */
 export const sizeRow = () => window.SIZE && !SIZE.off ? '<button class="szrow" data-do="size">' + ic('size') + '<span>' + t('sz_t') + '</span><b class="szv">' + SIZE.now + '%</b></button>' : '';
 export const sizeB = () => window.SIZE && !SIZE.off ? '<button class="ic szb" data-do="size" aria-label="' + t('sz_t') + '">' + ic('size') + '</button>' : '';
-/* the last line of every page: whose app it is */
-export const cofoot = () => sizeRow() + '<button class="coft" data-do="go" data-v="about">' + '<img src="' + ROOT + 'icon.svg" alt=""><span><b>' + CO + '</b><small>AIEC. ' + t('co_in') + '</small></span>' + ic('next') + '</button>';
+/* what this page is for: help.js fills it in after the page stands */
+export const helpAt = () => '<section class="hlp" id="help" aria-labelledby="hlpt" hidden></section>';
+/* the last lines of every page: what it is for, how big it is, whose app it is */
+export const cofoot = () => helpAt() + sizeRow() + '<button class="coft" data-do="go" data-v="about">' + '<img src="' + ROOT + 'icon.svg" alt=""><span><b>' + CO + '</b><small>AIEC. ' + t('co_in') + '</small></span>' + ic('next') + '</button>';
 
 /* the top bar: sign or back, voice, language. The sign leads home, on the first page to who we are */
 export function bar(back) {
@@ -76,12 +78,12 @@ export const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 export function say(el) {
   const s = window.speechSynthesis; if (!s) return; if (s.speaking) return s.cancel();
   const box = /^(H1|H2|P|LI|B|SMALL|BUTTON|SPAN|DIV)$/;
-  const txt = $$('h1,h2,p,li,b,small,button,span', el).filter(x => x.offsetParent && !x.closest('.bar,.prac,[aria-hidden=true]') && ![...x.children].some(c => box.test(c.tagName))).map(x => x.textContent.trim()).filter(Boolean).join('. ');
+  const txt = $$('h1,h2,p,li,b,small,button,span', el).filter(x => x.offsetParent && !x.closest('.bar,.prac,.hlp,[aria-hidden=true]') && ![...x.children].some(c => box.test(c.tagName))).map(x => x.textContent.trim()).filter(Boolean).join('. ');
   speak(txt);
 }
 export function speak(txt) {
   const s = window.speechSynthesis; if (!s) return; s.cancel();
   const u = new SpeechSynthesisUtterance(txt), v = s.getVoices(), want = { mr: ['mr', 'hi'], hi: ['hi'], en: ['en-IN', 'en'] }[lang];
   u.voice = want.map(w => v.find(x => x.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()))).find(Boolean) || null;
-  u.lang = u.voice ? u.voice.lang : { mr: 'mr-IN', hi: 'hi-IN', en: 'en-IN' }[lang]; u.rate = .95; s.speak(u);
+  u.lang = u.voice ? u.voice.lang : { mr: 'mr-IN', hi: 'hi-IN', en: 'en-IN' }[lang]; u.rate = .95; s.speak(u); return u;
 }

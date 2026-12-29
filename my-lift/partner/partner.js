@@ -4,7 +4,8 @@ import { WAY, WAYS, doorOf, doorLine, withDoor, openOf, say as say2 } from '../d
 import { usual, doorNeeds } from '../shaft.js';
 import { fold } from '../spec.js';
 import { CAPS, MINSTOPS, MAXSTOPS, inr } from '../engine.js';
-import { $, $$, esc, t, ic, img, day, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, stepper, brand, sizeRow } from '../ui.js';
+import { $, $$, esc, t, ic, img, day, toast, lang, setLang, LANGS, LNAME, keep, mem, ROOT, stepper, brand, sizeRow, helpAt } from '../ui.js';
+import { explain, aloud, hear } from '../help.js';
 import '../words-order.js';
 import { S, DO, app, busy, fail, watch, redraw, draw, strip, gplus, why } from '../state.js';
 import { api } from '../net.js';
@@ -96,9 +97,11 @@ function jobPage(j) {
 }
 const listPage = d => { const l = d.jobs; return `<div class="now">${top()}<h1>${l.length ? t('p_jobs') : t('p_none')}</h1>${l.length ? '' : `<p style="margin-top:4px">${t('p_none_s')}</p>`}</div><div class="pad">${l.map(j => `<button class="card lif" data-do="job" data-v="${j.id}">${img(PIC[j.s] || 't_hourglass', '', 'width="60"')}<span><b>${wanted(j) ? t(TITLE[j.s]) : word(j)}</b><small>${esc(j.name)}, ${['ask', 'set'].includes(j.s) ? when(j) : gplus(j.lift.stops)}</small>${j.late && wanted(j) ? `<small class="lt">${t('p_lateb')}</small>` : ''}</span>${ic('next')}</button>`).join('') || img('t_hourglass', '', 'width="150" style="margin:30px auto"')}${played ? '' : bellButton('f', '', K, t('p_alert'))}</div>`; };
 const oops = e => `<div class="pad" style="text-align:center;padding-top:80px">${img('t_lock', '', 'width="110" style="margin:0 auto 12px"')}<p class="q" style="justify-content:center;font-size:20px">${why(e)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button></div>`;
+/* what the firm's people hear about this page: the list, or the step that this job waits for */
+const TELL = { file: 'gov', gov: 'gov', lic: 'gov', rails: 'fit', doors: 'fit', motor: 'fit' }, about = j => P.err || !P.d ? '' : !j ? 'f_list' : wanted(j) ? 'f_' + (TELL[j.s] || j.s) : 'f_wait';
 function render(stay) {
   const y = stay ? scrollY : 0, a = document.activeElement, id = a && a.id; document.title = P.d ? P.d.firm.name : t('app'); const j = job();
-  app.innerHTML = P.err ? oops(P.err) : !P.d ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : j ? jobPage(j) : listPage(P.d); app.insertAdjacentHTML('beforeend', sizeRow()); scrollTo(0, y); if (id) $('#' + CSS.escape(id))?.focus({ preventScroll: true });
+  app.innerHTML = P.err ? oops(P.err) : !P.d ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : j ? jobPage(j) : listPage(P.d); app.insertAdjacentHTML('beforeend', helpAt() + sizeRow()); explain(about(j)); scrollTo(0, y); if (id) $('#' + CSS.escape(id))?.focus({ preventScroll: true });
   $$('[data-pic-id]').forEach(i => src(i.dataset.picId).then(d => { i.src = d; }).catch(() => {}));
 }
 redraw.f = render;
@@ -110,7 +113,7 @@ const doing = f => (v, b) => { if (P.on) return; P.on = 1; return busy(b, async 
 const no = j => { const s = (D(j).m.no || '').trim(); need(s.length >= 3, 'e_no', '[data-m=no]'); return s; }, tell = j => { const s = (D(j).m.say || '').trim(); need(s.length >= 3, 'e_text', '[data-m=say]'); return s; };
 const set = f => v => { f(D(job()), v); note(); draw(true); };
 Object.assign(DO, {
-  again: () => location.reload(), speak: () => say(app), lang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); draw(true); }, list: () => { P.id = ''; draw(false); }, job: v => { P.id = v; draw(false); },
+  again: () => location.reload(), speak: () => aloud(app), hear2: hear, lang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); draw(true); }, list: () => { P.id = ''; draw(false); }, job: v => { P.id = v; draw(false); },
   take: doing(() => send({ k: 'take' })), cannot: (v, b) => { if (v === 'area') return sheet(`<h2 style="margin-top:0">${t('p_area')}</h2><div class="duo"><button class="b line" data-do="shut">${t('back')}</button><button class="b red" data-do="cannotnow" data-v="area">${t('p_wsend')}</button></div>`); return DO.cannotnow(v, b); },
   cannotnow: doing((j, v) => send({ k: 'cannot', why: v }).then(shut)),
   canyes: set(d => { d.can = true; }), canno: set(d => { d.can = false; }), govyes: set(d => { d.can = true; }), govno: set(d => { d.can = false; }), whynot: set((d, v) => { d.why = v; }), found: set((d, v) => { d.found = d.found.includes(v) ? d.found.filter(q => q !== v) : [...d.found, v]; }),

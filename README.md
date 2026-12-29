@@ -580,10 +580,17 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   (`data-cols`, end of `look.css`). Heights counted from the screen must be written `calc(50dvh/var(--z))`. Test: `node tests/mylift-size.test.js`.
 * **Newest version, newest prices:** an untouched page shows a new version at once, a page in use with its next step. The price list that a phone has kept
   is asked for again when it is older than five minutes, and the page changes by itself (`newest` and `recheck` in `my-lift/app.js`).
+* **What is this page for?** At the foot of every page a short explanation, to read and to hear (`my-lift/help.js`). The words stand in
+  `my-lift/source/help-words.mjs`, one text for each page and each step of an order, in three languages; after a change run `node my-lift/source/help.mjs`.
+  It writes `my-lift/help/<language>.js` and says which texts have no recording yet: those are read by the phone's own voice until they are recorded.
+  To record: `node my-lift/source/help.mjs say FOLDER`, then `my-lift/source/voice.py`, then `help.mjs take FOLDER` and `help.mjs` again (each file says how).
+  The recordings are in `my-lift/voice/`, about 100 KB each, and are fetched only when somebody presses Listen. The voices are computer voices: the female ones of
+  AI4Bharat Indic-TTS (MIT licence). Test: `node tests/mylift-help.test.js`.
 * **After every change in `my-lift/`** run `node my-lift/source/share.mjs pages` (if `index.html` changed) and, last,
   `node my-lift/source/stamp.mjs`. The static test fails when that was forgotten.
 * **Tests:** `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had
-  to press anything. The `mylift-check` workflow does the same on the public address every two days and emails when it fails.
+  to press anything. The `mylift-check` workflow does the same on the public address every two days and emails when it fails
+  (GitHub runs timed checks from the default branch only, so this needs `main` as the default branch; until then it can be started by hand).
 
 ---
 
