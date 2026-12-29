@@ -6,7 +6,7 @@ import { flatNames } from './engine.js';
 import { usual, read as sizes, mass, kw, SPEED } from './shaft.js';
 import { t, ic, img, bar, mem, keep, lang, esc } from './ui.js';
 import './words-tools.js';
-import { S, DO, PAGES, soc, strip, practice, busy, waB, draw } from './state.js';
+import { S, DO, PAGES, soc, strip, plateW, busy, waB, draw } from './state.js';
 import { NAVY, INK, F, put, plate, mark as whose } from './canvas.js';
 import { drawQr } from './qr.js';
 import { link, send } from './share.js';
@@ -153,7 +153,7 @@ KIND.form = {
       else { P(DATE[l][0], y + 24, { s }); P(DATE[l][1], y + 24 + s * 1.6, { s }); P(sign, y + 14, { s, x: X + w - 480, w: 480, al: 'center' }); }
     }
     /* the foot: where the words come from, whose app, the way to a fresh sheet */
-    const Y = x.H - 146; g.fillStyle = '#C5D2E0'; g.fillRect(X, Y, w, 2.5); whose(g, X, Y + 22, 62, { c: NAVY, c2: '#475C75', max: 560, sub: t('app') }); put(g, t(own ? 'fo_own' : 'fo_gaz'), X, Y + 94, { s: 21, w: 560, max: w - 160, c: '#475C75', min: 15 }); if (practice()) plate(g, t('prac_s'), X + w - 170, Y + 24, { s: 24, h: 50, al: 'right', bg: '#FFD66B', max: 420 }); drawQr(g, u, X + w - 124, Y + 14, 118);
+    const Y = x.H - 146; g.fillStyle = '#C5D2E0'; g.fillRect(X, Y, w, 2.5); whose(g, X, Y + 22, 62, { c: NAVY, c2: '#475C75', max: 560, sub: t('app') }); put(g, t(own ? 'fo_own' : 'fo_gaz'), X, Y + 94, { s: 21, w: 560, max: w - 160, c: '#475C75', min: 15 }); if (plateW()) plate(g, plateW(), X + w - 170, Y + 24, { s: 24, h: 50, al: 'right', bg: '#FFD66B', max: 420 }); drawQr(g, u, X + w - 124, Y + 14, 118);
   }
 };
 /* Form A: sixteen lines, as small as they must be */

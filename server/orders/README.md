@@ -20,6 +20,17 @@ sliders and the price book. `pay.mjs`: the bank side. `ring.mjs`: alerts. `store
    one commit, so a later push cannot change a running server.
 3. The owner's first code: only its SHA-256 fingerprint is in the table (`docs`, kind `owner`). It works once; then the owner's own PIN counts.
 
+## Real enquiries (before real orders)
+
+The owner's page has a switch "Real enquiries". It needs one thing: a phone number that answers. Then the app takes names and numbers in place of practice
+bookings: `POST /ask` (new), `/ask/<id>` (the customer's page), `/ask/<id>/del` (name and number gone at once). At most 30 a day from one address and 400 a day in all;
+kept for 180 days after the last step. No money, no agreement, so the list below is not needed for it.
+
+- Prices are called estimates until the owner has typed real costs. The licensed firm is named only when it is a real one, not the sample.
+- The clock of the practice server runs with its visitors: without any visitor the repeated alert comes later.
+- GitHub Pages is not allowed for a site that mainly serves a business (GitHub's terms for Pages). Good for a trial; for more, put the app on its own
+  address with `worker.mjs` (below, `MODE` may stay "practice": enquiries work there too).
+
 ## Go-live list
 
 The server refuses new orders until every line is there; the owner's page shows the same list under "Before real money".

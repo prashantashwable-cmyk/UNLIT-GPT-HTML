@@ -4,8 +4,8 @@
 import { LIFT, CABINS, badLift, pack, unpack, flatsOf, shares, stairs, timesText, carried, perRide, withGst, inr } from './engine.js';
 import { $, $$, t, lang, L, img, bar, mem, keep, ic, esc, dayOf } from './ui.js';
 import './words-cards.js';
-import { S, B, PAGES, DO, go, swap, soc, gplus, strip, wait, quote, busy, waB, draw } from './state.js';
-import { W, NAVY, GOLD, INK, F, got, ready, put, rr, grad, stand, shade, plate, shape, foot, toFile, letters } from './canvas.js';
+import { S, B, PAGES, DO, go, swap, soc, gplus, strip, wait, quote, busy, waB, draw, asking } from './state.js';
+import { now as cardNow, W, NAVY, GOLD, INK, F, got, ready, put, rr, grad, stand, shade, plate, shape, foot, toFile, letters } from './canvas.js';
 import { link, send, saveFile } from './share.js';
 import { api, me, hit } from './net.js';
 import { STEPS, TOP } from './path.js';
@@ -231,7 +231,7 @@ const M = { kind: '', o: null, tall: false, file: null, pics: null, make: null, 
 const boxOf = () => shape(M.tall), urlOf = () => link(M.kind, KIND[M.kind].write(M.o));
 export const A4 = { W: 1240, H: 1754 };
 export function drawCard(cv, kind, o, tall, url = link(kind, KIND[kind].write(o)), page = 0) {
-  const K = KIND[kind], x = shape(tall); if (K.a4) { const z = K.z || 1, g = cv.getContext('2d'); cv.width = Math.round(A4.W * z); cv.height = Math.round(A4.H * z); g.setTransform(cv.width / A4.W, 0, 0, cv.height / A4.H, 0, 0); return K.draw(g, A4, o, page, url); }
+  cardNow.kind = kind; const K = KIND[kind], x = shape(tall); if (K.a4) { const z = K.z || 1, g = cv.getContext('2d'); cv.width = Math.round(A4.W * z); cv.height = Math.round(A4.H * z); g.setTransform(cv.width / A4.W, 0, 0, cv.height / A4.H, 0, 0); return K.draw(g, A4, o, page, url); }
   cv.width = W; cv.height = x.H; const g = cv.getContext('2d'); K.draw(g, x, o); foot(g, x, K.call(o), url);
 }
 /* the card is drawn at once. The files for sending come after it: one page right away, many pages when the finger rests, or at the latest when "send" is pressed */
@@ -252,7 +252,7 @@ const wantBook = k => ['lift', 'ride', 'sqft', 'quo'].includes(k), made = () => 
 /* with many tabs the chosen one may stand outside the phone */
 const tabSeen = () => { const l = $('#tabs'), b = l && $('[aria-pressed=true]', l); if (b) l.scrollLeft = b.offsetLeft - l.offsetLeft - (l.clientWidth - b.offsetWidth) / 2; };
 PAGES.make = {
-  help: k => ({ lift: 'liftcard', doors: 'doorcard', poll: 'pollcard', quo: 'quocard', quiz: 'quizcard', guess: 'guesscard' })[k] || k,
+  help: k => ({ lift: 'liftcard', doors: 'doorcard', poll: 'pollcard', quo: asking() ? 'quocard_ask' : 'quocard', quiz: 'quizcard', guess: 'guesscard' })[k] || k,
   html(k, d) {
     const K = KIND[k], first = K ? K.need && K.need(d) : ''; if (!K || first) { queueMicrotask(() => swap(first || '')); return wait(); } if (wantBook(k) && !B()) return wait(); if (K.shut && K.shut()) return K.shut();
     if (M.kind !== k || !M.o || d || M.got || S.give && S.give.kind === k || K.anew) { M.kind = k; M.o = d && K.read(d) || S.give && S.give.kind === k && { ...K.def(), ...S.give.o } || K.def(); M.got = false; } S.give = null; if (K.priced && !M.o.tot) K.priced(M.o);

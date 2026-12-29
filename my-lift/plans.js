@@ -6,7 +6,7 @@ import { OPENS, WAY, panels, openWords, doorOf, doorWords, okDoor, wholeDoor, fi
 import { lastSizes } from './spec.js';
 import { t, lang, img, mem, keep, day, dayOf, esc, toast } from './ui.js';
 import './words-tools.js';
-import { S, DO, gplus, practice } from './state.js';
+import { S, DO, gplus, plateW } from './state.js';
 import { NAVY, GOLD, INK, F, got, put, rr, plate, mark } from './canvas.js';
 import { drawQr } from './qr.js';
 import { saveFile, link } from './share.js';
@@ -30,7 +30,7 @@ const mm = n => String(Math.round(n)), names = () => mem.fill || {};
 function frame(g, x, i, o, u) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, x.W, x.H); rr(g, 34, 34, x.W - 68, x.H - 68, 4, null, NAVY, 5); put(g, t('pt_' + SHEETS[i]), 70, 62, { s: 58, w: 800, max: 830 }); put(g, `${gplus(o.stops)}, ${t('px_car', { c: o.cap, k: mass(o).q })}`, 72, 134, { s: 34, w: 640, max: 830, c: MUT });
   g.save(); g.translate(1080, 104); g.rotate(-.09); rr(g, -104, -38, 208, 76, 10, null, '#C4341F', 6); put(g, t('fo_smp'), 0, 2, { s: 44, w: 840, max: 186, al: 'center', va: 'mid', c: '#C4341F' }); g.restore(); put(g, t('ps_smp'), 72, 184, { s: 26, w: 620, max: 1090, lines: 2, c: '#8A5A00', min: 20 });
-  const y = 1546, n = names(); line(g, NAVY, 5, [34, y], [x.W - 34, y]); for (const X of [430, 770, 1036]) line(g, NAVY, 3, [X, y], [X, x.H - 34]); mark(g, 54, y + 18, 78, { c: NAVY, c2: MUT, max: 366, z: 26, lines: 2, sub: t('app') }); if (practice()) plate(g, t('prac_s'), 58, y + 102, { s: 26, h: 50, bg: '#FFD66B', max: 350 });
+  const y = 1546, n = names(); line(g, NAVY, 5, [34, y], [x.W - 34, y]); for (const X of [430, 770, 1036]) line(g, NAVY, 3, [X, y], [X, x.H - 34]); mark(g, 54, y + 18, 78, { c: NAVY, c2: MUT, max: 366, z: 26, lines: 2, sub: t('app') }); if (plateW()) plate(g, plateW(), 58, y + 102, { s: 26, h: 50, bg: '#FFD66B', max: 350 });
   const f = (k, v, X, Y, w) => { put(g, t(k), X, Y, { s: 20, w: 560, max: w, c: MUT, min: 16 }); put(g, v || '–', X, Y + 23, { s: 28, w: 720, max: w, min: 18, lines: 1 }); }, d = day(dayOf(Date.now()));
   f('na_proj', n.proj, 448, y + 12, 306); f('na_arch', n.arch, 448, y + 70, 306); put(g, n.place || '', 448, y + 126, { s: 22, w: 600, max: 306, c: MUT, min: 16 }); f('na_no', n.no, 788, y + 12, 232); f('ps_date', `${d.n} ${d.m} ${new Date().getFullYear()}`, 788, y + 70, 232); put(g, t('ps_sheet', { a: i + 1, b: N }), 788, y + 126, { s: 22, w: 700, max: 232, min: 16 });
   drawQr(g, u, 1064, y + 12, 112); put(g, t('ps_scan'), 1120, y + 126, { s: 16, w: 640, max: 144, lines: 2, al: 'center', c: MUT, min: 13, lh: 1.05 });

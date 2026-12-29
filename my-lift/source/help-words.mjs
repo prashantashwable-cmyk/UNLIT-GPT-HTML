@@ -1,6 +1,7 @@
 /* help-words.mjs: what every page says about itself at its foot, and reads aloud. The first line says what the page is for, the others what to do there.
    A name in “ ” is a button or heading of the app, letter for letter (tests/mylift-help.test.js looks it up). After a change: node my-lift/source/help.mjs, and new recordings (README, "The voice").
    Only what the page really does. No amounts and no days that the owner can move, and never a word that the seller itself holds a lift licence: that is the firm's. */
+import { withWhy } from './help-why.mjs';
 export const HELP = {
   /* ---------- the lift and its price ---------- */
   home: {
@@ -446,10 +447,46 @@ export const HELP = {
     hi: ['यह दरवाज़ा सिर्फ़ ऐप के मालिक के लिए है।', 'पहली बार मिला हुआ कोड लिखें और छह अंकों का पिन चुनें।', 'उसके बाद सिर्फ़ पिन काफ़ी है।', 'कोड या पिन किसी को न दें। ग्राहकों को इस पेज की ज़रूरत नहीं।'],
     mr: ['हे दार फक्त ॲपच्या मालकासाठी आहे.', 'पहिल्यांदा मिळालेला कोड लिहा आणि सहा अंकांचा पिन निवडा.', 'त्यानंतर फक्त पिन पुरेसा आहे.', 'कोड किंवा पिन कोणालाही देऊ नका. ग्राहकांना या पानाची गरज नाही.']
   },
+  /* the same pages while real enquiries are on: no booking, no payment in the app */
+  lift_ask: {
+    en: ['This page shows the price of the lift you chose, with GST, fitted and running.', 'Choose the cabin and the door. The price changes at once.', 'Under “Make it cheaper” there are three ways to pay less. “In this price” and “Not in this price” tell you what you get.', 'If it suits you, tap “Send enquiry”. Our office calls you. The place is checked, and then you get the final price in writing.'],
+    hi: ['यह पेज आपकी चुनी हुई लिफ्ट की कीमत दिखाता है: GST के साथ, लगाकर और चालू करके।', 'केबिन और दरवाज़ा चुनें। कीमत तुरंत बदलती है।', '“कीमत कम करें” में कम पैसे देने के तीन तरीके हैं। “इस कीमत में” और “इस कीमत में नहीं” से पता चलता है कि आपको क्या मिलेगा।', 'पसंद आए तो “पूछताछ भेजें” दबाएँ। हमारा दफ़्तर आपको फ़ोन करता है। जगह की जाँच होती है, फिर अंतिम कीमत लिखकर मिलती है।'],
+    mr: ['हे पान तुम्ही निवडलेल्या लिफ्टची किंमत दाखवतं: GST सह, बसवून आणि चालू करून.', 'कॅबिन आणि दरवाजा निवडा. किंमत लगेच बदलते.', '“किंमत कमी करा” मध्ये कमी पैसे देण्याचे तीन मार्ग आहेत. “या किमतीत” आणि “या किमतीत नाही” यातून तुम्हाला काय मिळेल ते कळतं.', 'पसंत असेल तर “चौकशी पाठवा” दाबा. आमचं ऑफिस तुम्हाला फोन करतं. जागा तपासली जाते, मग अंतिम किंमत लेखी मिळते.']
+  },
+  quo_ask: {
+    en: ['Somebody has sent you this quotation for a lift.', 'Tap the paper to read it large. The green line says that it really comes from us.', 'Tap “Send an enquiry for this lift” if you want this lift.', 'If your building is different, tap “Make my own quotation”.'],
+    hi: ['यह लिफ्ट का कोटेशन आपको किसी ने भेजा है।', 'बड़ा पढ़ने के लिए काग़ज़ को छुएँ। हरी लाइन बताती है कि यह सच में हमारा है।', 'यही लिफ्ट चाहिए तो “इस लिफ्ट के लिए पूछताछ भेजें” दबाएँ।', 'आपकी इमारत अलग है तो “अपना कोटेशन बनाएँ” दबाएँ।'],
+    mr: ['लिफ्टचं हे कोटेशन तुम्हाला कोणीतरी पाठवलं आहे.', 'मोठं वाचायला कागदाला हात लावा. हिरवी ओळ सांगते की ते खरंच आमचं आहे.', 'हीच लिफ्ट हवी असेल तर “या लिफ्टसाठी चौकशी पाठवा” दाबा.', 'तुमची इमारत वेगळी असेल तर “माझं कोटेशन बनवा” दाबा.']
+  },
+  quocard_ask: {
+    en: ['This page makes a quotation for your lift, as a paper that you can keep or send.', 'Write the name and the place that should stand on it. If something about the lift must change, change it here.', 'The place is checked later. Then you get the final price in writing.', 'Tap “Save the PDF” or “Send the PDF”. If our office should call you, tap “Send enquiry”.'],
+    hi: ['यह पेज आपकी लिफ्ट का कोटेशन बनाता है: एक काग़ज़, जो आप रख या भेज सकते हैं।', 'जिनका नाम और जगह लिखनी है, वह भरें। लिफ्ट में कुछ बदलना हो तो यहीं बदलें।', 'जगह की जाँच बाद में होती है। तब अंतिम कीमत लिखकर मिलती है।', '“PDF सेव करें” या “PDF भेजें” दबाएँ। हमारा दफ़्तर आपको फ़ोन करे, ऐसा चाहें तो “पूछताछ भेजें” दबाएँ।'],
+    mr: ['हे पान तुमच्या लिफ्टचं कोटेशन बनवतं: एक कागद, जो तुम्ही ठेवू किंवा पाठवू शकता.', 'ज्यांचं नाव आणि ठिकाण लिहायचं ते भरा. लिफ्टमध्ये काही बदलायचं असेल तर इथेच बदला.', 'जागेची तपासणी नंतर होते. तेव्हा अंतिम किंमत लेखी मिळते.', '“PDF सेव्ह करा” किंवा “PDF पाठवा” दाबा. आमच्या ऑफिसने तुम्हाला फोन करावा असं वाटलं तर “चौकशी पाठवा” दाबा.']
+  },
+  about_ask: {
+    en: ['This page says who takes your enquiry, who fits the lift, and which rules hold for you.', '“Who sells” names our company. A licensed firm checks, fits and signs. You get its name in writing before you sign.', 'This app takes no money. “Money” says where it is written what you pay and when.', 'Below stand how to complain and what happens to your name and phone number.'],
+    hi: ['यह पेज बताता है कि आपकी पूछताछ कौन लेता है, लिफ्ट कौन लगाता है, और आपके लिए क्या नियम हैं।', '“कौन बेचता है” में हमारी कंपनी का नाम है। लाइसेंस वाली फ़र्म जाँचती, लगाती और सही करती है। सही करने से पहले आपको उसका नाम लिखकर मिलता है।', 'यह ऐप पैसे नहीं लेता। “पैसे” बताता है कि कितना और कब देना है, यह कहाँ लिखा होता है।', 'नीचे लिखा है कि शिकायत कैसे करें, और आपके नाम और फ़ोन नंबर का क्या होता है।'],
+    mr: ['तुमची चौकशी कोण घेतं, लिफ्ट कोण बसवतं, आणि तुमच्यासाठी कोणते नियम आहेत, ते हे पान सांगतं.', '“कोण विकतं” मध्ये आमच्या कंपनीचं नाव आहे. लायसन्सधारक फर्म तपासते, बसवते आणि सही करते. तुम्ही सही करण्याआधी तिचं नाव तुम्हाला लेखी मिळतं.', 'हे ॲप पैसे घेत नाही. “पैसे” सांगतं की किती आणि कधी द्यायचे ते कुठे लिहिलेलं असतं.', 'तक्रार कशी करायची, आणि तुमच्या नावाचं व फोन नंबरचं काय होतं, ते खाली लिहिलं आहे.']
+  },
+  ask: {
+    en: ['On this page you ask our office to call you about your lift.', 'Write your name, your mobile number and your area. Then choose when we may call.', 'Your lift and its price go along, so you need not explain everything again.', 'Tap “Send enquiry”. It is free, and you buy nothing by sending it.'],
+    hi: ['इस पेज से आप कहते हैं कि हमारा दफ़्तर आपकी लिफ्ट के बारे में आपको फ़ोन करे।', 'अपना नाम, मोबाइल नंबर और इलाक़ा लिखें। फिर चुनें कि हम कब फ़ोन करें।', 'आपकी लिफ्ट और उसकी कीमत साथ जाती है, इसलिए सब कुछ दोबारा समझाना नहीं पड़ता।', '“पूछताछ भेजें” दबाएँ। यह मुफ़्त है, और भेजने से आप कुछ ख़रीदते नहीं।'],
+    mr: ['या पानावरून तुम्ही आमच्या ऑफिसला तुमच्या लिफ्टबद्दल फोन करायला सांगता.', 'तुमचं नाव, मोबाइल नंबर आणि भाग लिहा. मग आम्ही कधी फोन करायचा ते निवडा.', 'तुमची लिफ्ट आणि तिची किंमत सोबत जाते, म्हणून सगळं पुन्हा सांगावं लागत नाही.', '“चौकशी पाठवा” दाबा. हे मोफत आहे, आणि पाठवलं म्हणजे काही विकत घेतलं असं नाही.']
+  },
+  a: {
+    en: ['This is the page of your enquiry. It has reached our office.', 'The steps show how far it has come. When a day for the site check is fixed, it stands here.', 'You can also call us or write on WhatsApp. Say the number of your enquiry.', 'If you have changed your mind, tap “Delete my name and number”.'],
+    hi: ['यह आपकी पूछताछ का पेज है। वह हमारे दफ़्तर तक पहुँच गई है।', 'सीढ़ियाँ दिखाती हैं कि काम कहाँ तक पहुँचा। जगह की जाँच का दिन तय होते ही वह यहाँ दिखता है।', 'आप हमें फ़ोन भी कर सकते हैं या WhatsApp पर लिख सकते हैं। अपनी पूछताछ का नंबर बताएँ।', 'मन बदल गया हो तो “मेरा नाम और नंबर मिटाएँ” दबाएँ।'],
+    mr: ['हे तुमच्या चौकशीचं पान आहे. ती आमच्या ऑफिसमध्ये पोहोचली आहे.', 'काम कुठपर्यंत आलं ते पायऱ्या दाखवतात. जागेच्या तपासणीचा दिवस ठरला की तो इथे दिसतो.', 'तुम्ही आम्हाला फोनही करू शकता किंवा WhatsApp वर लिहू शकता. तुमच्या चौकशीचा क्रमांक सांगा.', 'मन बदललं असेल तर “माझं नाव आणि नंबर काढून टाका” दाबा.']
+  },
+  a_gone: {
+    en: ['This enquiry is not here any more.', 'Your name and number were deleted, by you or because the time was over.', 'If you want a lift later, you can send a new enquiry at any time.'],
+    hi: ['यह पूछताछ अब यहाँ नहीं है।', 'आपका नाम और नंबर मिटा दिया गया है, आपने मिटाया या समय पूरा हो गया।', 'बाद में लिफ्ट चाहिए हो तो आप कभी भी नई पूछताछ भेज सकते हैं।'],
+    mr: ['ही चौकशी आता इथे नाही.', 'तुमचं नाव आणि नंबर काढून टाकला आहे, तुम्ही काढला किंवा मुदत संपली.', 'नंतर लिफ्ट हवी असेल तर तुम्ही कधीही नवीन चौकशी पाठवू शकता.']
+  },
   w: {
-    en: ['This is your own page as the owner. Only you see it.', 'At the top stands what you have to decide today. Often that is nothing. Below are the orders and what you owe the firm.', 'With the sliders you set your prices and the check fee. A moved slider counts for new customers only.', 'Under “Before real money” you see what is still missing. The red button stops all new orders at once.'],
-    hi: ['यह मालिक का, यानी आपका अपना पेज है। इसे सिर्फ़ आप देखते हैं।', 'आज आपको क्या तय करना है, यह सबसे ऊपर है। अक्सर कुछ नहीं होता। नीचे ऑर्डर हैं, और फ़र्म को कितना देना है।', 'स्लाइडर से आप अपनी कीमत और जाँच फ़ीस तय करते हैं। बदलाव सिर्फ़ नए ग्राहकों के लिए होता है।', '“असली पैसों से पहले” में दिखता है कि अभी क्या बाकी है। लाल बटन सारी नई ऑर्डर तुरंत रोक देता है।'],
-    mr: ['हे मालकाचं, म्हणजे तुमचं स्वतःचं पान आहे. ते फक्त तुम्हाला दिसतं.', 'आज तुम्हाला काय ठरवायचं आहे ते सगळ्यात वर आहे. बहुतेक वेळा काहीच नसतं. खाली ऑर्डर आहेत, आणि फर्मला किती द्यायचे तेही.', 'स्लायडरने तुम्ही तुमची किंमत आणि तपासणी फी ठरवता. बदल फक्त नवीन ग्राहकांसाठी असतो.', '“खऱ्या पैशांआधी” मध्ये अजून काय राहिलं आहे ते दिसतं. लाल बटण सगळ्या नवीन ऑर्डर लगेच थांबवतं.']
+    en: ['This is your own page as the owner. Only you see it.', 'At the top stand the new enquiries and what you have to decide today. With one tap you call the customer, write on WhatsApp, or pass it to the firm.', 'Under “Real enquiries” you write your phone number once and start. Until then the app is only practice.', 'With the sliders you set your prices. A moved slider counts for new customers only.', 'Under “Before real money” you see what is still missing. The red button stops all new orders at once.'],
+    hi: ['यह मालिक का, यानी आपका अपना पेज है। इसे सिर्फ़ आप देखते हैं।', 'नई पूछताछ और आज के फ़ैसले सबसे ऊपर हैं। एक बटन से आप ग्राहक को फ़ोन करते हैं, WhatsApp पर लिखते हैं, या फ़र्म को भेजते हैं।', '“असली पूछताछ” में आप एक बार अपना फ़ोन नंबर लिखकर शुरू करते हैं। तब तक ऐप सिर्फ़ अभ्यास है।', 'स्लाइडर से आप अपनी कीमत तय करते हैं। बदलाव सिर्फ़ नए ग्राहकों के लिए होता है।', '“असली पैसों से पहले” में दिखता है कि अभी क्या बाकी है। लाल बटन सारी नई ऑर्डर तुरंत रोक देता है।'],
+    mr: ['हे मालकाचं, म्हणजे तुमचं स्वतःचं पान आहे. ते फक्त तुम्हाला दिसतं.', 'नवीन चौकशा आणि आजचे निर्णय सगळ्यात वर आहेत. एका बटणाने तुम्ही ग्राहकाला फोन करता, WhatsApp वर लिहिता, किंवा फर्मला पाठवता.', '“खऱ्या चौकशा” मध्ये तुम्ही एकदाच तुमचा फोन नंबर लिहून सुरू करता. तोपर्यंत ॲप फक्त सराव आहे.', 'स्लायडरने तुम्ही तुमची किंमत ठरवता. बदल फक्त नवीन ग्राहकांसाठी असतो.', '“खऱ्या पैशांआधी” मध्ये अजून काय राहिलं आहे ते दिसतं. लाल बटण सगळ्या नवीन ऑर्डर लगेच थांबवतं.']
   },
   watch: {
     en: ['This page plays one whole lift order by itself, like a film.', 'You see three phones: the customer, the lift firm and the owner. A finger shows who taps what.', 'The number at the top counts the owner’s taps. It stays at zero.', 'Everything here is practice. Tap the yellow button to start, or the other one to go faster.'],
@@ -458,6 +495,8 @@ export const HELP = {
   }
 };
 /* how a sign or a foreign word is said */
+/* the second line of every text: why the page is there */
+withWhy(HELP);
 export const SAY = {
   hi: { GST: 'जीएसटी', PDF: 'पीडीएफ़', CAD: 'कैड', WhatsApp: 'व्हाट्सऐप', AC: 'एसी', QR: 'क्यूआर' },
   mr: { GST: 'जीएसटी', PDF: 'पीडीएफ', CAD: 'कॅड', WhatsApp: 'व्हॉट्सअॅप', AC: 'एसी', QR: 'क्यूआर' },

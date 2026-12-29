@@ -58,7 +58,7 @@ const R = { o: null, film: null, stop: null, t0: 0, off: false, seen: false };
 KIND.film = { ...KIND.stairs, names: o => stairFilm(o, '').pics, text: o => t('tx_stairs', { w: t('wn_' + o.who) }), after: () => { if ($('#fv')) play(false); } };
 const urlNow = () => link('film', KIND.film.write(R.o));
 let mk = () => stairFilm(R.o, urlNow());                  // which film stands on the page: the stairs, or the lift of an order
-async function play(loud) { const cv = $('#fv'); if (!cv) return; const f = R.film = mk(); await ready(f.pics, '₹0A↑'); if (R.film !== f || $('#fv') !== cv) return; R.stop && R.stop(); R.t0 = performance.now(); const pb = $('.playb'); if (pb) pb.hidden = true; if (loud) { const a = sound(); if (a) { R.gain && R.gain.disconnect(); R.gain = a.createGain(); R.gain.connect(a.destination); f.audio(R.gain); } } R.stop = run(cv, g => { const T = (performance.now() - R.t0) / 1000; f.frame(g, Math.min(T, f.secs)); if (T > f.secs + .3) { R.stop(); if (pb) pb.hidden = false; } }); }
+async function play(loud) { const cv = $('#fv'); if (!cv) return; const f = R.film = mk(); await ready(f.pics, '₹0A↑'); if (R.film !== f || $('#fv') !== cv) return; R.stop && R.stop(); R.t0 = performance.now(); const pb = $('.playb'); if (pb) pb.hidden = true; if (loud) { const a = sound(); if (a) { dispatchEvent(new Event('mlvoice')); R.gain && R.gain.disconnect(); R.gain = a.createGain(); R.gain.connect(a.destination); f.audio(R.gain); } } R.stop = run(cv, g => { const T = (performance.now() - R.t0) / 1000; f.frame(g, Math.min(T, f.secs)); if (T > f.secs + .3) { R.stop(); if (pb) pb.hidden = false; } }); }
 PAGES.film = {
   html(d) {
     const got1 = d ? KIND.film.read(d) : null; R.seen = !!got1; R.o = got1 || { ...S.stair }; M.kind = 'film'; M.o = R.o;
@@ -67,6 +67,7 @@ PAGES.film = {
   after: () => { mk = () => stairFilm(R.o, urlNow()); return play(false); }, leave: () => stopFilm()
 };
 export function stopFilm() { R.off = true; R.film = null; R.stop && R.stop(); if (R.gain) { R.gain.disconnect(); R.gain = null; } }
+addEventListener('mlhear', () => { if (R.gain) { R.gain.disconnect(); R.gain = null; } });            // somebody listens to the explanation: the film goes on without sound
 export function playThis(f) { mk = f; return play(false); }
 Object.assign(DO, {
   playfilm: () => play(true), sendfilm: (v, b) => busy(b, () => send('film', KIND.film.text(R.o), urlNow())),

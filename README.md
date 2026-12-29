@@ -580,15 +580,26 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   (`data-cols`, end of `look.css`). Heights counted from the screen must be written `calc(50dvh/var(--z))`. Test: `node tests/mylift-size.test.js`.
 * **Newest version, newest prices:** an untouched page shows a new version at once, a page in use with its next step. The price list that a phone has kept
   is asked for again when it is older than five minutes, and the page changes by itself (`newest` and `recheck` in `my-lift/app.js`).
-* **What is this page for?** At the foot of every page a short explanation, to read and to hear (`my-lift/help.js`). The words stand in
+* **Real enquiries, without money in the app:** the owner types the phone and WhatsApp number on the owner's page and presses "Start real enquiries". From then on no page says
+  practice, every "Book" button leads to `#/ask` (name, number, area, when to call; `my-lift/ask.js`), and the enquiry stands on the owner's page
+  (`my-lift/owner/asks.js`): call, WhatsApp, send to the licensed firm, a day for the site check, a private note, the list for Excel. The owner's phone gets an alert, and again
+  every two hours by day, three times at most, until somebody has pressed "Spoken". As long as the costs on the owner's page are samples, every price is called an
+  estimate, on pages, cards and the quotation. The customer can delete name and number at any time; the server deletes them six months after the last step. "Stop" brings the practice app back.
+  The numbers are in the server's settings only, never in this repository. Test: `node tests/mylift-ask.test.js`.
+* **Where it may stand:** GitHub's rules do not allow GitHub Pages for a site that mainly serves a business. The enquiry form is there for a trial with the first people; before the
+  address is spread widely the app has to move to its own web address (Cloudflare, `server/orders/README.md`).
+* **What is this page for?** At the foot of every page a short explanation, to read and to hear (`my-lift/help.js`). Its second line says the purpose of the page: marketing and sharing,
+  price and quotation, calculation, drawings and papers, enquiry, order (`my-lift/source/help-why.mjs`; a page that is there to spread the word says so). The words stand in
   `my-lift/source/help-words.mjs`, one text for each page and each step of an order, in three languages; after a change run `node my-lift/source/help.mjs`.
   It writes `my-lift/help/<language>.js` and says which texts have no recording yet: those are read by the phone's own voice until they are recorded.
   To record: `node my-lift/source/help.mjs say FOLDER`, then `my-lift/source/voice.py`, then `help.mjs take FOLDER` and `help.mjs` again (each file says how).
+  They play one and a half times as fast (button: 1.5, 2, 1) and go on while the person scrolls, opens another page or another app, or locks the phone: a small player stays in sight, and the
+  lock screen has the same buttons. A film or another voice that starts lets them wait.
   The recordings are in `my-lift/voice/`, about 100 KB each, and are fetched only when somebody presses Listen. The voices are computer voices: the female ones of
   AI4Bharat Indic-TTS (MIT licence). Test: `node tests/mylift-help.test.js`.
 * **After every change in `my-lift/`** run `node my-lift/source/share.mjs pages` (if `index.html` changed) and, last,
   `node my-lift/source/stamp.mjs`. The static test fails when that was forgotten.
-* **Tests:** `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had
+* **Tests:** the check of the public address makes one practice order; when real enquiries are on it makes none and sends none. `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had
   to press anything. The `mylift-check` workflow does the same on the public address every two days and emails when it fails
   (GitHub runs timed checks from the default branch only, so this needs `main` as the default branch; until then it can be started by hand).
 
