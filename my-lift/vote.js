@@ -2,7 +2,7 @@
    Nobody signs in. A flat answers by its window, and only windows that say yes get light: who has a question or says no is only counted, never shown. */
 import { CABINS, MINSTOPS, MAXSTOPS, flatsOf, flatNames, price, shares, cleanLift, LIFT, inr } from './engine.js';
 import { $, $$, esc, t, L, img, bar, ic, mem, keep, lang, stepper, toast, day, dayOf, ROOT } from './ui.js';
-import { S, PAGES, DO, B, go, swap, gplus, strip, wait, save, busy, waB, draw, watch } from './state.js';
+import { S, PAGES, DO, B, go, swap, gplus, strip, wait, save, busy, waB, draw, watch, bookW } from './state.js';
 import { api, me } from './net.js';
 import { link, send } from './share.js';
 import { bellButton, seen } from './bell.js';
@@ -45,7 +45,7 @@ PAGES.v = {
       <div class="pad">${mine.length ? `<p class="good" style="margin-bottom:14px">${img('t_ok')}<span>${t(mine.some(q => q.v === 'yes') ? 'v_thanks' : 'v_noted')} ${t('v_flat', { n: mine.map(q => q.f).join(', ') })}</span></p>` : ''}<div class="card" id="tally">${tally(p)}</div>
         ${many && !V.flat ? `<label class="f" style="margin:0 0 14px">${t('v_mine')}<select id="pickflat"><option value=""></option>${flatNames(p.lift).flat().map(f => `<option>${f}</option>`).join('')}</select></label>` : ''}
         <div class="card sum" style="margin-top:0"><div><small>${t('v_share')}</small><b>${inr(s.each)}</b><small>${t('v_equal', { a: L(s.total), n: s.n })}</small></div>${img('t_coins', '', 'width="74" height="74"')}</div>
-        <div class="col">${half ? `<button class="b gold" data-do="planbook">${t('book_b')}</button>` : ''}<button class="b line" data-do="planlift">${t('v_price')}</button>${p.voted || p.sender ? `${bellButton('p', p.id, '', t('v_alert'))}<button class="b line" data-do="go" data-v="make/notice">${t('v_notice')}</button>` : ''}${p.voted && !p.sender ? `<button class="b pale" data-do="go" data-v="vnew">${t('v_own')}</button>` : ''}</div>
+        <div class="col">${half ? `<button class="b gold" data-do="planbook">${bookW()}</button>` : ''}<button class="b line" data-do="planlift">${t('v_price')}</button>${p.voted || p.sender ? `${bellButton('p', p.id, '', t('v_alert'))}<button class="b line" data-do="go" data-v="make/notice">${t('v_notice')}</button>` : ''}${p.voted && !p.sender ? `<button class="b pale" data-do="go" data-v="vnew">${t('v_own')}</button>` : ''}</div>
         <p class="mut sm" style="text-align:center;margin-top:12px">${t('v_until', { d: when(p.until) })}</p></div><div class="dock" id="vdock" aria-live="polite">${askBar(p)}</div>`;
   },
   async load(id) {

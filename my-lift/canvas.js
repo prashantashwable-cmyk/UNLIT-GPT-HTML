@@ -1,7 +1,10 @@
 /* canvas.js: drawing on a card: letters that fit, pictures, the footer with the code to scan. All sizes are for a card 1080 wide. */
 import { ROOT, t, CO, AIEC } from './ui.js';
 import { drawQr } from './qr.js';
-import { practice } from './state.js';
+import { plateW } from './state.js';
+/* the kind of card that is being drawn, and those on which a price stands */
+export const now = { kind: '' }; const PRICED = ['lift', 'sqft', 'ride', 'notice', 'arch', 'job'], word = () => plateW(PRICED.includes(now.kind));
+export { word as plateNow };
 
 export const W = 1080, NAVY = '#0A2142', GOLD = '#FFC23D', INK = '#0C1D33', PAPER = '#FFFDF7';
 const FACE = 'Anek, "Noto Sans Devanagari", system-ui, sans-serif';
@@ -44,7 +47,7 @@ export function foot(g, box, call, url, dark) {
   const y = box.b; g.fillStyle = dark || NAVY; g.fillRect(0, y, W, box.H - y); g.fillStyle = GOLD; g.fillRect(0, y, W, 7);
   rr(g, W - 36 - 196, y + 25, 196, 196, 22, '#fff'); drawQr(g, url, W - 36 - 196 + 12, y + 37, 172);
   const one = fits(g, call, 770, 44), z = y + (one ? 146 : 152); put(g, call, 48, y + (one ? 34 : 20), { s: 58, max: 770, w: 780, c: GOLD, lines: one ? 1 : 2, min: one ? 44 : 34, lh: 1.08 }); mark(g, 44, z - 4, 76, { max: 790, z: 38, sub: t('scan') });
-  if (practice()) { g.font = F(30, 580); plate(g, t('prac_s'), 135 + g.measureText(t('scan')).width + 18, z + 39, { s: 23, pad: 12, h: 36, bg: '#FFD66B' }); }
+  if (word()) { g.font = F(30, 580); plate(g, word(), 135 + g.measureText(t('scan')).width + 18, z + 39, { s: 23, pad: 12, h: 36, bg: '#FFD66B' }); }
 }
 /* card → JPEG file, ready before the finger comes down */
 export const toFile = (cv, name) => new Promise((ok, no) => cv.toBlob(b => b ? ok(new File([b], name, { type: 'image/jpeg' })) : no(new Error('blob')), 'image/jpeg', .88));

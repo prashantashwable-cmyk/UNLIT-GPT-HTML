@@ -1,7 +1,7 @@
 /* live.js: the pages that a link from somebody else opens: a lift that is being built, a finished lift, a neighbour's lift. And two pages of our own: all ideas, and who we are. */
 import { inr } from './engine.js';
 import { $, esc, t, img, bar, brand, ic, mem, keep, dayOf, ROOT, CO } from './ui.js';
-import { S, B, PAGES, DO, go, gplus, strip, wait, busy, waB, draw, watch, IDEA, tile } from './state.js';
+import { S, B, PAGES, DO, go, asking, gplus, strip, wait, busy, waB, draw, watch, IDEA, tile } from './state.js';
 import { api } from './net.js';
 import { link, send } from './share.js';
 import { tower, rideTower, STEPS, dm } from './tower.js';
@@ -50,11 +50,13 @@ PAGES.all = {
 
 /* ---------- who we are, refunds, complaints, data ---------- */
 PAGES.about = {
+  help: () => asking() ? 'about_ask' : 'about',
   html() {
     const s = B() && S.shop; if (!s || !PAGES.about.ok) return wait(); const c = s.seller && s.seller.care ? ', ' + s.seller.care : '', pt = (h, p, i) => `<div class="card abt">${img(i, '', 'width="56"')}<h2>${t(h)}</h2><p>${p}</p></div>`;
-    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('ab_t')}</h1></div></div><div class="pad"><div class="card cohd"><img src="${ROOT}icon.svg" alt="" width="92" height="92"><h2>${CO}</h2><p>AIEC. ${t('co_in')}</p></div>${pt('ab_1', t('ab_1p', { s: s.seller.name, f: s.firm.name, l: s.firm.lic }), 't_medal')}${pt('ab_2', t('ab_2p', { p: s.book.leave }), 't_coins')}${pt('ab_3', t('ab_3p', { c }), 't_help')}${pt('ab_4', t('ab_4p') + (s.practice ? ' ' + t('ab_4x') : ''), 't_lock')}</div>`;
+    const a = s.ask, who = s.firm.name ? t('ab_1p', { s: s.seller.name, f: s.firm.name, l: s.firm.lic }) : t('ab_1a', { s: s.seller.name });
+    return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('ab_t')}</h1></div></div><div class="pad"><div class="card cohd"><img src="${ROOT}icon.svg" alt="" width="92" height="92"><h2>${CO}</h2><p>AIEC. ${t('co_in')}</p></div>${a ? `<div style="margin-bottom:14px">${PAGES.about.reach(a, t('aq_waq'))}</div>` : ''}${pt('ab_1', who, 't_medal')}${a ? pt('ab_2h', t('ab_2a'), 't_coins') + pt('ab_3', t('ab_3a', { p: a.tel.slice(0, 5) + ' ' + a.tel.slice(5), c }), 't_help') + pt('ab_4', t('ab_4a'), 't_lock') : pt('ab_2', t('ab_2p', { p: s.book.leave }), 't_coins') + pt('ab_3', t('ab_3p', { c }), 't_help') + pt('ab_4', t('ab_4p') + (s.practice ? ' ' + t('ab_4x') : ''), 't_lock')}</div>`;
   },
-  async load() { await import('./words-order.js'); PAGES.about.ok = true; }
+  async load() { await import('./words-order.js'); PAGES.about.reach = (await import('./ask.js')).reach; PAGES.about.ok = true; }
 };
 Object.assign(DO, {
   sendfollow: (v, b) => busy(b, () => send(v.includes('.') ? 'album' : 'follow', t(v.includes('.') ? 'tx_album' : 'tx_follow'), link(v.includes('.') ? 'album' : 'follow', v))),

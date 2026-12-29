@@ -2,8 +2,8 @@
 import { CAPS, flatsOf, flatNames, shares, price, building, withGst, FLOOR_M, EVEREST_M, pack, unpack, inr } from './engine.js';
 import { t, L, ROOT, ic, mem } from './ui.js';
 import './words-cards.js';
-import { S, B, gplus, quote, DO, practice } from './state.js';
-import { NAVY, GOLD, INK, F, got, put, rr, grad, stand, plate, mark } from './canvas.js';
+import { S, B, gplus, quote, DO, practice, rough } from './state.js';
+import { now, plateNow, NAVY, GOLD, INK, F, got, put, rr, grad, stand, plate, mark } from './canvas.js';
 import { USUAL, PIT, HEAD, usual, geo, write } from './shaft.js';
 import { drawQr } from './qr.js';
 import { saveFile, link } from './share.js';
@@ -14,7 +14,8 @@ const theirs = () => { const o = S.gate || (mem.orders || []).filter(q => q.pub 
 const MUT = '#475C75';
 const sheet = (g, x) => { g.fillStyle = '#fff'; g.fillRect(0, 0, x.W, x.H); };
 /* the last line of every sheet: whose app, and that it is practice */
-function end(g, x) { mark(g, 70, x.H - 102, 62, { c: NAVY, c2: MUT, max: 540, sub: t('app') }); if (practice()) plate(g, t('prac'), x.W - 70, x.H - 98, { s: 25, h: 56, al: 'right', bg: '#FFD66B', max: 760 }); }
+const priced = () => ['notice', 'arch'].includes(now.kind);
+function end(g, x) { mark(g, 70, x.H - 102, 62, { c: NAVY, c2: MUT, max: 540, sub: t('app') }); if (practice() || priced() && rough()) plate(g, t(practice() ? 'prac' : 'est_w'), x.W - 70, x.H - 98, { s: 25, h: 56, al: 'right', bg: '#FFD66B', max: 760 }); }
 const code = (g, u, x, y, s) => { rr(g, x - 18, y - 18, s + 36, s + 36, 26, '#fff', NAVY, 7); drawQr(g, u, x, y, s); };
 
 /* ---------- the society's notice board: what is asked, what it costs, where to vote, room for signatures ---------- */
@@ -36,7 +37,7 @@ KIND.gate = {
   a4: 1, need: noOrder, def: () => ({ c: theirs().c, stops: theirs().stops }), read: () => null, write: o => o.c, names: () => ['h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'hroof', 'hfoot', 'hills', 'cab6', 'p_tech'], form: () => '', call: () => '', text: () => t('tx_follow'),
   draw(g, x, o, page, u) {
     g.fillStyle = grad(g, 0, 1180, '#58B2F1', '#A6D9FB', '#FFEFD6'); g.fillRect(0, 0, x.W, x.H); g.drawImage(got.hills, -130, 700, 1500, 500); put(g, t('gt_h'), x.W / 2, 70, { s: 132, max: 1120, lines: 2, al: 'center', lh: 1.1 }); const n = Math.min(8, o.stops); house(g, 330, 1176, Math.min(170, 760 / (n + 1.3)), Array.from({ length: n }, (_, i) => i), n - 1); stand(g, 'p_tech', 1080, 1200, 420);
-    g.fillStyle = NAVY; g.fillRect(0, 1180, x.W, x.H - 1180); g.fillStyle = GOLD; g.fillRect(0, 1180, x.W, 12); rr(g, 70, 1236, 440, 440, 34, '#fff'); drawQr(g, u, 96, 1262, 388); put(g, t('gt_s'), 560, 1290, { s: 88, max: 620, lines: 3, c: GOLD, lh: 1.12 }); mark(g, 560, 1596, 74, { max: 610, z: 34, sub: t('app') }); if (practice()) plate(g, t('prac_s'), 1170, 1640, { s: 24, h: 44, al: 'right', bg: '#FFD66B' });
+    g.fillStyle = NAVY; g.fillRect(0, 1180, x.W, x.H - 1180); g.fillStyle = GOLD; g.fillRect(0, 1180, x.W, 12); rr(g, 70, 1236, 440, 440, 34, '#fff'); drawQr(g, u, 96, 1262, 388); put(g, t('gt_s'), 560, 1290, { s: 88, max: 620, lines: 3, c: GOLD, lh: 1.12 }); mark(g, 560, 1596, 74, { max: 610, z: 34, sub: t('app') }); if (plateNow()) plate(g, plateNow(), 1170, 1640, { s: 24, h: 44, al: 'right', bg: '#FFD66B' });
   }
 };
 

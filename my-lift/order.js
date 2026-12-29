@@ -7,7 +7,7 @@ import { $, $$, esc, t, L, img, bar, ic, mem, keep, lang, toast, day, dayOf, waL
 import './words-order.js';
 import './words-quo.js';
 import './msg.js';
-import { S, B, PAGES, DO, go, swap, save, gplus, strip, wait, busy, waB, draw, watch, noteOrder, practice, fail, why, quoFor } from './state.js';
+import { S, B, PAGES, DO, go, swap, save, gplus, strip, wait, busy, waB, draw, watch, noteOrder, practice, fail, why, quoFor, asking, tel } from './state.js';
 import { api } from './net.js';
 import { link, send } from './share.js';
 import { paper, paperFor, paperText, print256, ROWS } from './paper.js';
@@ -26,11 +26,10 @@ Object.assign(DO, { day: v => { S.draft.day = v; const c = S.slots.find(x => x.d
 
 /* ---------- booking the site check: name and phone come last, and only here ---------- */
 const FIELDS = [['addr', 'b_addr', 200, 'street-address'], ['name', 'b_name', 60, 'name'], ['phone', 'b_phone', 16, 'tel-national']];
-const tel = s => { let d = String(s || '').replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966).replace(/\D/g, ''); if (d.length > 10) d = d.replace(/^0+/, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); return /^[6-9]\d{9}$/.test(d) ? d : ''; };
 PAGES.book = {
   help: () => S.shop && !S.shop.open ? 'book_off' : 'book',
   html() {
-    if (!B()) return wait(); const s = S.shop, b = B(), d = S.draft; if (!d.name && mem.who) Object.assign(d, mem.who);
+    if (!B()) return wait(); if (asking()) { queueMicrotask(() => swap('ask')); return wait(); } const s = S.shop, b = B(), d = S.draft; if (!d.name && mem.who) Object.assign(d, mem.who);
     if (!s.open) return `${strip()}${bar(1)}<div class="pad" style="text-align:center;padding-top:50px">${img('t_hourglass', '', 'width="150" style="margin:0 auto 14px"')}<p class="q" style="justify-content:center;font-size:20px">${t('e_' + (['stopped', 'setup', 'full'].includes(s.why) ? s.why : 'setup'))}</p><button class="b gold" data-do="go" data-v="make/lift" style="margin-top:14px">${t('send_fam')}</button></div>`;
     if (!S.slots) return wait();
     return `${strip()}<div class="bookh">${bar(1)}<div class="bookt"><div><h1 class="h1">${t('b_title')}</h1><p class="lead">${t('b_sub')}</p></div>${img('p_qc', '', 'width="118"')}</div></div>
@@ -43,7 +42,7 @@ PAGES.book = {
   },
   /* the chosen door opens and shuts beside the words */
   after: () => import('./doors.js').then(m => m.live(), () => {}),
-  async load() { if (S.shop && !S.shop.open) return true; S.slots = (await api('/slots')).days; }
+  async load() { if (S.shop && !S.shop.open || asking()) return true; S.slots = (await api('/slots')).days; }
 };
 const payFirst = b => b.fee + (b.tokenWhen === 'check' ? b.token : 0);
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.draft; if (k) { S.draft[k] = e.target.value; const x = $('#err'); if (x) x.hidden = true; } });
@@ -93,8 +92,8 @@ PAGES.o = {
   html(arg, sub) {
     const o = S.order; if (!o || O.arg !== arg) return wait(); if (sub === 'film' && o.s === 'done') return O.words ? filmPage(o) : wait();
     const s = o.who === 'us' ? 'us' : o.s, end = ['done', 'closed'].includes(o.s), who = { you: 'you', firm: 'firm_t', gov: 'gov_t', us: 'us_t' }[o.who] || (o.s === 'done' ? 'done_t' : 'end_t'), pct = Math.floor(o.price.step / o.price.without * 100 + 1e-9), near = !o.price.two && o.signed && o.s !== 'closed', site = o.pics.filter(p => p.at !== 'draw');
-    return `<div class="now">${strip()}${bar(1)}<p class="who1">${t('o_hi', { n: o.name })} · ${gplus(o.lift.stops)}</p><div class="nowt"><div><p class="who">${t(who)}</p><h1>${(HEAD[s] || (() => t('n_' + s)))(o)}</h1></div>${img(PIC[s], '', 'width="112"')}</div><p>${(SUB[s] || (() => t('y_' + s)))(o)}</p>${o.who === 'us' ? '' : (NOW[o.s] || (() => ''))(o)}</div>
-      ${practice() && ['firm', 'gov'].includes(o.who) ? `<div class="pad" style="padding-bottom:0"><a class="card rowb play" href="partner/#o.${o.id}.${O.k}">${img('p_tech', '', 'width="46"')}<span><b>${t('pr_firm')}</b><small>${t('pr_firm_s')}</small></span>${ic('next')}</a></div>` : ''}
+    return `<div class="now">${strip(!!o.practice)}${bar(1)}<p class="who1">${t('o_hi', { n: o.name })} · ${gplus(o.lift.stops)}</p><div class="nowt"><div><p class="who">${t(who)}</p><h1>${(HEAD[s] || (() => t('n_' + s)))(o)}</h1></div>${img(PIC[s], '', 'width="112"')}</div><p>${(SUB[s] || (() => t('y_' + s)))(o)}</p>${o.who === 'us' ? '' : (NOW[o.s] || (() => ''))(o)}</div>
+      ${o.practice && ['firm', 'gov'].includes(o.who) ? `<div class="pad" style="padding-bottom:0"><a class="card rowb play" href="partner/#o.${o.id}.${O.k}">${img('p_tech', '', 'width="46"')}<span><b>${t('pr_firm')}</b><small>${t('pr_firm_s')}</small></span>${ic('next')}</a></div>` : ''}
       ${o.s === 'look' ? `<div class="pad" style="padding-bottom:0">${thumbs(o.draw[o.draw.length - 1].pics, 1)}</div>` : ''}${o.s === 'offer' ? `<div class="pad" style="padding-bottom:0"><div class="card">${priceBox(o)}</div></div>` : ''}
       ${o.s === 'done' ? `<div class="pad" style="padding-bottom:0"><div class="col">${b1('donecard', t('fo_key'), 'wa')}${b1('go', t('o_plate'), 'line', ` data-v="x/${o.plate}"`)}${b1('platecard', t('o_qr'), 'line')}${b1('byecard', t('o_bye'), 'line')}${b1('nextone', t('o_next'), 'line')}</div></div>` : ''}
       ${o.s === 'closed' ? '' : `<div class="pad" style="padding-right:4px">${tower(o.id, o.floors, o.floor)}</div>`}
@@ -123,11 +122,11 @@ export async function picture(id) { if (!O.pics.has(id)) O.pics.set(id, api(`/or
 
 /* ---------- paying ---------- */
 function payBox() {
-  const o = S.order, p = o.pay; if (!p) return; if (!practice()) return $('[data-do=pay]')?.click();
+  const o = S.order, p = o.pay; if (!p) return; if (!o.practice) return $('[data-do=pay]')?.click();
   sheet(`<div class="bankh">${img('t_card', '', 'width="92"')}<div><h2 style="margin:0">${t('bk_t')}</h2><p class="mut sm">${t('bk_s')}</p></div></div><p class="tot" style="text-align:center;margin:14px 0 4px">${inr(p.n)}</p><p class="mut" style="text-align:center;margin-bottom:16px">${t('mk_' + p.k)}</p><button class="b gold" data-do="paynow">${t('bk_b', { a: inr(p.n) })}</button>`);
 }
 Object.assign(DO, {
-  pay: (v, b) => practice() ? payBox() : busy(b, async () => { const r = await act({ k: 'pay' }); if (r.bill && r.bill.url) location.href = r.bill.url; else draw(true); }),
+  pay: (v, b) => S.order.practice ? payBox() : busy(b, async () => { const r = await act({ k: 'pay' }); if (r.bill && r.bill.url) location.href = r.bill.url; else draw(true); }),
   paynow: (v, b) => busy(b, async () => { const n = S.order.pay.n; try { await act({ k: 'pay' }); } catch (e) { if (e.code === 'state') { shut(); await again(); } throw e; } shut(); toast(t('m_got', { n: inr(n) })); draw(false); }),
   /* another time */
   move: (v, b) => busy(b, async () => { S.slots = (await api('/slots')).days; S.draft.day = ''; sheet(`<h2 style="margin-top:0">${t('b_title')}</h2><div id="slots">${slotBox(S.slots, S.draft)}</div><button class="b gold" data-do="moveto" style="margin-top:14px">${t('o_take')}</button>`); }),

@@ -37,6 +37,7 @@ const P = {
   call: 'M6.500 4h3l1.500 4-2 1.500a11 11 0 005.500 5.500l1.500-2 4 1.500v3a2 2 0 01-2 2A15.500 15.500 0 014.500 6a2 2 0 012-2z',
   pin: 'M12 21s-6.500-6-6.500-11a6.500 6.500 0 0113 0c0 5-6.500 11-6.500 11zM12 12.300a2.300 2.300 0 100-4.600 2.300 2.300 0 000 4.600z',
   turn: 'M4 12c0-2.200 3.600-4 8-4s8 1.800 8 4-3.600 4-8 4M14.500 13.200L12 16l2.700 2.600', share: 'M12 15V4M8 7.500L12 3.500l4 4M5 13v6h14v-6', lock: 'M7 11V8a5 5 0 0110 0v3M5.500 11h13v9h-13z',
+  play: 'M8 5l11 7-11 7z', pause: 'M8.500 5.500v13M15.500 5.500v13', aim: 'M12 3.500a8.500 8.500 0 100 17 8.500 8.500 0 000-17zM12 8a4 4 0 100 8 4 4 0 000-8zM12 12h.01',
   bell: 'M6 16.500V11a6 6 0 0112 0v5.500l1.500 2h-15zM10 20.500a2.200 2.200 0 004 0', nobell: 'M6 16.500V11a6 6 0 0112 0v5.500l1.500 2h-15zM10 20.500a2.200 2.200 0 004 0M4 3.500l16 17', big: 'M4 9.500V4h5.500M20 9.500V4h-5.500M4 14.500V20h5.500M20 14.500V20h-5.500', small: 'M9.500 4v5.500H4M14.500 4v5.500H20M9.500 20v-5.500H4M14.500 20v-5.500H20', size: 'M13.500 4.500h6v6M10.500 19.500h-6v-6M19 5l-6 6M5 19l6-6', map: 'M9 4L4 6v14l5-2 6 2 5-2V4l-5 2zM9 4v14M15 6v14', cam: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3.300 3.300 0 100-6.600 3.300 3.300 0 000 6.600z'
 };
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413z"/></svg>';
@@ -74,16 +75,18 @@ export const dayOf = ms => new Date(ms + 5.5 * 36e5).toISOString().slice(0, 10);
 /* WhatsApp: a text with the link. The person chooses to whom. The app itself never sends anything to anybody. */
 export const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 
+/* how fast the voice reads: one and a half times as fast as it was spoken, unless the person has chosen otherwise */
+export const pace = () => [1, 1.5, 2].includes(mem.pace) ? mem.pace : 1.5, setPace = v => keep({ pace: v });
 /* reading aloud with the phone's own voice; a second tap stops it */
 export function say(el) {
   const s = window.speechSynthesis; if (!s) return; if (s.speaking) return s.cancel();
   const box = /^(H1|H2|P|LI|B|SMALL|BUTTON|SPAN|DIV)$/;
   const txt = $$('h1,h2,p,li,b,small,button,span', el).filter(x => x.offsetParent && !x.closest('.bar,.prac,.hlp,[aria-hidden=true]') && ![...x.children].some(c => box.test(c.tagName))).map(x => x.textContent.trim()).filter(Boolean).join('. ');
-  speak(txt);
+  speak(txt, pace());
 }
-export function speak(txt) {
-  const s = window.speechSynthesis; if (!s) return; s.cancel();
+export function speak(txt, fast = 1) {
+  const s = window.speechSynthesis; if (!s) return; s.cancel(); dispatchEvent(new Event('mlvoice'));                            // a recording that is being read waits (help.js)
   const u = new SpeechSynthesisUtterance(txt), v = s.getVoices(), want = { mr: ['mr', 'hi'], hi: ['hi'], en: ['en-IN', 'en'] }[lang];
   u.voice = want.map(w => v.find(x => x.lang.replace('_', '-').toLowerCase().startsWith(w.toLowerCase()))).find(Boolean) || null;
-  u.lang = u.voice ? u.voice.lang : { mr: 'mr-IN', hi: 'hi-IN', en: 'en-IN' }[lang]; u.rate = .95; s.speak(u); return u;
+  u.lang = u.voice ? u.voice.lang : { mr: 'mr-IN', hi: 'hi-IN', en: 'en-IN' }[lang]; u.rate = .95 * fast; s.speak(u); return u;
 }

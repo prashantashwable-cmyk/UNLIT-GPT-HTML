@@ -15,6 +15,7 @@ import { bellButton, seen } from '../bell.js';
 import { dm } from '../tower.js';
 import { book, cost, SLIDERS } from './rules.js';
 import { link, send as sendLink } from '../share.js';
+import { askBox, isOn, news, wire } from './asks.js';
 
 const V = { d: null, err: null, first: false, set: {}, open: {}, add: false, link: null }, FLOORS = ['check', 'sign', 'draw', 'permit', 'rails', 'doors', 'motor', 'tests', 'lic', 'key'];
 const EX = { for: 'home', stops: 4, cap: 6, cabin: 'good', shaft: 'yes', bld: 'new' }, now = () => ({ ...V.d.cfg, ...V.set }), dirty = () => Object.keys(V.set).length > 0;
@@ -55,12 +56,13 @@ const sayAll = m => self.msgText(m, t);
 const logBox = d => `<ul class="msgs">${d.msgs.map(m => `<li><small>${dm(m.t)}<br>${{ cust: t('ow_tocust'), firm: t('ow_tofirm'), owner: t('ow_toyou') }[m.who]}</small><span>${sayAll(m)}</span></li>`).join('')}</ul>`;
 
 function page() {
-  const d = V.d, c = d.cfg, w = d.today, n = d.probs.length + d.odd.length;
-  return `${strip()}<div style="background:var(--sky);padding-bottom:4px"><header class="bar"><span class="brand">${brand(t('app'))}</span><button class="ic" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header>
+  const d = V.d, c = d.cfg, w = d.today, n = d.probs.length + d.odd.length + news(d);
+  return `${isOn(d) ? `<p class="prac asks">${t('oa_ok')}</p>` : strip()}<div style="background:var(--sky);padding-bottom:4px"><header class="bar"><span class="brand">${brand(t('app'))}</span><button class="ic" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header>
       <div class="owh"><h1>${n ? t('ow_n', { n }) : t('ow_zero')}</h1>${img(n ? 't_bell' : 't_ok', '', 'width="92"')}</div></div>
     <div class="pad">${c.open ? '' : `<p class="note" style="margin-bottom:14px">${img('t_stop')}<span>${t('ow_stopped')}</span></p>`}${d.probs.map(probBox).join('')}${d.odd.length ? `<div class="card prob"><h2>${t('ow_odd')}</h2>${d.odd.map(q => `<p class="q">${inr(q.n)}<small class="mut sm">${esc(q.ref || q.id)}</small></p><button class="b line" data-do="oddok" data-v="${esc(q.id)}">${t('ow_oddok')}</button>`).join('')}</div>` : ''}
+      ${V.old ? '' : askBox(d, V.open, V.askmore)}<div style="margin:0 0 14px">${bellButton('w', '', mem.os, t('ow_alert'))}</div>
       <div class="big2"><div class="num"><b>${w.fresh}</b><small>${t('ow_new')}</small></div><div class="num"><b>${w.k}</b><small>${t('ow_k')}</small></div><div class="num"><b>${w.open}<span style="font-size:18px;color:#5B6F86"> / ${c.maxOpen}</span></b><small>${t('ow_open')}</small></div><div class="num"><b>${w.sent}</b><small>${t('ow_sent0')}</small></div></div>
-      <div style="margin:14px 0">${bellButton('w', '', mem.os, t('ow_alert'))}</div>${d.due.length ? payBox(d) : ''}
+      <div style="height:14px"></div>${d.due.length ? payBox(d) : ''}
       ${firstBox()}
       <div class="card"><h2>${t('ow_orders')}</h2>${d.orders.length ? `<ul class="ords">${d.orders.slice(0, V.more ? 200 : 8).map(orderBox).join('')}</ul>${d.orders.length > 8 && !V.more ? `<button class="b line" data-do="more" style="margin-top:10px">${t('mk_all')}</button>` : ''}` : `<p class="mut">${t('ow_noorders')}</p>`}</div>
       <div class="card"><h2>${t('ow_prices')}</h2><p class="mut sm" style="margin:-6px 0 2px">${t('ow_ex')}</p><div id="money">${money()}</div>
@@ -81,9 +83,10 @@ redraw.f = render;
 document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.fold; if (k) V.open[k] = e.target.open; }, true);
 
 /* ---------- talking to the server ---------- */
-const take = d => { V.d = d; V.err = null; seen.w = d.now; S.shop = { practice: d.practice }; };
+const take = d => { V.old = !d.asks; V.d = d = { asks: [], ...d };       // a server that is older than this page knows no enquiries: the page stands, without their card
+   V.err = null; seen.w = d.now; S.shop = { practice: d.practice, ask: isOn(d) ? { ...d.cfg.ask, rough: d.cfg.sample } : null }; };
 const lost = e => { if (e.code !== 'login') return false; keep({ os: '' }); V.d = null; V.err = null; draw(false); toast(t('e_login')); return true; };
-async function load(first) { try { const was = V.d && JSON.stringify({ ...V.d, now: 0 }); take(await api('/owner', { s: mem.os })); if (first || was !== JSON.stringify({ ...V.d, now: 0 }) && !dirty() && !$('dialog[open]') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) draw(!first); } catch (e) { if (lost(e)) return; if (first) { V.err = e; draw(false); } throw e; } }
+async function load(first) { try { const was = V.d && JSON.stringify({ ...V.d, now: 0 }), had = V.d && new Set(V.d.asks.map(q => q.id)); take(await api('/owner', { s: mem.os })); if (had) { const n = V.d.asks.find(q => !had.has(q.id) && !q.gone); if (n) toast(t('al_ask', n)); } if (first || was !== JSON.stringify({ ...V.d, now: 0 }) && !dirty() && !$('dialog[open]') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) draw(!first); } catch (e) { if (lost(e)) return; if (first) { V.err = e; draw(false); } throw e; } }
 const send = async (e, w = 'ow_saved') => { let r; try { r = await api('/owner/do', { s: mem.os, e }, 30000); } catch (x) { if (lost(x)) throw { shown: 1 }; if (x.code === 'bad_low') { toast(t('e_low')); throw { shown: 1 }; } if (x.code === 'gone') { await load().catch(() => {}); draw(true); throw { shown: 1 }; } throw x; } take(r); toast(t(w)); draw(true); return r; };
 const doing = f => (v, b) => busy(b, () => f(v, b)), wrong = s => { const e = $('#err'); e.textContent = s; e.hidden = false; }, digits = s => String(s || '').replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966).replace(/\D/g, '');
 const parts = id => { const i = id.indexOf('.'); return { o: id.slice(0, i), id: id.slice(i + 1) }; };
@@ -111,9 +114,10 @@ Object.assign(DO, {
   firmsave: doing(async (v, b) => { const el = b.closest('[data-firm]'), g = k => $(`[data-f=${k}]`, el).value.trim(), id = el.dataset.firm, was = V.d.firms.find(f => f.id === id); await send({ k: 'firm', ...(id ? { id } : {}), name: g('name'), lic: g('lic'), phone: digits(g('phone')), cap: Math.max(1, Math.min(20, +digits(g('cap')) || 1)), on: was ? was.on : true }); shut(); }),
   firmkey: v => { const f = V.d.firms.find(q => q.id === v); if (f.link) return ask(t('ow_flink2'), 'firmkeynow', v, t('ow_flink')); return makeKey(v); }, firmkeynow: v => makeKey(v),
   sendlink: async () => { const url = V.link, text = t('p_jobs') + ': ' + url; if (navigator.share) { try { await navigator.share({ text }); } catch { /* closed */ } } else window.open(waLink(text), '_blank', 'noopener'); }, copylink: async () => { await navigator.clipboard.writeText(V.link); toast(t('copied')); },
-  first: doing(async k => { const how = await sendLink(k, t('fm_' + k) + (V.d.practice ? '\n' + t('fm_prac') : ''), link(k)); if (!how) return; V.first20 = 1; keep({ first20: { ...mem.first20, [k]: ((mem.first20 || {})[k] || 0) + 1 } }); draw(true); }),
+  first: doing(async k => { const how = await sendLink(k, t('fm_' + k) + (V.d.practice && !isOn(V.d) ? '\n' + t('fm_prac') : ''), link(k)); if (!how) return; V.first20 = 1; keep({ first20: { ...mem.first20, [k]: ((mem.first20 || {})[k] || 0) + 1 } }); draw(true); }),
   out: doing(async () => { await api('/owner/do', { s: mem.os, e: { k: 'out' } }).catch(() => {}); keep({ os: '' }); V.d = null; draw(false); })
 });
+wire(V, { send, doing, ask, draw });
 async function makeKey(id) { try { const r = await send({ k: 'firmkey', id }); shut(); V.link = ROOT + 'partner/#' + r.key; sheet(`<h2 style="margin-top:0">${t('ow_flink')}</h2><p class="mut" style="margin-bottom:10px">${t('ow_flink2')}</p><p class="code">${esc(V.link)}</p><div class="duo" style="margin-top:12px"><button class="b line" data-do="copylink">${t('copy')}</button><button class="b wa" data-do="sendlink">${ic('wa')}${t('send')}</button></div>`); } catch (e) { if (!e.shown) fail(e); } }
 setLang(lang); render(); if (mem.os) load(true).catch(() => {}); watch(() => mem.os && V.d ? load() : 0, 30000);
 export { L, day, dayOf };
