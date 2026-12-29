@@ -7,11 +7,14 @@ import { dm } from '../tower.js';
 import { saveFile } from '../share.js';
 import { sheet, shut } from '../sheet.js';
 import '../words-ask.js';
+import '../words-legal.js';
+import { lawLines, which } from '../law.js';
 
 const STEPS = ['new', 'called', 'visit', 'won', 'lost'], typed = {}, set = {}, on = s => { const q = day(s); return `${q.w} ${q.n} ${q.m}`; };
 /* words for WhatsApp are no web page: the signs go back to what was typed */
 const plain = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[k])), wa = (no, words) => no ? `https://wa.me/91${no}?text=${encodeURIComponent(plain(words))}` : waLink(plain(words));
 export const isOn = d => !!(d.cfg.ask && d.cfg.ask.on), news = d => d.asks.filter(q => !q.gone && q.s === 'new').length;
+const lawLine = (l, g = lang) => lawLines(l, (k, v) => tIn(g, k, v)).join('; ');
 const liftLine = (l, g = lang) => `${tIn(g, 'gplus', { n: l.stops - 1 })}, ${tIn(g, 'ppl', { n: l.cap })}, ${tIn(g, 'c_' + l.cabin)}, ${doorLine(doorOf(l), g)}`;
 
 const form = d => {
@@ -23,8 +26,8 @@ function one(q, i, d, open) {
   if (q.gone) return `<li class="off"><p class="mut sm" style="padding:12px 0"><b>${t('aq_no', { n: q.no })}</b>, ${dm(q.t)}. ${t(q.gone === 'cust' ? 'oa_gone' : 'aq_gone')}</p></li>`;
   const f = d.firms.find(x => x.on && x.phone && !/^SAMPLE/.test(x.lic)), n = '+91 ' + q.phone.slice(0, 5) + ' ' + q.phone.slice(5), id = `data-id="${esc(q.id)}"`, key = 'ask' + q.id, val = (k, was) => esc(typed[q.id + k] === undefined ? was || '' : typed[q.id + k]);
   return `<li><details data-fold="${key}"${open[key] === undefined ? i === 0 && q.s === 'new' ? ' open' : '' : open[key] ? ' open' : ''}><summary><span><b>${esc(q.name)}</b><small>${esc(q.area)}, ${dm(q.t)}</small></span><span class="r"><i class="chip st_${q.s}">${t('oa_' + q.s)}</i></span></summary><div class="odd">
-      <p><b>${t('oa_call', { w: t('ak_' + q.when) })}</b></p>${q.visit ? `<p>${t('oa_day')}: <b>${on(q.visit)}</b></p>` : ''}<p>${esc(liftLine(q.lift))}</p><p>${inr(q.est)}${q.rough ? ` (${t('est_w')})` : ''} · ${t('aq_no', { n: q.no })}${q.quo ? ` · ${t('qn_no', { n: quoteNo(q.quo) })}` : ''}</p>${q.say ? `<p class="said">${esc(q.say)}</p>` : ''}
-      <div class="col" style="margin-top:10px"><a class="b gold" href="tel:+91${esc(q.phone)}">${ic('call')}${n}</a><div class="duo"><a class="b wa" target="_blank" rel="noopener" href="${esc(wa(q.phone, tIn(q.lang, 'oa_hi', { name: q.name, s: d.cfg.seller.name, n: q.no })))}">${ic('wa')}WhatsApp</a><a class="b line" target="_blank" rel="noopener" href="${esc(wa(f && f.phone, t('oa_ftx', { n: q.no, name: q.name, phone: q.phone, area: q.area, lift: plain(liftLine(q.lift)).replace(/[.।]$/, '') })))}">${t('oa_firm')}</a></div></div>
+      <p><b>${t('oa_call', { w: t('ak_' + q.when) })}</b></p>${q.visit ? `<p>${t('oa_day')}: <b>${on(q.visit)}</b></p>` : ''}<p>${esc(q.law ? lawLine(q.law) : liftLine(q.lift))}</p><p>${q.law ? '' : `${inr(q.est)}${q.rough ? ` (${t('est_w')})` : ''} · `}${t('aq_no', { n: q.no })}${q.quo ? ` · ${t('qn_no', { n: quoteNo(q.quo) })}` : ''}</p>${q.say ? `<p class="said">${esc(q.say)}</p>` : ''}
+      <div class="col" style="margin-top:10px"><a class="b gold" href="tel:+91${esc(q.phone)}">${ic('call')}${n}</a><div class="duo"><a class="b wa" target="_blank" rel="noopener" href="${esc(wa(q.phone, tIn(q.lang, 'oa_hi', { name: q.name, s: d.cfg.seller.name, n: q.no })))}">${ic('wa')}WhatsApp</a><a class="b line" target="_blank" rel="noopener" href="${esc(wa(f && f.phone, t('oa_ftx', { n: q.no, name: q.name, phone: q.phone, area: q.area, lift: plain(q.law ? lawLine(q.law) : liftLine(q.lift)).replace(/[.।]$/, '') })))}">${t('oa_firm')}</a></div></div>
       <div class="cabs three" style="margin-top:12px">${STEPS.map(s => `<button data-do="askstep" ${id} data-v="${s}" aria-pressed="${q.s === s}">${t('oa_' + s)}</button>`).join('')}</div>
       <label class="f">${t('oa_note')}<textarea class="ta" rows="2" maxlength="500" data-an="${esc(q.id)}note">${val('note', q.note)}</textarea></label><div class="duo" style="margin-top:10px"><button class="b pale" data-do="asknote" ${id}>${t('ow_save')}</button><button class="b line" data-do="askkill" ${id}>${t('aq_delb')}</button></div></div></details></li>`;
 }
@@ -38,8 +41,8 @@ const list = (d, l, live, open, more) => `<div class="card">${inside(d, l, live,
 
 /* the list for Excel. A cell that starts with one of these signs would be worked out as a sum: it gets a ' in front */
 export function csv(l) {
-  const cell = v => { let s = String(v ?? '').replace(/\r?\n/g, ' '); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }, head = ['No.', 'Date', 'Name', 'Phone', 'Area', 'Call', 'State', 'Site check', 'Floors', 'Persons', 'Price', 'Estimate', 'Quotation', 'Customer wrote', 'Note'];
-  return '\ufeff' + [head, ...l.filter(q => !q.gone).map(q => [q.no, dayOf(q.t), q.name, q.phone.slice(0, 5) + ' ' + q.phone.slice(5), q.area, tIn('en', 'ak_' + q.when), tIn('en', 'oa_' + q.s), q.visit, q.lift.stops, q.lift.cap, q.est, q.rough ? 'yes' : 'no', q.quo ? quoteNo(q.quo) : '', q.say, q.note])].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  const cell = v => { let s = String(v ?? '').replace(/\r?\n/g, ' '); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }, head = ['No.', 'Date', 'Name', 'Phone', 'Area', 'Call', 'State', 'Site check', 'Floors', 'Persons', 'Price', 'Estimate', 'Quotation', 'Customer wrote', 'Note', 'Lift already runs', 'Lifts', 'Missing by law', 'Not known'];
+  return '\ufeff' + [head, ...l.filter(q => !q.gone).map(q => [q.no, dayOf(q.t), q.name, q.phone.slice(0, 5) + ' ' + q.phone.slice(5), q.area, tIn('en', 'ak_' + q.when), tIn('en', 'oa_' + q.s), q.visit, ...(q.law ? [q.law.f, '', '', ''] : [q.lift.stops, q.lift.cap, q.est, q.rough ? 'yes' : 'no']), q.quo ? quoteNo(q.quo) : '', q.say, q.note, ...(q.law ? ['yes', q.law.n, ...['n', 'd'].map(a => which(q.law.s, a).map(z => tIn('en', 'lx_' + z[0])).join(', '))] : ['', '', '', ''])])].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
 document.addEventListener('input', e => { const x = e.target.dataset; if (!x) return; if (x.oa) { set[x.oa] = e.target.value; const m = $('#oa_err'); if (m) m.hidden = true; } if (x.an) typed[x.an] = e.target.value; });

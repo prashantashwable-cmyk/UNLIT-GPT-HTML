@@ -11,6 +11,7 @@ export const KINDS = {
   order: { en: 'your order', hi: 'आपका ऑर्डर', mr: 'तुमची ऑर्डर' },
   info: { en: 'information and trust', hi: 'जानकारी और भरोसा', mr: 'माहिती आणि विश्वास' },
   firm: { en: 'the work of the firm', hi: 'फ़र्म का काम', mr: 'फर्मचं काम' },
+  law: { en: 'lift safety and the law', hi: 'लिफ्ट की सुरक्षा और क़ानून', mr: 'लिफ्टची सुरक्षा आणि कायदा' },
   own: { en: 'running the business', hi: 'कारोबार चलाना', mr: 'व्यवसाय चालवणं' }
 };
 const LIFT = ['quo', 'You know what you pay and what you get, before you speak to a salesman.', 'सेल्समैन से बात करने से पहले ही आप जान लेते हैं कि कितना देना है और क्या मिलेगा।', 'सेल्समनशी बोलण्याआधीच किती द्यायचं आणि काय मिळणार, हे तुम्हाला कळतं.'];
@@ -51,6 +52,11 @@ export const WHY = {
   b: ['mkt', 'Builders save time with these free tools, and think of our company when they need a lift.', 'इन मुफ़्त साधनों से बिल्डर का समय बचता है, और लिफ्ट चाहिए हो तो हमारी कंपनी याद आती है।', 'या मोफत साधनांनी बिल्डरचा वेळ वाचतो, आणि लिफ्ट हवी असेल तेव्हा आमची कंपनी आठवते.'],
   b_all: ['order', 'A builder with many sites sees all lifts on one page.', 'कई साइट वाला बिल्डर सारी लिफ्ट एक ही पेज पर देखता है।', 'अनेक साइट असलेल्या बिल्डरला सगळ्या लिफ्ट एकाच पानावर दिसतात.'],
   b_box: ['mkt', 'Visitors of your website see lift prices there, and both of us can get new customers.', 'आपकी वेबसाइट पर आने वालों को लिफ्ट की कीमत वहीं दिखती है, और हम दोनों को नए ग्राहक मिल सकते हैं।', 'तुमच्या वेबसाइटवर येणाऱ्यांना लिफ्टची किंमत तिथेच दिसते, आणि आपल्या दोघांनाही नवीन ग्राहक मिळू शकतात.'],
+  legal: ['law', 'The people in your building ride safely, and the society is not late. We also hope that you ask us for the work.', 'आपकी इमारत के लोग सुरक्षित चढ़ें, और सोसायटी को देर न हो। हम यह भी चाहते हैं कि आप काम हमसे करवाएँ।', 'तुमच्या इमारतीतली माणसं सुरक्षित जावीत, आणि सोसायटीला उशीर होऊ नये. तुम्ही काम आम्हाला द्यावं, असंही आम्हाला वाटतं.'],
+  legal_in: ['mkt', 'The new rule reaches the next building through people who know each other, long before its last day.', 'जान पहचान वालों के ज़रिये नया नियम अगली इमारत तक पहुँचता है, आख़िरी तारीख़ से बहुत पहले।', 'ओळखीच्या माणसांमुळे नवा नियम पुढच्या इमारतीपर्यंत पोहोचतो, शेवटच्या तारखेच्या खूप आधी.'],
+  legalcard: ['mkt', 'Every member of the society knows the same, and each of them can check another lift.', 'सोसायटी के हर सदस्य को एक जैसी जानकारी मिलती है, और हर कोई एक और लिफ्ट जाँच सकता है।', 'सोसायटीच्या प्रत्येक सभासदाला सारखीच माहिती मिळते, आणि प्रत्येकजण आणखी एक लिफ्ट तपासू शकतो.'],
+  lboard: ['law', 'Members who do not use WhatsApp know it too, and the committee can show that it has told everybody.', 'जो सदस्य WhatsApp नहीं चलाते, उन्हें भी पता चलता है, और कमिटी दिखा सकती है कि उसने सबको बताया।', 'जे सभासद WhatsApp वापरत नाहीत, त्यांनाही कळतं, आणि कमिटीने सगळ्यांना सांगितलं हे दाखवता येतं.'],
+  ask_law: ['ask', 'You write once what is missing, and get a price from somebody who has seen your lift.', 'जो नहीं है, वह आप एक बार लिखते हैं, और कीमत उसी से मिलती है जिसने आपकी लिफ्ट देखी है।', 'काय नाही ते तुम्ही एकदाच लिहिता, आणि ज्याने तुमची लिफ्ट पाहिली आहे त्याच्याकडून किंमत मिळते.'],
   docs: ['paper', 'No paper is forgotten, and the work does not stop for one missing signature.', 'कोई काग़ज़ छूटता नहीं, और एक सही के लिए काम रुकता नहीं।', 'कोणताही कागद राहून जात नाही, आणि एका सहीसाठी काम थांबत नाही.'],
   pass: ['mkt', 'The right thing reaches the right person, and more people hear about the lift.', 'सही चीज़ सही इंसान तक पहुँचती है, और ज़्यादा लोग लिफ्ट के बारे में जानते हैं।', 'योग्य गोष्ट योग्य माणसापर्यंत पोहोचते, आणि जास्त लोकांना लिफ्टबद्दल कळतं.'],
   all: ['mkt', 'You find something to send for every friend and every festival, and our name travels with it.', 'हर दोस्त और हर त्योहार के लिए भेजने को कुछ मिल जाता है, और उसके साथ हमारा नाम भी पहुँचता है।', 'प्रत्येक मित्रासाठी आणि प्रत्येक सणासाठी पाठवायला काहीतरी मिळतं, आणि त्यासोबत आमचं नावही पोहोचतं.'],
