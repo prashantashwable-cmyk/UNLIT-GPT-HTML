@@ -56,7 +56,7 @@ export function quiet() { const o = H.on; H.on = null; clearInterval(H.tick); if
 /* something is being read, or waits in the middle: the page must not be loaded anew under it */
 export const talks = () => !!H.on;
 /* pause and go on. The phone's own voice cannot do that everywhere: it stops */
-function hold() { const o = H.on; if (!o) return; if (!o.au) return quiet(); if (o.au.paused) { alone(); const p = o.au.play(); if (p) p.catch(() => mark()); } else o.au.pause(); mark(); }
+function hold() { const o = H.on; if (!o) return; if (!o.au) return quiet(); if (o.au.paused) { alone(); const p = o.au.play(); if (p) p.catch(() => { mark(); place(); }); } else o.au.pause(); mark(); place(); }
 /* one voice at a time: the film goes on without sound and the phone's own voice stops; when one of those starts, the recording waits */
 function alone() { if (synth) synth.cancel(); dispatchEvent(new Event('mlhear')); }
 addEventListener('mlvoice', () => { if (H.on && H.on.au && !H.on.au.paused) hold(); });
