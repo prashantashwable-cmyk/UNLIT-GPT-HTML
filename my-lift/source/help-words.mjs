@@ -310,7 +310,7 @@ export const HELP = {
   date: {
     en: ['This page tells you by which day you must order the lift.', 'Choose the day on which you hand over the flats.', 'The app counts back: tests, fitting, government permission, drawings and measuring.', 'The days are samples; the licensed firm gives you the real ones. Tap “Put it in my calendar” so that you do not forget.'],
     hi: ['यह पेज बताता है कि लिफ्ट किस दिन तक मँगानी चाहिए।', 'घर सौंपने का दिन चुनें।', 'ऐप उल्टा गिनता है: जाँच, फिटिंग, सरकारी अनुमति, नक्शे और नाप।', 'ये नमूना दिन हैं; असली दिन लाइसेंस वाली फ़र्म बताएगी। भूल न जाएँ, इसलिए “कैलेंडर में डालें” दबाएँ।'],
-    mr: ['लिफ्ट कोणत्या दिवसापर्यंत मागवायला हवी ते हे पान सांगतं.', 'घरांचा ताबा द्यायचा दिवस निवडा.', 'ॲप उलटं मोजतं: चाचण्या, फिटिंग, सरकारी परवानगी, नकाशे आणि मोजणी.', 'हे नमुना दिवस आहेत; खरे दिवस लायसन्सधारक फर्म सांगेल. विसरू नये म्हणून “कॅलेंडरमध्ये टाका” दाबा.']
+    mr: ['लिफ्ट कोणत्या दिवसापर्यंत मागवायला हवी ते हे पान सांगतं.', 'घरांचा ताबा द्यायचा दिवस निवडा.', 'ॲप त्या दिवसापासून मागे मोजतं: चाचण्या, फिटिंग, लिफ्टची परवानगी, नकाशे आणि मोजणी.', 'हे नमुना दिवस आहेत; खरे दिवस लायसन्सधारक फर्म सांगेल. विसरू नये म्हणून “कॅलेंडरमध्ये टाका” दाबा.']
   },
   sqft: {
     en: ['This page shows how little a lift adds to the price of each square foot.', 'Set the floors, the flats, the size of one flat and the number of lifts.', 'You see the cost for each square foot and for each flat.', 'Building the shaft is extra. Send the card to your partner.'],
@@ -461,5 +461,5 @@ export const HELP = {
 export const SAY = {
   hi: { GST: 'जीएसटी', PDF: 'पीडीएफ़', CAD: 'कैड', WhatsApp: 'व्हाट्सऐप', AC: 'एसी', QR: 'क्यूआर' },
   mr: { GST: 'जीएसटी', PDF: 'पीडीएफ', CAD: 'कॅड', WhatsApp: 'व्हॉट्सअॅप', AC: 'एसी', QR: 'क्यूआर' },
-  en: { GST: 'jee ess tee', PDF: 'pee dee eff', CAD: 'cad', WhatsApp: 'whats app', AC: 'ay see', QR: 'cue are', RCC: 'are see see', PIN: 'pin' }
+  en: { GST: 'jee ess tee', PDF: 'pee dee eff', CAD: 'cad', WhatsApp: 'whats app', AC: 'ay see', QR: 'cue are', RCC: 'are see see', PIN: 'pin', licensed: 'lysensed', licence: 'lysense' }
 };
