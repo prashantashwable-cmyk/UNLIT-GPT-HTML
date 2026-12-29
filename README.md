@@ -565,6 +565,12 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   sun, government help with its end date and prices in `my-lift/sun.js`, the page in `my-lift/roof.js`), `#/doors` (all lift doors, opening when tapped: seven ways, glass, metal, colour, side; which door can be made and what it is
   called in `my-lift/doorway.js`, the moving picture in `my-lift/doorpic.js`, costs of doors on the owner's page), `#/make/plan` (five sample drawings, PDF and CAD; sizes in `my-lift/shaft.js`), `#/docs` (which papers,
   by the rules of 28 October 2026) and `#/make/form` (eight papers to fill). Test: `node tests/mylift-tools.test.js`.
+* **Is your lift legal?** `#/legal`, for lifts that already run: three questions about the new rule (camera, rescue device, overload protection by
+  28 October 2027), then six about what the law asks today. The nine things with the section or rule of each are in `my-lift/law.js`, the last day in
+  `my-lift/due.js`, the page in `my-lift/legal.js`, the card for the group and the A4 notice for the board in `my-lift/lawcards.js`, the words in
+  `my-lift/words-legal.js`, the folder of its links is `my-lift/i/`. The answers stay on the phone; a link carries nine letters and a day, no name. With
+  real enquiries on, `#/ask/law` sends the answers, how many lifts and how many floors, without a price. When the rules change, change `law.js` and
+  the second copy in `tests/mylift-legal.test.js`.
 * **Quotation (PDF):** `#/make/quo`, one page A4, opened by the button on the first page. The paper is drawn in `my-lift/quo.js`, its words are in
   `my-lift/words-quo.js`. Each quotation has a number and a last day. When the prices change, the server keeps the old price rules until that day
   (`ratesOf` and `promised` in `server/orders/core.mjs`), so the link and the booking keep the price of the paper; a lower price of today wins.

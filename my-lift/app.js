@@ -7,6 +7,7 @@ import { api, getBook, hit } from './net.js';
 import { app, S, ask, soc, B, practice, asking, rough, bookW, askCard, restrip, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
 import { festNow } from './fest.js';
+import { daysLeft } from './due.js';
 import * as life from './life.js';
 import { explain, aloud, hear, quiet, talks } from './help.js';
 
@@ -43,11 +44,14 @@ function tiles() {
   const f = festNow(dayOf(Date.now())), all = (S.shop && S.shop.best || Object.keys(IDEA)).filter(k => Object.hasOwn(IDEA, k)), rest = all.slice(3), one = rest.length ? [rest[LUCK % rest.length]] : [];
   return [...(f ? [['make/fest/' + f.k, 'fest_' + f.k, t('mk_new')]] : []), ...[...all.slice(0, 3), ...one].map(k => [IDEA[k], k, t('i_' + k)])];
 }
+/* how long lifts that already run still have for the new rules */
+const lawLeft = () => { const n = daysLeft(); return t(n > 1 ? 'lg_left' : n === 1 ? 'lg_left1' : n === 0 ? 'lg_left0' : 'lg_past', { n }); };
 const stepWord = o => o.s === 'done' ? t('fo_done') : t('step_n', { a: Math.min(10, Math.max(0, o.floor || 0) + 1) });
 function under() {
   const o = orders()[0], a = S.shop && S.shop.all, plan = (mem.plans || [])[0];
   return `${askCard()}${o ? `<button class="card rowb mine" data-do="go" data-v="o/${esc(o.id)}.${esc(o.k)}">${img('cab6', '', 'width="58"')}<span><b>${t('my_t')}</b><small id="mystep">${stepWord(o)}</small></span>${ic('next')}</button>` : ''}${plan ? `<button class="card rowb mine" data-do="go" data-v="v/${esc(plan.id)}">${img('t_tower', '', 'width="58"')}<span><b>${esc(plan.name || t('v_q'))}</b><small>${t('i_vote')}</small></span>${ic('next')}</button>` : ''}
     <div class="uh"><h2>${t('mk_t')}</h2><button data-do="go" data-v="all">${t('mk_all')}</button></div><div class="strip">${tiles().map(tile).join('')}</div>
+    <button class="card rowb lgrow" data-do="go" data-v="legal">${img('t_shield', '', 'width="58"')}<span><small>${t('lg_row')}</small><b>${t('i_legal')}</b><small><i>${lawLeft()}</i> ${t('lg_till')}</small></span>${ic('next')}</button>
     ${a && a.n ? `<button class="card together" data-do="go" data-v="make/stairs">${img('t_medal', '', 'width="64" height="64"')}<p><b>${t('all_up', { n: inr(Math.floor(a.m / 8849)).slice(1) })}</b><small>${t('all_p', { p: inr(a.n).slice(1) })} ${t('all_me')}.</small></p></button>` : ''}
     <div class="card"><h2>${t('hw_t')}</h2><ol class="how">${[['t_calc', 'hw1'], ['t_tape', 'hw2'], ['t_pen', asking() ? 'hwa3' : 'hw3'], ['t_key', 'hw4']].map(([p, w]) => `<li>${img(p)}<span>${t(w)}</span></li>`).join('')}</ol>${practice() ? `<a class="b pale" href="${ROOT}watch/?l=${lang}">${ic('next')}${t('watch_b')}</a>` : ''}</div>
     <button class="card rowb" data-do="go" data-v="pass">${img('t_team', '', 'width="58"')}<span><b>${t('pass_b')}</b></span>${ic('next')}</button>
@@ -205,9 +209,9 @@ PAGES.lift = {
 document.addEventListener('scroll', e => { if (e.target.id !== 'snap') return; const s = e.target, i = Math.round(s.scrollLeft / s.clientWidth); if (CABINS[i] && CABINS[i] !== S.lift.cabin && Math.abs(s.scrollLeft - i * s.clientWidth) < 2) { S.lift.cabin = CABINS[i]; save(); relift(); } }, true);
 
 /* ---------- which page: the first word after the # ---------- */
-const NEED = { make: 'cards', got: 'cards', quo: 'quo', film: 'film', doors: 'doors', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order', ask: 'ask', a: 'ask' };
-const KIND_IN = { quo: 'quo', rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', sun: 'roof', plan: 'plans', form: 'docs', job: 'team', fit: 'team', guess: 'fun', ac: 'fun', quiz: 'fun' };
-const FILES = { cards: () => import('./cards.js'), quo: () => import('./quo.js'), film: () => import('./film.js'), door: () => import('./door.js'), doors: () => import('./doors.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), roof: () => import('./roof.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js'), ask: () => import('./ask.js') };
+const NEED = { make: 'cards', got: 'cards', quo: 'quo', film: 'film', doors: 'doors', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order', ask: 'ask', a: 'ask', legal: 'legal' };
+const KIND_IN = { quo: 'quo', rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', sun: 'roof', plan: 'plans', form: 'docs', job: 'team', fit: 'team', guess: 'fun', ac: 'fun', quiz: 'fun', legal: 'lawcards', lboard: 'lawcards' };
+const FILES = { cards: () => import('./cards.js'), quo: () => import('./quo.js'), film: () => import('./film.js'), door: () => import('./door.js'), doors: () => import('./doors.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), roof: () => import('./roof.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js'), ask: () => import('./ask.js'), legal: () => import('./legal.js'), lawcards: () => import('./lawcards.js') };
 const here = new Set(), spot = {}; let cur = { p: '', a: [], h: '' }, turn = 0;
 const safe = s => { try { return decodeURIComponent(s); } catch { return ''; } };
 function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.split('/').map(safe); return p === '' || p === 'lift' || Object.hasOwn(NEED, p) ? { p, a, h } : { p: '', a: [], h: '' }; }
@@ -278,7 +282,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); asked = e; of
 /* ---------- where a link leads ---------- */
 const BUILD = ['rush', 'sqft', 'date', 'quote', 'arch', 'album'];
 export function target({ kind, d }) {
-  const q = encodeURIComponent(d), page = { vote: ['v', 'vnew'], notice: ['v', 'vnew'], fam: ['fam', 'fam'], poll: ['poll', 'poll/ground'], follow: ['t', ''], floor: ['t', ''], gate: ['t', ''], done: ['t', ''], album: ['t', 'b'], plate: ['x', ''], near: ['n', ''], door: ['d', 'door'], doors: ['doors', 'doors'], quo: ['quo', 'make/quo'], film: ['film', 'film'], arch: ['make/arch', 'b'], steps: ['make/steps', 'make/steps'], plan: ['make/plan', 'make/plan'], form: ['make/form', 'docs'], docs: ['docs', 'docs'], guess: ['guess', 'guess'], quiz: ['quiz', 'quiz/home'], board: ['board', 'quiz/site'] }[kind];
+  const q = encodeURIComponent(d), page = { vote: ['v', 'vnew'], notice: ['v', 'vnew'], fam: ['fam', 'fam'], poll: ['poll', 'poll/ground'], follow: ['t', ''], floor: ['t', ''], gate: ['t', ''], done: ['t', ''], album: ['t', 'b'], plate: ['x', ''], near: ['n', ''], door: ['d', 'door'], doors: ['doors', 'doors'], quo: ['quo', 'make/quo'], film: ['film', 'film'], arch: ['make/arch', 'b'], steps: ['make/steps', 'make/steps'], plan: ['make/plan', 'make/plan'], form: ['make/form', 'docs'], docs: ['docs', 'docs'], guess: ['guess', 'guess'], quiz: ['quiz', 'quiz/home'], board: ['board', 'quiz/site'], legal: ['legal', 'legal'], lboard: ['legal', 'legal'] }[kind];
   if (page) return d ? page[0] + '/' + q : page[1]; if (kind === 'app') return ''; if (kind === 'box') return d ? 'lift' : ''; return d ? `got/${kind}/${q}` : BUILD.includes(kind) ? 'b' : 'make/' + kind;
 }
 (() => {

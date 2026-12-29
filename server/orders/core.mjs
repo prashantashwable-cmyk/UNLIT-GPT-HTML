@@ -4,6 +4,7 @@
    Rules it keeps: an order opens only with its own secret key (kept here only as a fingerprint) · a payment counts only with the bank's signature ·
    costs and profit go to nobody but the owner · whoever writes second must read again · what must happen outside is kept in the order until it is done. */
 import { LIFT, CABINS, badLift, cleanLift, flatNames, price, quoteEnd, quoteHolds } from '../../my-lift/engine.js';
+import { cleanLaw } from '../../my-lift/law.js';
 import { doorOf } from '../../my-lift/doorway.js';
 import { paperFor, paperText, print256 } from '../../my-lift/paper.js';
 import { SAMPLE, book, change as setRules } from './costs.mjs';
@@ -221,13 +222,14 @@ async function seePic(x, id, pid, hide) { const r = await x.store.get('order', i
    Name and number go 180 days after the last word with the customer, or at once when the customer deletes them. */
 const WHEN = ['any', 'm', 'a', 'e'], ASKS = ['new', 'called', 'visit', 'won', 'lost'], ASKKEEP = 180, RINGS = 3;
 const askPut = (x, d, v) => x.store.put('ask', d.id, d, v, { a: d.gone ? 'gone' : d.s, n: (d.last || d.t) + (d.gone ? 30 : ASKKEEP) * DAY });
-const askSeen = d => pick(d, ['id', 'no', 't', 's', 'name', 'phone', 'area', 'when', 'say', 'lift', 'est', 'rough', 'quo', 'visit']);
+const askSeen = d => pick(d, ['id', 'no', 't', 's', 'name', 'phone', 'area', 'when', 'say', 'lift', 'law', 'est', 'rough', 'quo', 'visit']);
 async function askId(x, k) { if (typeof k !== 'string' || !/^[a-z0-9]{24}$/.test(k)) no('key'); const h = await print256('ask:' + k + x.sys.salt); return { id: h.slice(0, 12), no: String(parseInt(h.slice(12, 24), 16) % 90000 + 10000), keyh: await print256(k) }; }
 async function askNew(x, b) {
   const c = await rules(x); if (!asksOn(c)) no('off'); const phone = phone10(b.phone), w = await askId(x, b.k), was = await x.store.get('ask', w.id); if (was) return was.d.gone ? no('gone') : askAnswer(x, was.d, c);
   await limit(x, 'ask', 30); if (await x.store.add(`l:${F.dayOf(x.now)}:asks`) > 400) no('slow');
-  const lift = { ...LIFT, ...pick(obj(b.lift), Object.keys(LIFT)) }; if (badLift(lift)) no('lift'); const deals = Object.fromEntries(['fast', 'amc', 'two'].filter(q => b.deals && b.deals[q] === true).map(q => [q, true])), way = await promised(x, b.quo, lift, c);
-  const d = { ...w, t: x.now, last: x.now, s: 'new', name: clean(b.name, 60, 2), phone, area: clean(b.area, 120, 2), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo, from: code(b.r, 16), rang: 1, visit: '', note: '' };
+  /* about a lift that already runs: the answers to the nine questions of the law, how many lifts, how many floors. There is no price before somebody has seen it */
+  const law = b.law === undefined ? null : cleanLaw(b.law) || no('law'), lift = { ...LIFT, ...pick(law ? {} : obj(b.lift), Object.keys(LIFT)) }; if (badLift(lift)) no('lift'); const deals = Object.fromEntries(['fast', 'amc', 'two'].filter(q => b.deals && b.deals[q] === true).map(q => [q, true])), way = law ? null : await promised(x, b.quo, lift, c);
+  const d = { ...w, t: x.now, last: x.now, s: 'new', name: clean(b.name, 60, 2), phone, area: clean(b.area, 120, 2), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), ...(law ? { lift: null, law, deals: {}, est: 0, rough: false, quo: null } : { lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo }), from: code(b.r, 16), rang: 1, visit: '', note: '' };
   if (!await askPut(x, d, 0)) { const r = await x.store.get('ask', w.id); return r && !r.d.gone ? askAnswer(x, r.d, c) : no('busy'); }
   await x.store.add('asks:' + F.dayOf(x.now)); if (await x.store.add(`l:${F.dayOf(x.now)}:ringask:${Math.floor(x.now / MIN)}`) === 1) await bells(x, ['w']); return askAnswer(x, d, c);
 }
@@ -316,7 +318,7 @@ async function climb(x, b) {
 async function together(x) { const s = await x.store.sum('up:'); return { m: s['up:m'] || 0, n: s['up:n'] || 0 }; }
 
 /* ---------- the ideas sort themselves: which one brings the most new people for each time it is sent. A new idea starts in the middle (0.5) ---------- */
-const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'guess', 'quiz', 'doors', 'bill', 'sun', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
+const IDEAS = ['stairs', 'film', 'photo', 'vote', 'door', 'paati', 'legal', 'guess', 'quiz', 'doors', 'bill', 'sun', 'carry', 'poll', 'ride', 'fam', 'button', 'draw', 'farewell'];
 export const rank = (sent, fresh) => (fresh + 5) / (sent + 10);
 async function best(x) { const s = await x.store.sum('c:'), q = k => rank(s[`c:${k}:sent`] || 0, s[`c:${k}:new`] || 0); return IDEAS.map((k, i) => [k, q(k), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(r => r[0]); }
 
@@ -336,7 +338,7 @@ async function poll(x, b) {
   const s = await x.store.sum(`poll:${q}:`); return { ...Object.fromEntries(POLLS[q].map(k => [k, s[`poll:${q}:${k}`] || 0])), mine: my };
 }
 /* counts without names: how many came, how many of them through a link somebody sent, and which idea brought them */
-export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board', 'sun', 'doors', 'quo'];
+export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board', 'sun', 'doors', 'quo', 'legal', 'lboard'];
 async function hit(x, b) {
   await limit(x, 'hit', 1500); const d = F.dayOf(x.now), c = KINDS.includes(b.c) ? b.c : '', r = code(b.r, 12);
   if (b.k === 'new') { await x.store.add('n:' + d); if (r) await x.store.add('nr:' + d); if (c && r) await x.store.add(`c:${c}:new`); }

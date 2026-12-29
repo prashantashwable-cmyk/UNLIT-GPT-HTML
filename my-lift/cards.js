@@ -252,7 +252,7 @@ const wantBook = k => ['lift', 'ride', 'sqft', 'quo'].includes(k), made = () => 
 /* with many tabs the chosen one may stand outside the phone */
 const tabSeen = () => { const l = $('#tabs'), b = l && $('[aria-pressed=true]', l); if (b) l.scrollLeft = b.offsetLeft - l.offsetLeft - (l.clientWidth - b.offsetWidth) / 2; };
 PAGES.make = {
-  help: k => ({ lift: 'liftcard', doors: 'doorcard', poll: 'pollcard', quo: asking() ? 'quocard_ask' : 'quocard', quiz: 'quizcard', guess: 'guesscard' })[k] || k,
+  help: k => ({ lift: 'liftcard', doors: 'doorcard', poll: 'pollcard', quo: asking() ? 'quocard_ask' : 'quocard', quiz: 'quizcard', guess: 'guesscard', legal: 'legalcard' })[k] || k,
   html(k, d) {
     const K = KIND[k], first = K ? K.need && K.need(d) : ''; if (!K || first) { queueMicrotask(() => swap(first || '')); return wait(); } if (wantBook(k) && !B()) return wait(); if (K.shut && K.shut()) return K.shut();
     if (M.kind !== k || !M.o || d || M.got || S.give && S.give.kind === k || K.anew) { M.kind = k; M.o = d && K.read(d) || S.give && S.give.kind === k && { ...K.def(), ...S.give.o } || K.def(); M.got = false; } S.give = null; if (K.priced && !M.o.tot) K.priced(M.o);
