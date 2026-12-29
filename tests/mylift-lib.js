@@ -1,7 +1,7 @@
 /* My Lift: helpers for the browser tests: the real app and the real order server on one port of this machine, with a clock that can be moved, and phones to hold. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..') + '/', url = p => 'file://' + ROOT + p;
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', webmanifest: 'application/manifest+json' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', webmanifest: 'application/manifest+json' };
 async function start({ mode = 'practice', env = {} } = {}) {
   const { handle, setClaim } = await import(url('server/orders/core.mjs')), { memStore } = await import(url('server/orders/store.mjs')), W = { store: memStore(), add: 0, log: [], down: false, over: {} };
   const srv = http.createServer(async (q, r) => {
@@ -14,6 +14,7 @@ async function start({ mode = 'practice', env = {} } = {}) {
     if (W.off) return q.socket.destroy(); if (p === '/my-lift/config.json') { r.writeHead(200, { 'content-type': TYPES.json }); return r.end(JSON.stringify({ server: W.host + '/api' })); }
     if (W.over[p]) { r.writeHead(200, { 'content-type': TYPES[p.split('.').pop()] || 'text/plain' }); return r.end(W.over[p]); }
     if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { W.log.push([p, 404]); r.writeHead(404); return r.end('no'); }
+    const part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || ''); if (part) { const all = fs.readFileSync(f), a = +part[1], z = Math.min(part[2] ? +part[2] : 1e12, all.length - 1); W.log.push([p, 206, z - a + 1]); r.writeHead(206, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream', 'content-range': `bytes ${a}-${z}/${all.length}`, 'accept-ranges': 'bytes', 'content-length': z - a + 1 }); return r.end(all.subarray(a, z + 1)); }   // sound is asked for in parts, as from the real address
     W.log.push([p, 200, fs.statSync(f).size]); r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-cache' }); fs.createReadStream(f).pipe(r);
   });
   await new Promise(ok => srv.listen(0, ok)); W.host = 'http://localhost:' + srv.address().port; W.url = W.host + '/my-lift/'; W.claim = code => setClaim(W.store, code);

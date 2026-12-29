@@ -26,7 +26,7 @@ function own(q) {
 }
 export function play() {
   const q = text(); if (!q) return; if (synth) synth.cancel(); quiet(); if (!q.v) return own(q);
-  const key = H.key, au = new Audio(`${ROOT}voice/${lang}/${key}.mp3?${q.v}`), o = H.on = { key, lang, au, at: q.at }, lost = () => { if (H.on === o) { H.on = null; own(q); } };
+  const key = H.key, au = new Audio(`${ROOT}voice/${lang}/${key}.mp3?${q.v}`), o = H.on = { key, lang, au, at: q.at }, lost = () => { if (H.on === o) own(q); };
   au.onended = () => { if (H.on === o) quiet(); }; au.onerror = lost; au.ontimeupdate = () => { if (H.on === o) mark(); }; mark(); const p = au.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') lost(); });
 }
 export const hear = () => mine() ? quiet() : play();
