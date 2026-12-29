@@ -1,7 +1,8 @@
 /* owner.js: the owner's page. On a good day there is nothing to do here: the numbers of today, and below them everything that can be set.
    Only what stands outside the rules comes up as a question with two buttons. */
 import { price, quoteNo } from '../engine.js';
-import { $, $$, esc, t, inr, L, ic, img, day, dayOf, toast, say, lang, setLang, LANGS, LNAME, keep, mem, ROOT, waLink, brand, sizeRow } from '../ui.js';
+import { $, $$, esc, t, inr, L, ic, img, day, dayOf, toast, lang, setLang, LANGS, LNAME, keep, mem, ROOT, waLink, brand, sizeRow, helpAt } from '../ui.js';
+import { explain, aloud, hear } from '../help.js';
 import '../words-order.js';
 import '../msg.js';
 import { S, DO, app, busy, fail, watch, redraw, draw, strip, gplus, why } from '../state.js';
@@ -73,7 +74,7 @@ const door = () => `<div style="background:var(--sky);min-height:calc(100dvh/var
     <button class="b gold" data-do="enter" style="margin-top:14px">${t('ow_inb')}</button><button class="b line" data-do="other" style="margin-top:10px">${t(V.first ? 'ow_haspin' : 'ow_first1')}</button></div></div></div>`;
 function render(stay) {
   const y = stay ? scrollY : 0, id = document.activeElement && document.activeElement.id; document.title = t('app');
-  app.innerHTML = V.err ? `<div class="pad" style="text-align:center;padding-top:80px"><p class="q" style="justify-content:center;font-size:20px">${why(V.err)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button></div>` : V.d ? page() : mem.os ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : door(); app.insertAdjacentHTML('beforeend', sizeRow());
+  app.innerHTML = V.err ? `<div class="pad" style="text-align:center;padding-top:80px"><p class="q" style="justify-content:center;font-size:20px">${why(V.err)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button></div>` : V.d ? page() : mem.os ? `<p class="pad mut" style="padding-top:80px;text-align:center" role="status">${t('waitw')}</p>` : door(); app.insertAdjacentHTML('beforeend', helpAt() + sizeRow()); explain(V.err ? '' : V.d ? 'w' : mem.os ? '' : 'w_in');
   scrollTo(0, y); if (id) $('#' + CSS.escape(id))?.focus({ preventScroll: true });
 }
 redraw.f = render;
@@ -95,7 +96,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 const ask = (q, act, v, words, red) => sheet(`<h2 style="margin-top:0">${q}</h2><div class="duo" style="margin-top:14px"><button class="b line" data-do="shut">${t('back')}</button><button class="b ${red ? 'red' : 'gold'}" data-do="${act}" data-v="${esc(v)}">${words}</button></div>`);
 
 Object.assign(DO, {
-  again: () => location.reload(), speak: () => say(app), lang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); draw(true); if ((mem.bells || []).length) import('../bell.js').then(b => b.relearn()).catch(() => {}); }, other: () => { V.first = !V.first; draw(false); $(V.first ? '#code' : '#pin').focus(); }, more: () => { V.more = 1; draw(true); },
+  again: () => location.reload(), speak: () => aloud(app), hear2: hear, lang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); draw(true); if ((mem.bells || []).length) import('../bell.js').then(b => b.relearn()).catch(() => {}); }, other: () => { V.first = !V.first; draw(false); $(V.first ? '#code' : '#pin').focus(); }, more: () => { V.more = 1; draw(true); },
   enter: doing(async () => {
     const pin = digits($('#pin').value), code = V.first ? $('#code').value.trim() : ''; if (V.first && !code) return $('#code').focus(); if (pin.length !== 6) { wrong(t('ow_pin')); return $('#pin').focus(); }
     try { const { s } = await api(V.first ? '/owner/claim' : '/owner/login', V.first ? { code, pin } : { pin }); keep({ os: s }); } catch (e) { if (['pin', 'lock', 'claim', 'weak'].includes(e.code)) { $('#pin').value = ''; return wrong(t('e_' + e.code, { left: e.data.left ?? '' })); } throw e; } V.first = false; await load(true);

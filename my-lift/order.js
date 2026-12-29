@@ -28,6 +28,7 @@ Object.assign(DO, { day: v => { S.draft.day = v; const c = S.slots.find(x => x.d
 const FIELDS = [['addr', 'b_addr', 200, 'street-address'], ['name', 'b_name', 60, 'name'], ['phone', 'b_phone', 16, 'tel-national']];
 const tel = s => { let d = String(s || '').replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966).replace(/\D/g, ''); if (d.length > 10) d = d.replace(/^0+/, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); return /^[6-9]\d{9}$/.test(d) ? d : ''; };
 PAGES.book = {
+  help: () => S.shop && !S.shop.open ? 'book_off' : 'book',
   html() {
     if (!B()) return wait(); const s = S.shop, b = B(), d = S.draft; if (!d.name && mem.who) Object.assign(d, mem.who);
     if (!s.open) return `${strip()}${bar(1)}<div class="pad" style="text-align:center;padding-top:50px">${img('t_hourglass', '', 'width="150" style="margin:0 auto 14px"')}<p class="q" style="justify-content:center;font-size:20px">${t('e_' + (['stopped', 'setup', 'full'].includes(s.why) ? s.why : 'setup'))}</p><button class="b gold" data-do="go" data-v="make/lift" style="margin-top:14px">${t('send_fam')}</button></div>`;
@@ -85,7 +86,10 @@ const table = (o, p) => `<table class="pbt">${p.rows.map(([k, n]) => `<tr><td>${
 const moneyBox = o => [...o.money.map(m => [m.k, m.n, m.back ? m.back.got ? t('mk_back', { a: inr(m.back.n) }) : t('mk_going', { a: inr(m.back.n) }) : m.got ? `${t('mk_paid')} ${dm(m.got)}` : t('mk_now'), m.got && !m.back ? 'ok' : m.got ? '' : 'nw', m.parts.amc]), ...o.next.map(m => [m.k, m.n + m.amc, t('mk_later'), 'lt', m.amc])].map(([k, n, w, c, amc]) => `<li class="${c}"><span>${t('mk_' + k)}<small>${w}${amc ? ' · ' + t('mk_amc', { a: inr(amc) }) : ''}</small></span><b>${inr(n)}</b></li>`).join('') + (o.credit ? `<li class="ok"><span>${t('mk_credit')}</span><b>−${inr(o.credit)}</b></li>` : '');
 const say = m => self.msgText(m, t), thumbs = (list, big) => `<div class="thumbs${big ? ' big' : ''}">${list.map(id => `<button data-do="seepic" data-v="${id}" aria-label="${t('o_pics')}"><img data-pic-id="${id}" alt=""></button>`).join('')}</div>`;
 const stopText = o => { const done = !['hold', 'ask', 'time', 'set', 'offer', 'token'].includes(o.s), fee = part(o, 'fee'), all = paidAll(o); if (done) return t('o_stop2', { a: inr(o.money.filter(m => m.got && !m.back && { p1: !o.fit.rails, p2: !o.fit.doors, p3: !o.fit.motor, p4: 1 }[m.k]).reduce((a, m) => a + m.n, 0)) }); const keepFee = o.s === 'set' ? Date.now() + O.skew >= Date.parse(o.slot.d + 'T08:00:00+05:30') : (o.s === 'offer' || o.s === 'token') && !o.price.free; return all ? t(keepFee ? 'o_stop1' : 'o_stop0', { a: inr(keepFee ? all - fee : all) }) : ''; };
+/* one explanation for steps that ask the same of the customer */
+const TELL = { hold: 'pay', token: 'pay', pay1: 'pay', pay2: 'pay', pay3: 'pay', pay4: 'pay', ask: 'visit', time: 'visit', set: 'visit', file: 'gov', gov: 'gov', lic: 'gov', rails: 'fit', doors: 'fit', motor: 'fit', tests: 'fit' };
 PAGES.o = {
+  help(arg, sub) { const o = S.order; return !o || O.arg !== arg ? '' : sub === 'film' && o.s === 'done' ? 'o_film' : 'o_' + (o.who === 'us' ? 'us' : TELL[o.s] || o.s); },
   html(arg, sub) {
     const o = S.order; if (!o || O.arg !== arg) return wait(); if (sub === 'film' && o.s === 'done') return O.words ? filmPage(o) : wait();
     const s = o.who === 'us' ? 'us' : o.s, end = ['done', 'closed'].includes(o.s), who = { you: 'you', firm: 'firm_t', gov: 'gov_t', us: 'us_t' }[o.who] || (o.s === 'done' ? 'done_t' : 'end_t'), pct = Math.floor(o.price.step / o.price.without * 100 + 1e-9), near = !o.price.two && o.signed && o.s !== 'closed', site = o.pics.filter(p => p.at !== 'draw');

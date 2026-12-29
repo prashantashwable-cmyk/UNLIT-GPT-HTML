@@ -5,6 +5,7 @@ export const W = {
   back: ['Back', 'पीछे', 'मागे'], close: ['Close', 'बंद करें', 'बंद करा'], more: ['One more', 'एक और', 'एक वाढवा'], less1: ['One less', 'एक कम', 'एक कमी करा'], speak: ['Read this page aloud', 'पेज पढ़कर सुनाएँ', 'पान वाचून दाखवा'], langb: ['Language', 'भाषा', 'भाषा'],
   sz_t: ['Screen size', 'स्क्रीन साइज़', 'स्क्रीन साइज'], sz_s: ['Slide until everything fits your screen.', 'तब तक सरकाएँ जब तक सब आपकी स्क्रीन पर ठीक दिखे।', 'सगळं तुमच्या स्क्रीनवर नीट बसेपर्यंत सरकवा.'], sz_fit: ['Fit my screen', 'मेरी स्क्रीन पर फ़िट', 'माझ्या स्क्रीनला फिट'], sz_ok: ['Done', 'हो गया', 'झालं'], sz_dn: ['Smaller', 'छोटा करें', 'लहान करा'], sz_up: ['Bigger', 'बड़ा करें', 'मोठं करा'],
   sz_low: ['The buttons on the page are small now. This slider stays big, so you can always come back.', 'पेज के बटन अब छोटे हैं। यह स्लाइडर बड़ा ही रहता है, ताकि आप कभी भी वापस आ सकें।', 'पानावरची बटणं आता लहान आहेत. हा स्लायडर मोठाच राहतो, म्हणजे कधीही परत येता येतं.'],
+  hp_t: ['What is this page for?', 'यह पेज किसलिए है?', 'हे पान कशासाठी आहे?'], hp_on: ['Listen', 'सुनिए', 'ऐका'], hp_off: ['Stop', 'रोकिए', 'थांबवा'], hp_no: ['This phone has no voice just now. Please read it here.', 'इस फ़ोन पर अभी आवाज़ नहीं है। कृपया यहाँ पढ़ें।', 'या फोनवर आत्ता आवाज नाही. कृपया इथे वाचा.'],
   yes: ['Yes', 'हाँ', 'हो'], no: ['No', 'नहीं', 'नाही'], unk: ['Don’t know', 'पता नहीं', 'माहीत नाही'],
   /* home */
   h_home: ['Pull the lift up.\nSee the price.', 'लिफ्ट ऊपर खींचें।\nकीमत देखें।', 'लिफ्ट वर ओढा.\nकिंमत पहा.'],

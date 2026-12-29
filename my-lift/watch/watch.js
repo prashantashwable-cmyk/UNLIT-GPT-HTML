@@ -4,7 +4,8 @@
 import { handle, setClaim } from '../../server/orders/core.mjs';
 import { memStore } from '../../server/orders/store.mjs';
 import { LIFT, inr } from '../engine.js';
-import { $, t, ic, img, lang, setLang, LANGS, ROOT, CO } from '../ui.js';
+import { $, t, ic, img, lang, setLang, LANGS, ROOT, CO, helpAt } from '../ui.js';
+import { explain, hear, quiet } from '../help.js';
 import './words-watch.js';
 
 const want = new URLSearchParams(location.search).get('l'); if (LANGS.includes(want)) setLang(want); else setLang(); document.title = t('wt_t');
@@ -17,12 +18,17 @@ window.myliftDemo = {
   ask: (path, body) => handle(new Request('https://practice.invalid' + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}), { MODE: 'practice', now: () => Date.now() + R.add, SITE: ROOT, later: p => p.catch(() => {}) }, R.store)
 };
 
-const page = () => `<header class="wh"><a class="ic" href="${ROOT}" aria-label="${t('back')}">${ic('back')}</a><h1>${t('wt_t')}<small>${CO}</small></h1><img src="${ROOT}icon.svg" alt="AIEC" width="40" height="40"></header>
+const page = () => `<header class="wh"><a class="ic" href="${ROOT}" aria-label="${t('back')}">${ic('back')}</a><h1>${t('wt_t')}<small>${CO}</small></h1><button class="ic" id="why" aria-label="${t('hp_t')}">${ic('speak')}</button><img src="${ROOT}icon.svg" alt="AIEC" width="40" height="40"></header>
   <div class="score"><span>${t('wt_own')}<br><small id="day">${t('wt_day', { n: 1 })}</small></span><b id="zero">0</b></div>
   <div class="cap2" id="cap" role="status" aria-live="polite">${t('wt_real')}</div>
   <div class="row3"><div class="phones"></div></div>
   <div class="wfoot"><div class="prog"><i></i></div><div class="duo"><button class="b line" id="speed">${t('wt_fast')}</button><button class="b gold" id="play">${t('wt_go')}</button></div></div>`;
 $('#app').innerHTML = page();
+/* this page has no foot: its explanation comes up as a sheet, and the order waits while it is open */
+$('#why').addEventListener('click', () => {
+  const d = document.createElement('dialog'), was = R.pause; d.className = 'shd'; d.innerHTML = `<div class="shb hsh"><button class="ic shx" data-shut aria-label="${t('close')}">${ic('cross')}</button>${helpAt()}</div>`; document.body.append(d); R.pause = true; explain('watch');
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-shut]')) d.close(); else if (e.target.closest('.hear')) hear(); }); d.addEventListener('close', () => { quiet(); d.remove(); R.pause = was; }); d.showModal();
+});
 const stage = $('.phones');
 
 /* ---------- time, that can be stopped ---------- */

@@ -2,12 +2,13 @@
    Everything else is fetched only when somebody goes there, so the first page opens fast on a weak network.
    A page is { html, load?, after?, fresh?, leave? } in PAGES; every button says in data-do what it does. */
 import { LIFT, MINSTOPS, MAXSTOPS, CABINS, badLift, flatsOf, price, building, shares, stages, withGst, unpack, inr } from './engine.js';
-import { $, $$, esc, t, br, L, ic, img, bar, brand, cofoot, letters, stepper, toast, say, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf } from './ui.js';
+import { $, $$, esc, t, br, L, ic, img, bar, brand, cofoot, letters, stepper, toast, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf } from './ui.js';
 import { api, getBook, hit } from './net.js';
 import { app, S, ask, soc, B, practice, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
 import { festNow } from './fest.js';
 import * as life from './life.js';
+import { explain, aloud, hear, quiet } from './help.js';
 
 /* ---------- the first page: a house, and a lift you pull up ---------- */
 const ROOMS = [0, 1, 2, 3, 4, 5, 6, 7, 2, 5], hour = new Date().getHours(), SKY = hour < 6 || hour >= 19 ? ' night' : hour >= 17 ? ' eve' : '';
@@ -211,10 +212,12 @@ const safe = s => { try { return decodeURIComponent(s); } catch { return ''; } }
 function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.split('/').map(safe); return p === '' || p === 'lift' || Object.hasOwn(NEED, p) ? { p, a, h } : { p: '', a: [], h: '' }; }
 /* the same button keeps the focus when a page is drawn again */
 const same = a => !a || a === document.body || !app.contains(a) ? '' : a.id ? '#' + CSS.escape(a.id) : a.dataset.do ? `[data-do="${a.dataset.do}"]` + (a.dataset.id ? `[data-id="${CSS.escape(a.dataset.id)}"]` : '') + (a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`) : a.dataset.txt ? `[data-txt="${CSS.escape(a.dataset.txt)}"]` : a.dataset.mk ? `input[data-mk="${CSS.escape(a.dataset.mk)}"]` : '';
+/* which explanation belongs to the page: the page says it itself (help), else it has the page's own name */
+const helpOf = () => { const P = PAGES[cur.p]; return P.help ? P.help(...cur.a) : cur.p || 'home'; };
 /* late: the price book came while somebody may be typing: the letters and the cursor stay where they are */
 function render(stay, y = 0, late) {
   const P = PAGES[cur.p], keepY = stay ? scrollY : y, a = document.activeElement, f = stay ? same(a) : '', typed = late && f && a.matches('input[inputmode],input[type=text],input:not([type]),textarea') ? [a.value, a.selectionStart, a.selectionEnd] : null; const h = P.html(...cur.a); app.innerHTML = h + (h === wait() ? '' : cofoot()); scrollTo(0, keepY);
-  const n = f && $(f, app); if (n) { n.focus({ preventScroll: true }); if (typed && 'value' in n) { n.value = typed[0]; try { n.setSelectionRange(typed[1], typed[2]); } catch { /* a field without a cursor */ } } }
+  explain(helpOf()); const n = f && $(f, app); if (n) { n.focus({ preventScroll: true }); if (typed && 'value' in n) { n.value = typed[0]; try { n.setSelectionRange(typed[1], typed[2]); } catch { /* a field without a cursor */ } } }
   const r = P.after && P.after(...cur.a); if (r && r.catch) r.catch(fail);
 }
 /* a new version came while the page was open. A page that nobody has touched yet shows it at once; any other takes it with the next step, so old and new parts never meet and nothing that was typed is lost.
@@ -244,16 +247,16 @@ async function open() {
       if (d) { S.shop = d; if (P.fresh) P.fresh(); else if (ask.must || ask.want || !practice()) render(true, 0, true); } else if (P.soft) return fail(no); else if (ask.must) throw no;
     }
     recheck(); if (P.load) { const quiet = await P.load(...next.a); if (my !== turn) return; if (!quiet) render(true); }
-  } catch (e) { if (my !== turn) return; console.warn(e && (e.code || e)); app.innerHTML = oops(e) + cofoot(); }
+  } catch (e) { if (my !== turn) return; console.warn(e && (e.code || e)); app.innerHTML = oops(e) + cofoot(); explain(''); }
 }
 redraw.f = render;
 
 Object.assign(DO, {
-  go: v => go(v), back: () => back(), home: () => go(''), again: () => location.reload(), speak: () => say(app),
+  go: v => go(v), back: () => back(), home: () => go(''), again: () => location.reload(), speak: () => aloud(app), hear2: hear,
   lang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); document.title = t('app'); draw(true); if ((mem.bells || []).length) import('./bell.js').then(b => b.relearn()).catch(() => {}); },
   for: v => { S.lift.for = v; S.lift.shaft = v === 'soc' ? 'no' : 'yes'; S.lift.bld = v === 'soc' ? 'old' : 'new'; right(); H.sum = 0; stopRide(); save(); draw(true); },
   stops: v => { setStops(S.lift.stops + +v); arm(9000); }, call: v => { if (v !== 'here') return call(+v); if (Date.now() - slid > 400) call(Math.round(H.pos)); },
-  hush: (v, b) => { keep({ hush: mem.hush ? 0 : 1 }); if (mem.hush) { life.hush(); window.speechSynthesis && speechSynthesis.cancel(); } else life.chime(true); b.setAttribute('aria-pressed', !mem.hush); b.innerHTML = ic(mem.hush ? 'nobell' : 'bell'); },
+  hush: (v, b) => { keep({ hush: mem.hush ? 0 : 1 }); if (mem.hush) { life.hush(); quiet(); window.speechSynthesis && speechSynthesis.cancel(); } else life.chime(true); b.setAttribute('aria-pressed', !mem.hush); b.innerHTML = ic(mem.hush ? 'nobell' : 'bell'); },
   big: (v, b) => { H.big = !H.big; $('.home').classList.toggle('big', H.big); b.setAttribute('aria-pressed', H.big); b.innerHTML = ic(H.big ? 'small' : 'big'); scrollTo(0, 0); fit(); },
   cap: v => { S.lift.cap = +v; save(); if (cur.p !== '') return draw(true); $$('.pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('.cab img').src = `${ROOT}img/${cabPic()}.webp`; paint(); },
   gf: () => { S.lift.gf = !S.lift.gf; right(); save(); if (cur.p !== '') return draw(true); $('[data-do=gf]').setAttribute('aria-pressed', S.lift.gf); paint(); },

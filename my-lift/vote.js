@@ -73,6 +73,7 @@ const HOME = ['aai', 'baba', 'aaji', 'ajoba', 'sib'], who = w => 'w_' + (w === '
 const famLead = m => { const c = CABINS.map(k => [k, m.votes.filter(v => v.v === k).length]).sort((a, b) => b[1] - a[1]); return c[0][1] && c[0][1] > c[1][1] ? c[0][0] : ''; };
 const cabins = (m, press) => { const base = price(m.book, { ...m.lift, cabin: 'good' }).total; return CABINS.map(c => { const d = price(m.book, { ...m.lift, cabin: c }).total - base; return `<button class="famc${m.mine && m.mine.v === c ? ' me' : ''}" data-do="${press}" data-v="${c}"><img src="${ROOT}img/c_${c}.webp" alt=""><span><b>${t('c_' + c)}</b><small>${d ? t('plus', { a: inr(d) }) : t('base_p')}</small><i class="faces">${(m.votes || []).filter(v => v.v === c).map(v => img(who(v.w), t('w_' + v.w))).join('')}</i></span>${m.mine && m.mine.v === c ? ic('tick') : ''}</button>`; }).join(''); };
 PAGES.fam = {
+  help: id => id ? 'fam' : 'fam0',
   html(id) {
     if (!id) { if (!B()) return wait(); const m = { book: B(), lift: S.lift, votes: [] }; return `${strip()}<div class="mk">${bar(1)}<div class="pad" style="padding-bottom:4px"><h1 class="h1">${t('fa_t')}</h1><p class="lead">${t('fa_s')}</p></div></div><div class="pad">${cabins(m, 'none')}</div><div class="dock">${waB('mkfam', t('fa_b'))}</div>`; }
     const m = S.fam; if (!m || m.id !== id) return wait(); const ld = famLead(m), w = S.famWho || (m.mine && m.mine.w) || '';
