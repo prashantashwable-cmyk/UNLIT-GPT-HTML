@@ -10,7 +10,7 @@ const real = (P, w) => P.ctx.addInitScript(w => { window.__w = w; }, w);
 const word = p => p.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(); return b.height * (window.__w / innerWidth); });
 
 for (const [n, w, h, more] of SCREENS) job('slider', `${n}: the slider changes the size of everything, and it is remembered`, async ({ W, b }) => {
-  const P = await phone(b, n, { lang: 'en', w, h, ...more }), p = P.p; await real(P, w); await p.goto(W.url + '#/about'); await P.see('.szrow'); await p.waitForTimeout(300); const was = await word(p); assert.equal((await look(p)).now, 100);
+  const P = await phone(b, n, { lang: 'en', w, h, ...more, mem: { size: 100 } }), p = P.p; await real(P, w); await p.goto(W.url + '#/about'); await P.see('.szrow'); await p.waitForTimeout(300); const was = await word(p); assert.equal((await look(p)).now, 100);
   assert.match(await P.text('.szrow'), /Screen size\s*100%/); await p.locator('.szrow').click(); await P.see('#szr'); const first = await look(p);
   for (const v of [30, 50, 75, 90, 120, 100]) {
     await p.locator('#szr').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v); await p.waitForTimeout(60); assert.equal(await P.text('.szp output'), v + '%');
@@ -24,11 +24,16 @@ for (const [n, w, h, more] of SCREENS) job('slider', `${n}: the slider changes t
   assert.deepEqual(P.bad, []);
 });
 job('slider', 'a finger drags it: the page under it follows at once, and the place on the page stays', async ({ W, b }) => {
-  for (const [n, w, h, more] of [SCREENS[1], SCREENS[3]]) { const P = await phone(b, n, { lang: 'mr', w, h, ...more }), p = P.p; await real(P, w); await p.goto(W.url + '#/lift'); await P.see('.szrow'); await p.waitForTimeout(500); await p.locator('.szrow').click(); await P.see('#szr'); await p.waitForTimeout(300);
+  for (const [n, w, h, more] of [SCREENS[1], SCREENS[3]]) { const P = await phone(b, n, { lang: 'mr', w, h, ...more, mem: { size: 100 } }), p = P.p; await real(P, w); await p.goto(W.url + '#/lift'); await P.see('.szrow'); await p.waitForTimeout(500); await p.locator('.szrow').click(); await P.see('#szr'); await p.waitForTimeout(300);
     const q = await p.locator('#szr').boundingBox(), y = q.y + q.height / 2; await p.mouse.move(q.x + q.width * .76, y); await p.mouse.down(); for (const x of [.7, .6, .5]) { await p.mouse.move(q.x + q.width * x, y, { steps: 3 }); await p.waitForTimeout(40); }
     const mid = await p.evaluate(() => [+document.querySelector('main').style.zoom, SIZE.now, parseInt(document.querySelector('.szp output').textContent)]); assert.ok(mid[0] < .85 && mid[0] > .6 && mid[1] === 100 && Math.abs(mid[0] * 100 - mid[2]) < 1, 'while dragging: ' + mid);
     /* the card in the upper part of the screen */
     const seen = () => p.evaluate(() => { const e = document.elementsFromPoint(innerWidth * .3, innerHeight * .2).find(e => e.matches('.card,.card *,.doorc,.doorc *')); return e ? (e.closest('.card,.doorc').innerText || '').slice(0, 40) : ''; }); await p.mouse.up(); await p.waitForTimeout(700); const s = await look(p); assert.equal(s.now, mid[2]); assert.ok(await seen(), 'an empty place is on the screen'); assert.deepEqual(P.bad, []); }
+});
+for (const [n, w, h, more] of SCREENS) job('slider', `${n}: somebody new gets 70, on every kind of page`, async ({ W, b }) => {
+  const P = await phone(b, 'new' + n, { lang: 'mr', w, h, ...more }), p = P.p; P.may = [401, 403, 404]; await real(P, w);
+  for (const at of ['', 'i/', 'v/', 'owner/', 'partner/?f=x']) { await p.goto(W.url + at); await p.waitForFunction(() => window.SIZE && document.querySelector('#app') && document.querySelector('#app').innerText.trim().length > 12); await p.waitForTimeout(600); const r = await p.evaluate(() => [SIZE.now, (JSON.parse(localStorage.mylift || '{}') || {}).size]); assert.deepEqual(r, [70, undefined], at); await P.fits(at + ' at the first size'); await P.shot(`${n}-first-${at.replace(/\W/g, '_') || 'home'}`); }
+  assert.deepEqual(P.bad, []);
 });
 job('slider', 'the phone is turned: "fit" and the columns follow', async ({ W, b }) => {
   const P = await phone(b, 'turn', { lang: 'en', w: 360, h: 780, mem: { size: 'fit' } }), p = P.p; await p.goto(W.url); await P.see('.house'); await p.waitForTimeout(500); assert.equal((await look(p)).now, 90); await p.setViewportSize({ width: 780, height: 360 }); await p.waitForTimeout(700); let r = await look(p); assert.equal(r.now, 100); assert.equal(r.cols, 2); await P.fits('turned');
@@ -46,7 +51,7 @@ job('slider', 'the firm and the owner have it too; the pages in other pages do n
 });
 /* every kind of page at sizes from the smallest to the biggest: nothing wider than the screen, nothing outside its page, no two cards on top of each other */
 const PAGES = ['', 'lift', 'all', 'about', 'vnew', 'poll/ground', 'film', 'doors', 'door/bday', 'b', 'b/box', 'docs', 'docs/1.1.4.1', 'legal', 'legal/nnydyyyyn.261229', 'make/lboard', 'pass', 'guess', 'quiz/site', 'quiz/s.5', 'book', 'make/stairs', 'make/quote', 'make/quo', 'make/bill', 'make/sun', 'make/plan', 'make/steps', 'make/fit', 'make/job', 'make/form/a.0.1.1', 'make/photo', 'make/rush', 'got/stairs/0.3.4.15'];
-for (const [n, w, h, more] of [...SCREENS, ['side', 844, 390, {}]]) for (const sizes of n === 'pc' ? [[30], [60], [100], [120]] : [[30], [50, 65], [80, 120]]) job('pages', `${n} at ${sizes}: every page stands well`, async ({ W, b }) => {
+for (const [n, w, h, more] of [...SCREENS, ['side', 844, 390, {}]]) for (const sizes of n === 'pc' ? [[30], [60, 70], [100], [120]] : [[30], [50, 65], [70, 80], [120]]) job('pages', `${n} at ${sizes}: every page stands well`, async ({ W, b }) => {
   const bad = [], id = await (W.plan ||= W.api('/plan', { lift: { ...(await import('file://' + path.join(__dirname, '..', 'my-lift/engine.js'))).LIFT, for: 'soc', stops: 10, per: 6 }, name: 'Shree Ganesh', lang: 'hi', a: 'aaaaaaaaaaaaaaaa' }).then(x => x.id));
   for (const s of sizes) { const P = await phone(b, `${n}${s}`, { lang: ['mr', 'hi', 'en'][s / 5 % 3 | 0], w, h, ...more, mem: { size: s, law: { s: 'nydynnydy', at: '2026-12-29' } } }), p = P.p; await real(P, w); await p.goto(W.url + '#/pass'); await P.see('.szrow'); await p.waitForTimeout(500);
     for (const g of [...PAGES, 'v/' + id]) { await p.evaluate(g => { for (const e of document.querySelector('#app').children) e.dataset.old = 1; location.hash = '#/' + g; }, g); await p.waitForFunction(() => { const a = document.querySelector('#app'); return a && !a.querySelector('[data-old]') && a.innerText.trim().length > 12 && !a.querySelector('.hello,p.mut[role=status]'); }, null, { timeout: 8000 }); await p.waitForTimeout(120);
@@ -61,7 +66,7 @@ for (const [n, w, h, more] of [...SCREENS, ['side', 844, 390, {}]]) for (const s
   assert.deepEqual([...new Set(bad)], []);
 });
 /* what is touched must be what is meant, at every size */
-for (const [n, w, h, more, s] of [['phone', 390, 844, {}, 50], ['phone', 390, 844, {}, 120], ['pc', 1366, 768, PC, 60], ['pc', 1366, 768, PC, 120]]) job('touch', `${n} at ${s}: floors, the lift, the doors and the pen`, async ({ W, b }) => {
+for (const [n, w, h, more, s] of [['phone', 390, 844, {}, 50], ['phone', 390, 844, {}, 70], ['phone', 390, 844, {}, 120], ['pc', 1366, 768, PC, 60], ['pc', 1366, 768, PC, 120]]) job('touch', `${n} at ${s}: floors, the lift, the doors and the pen`, async ({ W, b }) => {
   const P = await phone(b, `${n}${s}`, { lang: 'en', w, h, ...more, mem: { size: s, tapped: 1 } }), p = P.p; await p.goto(W.url); await P.see('.house .cab'); await p.waitForTimeout(700); const stops = () => p.locator('.house .fl:not([hidden])').count(); assert.equal(await stops(), 4);
   /* the shaft: a tap beside floor 1 brings the lift there */
   const f = await p.locator('.house .fl[data-k="1"]').boundingBox(), sh = await p.locator('.shaft').boundingBox(), v = await p.locator('.view').boundingBox(); assert.ok(f.y + f.height * .5 < v.y + v.height, 'floor 1 is not in the picture'); await p.mouse.click(sh.x + sh.width * .5, f.y + f.height * .5);
