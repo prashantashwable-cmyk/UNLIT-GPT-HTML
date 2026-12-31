@@ -222,29 +222,35 @@ async function seePic(x, id, pid, hide) { const r = await x.store.get('order', i
    Name and number go 180 days after the last word with the customer, or at once when the customer deletes them. */
 const WHEN = ['any', 'm', 'a', 'e'], ASKS = ['new', 'called', 'visit', 'won', 'lost'], ASKKEEP = 180, RINGS = 3;
 const askPut = (x, d, v) => x.store.put('ask', d.id, d, v, { a: d.gone ? 'gone' : d.s, n: (d.last || d.t) + (d.gone ? 30 : ASKKEEP) * DAY });
-const askSeen = d => pick(d, ['id', 'no', 't', 's', 'name', 'phone', 'area', 'when', 'say', 'lift', 'law', 'est', 'rough', 'quo', 'visit']);
+const askSeen = d => ({ ...pick(d, ['id', 'no', 't', 's', 'name', 'phone', 'area', 'when', 'say', 'lift', 'law', 'est', 'rough', 'quo', 'visit']), face: !!d.face, spot: !!d.gps });
+/* the selfie and the place of the phone come along only with the customer's yes. The picture lies apart from the list; only the owner's page can ask for it, and it goes together with the enquiry */
+const FACE = id => ({ id: 'a' + id, own: 'ask:' + id });
+function faceOf(b) { if (b.face === undefined) return ''; if (b.agree !== true) no('agree'); return typeof b.face === 'string' && b.face.length <= 200000 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(b.face) ? b.face : no('pic'); }
+function spotOf(b) { if (b.gps === undefined) return null; if (b.agree !== true) no('agree'); const { lat, lng, acc } = obj(b.gps), ok = (v, m) => typeof v === 'number' && Math.abs(v) <= m; if (!ok(lat, 90) || !ok(lng, 180) || !ok(acc, 1e8) || acc < 0) no('gps'); return { lat: +lat.toFixed(5), lng: +lng.toFixed(5), acc: Math.ceil(acc) }; }
+async function askFace(x, id) { id = String(id || ''); const r = await x.store.get('ask', id), f = FACE(id); if (!r || r.d.gone || !r.d.face) no('none'); const p = await x.store.blobGet(f.id); return p && p.own === f.own ? { d: p.d } : no('none'); }
 async function askId(x, k) { if (typeof k !== 'string' || !/^[a-z0-9]{24}$/.test(k)) no('key'); const h = await print256('ask:' + k + x.sys.salt); return { id: h.slice(0, 12), no: String(parseInt(h.slice(12, 24), 16) % 90000 + 10000), keyh: await print256(k) }; }
 async function askNew(x, b) {
   const c = await rules(x); if (!asksOn(c)) no('off'); const phone = phone10(b.phone), w = await askId(x, b.k), was = await x.store.get('ask', w.id); if (was) return was.d.gone ? no('gone') : askAnswer(x, was.d, c);
   await limit(x, 'ask', 30); if (await x.store.add(`l:${F.dayOf(x.now)}:asks`) > 400) no('slow');
   /* about a lift that already runs: the answers to the nine questions of the law, how many lifts, how many floors. There is no price before somebody has seen it */
-  const law = b.law === undefined ? null : cleanLaw(b.law) || no('law'), lift = { ...LIFT, ...pick(law ? {} : obj(b.lift), Object.keys(LIFT)) }; if (badLift(lift)) no('lift'); const deals = Object.fromEntries(['fast', 'amc', 'two'].filter(q => b.deals && b.deals[q] === true).map(q => [q, true])), way = law ? null : await promised(x, b.quo, lift, c);
-  const d = { ...w, t: x.now, last: x.now, s: 'new', name: clean(b.name, 60, 2), phone, area: clean(b.area, 120, 2), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), ...(law ? { lift: null, law, deals: {}, est: 0, rough: false, quo: null } : { lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo }), from: code(b.r, 16), rang: 1, visit: '', note: '' };
-  if (!await askPut(x, d, 0)) { const r = await x.store.get('ask', w.id); return r && !r.d.gone ? askAnswer(x, r.d, c) : no('busy'); }
+  const law = b.law === undefined ? null : cleanLaw(b.law) || no('law'), lift = { ...LIFT, ...pick(law ? {} : obj(b.lift), Object.keys(LIFT)) }; if (badLift(lift)) no('lift'); const deals = Object.fromEntries(['fast', 'amc', 'two'].filter(q => b.deals && b.deals[q] === true).map(q => [q, true])), way = law ? null : await promised(x, b.quo, lift, c), face = faceOf(b), gps = spotOf(b), f = FACE(w.id);
+  const d = { ...w, t: x.now, last: x.now, s: 'new', name: clean(b.name, 60, 2), phone, area: clean(b.area, 120, 2), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), ...(law ? { lift: null, law, deals: {}, est: 0, rough: false, quo: null } : { lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo }), from: code(b.r, 16), rang: 1, visit: '', note: '', ...(face ? { face: true } : {}), ...(gps ? { gps } : {}), ...(face || gps ? { agreed: x.now } : {}) };
+  if (face) await x.store.blobPut(f.id, f.own, face);
+  if (!await askPut(x, d, 0)) { const r = await x.store.get('ask', w.id); if (!r || !r.d.face) await x.store.blobDel(f.own); return r && !r.d.gone ? askAnswer(x, r.d, c) : no('busy'); }
   await x.store.add('asks:' + F.dayOf(x.now)); if (await x.store.add(`l:${F.dayOf(x.now)}:ringask:${Math.floor(x.now / MIN)}`) === 1) await bells(x, ['w']); return askAnswer(x, d, c);
 }
 /* the numbers to call stand on the enquiry also when no new ones are taken */
 const askAnswer = (x, d, c) => ({ ask: askSeen(d), tel: c.ask ? c.ask.tel : '', wa: c.ask ? c.ask.wa || c.ask.tel : '', seller: c.seller.name, now: x.now });
 async function ask(x, id, sub, b) {
   if (!id) return askNew(x, b); const r = await x.store.get('ask', id); if (!r || typeof b.k !== 'string' || !same(r.d.keyh, await print256(b.k))) { await limit(x, 'badkey', 60, 'hour'); no(r ? 'key' : 'gone'); }
-  if (r.d.gone) no('gone'); if (!sub) return askAnswer(x, r.d, await rules(x)); if (sub !== 'del') no('path');
+  if (r.d.gone) no('gone'); if (!sub) return askAnswer(x, r.d, await rules(x)); if (sub !== 'del') no('path'); await x.store.blobDel(FACE(id).own);
   for (let i = 0; i < 8; i++) { const q = await x.store.get('ask', id); if (!q || q.d.gone || await askPut(x, forgot(q.d, x.now, 'cust'), q.v)) return { ok: true }; } no('busy');
 }
 /* what is left of a deleted enquiry: its number and the day, so the owner knows why it is no longer in the list */
 const forgot = (d, now, by) => ({ id: d.id, keyh: d.keyh, no: d.no, t: d.t, last: now, gone: by });
 /* an enquiry that nobody has touched for two hours of the day rings again, two times more */
 async function askSweep(x) {
-  for (const r of await x.store.list('ask', { upto: x.now, max: 200 })) await x.store.del('ask', r.id); const h = new Date(x.now + 5.5 * HOUR).getUTCHours(); if (h < 9 || h >= 20) return;
+  for (const r of await x.store.list('ask', { upto: x.now, max: 200 })) { await x.store.blobDel(FACE(r.id).own); await x.store.del('ask', r.id); } const h = new Date(x.now + 5.5 * HOUR).getUTCHours(); if (h < 9 || h >= 20) return;
   let some = false; for (const r of await x.store.list('ask', { a: 'new', max: 200 })) if (r.d.rang < RINGS && x.now - (r.d.rungat || r.d.t) >= 2 * HOUR) some = await askPut(x, { ...r.d, rang: r.d.rang + 1, rungat: x.now }, r.v) || some; if (some) await bells(x, ['w']);
 }
 async function askEdit(x, id, f) { for (let i = 0; i < 8; i++) { const r = await x.store.get('ask', String(id || '')); if (!r || r.d.gone) no('none'); if (await askPut(x, f(r.d), r.v)) return; } no('busy'); }
@@ -385,7 +391,7 @@ async function ownerDo(x, e) {
   else if (e.k === 'seller') await editCfg(x, c => ({ ...c, seller: { name: clean(e.name, 80, 2), care: clean(e.care, 120, 2), tel: e.tel ? phone10(e.tel) : '', gstin: e.gstin ? gstin(e.gstin) : '' } }));
   else if (e.k === 'ask') await editCfg(x, c => { if (e.on !== true) return { ...c, ask: { ...(c.ask || {}), on: false } }; const tel = phone10(e.tel); return { ...c, seller: { care: '', gstin: '', ...c.seller, tel, name: clean(e.name, 80, 2) }, ask: { on: true, tel, wa: e.wa ? phone10(e.wa) : tel } }; });
   else if (e.k === 'asked') await askEdit(x, e.id, d => { const s = ASKS.includes(e.s) ? e.s : d.s, visit = e.d === undefined ? d.visit : e.d === '' ? '' : /^20\d\d-[01]\d-[0-3]\d$/.test(e.d) && Number.isFinite(Date.parse(e.d)) ? e.d : no('text'); if (s === 'visit' && !visit) no('text'); return { ...d, s, visit, note: e.note === undefined ? d.note : e.note === '' ? '' : clean(e.note, 500), last: x.now }; });
-  else if (e.k === 'askdel') await askEdit(x, e.id, d => forgot(d, x.now, 'owner'));
+  else if (e.k === 'askdel') { await askEdit(x, e.id, d => forgot(d, x.now, 'owner')); await x.store.blobDel(FACE(String(e.id)).own); }
   else if (e.k === 'terms' || e.k === 'esign') await editCfg(x, c => ({ ...c, [e.k]: e.v === true }));
   else if (e.k === 'pick' || e.k === 'goon' || e.k === 'settle') { const r = await x.store.get('order', String(e.o || '')); if (!r) no('none'); await act(x, r.d.id, 'owner', { k: e.k, id: e.id, b: e.b }); }
   else if (e.k === 'settleall') { for (const r of await x.store.list('order')) for (const q of r.d.owed) if (!q.paid && (!e.ids || e.ids.includes(r.id + '.' + q.id))) await act(x, r.id, 'owner', { k: 'settle', id: q.id }); }
@@ -425,7 +431,7 @@ const ROUTE = {
   async owner(x, { id: sub, b }) {
     if (sub === 'claim') return claim(x, b); if (sub === 'login') return login(x, b); const r = await owner(x, b.s);
     if (sub === 'do') { if (b.e && b.e.k === 'out') { const h = await print256(b.s); await x.store.put('owner', 'main', { ...r.d, sess: r.d.sess.filter(q => q.h !== h) }, r.v); return { ok: true }; } return ownerDo(x, b.e); }
-    if (sub === 'see') return seePic(x, String(b.id), String(b.pic), []); if (sub) no('path'); return ownerView(x);
+    if (sub === 'see') return seePic(x, String(b.id), String(b.pic), []); if (sub === 'face') return askFace(x, b.id); if (sub) no('path'); return ownerView(x);
   },
   hook: (x, r) => hook(x, r.raw, r.headers),
   tick: async x => { await limit(x, 'tick', 200, 'hour'); await sweep(x); return { ok: true }; }

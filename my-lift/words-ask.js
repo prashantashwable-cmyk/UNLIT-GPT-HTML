@@ -12,7 +12,21 @@ Object.assign(W, {
   ak_a: ['Afternoon', 'दोपहर', 'दुपारी'],
   ak_e: ['Evening', 'शाम', 'संध्याकाळी'],
   ak_say: ['Anything else? You may leave it empty.', 'और कुछ? ख़ाली छोड़ सकते हैं।', 'आणखी काही? रिकामं ठेवू शकता.'],
-  ak_priv: ['Only our office and the licensed firm that would fit your lift see your name and number, and only for this enquiry. We delete them 6 months after our last talk, or at once when you press Delete.', 'आपका नाम और नंबर सिर्फ़ हमारा दफ़्तर और लिफ्ट लगाने वाली लाइसेंस वाली फ़र्म देखती है, सिर्फ़ इस पूछताछ के लिए। आख़िरी बातचीत के 6 महीने बाद हम इन्हें मिटा देते हैं, या आप मिटाएँ दबाएँ तो तुरंत।', 'तुमचं नाव आणि नंबर फक्त आमचं ऑफिस आणि लिफ्ट बसवणारी लायसन्सधारक फर्म पाहते, फक्त या चौकशीसाठी. शेवटच्या बोलण्यानंतर 6 महिन्यांनी आम्ही ते काढून टाकतो, किंवा तुम्ही काढून टाका दाबलंत की लगेच.'],
+  ak_me: ['Your selfie and location', 'आपकी सेल्फ़ी और लोकेशन', 'तुमचा सेल्फी आणि लोकेशन'],
+  ak_mes: ['Both go to our office with this enquiry, so that we know who is asking, and from where.', 'दोनों इस पूछताछ के साथ हमारे दफ़्तर जाते हैं, ताकि हमें पता हो कि कौन पूछ रहा है और कहाँ से।', 'दोन्ही या चौकशीसोबत आमच्या ऑफिसला जातात, म्हणजे कोण विचारतंय आणि कुठून ते कळतं.'],
+  ak_yes: ['I am 18 or older. I agree that my selfie and my location go to ALL INDIA ELEVATORS COMPANY with this enquiry.', 'मेरी उम्र 18 या ज़्यादा है। मुझे मंज़ूर है कि मेरी सेल्फ़ी और लोकेशन इस पूछताछ के साथ ALL INDIA ELEVATORS COMPANY को जाए।', 'माझं वय 18 किंवा जास्त आहे. माझा सेल्फी आणि लोकेशन या चौकशीसोबत ALL INDIA ELEVATORS COMPANY ला जाण्यास माझी संमती आहे.'],
+  ak_no: ['Send without location', 'लोकेशन के बिना भेजें', 'लोकेशनशिवाय पाठवा'],
+  e_face: ['Please take your selfie again', 'सेल्फ़ी फिर से लें', 'सेल्फी पुन्हा काढा'],
+  e_akyes: ['Tick the box if you agree. If not, call us with the button below.', 'मंज़ूर हो तो डिब्बे पर निशान लगाएँ। नहीं तो नीचे के बटन से हमें फ़ोन करें।', 'मान्य असेल तर चौकटीत खूण करा. नसेल तर खालच्या बटणाने आम्हाला फोन करा.'],
+  e_where: ['Your location did not come. Switch on location and press “Send enquiry” again.', 'लोकेशन नहीं मिली। लोकेशन चालू करें और फिर “पूछताछ भेजें” दबाएँ।', 'लोकेशन मिळालं नाही. लोकेशन चालू करा आणि पुन्हा “चौकशी पाठवा” दाबा.'],
+  aq_with: ['Sent along', 'साथ भेजा', 'सोबत पाठवलं'],
+  aq_spot: ['your location', 'आपकी लोकेशन', 'तुमचं लोकेशन'],
+  oa_face: ['Selfie of the customer', 'ग्राहक की सेल्फ़ी', 'ग्राहकाचा सेल्फी'],
+  oa_noface: ['This enquiry came without a selfie.', 'यह पूछताछ बिना सेल्फ़ी के आई।', 'ही चौकशी सेल्फीशिवाय आली.'],
+  oa_nogps: ['The customer gave no location.', 'ग्राहक ने लोकेशन नहीं दी।', 'ग्राहकाने लोकेशन दिलं नाही.'],
+  oa_map: ['Show on the map', 'नक़्शे पर देखें', 'नकाशावर पहा'],
+  oa_near: ['The phone was here when the enquiry was sent, give or take {m}. The building can be somewhere else.', 'पूछताछ भेजते समय फ़ोन यहाँ था, लगभग {m} इधर-उधर। बिल्डिंग कहीं और हो सकती है।', 'चौकशी पाठवताना फोन इथे होता, साधारण {m} इकडे-तिकडे. इमारत दुसरीकडे असू शकते.'],
+  ak_priv: ['Only our office and the licensed firm that would fit your lift see your name and number, and only for this enquiry. Your selfie and location are seen only by our office. We delete everything 6 months after our last talk, or at once when you press Delete.', 'आपका नाम और नंबर सिर्फ़ हमारा दफ़्तर और लिफ्ट लगाने वाली लाइसेंस वाली फ़र्म देखती है, सिर्फ़ इस पूछताछ के लिए। सेल्फ़ी और लोकेशन सिर्फ़ हमारा दफ़्तर देखता है। आख़िरी बातचीत के 6 महीने बाद हम सब मिटा देते हैं, या आप मिटाएँ दबाएँ तो तुरंत।', 'तुमचं नाव आणि नंबर फक्त आमचं ऑफिस आणि लिफ्ट बसवणारी लायसन्सधारक फर्म पाहते, फक्त या चौकशीसाठी. सेल्फी आणि लोकेशन फक्त आमचं ऑफिस पाहतं. शेवटच्या बोलण्यानंतर 6 महिन्यांनी आम्ही सगळं काढून टाकतो, किंवा तुम्ही काढून टाका दाबलंत की लगेच.'],
 
   /* the page of one enquiry */
   aq_h: ['We have your enquiry', 'आपकी पूछताछ मिल गई', 'तुमची चौकशी मिळाली'],
@@ -31,7 +45,7 @@ Object.assign(W, {
   aq_waq: ['Namaste. I have a question about a lift.', 'नमस्ते। लिफ्ट के बारे में मेरा एक सवाल है।', 'नमस्कार. लिफ्टबद्दल माझा एक प्रश्न आहे.'],
   aq_what: ['What you sent us', 'आपने क्या भेजा', 'तुम्ही काय पाठवलं'],
   aq_del: ['Delete my name and number', 'मेरा नाम और नंबर मिटाएँ', 'माझं नाव आणि नंबर काढून टाका'],
-  aq_delq: ['Delete? Then we cannot call you.', 'मिटाएँ? फिर हम फ़ोन नहीं कर पाएँगे।', 'काढून टाकू? मग आम्ही फोन करू शकणार नाही.'],
+  aq_delq: ['Delete everything, also your selfie and location? Then we cannot call you.', 'सेल्फ़ी और लोकेशन के साथ सब मिटाएँ? फिर हम फ़ोन नहीं कर पाएँगे।', 'सेल्फी आणि लोकेशनसह सगळं काढून टाकू? मग आम्ही फोन करू शकणार नाही.'],
   aq_delb: ['Delete', 'मिटाएँ', 'काढून टाका'],
   aq_gone: ['Your name and number are deleted', 'आपका नाम और नंबर मिटा दिया गया है', 'तुमचं नाव आणि नंबर काढून टाकला आहे'],
   aq_while: ['While you wait', 'तब तक', 'तोपर्यंत'],
@@ -42,7 +56,7 @@ Object.assign(W, {
   ab_2h: ['Money', 'पैसे', 'पैसे'],
   ab_2a: ['This app takes no money. What you pay, and when, stands in the agreement that you sign after the site check. If somebody asks for money in our name before that, call us first.', 'यह ऐप पैसे नहीं लेता। कितना और कब देना है, यह उस करार में लिखा होता है जिस पर आप जगह की जाँच के बाद सही करते हैं। उससे पहले कोई हमारे नाम से पैसे माँगे तो पहले हमें फ़ोन करें।', 'हे ॲप पैसे घेत नाही. किती आणि कधी द्यायचे ते करारात लिहिलेलं असतं, ज्यावर तुम्ही जागेच्या तपासणीनंतर सही करता. त्याआधी कोणी आमच्या नावाने पैसे मागितले तर आधी आम्हाला फोन करा.'],
   ab_3a: ['Call +91 {p} or write to us{c}. Say the number of your enquiry.', '+91 {p} पर फ़ोन करें या हमें लिखें{c}। अपनी पूछताछ का नंबर बताएँ।', '+91 {p} वर फोन करा किंवा आम्हाला लिहा{c}. तुमच्या चौकशीचा क्रमांक सांगा.'],
-  ab_4a: ['We ask for your name and number only when you send an enquiry. Only our office and the licensed firm see them. We delete them 6 months after our last talk, or at once when you press Delete on the page of your enquiry. The counter on this page counts phones by a random number, never by name. Photos you put a lift on stay on your phone.', 'नाम और नंबर हम सिर्फ़ तब माँगते हैं जब आप पूछताछ भेजते हैं। सिर्फ़ हमारा दफ़्तर और लाइसेंस वाली फ़र्म इन्हें देखती है। आख़िरी बातचीत के 6 महीने बाद हम इन्हें मिटा देते हैं, या आप अपनी पूछताछ के पेज पर मिटाएँ दबाएँ तो तुरंत। गिनती बेतरतीब नंबर से होती है, नाम से नहीं। जिस फ़ोटो पर आप लिफ्ट लगाते हैं वह आपके फ़ोन में ही रहती है।', 'नाव आणि नंबर आम्ही फक्त तुम्ही चौकशी पाठवता तेव्हाच विचारतो. फक्त आमचं ऑफिस आणि लायसन्सधारक फर्म ते पाहते. शेवटच्या बोलण्यानंतर 6 महिन्यांनी आम्ही ते काढून टाकतो, किंवा तुम्ही तुमच्या चौकशीच्या पानावर काढून टाका दाबलंत की लगेच. मोजणी यादृच्छिक क्रमांकाने होते, नावाने कधीच नाही. ज्या फोटोवर तुम्ही लिफ्ट लावता तो तुमच्या फोनमध्येच राहतो.'],
+  ab_4a: ['We ask for your name and number only when you send an enquiry. Only our office and the licensed firm see them. We delete them 6 months after our last talk, or at once when you press Delete on the page of your enquiry. Your selfie stays on your phone; it goes to our office, together with your location, only with an enquiry and only if you agree there. The counter on this page counts phones by a random number, never by name. Photos you put a lift on stay on your phone.', 'नाम और नंबर हम सिर्फ़ तब माँगते हैं जब आप पूछताछ भेजते हैं। सिर्फ़ हमारा दफ़्तर और लाइसेंस वाली फ़र्म इन्हें देखती है। आख़िरी बातचीत के 6 महीने बाद हम इन्हें मिटा देते हैं, या आप अपनी पूछताछ के पेज पर मिटाएँ दबाएँ तो तुरंत। सेल्फ़ी आपके फ़ोन में रहती है; लोकेशन के साथ वह हमारे दफ़्तर सिर्फ़ पूछताछ के साथ जाती है, और तभी जब आप वहाँ हाँ कहें। गिनती बेतरतीब नंबर से होती है, नाम से नहीं। जिस फ़ोटो पर आप लिफ्ट लगाते हैं वह आपके फ़ोन में ही रहती है।', 'नाव आणि नंबर आम्ही फक्त तुम्ही चौकशी पाठवता तेव्हाच विचारतो. फक्त आमचं ऑफिस आणि लायसन्सधारक फर्म ते पाहते. शेवटच्या बोलण्यानंतर 6 महिन्यांनी आम्ही ते काढून टाकतो, किंवा तुम्ही तुमच्या चौकशीच्या पानावर काढून टाका दाबलंत की लगेच. सेल्फी तुमच्या फोनवर राहतो; लोकेशनसह तो आमच्या ऑफिसला फक्त चौकशीसोबत जातो, आणि तुम्ही तिथे हो म्हणालात तरच. मोजणी यादृच्छिक क्रमांकाने होते, नावाने कधीच नाही. ज्या फोटोवर तुम्ही लिफ्ट लावता तो तुमच्या फोनमध्येच राहतो.'],
 
   /* the quotation, while the prices are still estimates, and with an enquiry in place of a booking */
   qe_fin: ['Final price', 'अंतिम कीमत', 'अंतिम किंमत'],
@@ -84,6 +98,6 @@ Object.assign(W, {
   oa_hi: ['Namaste {name}. This is {s}, about your lift enquiry {n}. When can we talk?', 'नमस्ते {name}। हम {s} से हैं, आपकी लिफ्ट की पूछताछ {n} के बारे में। हम कब बात कर सकते हैं?', 'नमस्कार {name}. आम्ही {s} कडून, तुमच्या लिफ्टच्या चौकशी {n} बद्दल. आपण कधी बोलू शकतो?'],
   oa_csv: ['Save the list for Excel', 'सूची Excel के लिए सेव करें', 'यादी Excel साठी सेव्ह करा'],
   oa_gone: ['The customer has deleted this enquiry.', 'ग्राहक ने यह पूछताछ मिटा दी है।', 'ग्राहकाने ही चौकशी काढून टाकली आहे.'],
-  oa_delq: ['Delete this enquiry with name and number?', 'यह पूछताछ नाम और नंबर के साथ मिटाएँ?', 'ही चौकशी नाव आणि नंबरसह काढून टाकू?'],
+  oa_delq: ['Delete this enquiry with name, number, selfie and location?', 'यह पूछताछ नाम, नंबर, सेल्फ़ी और लोकेशन के साथ मिटाएँ?', 'ही चौकशी नाव, नंबर, सेल्फी आणि लोकेशनसह काढून टाकू?'],
   oa_call: ['To call: {w}', 'फ़ोन का समय: {w}', 'फोनची वेळ: {w}']
 });
