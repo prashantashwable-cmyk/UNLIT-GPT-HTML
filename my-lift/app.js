@@ -2,7 +2,7 @@
    Everything else is fetched only when somebody goes there, so the first page opens fast on a weak network.
    A page is { html, load?, after?, fresh?, leave? } in PAGES; every button says in data-do what it does. */
 import { LIFT, MINSTOPS, MAXSTOPS, CABINS, badLift, flatsOf, price, building, shares, stages, withGst, unpack, inr } from './engine.js';
-import { $, $$, esc, t, br, L, ic, img, bar, brand, cofoot, letters, stepper, toast, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf } from './ui.js';
+import { $, $$, esc, t, br, L, ic, img, bar, brand, cofoot, letters, stepper, toast, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf, shut } from './ui.js';
 import { api, getBook, hit } from './net.js';
 import { app, S, ask, soc, B, practice, asking, rough, bookW, askCard, restrip, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
@@ -241,6 +241,7 @@ function recheck() {
   }).catch(() => {});
 }
 async function open() {
+  if (shut()) return;
   stands = false; if (renew && !S.give && !talks()) return location.reload(); const my = ++turn, was = cur, next = route(); spot[was.h] = scrollY; if (was.on && PAGES[was.p] && PAGES[was.p].leave) PAGES[was.p].leave(); cur = { ...next, on: true };
   const y = nav.fresh ? 0 : spot[next.h] || 0, k = next.a[0] || '', need = [NEED[next.p], /^(make|got)$/.test(next.p) && Object.hasOwn(KIND_IN, k) ? KIND_IN[k] : ''].filter(n => n && !here.has(n)); nav.fresh = false;
   try {
@@ -292,7 +293,9 @@ export function target({ kind, d }) {
   history.replaceState(null, '', ROOT + '#/' + target(l)); if (own) return; hit('open', { c: l.kind }); if (!mem.met) { hit('new', { c: l.kind }); keep({ met: 1 }); }
 })();
 if (!mem.met) { hit('new'); keep({ met: 1 }); }
-setLang(); document.title = t('app'); myCode(); open();
+setLang(); document.title = t('app'); myCode();
+/* nobody comes in without a selfie; the door is only fetched by those who still stand before it */
+if (shut()) import('./selfie.js').then(m => m.gate(open)).catch(e => { console.warn(e.message); app.innerHTML = oops({ code: 'offline' }); }); else open();
 /* later, when the first page stands: pictures of the other floors, and the helper that keeps the app for a phone without network */
 addEventListener('load', () => setTimeout(() => {
   if (cur.p === '' && !(navigator.connection && navigator.connection.saveData)) for (const n of new Set(ROOMS)) for (const s of ['', 'b']) new Image().src = `${ROOT}img/h${n}${s}.webp`;
