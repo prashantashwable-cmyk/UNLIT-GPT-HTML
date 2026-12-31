@@ -15,8 +15,12 @@ const KEY = 'mylift';
 function load() { if (DEMO) return DEMO.mem(window.name); try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }   // a private window: the app works without it
 export const mem = load();
 export function keep(o) { Object.assign(mem, o); if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* nothing to keep it in */ } }
-/* true until this phone has its selfie (selfie.js) */
-export const shut = () => !DEMO && !mem.selfie;
+/* the door (selfie.js): a selfie at every opening. Going from page to page or reloading is the same visit; a new opening, or half an hour in another program, is a new one */
+const IN = 'mylift-in', AWAY = 18e5; let came = 0; try { came = +sessionStorage.getItem(IN) || 0; } catch { /* then only this page knows */ } if (Math.abs(Date.now() - came) > AWAY) came = 0;
+export const shut = () => !DEMO && !came;
+export const enter = yes => { came = yes ? Date.now() : 0; try { if (came) sessionStorage.setItem(IN, came); else sessionStorage.removeItem(IN); } catch { /* nothing to keep it in */ } };
+/* true: away for so long that the door is shut again */
+export const overdue = () => !DEMO && !!came && Math.abs(Date.now() - came) > AWAY;
 export const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 
 const phoneLang = { hi: 'hi', en: 'en' }[(navigator.language || 'mr').slice(0, 2)] || 'mr';
