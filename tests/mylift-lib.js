@@ -31,7 +31,7 @@ async function phone(browser, name, { w = 390, h = 844, lang = 'mr', scale = 1, 
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, locale: { mr: 'mr-IN', hi: 'hi-IN', en: 'en-IN' }[lang], timezoneId: 'Asia/Kolkata', serviceWorkers: sw ? 'allow' : 'block', geolocation: { latitude: 18.5074, longitude: 73.8077 }, permissions: ['geolocation'], ...more }), p = await ctx.newPage(), P = { ctx, p, bad: [], may: [], name, taps: 0 };
   await ctx.addInitScript(m => {
     if (location.protocol === 'about:') return;
-    if (!localStorage.getItem('mylift')) localStorage.setItem('mylift', JSON.stringify(m)); window.__sent = [];
+    if (!localStorage.getItem('mylift')) localStorage.setItem('mylift', JSON.stringify(m)); window.__sent = []; if (m.selfie) sessionStorage.setItem('mylift-in', Date.now());
     navigator.share = async d => { if (!navigator.userActivation.isActive) throw new DOMException('no tap', 'NotAllowedError'); window.__sent.push({ text: d.text || '', files: (d.files || []).map(f => [f.name, f.type, f.size]) }); }; navigator.canShare = () => true;
   }, { lang, rode: 1, pulled: 1, selfie: 1, ...mem });
   p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/Service Worker registration blocked|Failed to load resource|willReadFrequently/.test(m.text())) P.bad.push(`${name}: ${m.text().slice(0, 300)}`); }); p.on('pageerror', e => P.bad.push(`${name}: PAGE ERROR ${e.message} ${String(e.stack).split('\n').slice(1, 3).join(' ')}`)); p.on('response', r => { if (r.status() >= 400 && !P.may.includes(r.status())) P.bad.push(`${name}: ${r.status()} ${r.url()}`); });

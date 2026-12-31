@@ -1,9 +1,10 @@
-/* selfie.js: the door of the customer app. Nobody comes in without a selfie; one for each phone. The picture stays on this phone: nothing here sends it.
+/* selfie.js: the door of the customer app. Nobody comes in without a selfie; one at every opening (ui.js says what an opening is). The picture stays on this phone: nothing here sends it.
    First the phone's own camera inside the page. Where that is refused or missing, the camera program of the phone (a file field) does it, so a "no" to the camera is no dead end.
    The pages in frames ("watch one order"), the firm's page and the owner's page have no such door. */
-import { $, t, ic, brand, keep, mem, shut, DEMO, setLang, lang, LANGS } from './ui.js';
+import { $, t, ic, brand, enter, shut, ROOT, DEMO, setLang, lang, LANGS } from './ui.js';
 import { app, DO } from './state.js';
 import './words-selfie.js';
+const look = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'selfie.css'; l.onload = l.onerror = ok; document.head.append(l); });
 const KEY = 'mylift-me', SIDE = 480; let film = null, face = '', way = 'ask', word = '', then = null, turn = 0;
 /* the picture this phone keeps, or nothing (a private window forgets it) */
 export const mine = () => { try { const s = localStorage.getItem(KEY) || ''; return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : ''; } catch { return ''; } };
@@ -35,13 +36,13 @@ async function start() {
 Object.assign(DO, {
   sfopen: start, sfmore: () => { face = ''; return $('#sfv') ? 0 : start(); }, sflang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); document.title = t('app'); show(way, word); },
   sfsnap: () => { const v = $('#sfv'); if (!v || !v.videoWidth) return; const p = cut(v, v.videoWidth, v.videoHeight, true); if (!p) { const e = $('.sfe'); e.textContent = t('sf_dark'); e.hidden = false; return; } dark(); face = p; show('ok'); },
-  sfin: () => { if (!face) return; try { localStorage.setItem(KEY, face); } catch { /* no room: the door stays open for this visit */ } face = ''; keep({ selfie: Date.now() }); app.innerHTML = ''; scrollTo(0, 0); then(); },
+  sfin: () => { if (!face) return; try { localStorage.setItem(KEY, face); } catch { /* no room: the visit goes on without the picture */ } face = ''; enter(true); app.innerHTML = ''; scrollTo(0, 0); then(); },
   /* on the page "who we are": the picture goes, and the door is shut again */
-  sfgone: () => { try { localStorage.removeItem(KEY); } catch { /* there was none */ } keep({ selfie: 0 }); location.reload(); }
+  sfgone: () => { try { localStorage.removeItem(KEY); } catch { /* there was none */ } enter(false); location.reload(); }
 });
 addEventListener('pagehide', dark);
 /* somebody looked at another program: the camera is off, and the page says how to go on */
 document.addEventListener('visibilitychange', () => { if (document.hidden && film) { dark(); show('ask'); } });
-export function gate(go) { then = go; if (!shut()) return go(); show('ask'); }
+export async function gate(go) { then = go; await look; show('ask'); }
 /* the card with the own picture and the way to delete it */
-export const myPic = () => { const s = mine(); return DEMO || !mem.selfie ? '' : `<div class="card sfm">${s ? `<img src="${s}" alt="${t('sf_alt')}">` : ''}<div><h2>${t('sf_me')}</h2><p>${t('sf_1')}</p><button class="b pale" data-do="sfgone">${t('sf_del')}</button></div></div>`; };
+export const myPic = () => { const s = mine(); return DEMO || !s ? '' : `<div class="card sfm"><img src="${s}" alt="${t('sf_alt')}"><div><h2>${t('sf_me')}</h2><p>${t('sf_1')}</p><button class="b pale" data-do="sfgone">${t('sf_del')}</button></div></div>`; };

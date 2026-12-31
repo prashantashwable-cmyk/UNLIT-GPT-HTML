@@ -584,8 +584,8 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 * **Screen size slider, 30 to 120 %:** the row "Screen size" at the foot of every page and the sign in the top bar. `my-lift/size.js` runs in the head and makes the page
   wider or narrower (phones: the viewport; computers: zoom), `my-lift/sizer.js` is the panel. The size is kept on that phone only. Wide pages put their cards in 2, 3 or 4 columns
   (`data-cols`, end of `look.css`). Heights counted from the screen must be written `calc(50dvh/var(--z))`. Test: `node tests/mylift-size.test.js`.
-* **The door, a selfie:** nobody sees a page of the customer app before a selfie (`my-lift/selfie.js`, words in `my-lift/words-selfie.js`), once for each phone. The camera opens inside
-  the page; where it is refused or missing, the phone's own camera program does it. The picture stays in that phone's memory (`mylift-me`), nothing sends it, and the page "Who we are"
+* **The door, a selfie:** nobody sees a page of the customer app before a selfie (`my-lift/selfie.js`, words in `my-lift/words-selfie.js`), at every opening. Moving between pages and reloading belong to one visit; half an hour in another program ends it (`AWAY` in `my-lift/ui.js`). The camera opens inside
+  the page; where it is refused or missing, the phone's own camera program does it. Only the newest picture is kept, in that phone's memory (`mylift-me`), nothing sends it, and the page "Who we are"
   deletes it. The door only tells a dark or blank picture from a real one; it cannot tell a face. The firm's page, the owner's page and `watch/` have no door. Test: `node tests/mylift-selfie.test.js`.
 * **Newest version, newest prices:** an untouched page shows a new version at once, a page in use with its next step. The price list that a phone has kept
   is asked for again when it is older than five minutes, and the page changes by itself (`newest` and `recheck` in `my-lift/app.js`).
