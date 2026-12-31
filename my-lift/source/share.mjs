@@ -9,7 +9,7 @@ const SITE = process.env.SITE || 'https://prashantashwable-cmyk.github.io/UNLIT-
 const LANG = ['en', 'hi', 'mr'];
 /* folder: headline, line below. [English, Hindi, Marathi] */
 const HEAD = {
-  a: [['Pull the lift up. See the price.', 'लिफ्ट ऊपर खींचिए। क़ीमत देखिए।', 'लिफ्ट वर ओढा. किंमत पहा.'], ['For your house or your society. No sign-up.', 'अपने घर या सोसायटी के लिए। साइन-अप नहीं।', 'घरासाठी आणि सोसायटीसाठी. नोंदणी नको.']],
+  a: [['Pull the lift up. See the price.', 'लिफ्ट ऊपर खींचिए। क़ीमत देखिए।', 'लिफ्ट वर ओढा. किंमत पहा.'], ['For your house or society. A selfie first.', 'घर या सोसायटी के लिए। पहले एक सेल्फ़ी।', 'घरासाठी, सोसायटीसाठी. आधी एक सेल्फी.']],
   v: [['Should our society get a lift?', 'हमारी सोसायटी में लिफ्ट हो?', 'आपल्या सोसायटीला लिफ्ट हवी?'], ['Tap your window and vote. Your share is inside.', 'अपनी खिड़की दबाकर वोट दें। आपका हिस्सा अंदर है।', 'तुमची खिडकी दाबा, मत द्या. तुमचा वाटा आत आहे.']],
   s: [['Everest, climbed on our own stairs', 'अपनी ही सीढ़ियों से एवरेस्ट!', 'घराच्या जिन्यानेच एव्हरेस्ट!'], ['How high have you climbed? Four numbers show it.', 'आप कितना चढ़े? चार नंबर बता देंगे।', 'तुम्ही किती चढलात? चार आकड्यांत कळेल.']],
   f: [['A 15-second film: Mom climbs Everest', '15 सेकंड की फ़िल्म: मम्मी और एवरेस्ट', '15 सेकंदांची फिल्म: आई आणि एव्हरेस्ट'], ['Watch it, then make one of your own family.', 'देखिए, फिर अपने घर की बनाइए।', 'पहा, मग तुमच्या घरची बनवा.']],
@@ -23,7 +23,7 @@ const HEAD = {
   x: [['The page of this lift', 'इस लिफ्ट का पन्ना', 'या लिफ्टचं पान'], ['Who built it, who looks after it.', 'किसने लगाई, कौन देखभाल करता है।', 'कोणी बसवली, कोण काळजी घेतं.']],
   n: [['A lift is coming in our lane', 'हमारी गली में लिफ्ट आ रही है', 'आमच्या गल्लीत लिफ्ट येतेय'], ['A second one in the same lane costs less.', 'उसी गली में दूसरी लिफ्ट कम दाम में।', 'त्याच गल्लीत दुसरी लिफ्ट कमी किमतीत.']],
   e: [['Greetings from the lift', 'लिफ्ट की ओर से शुभकामनाएँ', 'लिफ्टकडून शुभेच्छा'], ['Send your own card.', 'अपना कार्ड भेजिए।', 'तुमचं कार्ड पाठवा.']],
-  b: [['For builders: know it before you build', 'बिल्डर के लिए: बनाने से पहले जान लें', 'बिल्डरसाठी: बांधण्याआधीच कळेल'], ['One lift or two? Cost per flat? Free tools, no sign-up.', 'एक लिफ्ट या दो? हर घर का ख़र्च? मुफ़्त औज़ार।', 'एक लिफ्ट की दोन? प्रत्येक घराचा खर्च? मोफत साधनं.']],
+  b: [['For builders: know it before you build', 'बिल्डर के लिए: बनाने से पहले जान लें', 'बिल्डरसाठी: बांधण्याआधीच कळेल'], ['One lift or two? Cost per flat? Free tools.', 'एक लिफ्ट या दो? हर घर का ख़र्च? मुफ़्त औज़ार।', 'एक लिफ्ट की दोन? प्रत्येक घराचा खर्च? मोफत साधनं.']],
   u: [['What does a lift cost in electricity?', 'लिफ्ट की बिजली कितने की?', 'लिफ्टची वीज कितीची?'], ['Work out yours: floors, rides, meter.', 'अपना हिसाब लगाइए: मंज़िलें, फेरियाँ, मीटर।', 'तुमचा हिशोब करा: मजले, फेऱ्या, मीटर.']],
   r: [['Tap this lift door. It opens!', 'इस लिफ्ट के दरवाज़े को छुइए। खुल जाएगा!', 'या लिफ्टच्या दरवाजाला हात लावा. उघडेल!'], ['All door types, glass, steel and colours. Which one for us?', 'सारे प्रकार, काँच, स्टील और रंग। हमारे लिए कौन सा?', 'सगळे प्रकार, काच, स्टील आणि रंग. आपल्याला कोणता?']],
   y: [['Can the sun run our lift?', 'क्या सूरज हमारी लिफ्ट चला सकता है?', 'सूर्य आपली लिफ्ट चालवू शकतो?'], ['Panels, inverter, battery, savings: work it out for your roof.', 'पैनल, इन्वर्टर, बैटरी, बचत: अपनी छत का हिसाब लगाइए।', 'पॅनेल, इन्व्हर्टर, बॅटरी, बचत: तुमच्या गच्चीचा हिशोब करा.']],
