@@ -591,6 +591,11 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   without the tick nothing is sent; whoever refuses the location is asked once more and can then send without it. The server takes both only with `agree: true` (`faceOf`, `spotOf` in
   `server/orders/core.mjs`). The picture lies apart from the list and only the owner's page can fetch it (`/owner/face`); the message to the licensed firm and the Excel list hold neither. Both go when the
   customer or the owner deletes the enquiry, or after six months. Tests: `node tests/mylift-ask.test.js` and `node tests/mylift-server.test.js`.
+* **WhatsApp to customers by itself:** four messages (enquiry received, day of the site check, the day before, order confirmed; `my-lift/wa-texts.js`) go through Meta's own Cloud API
+  (`server/orders/wa.mjs`). Three things must be true: the server has all five keys, the owner has switched it on, and the customer has ticked the WhatsApp box on the form. The keys are settings of the server
+  (Supabase: Edge Functions, Secrets), never of a page or of this repository: `WA_TOKEN`, `WA_PHONE_ID`, `WA_ACCOUNT_ID`, `WA_SECRET` (app secret), `WA_VERIFY` (a word of one's own). `WA_VERSION` is optional.
+  Meta calls `/wa` with news about messages and with answers of customers; only calls signed with the app secret count. STOP, or the button on the customer's page, ends it. Each message goes once; one without an
+  answer from Meta is not repeated but shown to the owner. Until the keys are there the green WhatsApp button on each enquiry holds the same words. Tests: `node tests/mylift-wa.test.js`, `node tests/mylift-server.test.js`.
 * **Newest version, newest prices:** an untouched page shows a new version at once, a page in use with its next step. The price list that a phone has kept
   is asked for again when it is older than five minutes, and the page changes by itself (`newest` and `recheck` in `my-lift/app.js`).
 * **Real enquiries, without money in the app:** the owner types the phone and WhatsApp number on the owner's page and presses "Start real enquiries". From then on no page says

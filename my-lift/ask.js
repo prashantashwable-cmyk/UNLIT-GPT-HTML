@@ -40,7 +40,7 @@ PAGES.ask = {
     return `${strip('ask')}<div class="bookh">${bar(1)}<div class="bookt"><div><h1 class="h1">${t(law ? 'la_h' : 'ak_h')}</h1><p class="lead">${t('ak_s')}</p></div>${img('p_qc', '', 'width="118"')}</div></div>
       <div class="pad">${askCard()}<div class="card" id="akf">${FIELDS.map(([k, s, n, a, more]) => `<label class="f">${t(s)}<input id="ak_${k}" data-ak="${k}" maxlength="${n}" autocomplete="${a}"${more} value="${esc(d[k] || '')}"></label>`).join('')}
           <p class="q" style="font-size:17px;margin:14px 0 0">${t('ak_when')}</p><div class="cabs two" id="ak_w" style="margin-top:8px">${WHEN.map(k => `<button data-do="akwhen" data-v="${k}" aria-pressed="${(d.when || 'any') === k}">${t('ak_' + k)}</button>`).join('')}</div>
-          <label class="f">${t('ak_say')}<textarea id="ak_say" data-ak="say" class="ta" rows="3" maxlength="500">${esc(d.say || '')}</textarea></label></div>
+          <label class="f">${t('ak_say')}<textarea id="ak_say" data-ak="say" class="ta" rows="3" maxlength="500">${esc(d.say || '')}</textarea></label>${S.shop.ask.auto ? `<label class="sfy"><input type="checkbox" id="ak_wa"${d.wa ? ' checked' : ''}><span>${t('ak_wayes')}<small class="mut" style="display:block;font-weight:400">${t('ak_was')}</small></span></label>` : ''}</div>
         ${law ? lawCard(lawOf()) : `<div class="card yourl"><canvas data-mini="${doorOf(l)}" width="220" height="250" role="img" aria-label="${esc(doorLine(doorOf(l), lang))}"></canvas><div><h2>${t('my_t')}</h2><p><b>${liftLine(l)}</b></p><p>${esc(doorLine(doorOf(l), lang))}</p><p><b>${p.on.length ? inr(p.total) : show(p)}</b>${rough() ? ` <i class="chip est">${t('est_w')}</i>` : ''}</p><button class="b pale" data-do="go" data-v="lift">${t('ow_edit')}</button></div></div>`}
         ${q && !law ? `<p class="good" style="margin-bottom:12px">${img('t_paper')}<span>${t('qa_on', { n: quoteNo(q) })}</span></p>` : ''}${meCard(d)}<p class="err" id="err" role="alert" hidden></p><button class="b line" id="ak_no" data-do="asknow" data-v="nogps" style="margin-bottom:12px" hidden>${t('ak_no')}</button><p class="mut sm priv">${ic('lock')}<span>${t('ak_priv')}</span></p>
         <button class="b gold" data-do="asknow">${ic('call')}${t('ask_b')}</button><div style="margin-top:12px">${reach(S.shop.ask, t('aq_waq'))}</div></div>`;
@@ -48,7 +48,7 @@ PAGES.ask = {
   /* the chosen door opens and shuts beside the words */
   after: () => import('./doors.js').then(m => m.live(), () => {})
 };
-app.addEventListener('change', e => { if (e.target.id === 'ak_yes') { S.draft.yes = e.target.checked; const x = $('#err'); if (x) x.hidden = true; } });
+app.addEventListener('change', e => { if (e.target.id === 'ak_wa') S.draft.wa = e.target.checked; if (e.target.id === 'ak_yes') { S.draft.yes = e.target.checked; const x = $('#err'); if (x) x.hidden = true; } });
 app.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ak; if (k) { S.draft[k] = e.target.value; const x = $('#err'); if (x) x.hidden = true; } });
 const wrong = (k, code) => { const f = $('#ak_' + k), x = $('#err'); if (x && f) { x.textContent = t('e_' + code); x.hidden = false; f.closest('label').after(x); f.focus(); f.scrollIntoView({ block: 'center' }); } };
 
@@ -68,7 +68,7 @@ PAGES.a = {
         ${a.s === 'lost' ? `<button class="b gold" data-do="go" data-v="${a.law ? 'ask/law' : 'ask'}" style="margin-bottom:14px">${t('aq_again')}</button>` : `<div class="card"><ol class="how asks">${['t_paper', 't_help', 't_tape', 't_pen'].map((p, i) => `<li class="${i < n ? 'did' : i === n ? 'next' : ''}">${img(p)}<span>${t('aq_s' + (i + 1))}</span>${i < n ? ic('tick') : ''}</li>`).join('')}</ol></div>`}
         <div class="card"><h2>${t('aq_what')}</h2><ul class="facts">${a.law ? line(t('my_t'), lawLines(a.law, t).join('<br>')) : line(t('my_t'), `${liftLine(a.lift)}, ${esc(doorLine(doorOf({ ...LIFT, ...a.lift }), lang))}`) + line(t(a.rough ? 'est_w' : 'qn_tot'), inr(a.est))}${a.quo ? line(t('qn_t'), quoteNo(a.quo)) : ''}${line(t('b_name'), esc(a.name))}${line(t('b_phone'), '+91 ' + esc(a.phone))}${line(t('ak_area'), esc(a.area))}${line(t('ak_when'), t('ak_' + a.when))}${line(t('ak_say').split('?')[0] + '?', esc(a.say))}${line(t('aq_with'), [a.face && t('sf_alt'), a.spot && t('aq_spot')].filter(Boolean).join(', '))}</ul></div>
         <h2 class="wh">${t('aq_while')}</h2>${(a.law ? [['make/legal', 't_shield', 'lg_send'], ['make/lboard', 't_paper', 'lg_a4']] : [['make/lift', 'cab6', 'send_fam'], ['make/quo', 't_paper', 'mk_quot'], ['docs', 't_plan', 'mo_docs']]).map(([v, p, w]) => `<button class="card rowb" data-do="go" data-v="${v}">${img(p, '', 'width="52"')}<span><b>${t(w)}</b></span>${ic('next')}</button>`).join('')}
-        <button class="b line" data-do="askdel">${t('aq_del')}</button></div>`;
+        ${a.wa ? `<div class="card"><p>${t('aq_waon')}</p><button class="b pale" data-do="askwaoff" style="margin-top:10px">${t('aq_waoff')}</button></div>` : ''}<button class="b line" data-do="askdel">${t('aq_del')}</button></div>`;
   },
   async load(arg) {
     const [id, k] = String(arg || '').split('.'); if (!/^[0-9a-f]{12}$/.test(id) || !/^[a-z0-9]{24}$/.test(k || '')) throw Object.assign(new Error('key'), { code: 'key' });
@@ -89,10 +89,11 @@ Object.assign(DO, {
     const law = A.law ? lawOf() : null, q = law ? null : quoFor(S.lift), body = { name, phone, area, when: d.when || 'any', say: w('say'), ...(law ? { law } : { lift: cleanLift({ ...LIFT, ...S.lift }), deals: Object.fromEntries(Object.entries(S.deals).filter(([, x]) => x)) }), lang, r: mem.ref || '', ...(q ? { quo: { at: q.at, no: q.no, seal: q.seal } } : {}) };
     /* the key is made here and kept until the answer is there: the same words sent again over a weak network stay one enquiry, other words are a new one. The picture and the place do not count: they are a little different each time */
     const s = JSON.stringify(body); if (!mem.askk || mem.askk.s !== s) keep({ askk: { k: rnd(24), s } }); const k = mem.askk.k;
-    let r; try { r = await api('/ask', { k, ...body, agree: true, face: face(), ...(gps ? { gps } : {}) }, 40000); } catch (e) { if (e.code === 'gone') keep({ askk: null }); if (e.code === 'off') { toast(t('e_off')); try { S.shop = await getBook(true); } catch { /* the page stays */ } if (!asking()) go(''); throw { shown: 1 }; } throw e; }
-    keep({ asks: [{ id: r.ask.id, k, no: r.ask.no, t: r.ask.t }, ...(mem.asks || []).filter(x => x.id !== r.ask.id)].slice(0, 8), askk: null, who: { ...(mem.who || {}), name, phone, area }, won: 1 }); dispatchEvent(new Event('won')); delete d.say; delete d.yes; delete d.spot;
+    let r; try { r = await api('/ask', { k, ...body, agree: true, ...(S.shop.ask.auto && d.wa ? { wa: true } : {}), face: face(), ...(gps ? { gps } : {}) }, 40000); } catch (e) { if (e.code === 'gone') keep({ askk: null }); if (e.code === 'off') { toast(t('e_off')); try { S.shop = await getBook(true); } catch { /* the page stays */ } if (!asking()) go(''); throw { shown: 1 }; } throw e; }
+    keep({ asks: [{ id: r.ask.id, k, no: r.ask.no, t: r.ask.t }, ...(mem.asks || []).filter(x => x.id !== r.ask.id)].slice(0, 8), askk: null, who: { ...(mem.who || {}), name, phone, area }, won: 1 }); dispatchEvent(new Event('won')); delete d.say; delete d.yes; delete d.wa; delete d.spot;
     Object.assign(A, { arg: `${r.ask.id}.${k}`, id: r.ask.id, k, d: r, gone: false }); swap('a/' + A.arg);
   }),
   askdel: () => sheet(`<h2 style="margin-top:0">${t('aq_delq')}</h2><div class="duo" style="margin-top:14px"><button class="b line" data-do="shut">${t('back')}</button><button class="b red" data-do="askdelnow">${t('aq_delb')}</button></div>`),
+  askwaoff: (v, b) => busy(b, async () => { A.d = await api(`/ask/${A.id}/waoff`, { k: A.k }); toast(t('aq_waoffn')); draw(true); }),
   askdelnow: (v, b) => busy(b, async () => { try { await api(`/ask/${A.id}/del`, { k: A.k }); } catch (e) { if (e.code !== 'gone') throw e; } shut(); PAGES.a.leave(); forget(A.id); A.gone = true; A.d = null; draw(false); })
 });

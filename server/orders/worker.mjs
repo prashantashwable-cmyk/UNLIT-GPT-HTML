@@ -4,9 +4,10 @@
 import { handle } from './core.mjs';
 import { d1Orders } from './store.mjs';
 import { cashfree } from './pay.mjs';
+import { waKeys } from './wa.mjs';
 
 const PAGES = 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/my-lift/', site = env => (env.SITE || '').replace(/\/*$/, '/');
-const settings = (env, ctx) => ({ MODE: env.MODE === 'live' ? 'live' : 'practice', SITE: site(env), bank: env.CASHFREE_ID && env.CASHFREE_SECRET ? cashfree({ CASHFREE_ID: env.CASHFREE_ID, CASHFREE_SECRET: env.CASHFREE_SECRET, CASHFREE_TEST: env.CASHFREE_TEST, HOOK_URL: site(env) + 'api/hook' }) : null, later: p => ctx.waitUntil(p) });
+const settings = (env, ctx) => ({ MODE: env.MODE === 'live' ? 'live' : 'practice', SITE: site(env), wa: waKeys(k => env[k]), bank: env.CASHFREE_ID && env.CASHFREE_SECRET ? cashfree({ CASHFREE_ID: env.CASHFREE_ID, CASHFREE_SECRET: env.CASHFREE_SECRET, CASHFREE_TEST: env.CASHFREE_TEST, HOOK_URL: site(env) + 'api/hook' }) : null, later: p => ctx.waitUntil(p) });
 const SAFE = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(self), microphone=(), geolocation=(self), payment=(), usb=()' };
 
 export default {
