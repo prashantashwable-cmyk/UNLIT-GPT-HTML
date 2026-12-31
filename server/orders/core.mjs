@@ -1,6 +1,6 @@
 /* core.mjs: the order server. handle(request, env, store) → answer.
    The same file runs on Supabase, on Cloudflare, in the tests and in the page that plays one whole order by itself.
-   env: { MODE: 'live' or anything else for practice, SITE, bank (live), now (tests: a fast clock), tell(order, who, word, values), later(promise), net (tests: the way out) }
+   env: { MODE: 'live' or anything else for practice, SITE, bank (live), now (tests: a fast clock), tell(order, who, word, values), later(promise), net (tests: the way out), wa (the keys for WhatsApp, see wa.mjs) }
    Rules it keeps: an order opens only with its own secret key (kept here only as a fingerprint) · a payment counts only with the bank's signature ·
    costs and profit go to nobody but the owner · whoever writes second must read again · what must happen outside is kept in the order until it is done. */
 import { LIFT, CABINS, badLift, cleanLift, flatNames, price, quoteEnd, quoteHolds } from '../../my-lift/engine.js';
@@ -11,6 +11,7 @@ import { SAMPLE, book, change as setRules } from './costs.mjs';
 import * as F from './flow.mjs';
 import { practiceBank, same } from './pay.mjs';
 import { ring, ringKeys, doorOk } from './ring.mjs';
+import * as WA from './wa.mjs';
 
 export const VERSION = '1', KEEP = 30;          // practice orders are deleted 30 days after their last step
 const { No, DAY, HOUR, MIN } = F, no = (c, more) => { throw Object.assign(new No(c), { more }); };
@@ -64,7 +65,7 @@ async function promised(x, b, lift, c) {
   const sum = r => price(book(r), lift).total; return { rule: sum(q) < sum(c) ? { ...c, ...pick(q, RATES) } : c, quo: { at: b.at, no: no1 } };
 }
 /* real enquiries: the customer writes name and number, the owner calls. On only when the owner has switched it on with a phone number. What the customer's page needs to know about it: whom to call, and whether the prices are still estimates */
-const asksOn = c => !!(c.ask && c.ask.on && c.ask.tel), asking = (c, rough = c.sample) => asksOn(c) ? { tel: c.ask.tel, wa: c.ask.wa || c.ask.tel, rough: !!rough } : null;
+const asksOn = c => !!(c.ask && c.ask.on && c.ask.tel), asking = (c, rough = c.sample) => asksOn(c) ? { tel: c.ask.tel, wa: c.ask.wa || c.ask.tel, rough: !!rough, ...(c.wa && c.wa.on ? { auto: true } : {}) } : null;
 /* the name of a firm that is only a sample is never shown to a real customer */
 const firmSeen = (f, c) => asksOn(c) && /^SAMPLE/.test(f.lic || '') ? { name: '', lic: '' } : { name: f.name || '', lic: f.lic || '' };
 async function firms(x) {
@@ -222,7 +223,7 @@ async function seePic(x, id, pid, hide) { const r = await x.store.get('order', i
    Name and number go 180 days after the last word with the customer, or at once when the customer deletes them. */
 const WHEN = ['any', 'm', 'a', 'e'], ASKS = ['new', 'called', 'visit', 'won', 'lost'], ASKKEEP = 180, RINGS = 3;
 const askPut = (x, d, v) => x.store.put('ask', d.id, d, v, { a: d.gone ? 'gone' : d.s, n: (d.last || d.t) + (d.gone ? 30 : ASKKEEP) * DAY });
-const askSeen = d => ({ ...pick(d, ['id', 'no', 't', 's', 'name', 'phone', 'area', 'when', 'say', 'lift', 'law', 'est', 'rough', 'quo', 'visit']), face: !!d.face, spot: !!d.gps });
+const askSeen = d => ({ ...pick(d, ['id', 'no', 't', 's', 'name', 'phone', 'area', 'when', 'say', 'lift', 'law', 'est', 'rough', 'quo', 'visit']), face: !!d.face, spot: !!d.gps, wa: !!(d.wa && !d.wa.off) });
 /* the selfie and the place of the phone come along only with the customer's yes. The picture lies apart from the list; only the owner's page can ask for it, and it goes together with the enquiry */
 const FACE = id => ({ id: 'a' + id, own: 'ask:' + id });
 function faceOf(b) { if (b.face === undefined) return ''; if (b.agree !== true) no('agree'); return typeof b.face === 'string' && b.face.length <= 200000 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(b.face) ? b.face : no('pic'); }
@@ -234,16 +235,16 @@ async function askNew(x, b) {
   await limit(x, 'ask', 30); if (await x.store.add(`l:${F.dayOf(x.now)}:asks`) > 400) no('slow');
   /* about a lift that already runs: the answers to the nine questions of the law, how many lifts, how many floors. There is no price before somebody has seen it */
   const law = b.law === undefined ? null : cleanLaw(b.law) || no('law'), lift = { ...LIFT, ...pick(law ? {} : obj(b.lift), Object.keys(LIFT)) }; if (badLift(lift)) no('lift'); const deals = Object.fromEntries(['fast', 'amc', 'two'].filter(q => b.deals && b.deals[q] === true).map(q => [q, true])), way = law ? null : await promised(x, b.quo, lift, c), face = faceOf(b), gps = spotOf(b), f = FACE(w.id);
-  const d = { ...w, t: x.now, last: x.now, s: 'new', name: clean(b.name, 60, 2), phone, area: clean(b.area, 120, 2), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), ...(law ? { lift: null, law, deals: {}, est: 0, rough: false, quo: null } : { lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo }), from: code(b.r, 16), rang: 1, visit: '', note: '', ...(face ? { face: true } : {}), ...(gps ? { gps } : {}), ...(face || gps ? { agreed: x.now } : {}) };
+  const d = { ...w, t: x.now, last: x.now, s: 'new', name: clean(b.name, 60, 2), phone, area: clean(b.area, 120, 2), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), ...(law ? { lift: null, law, deals: {}, est: 0, rough: false, quo: null } : { lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo }), from: code(b.r, 16), rang: 1, visit: '', note: '', ...(face ? { face: true } : {}), ...(gps ? { gps } : {}), ...(face || gps ? { agreed: x.now } : {}), ...(b.wa === true ? { wa: { yes: x.now, log: [] } } : {}) };
   if (face) await x.store.blobPut(f.id, f.own, face);
   if (!await askPut(x, d, 0)) { const r = await x.store.get('ask', w.id); if (!r || !r.d.face) await x.store.blobDel(f.own); return r && !r.d.gone ? askAnswer(x, r.d, c) : no('busy'); }
-  await x.store.add('asks:' + F.dayOf(x.now)); if (await x.store.add(`l:${F.dayOf(x.now)}:ringask:${Math.floor(x.now / MIN)}`) === 1) await bells(x, ['w']); return askAnswer(x, d, c);
+  await x.store.add('asks:' + F.dayOf(x.now)); if (await x.store.add(`l:${F.dayOf(x.now)}:ringask:${Math.floor(x.now / MIN)}`) === 1) await bells(x, ['w']); await waTell(x, w.id, 'got'); return askAnswer(x, d, c);
 }
 /* the numbers to call stand on the enquiry also when no new ones are taken */
 const askAnswer = (x, d, c) => ({ ask: askSeen(d), tel: c.ask ? c.ask.tel : '', wa: c.ask ? c.ask.wa || c.ask.tel : '', seller: c.seller.name, now: x.now });
 async function ask(x, id, sub, b) {
   if (!id) return askNew(x, b); const r = await x.store.get('ask', id); if (!r || typeof b.k !== 'string' || !same(r.d.keyh, await print256(b.k))) { await limit(x, 'badkey', 60, 'hour'); no(r ? 'key' : 'gone'); }
-  if (r.d.gone) no('gone'); if (!sub) return askAnswer(x, r.d, await rules(x)); if (sub !== 'del') no('path'); await x.store.blobDel(FACE(id).own);
+  if (r.d.gone) no('gone'); if (!sub) return askAnswer(x, r.d, await rules(x)); if (sub === 'waoff') { await askEdit(x, id, d => d.wa ? { ...d, wa: { ...d.wa, off: d.wa.off || x.now } } : d); return askAnswer(x, (await x.store.get('ask', id)).d, await rules(x)); } if (sub !== 'del') no('path'); await x.store.blobDel(FACE(id).own);
   for (let i = 0; i < 8; i++) { const q = await x.store.get('ask', id); if (!q || q.d.gone || await askPut(x, forgot(q.d, x.now, 'cust'), q.v)) return { ok: true }; } no('busy');
 }
 /* what is left of a deleted enquiry: its number and the day, so the owner knows why it is no longer in the list */
@@ -252,7 +253,40 @@ const forgot = (d, now, by) => ({ id: d.id, keyh: d.keyh, no: d.no, t: d.t, last
 async function askSweep(x) {
   for (const r of await x.store.list('ask', { upto: x.now, max: 200 })) { await x.store.blobDel(FACE(r.id).own); await x.store.del('ask', r.id); } const h = new Date(x.now + 5.5 * HOUR).getUTCHours(); if (h < 9 || h >= 20) return;
   let some = false; for (const r of await x.store.list('ask', { a: 'new', max: 200 })) if (r.d.rang < RINGS && x.now - (r.d.rungat || r.d.t) >= 2 * HOUR) some = await askPut(x, { ...r.d, rang: r.d.rang + 1, rungat: x.now }, r.v) || some; if (some) await bells(x, ['w']);
+  /* the day before the site check, unless the day was only told today */
+  const next = F.dayOf(x.now + DAY); for (const r of await x.store.list('ask', { a: 'visit', max: 400 })) if (r.d.visit === next && r.d.wa && !(r.d.wa.log || []).some(q => q.tag === 'visit' + next && F.dayOf(q.t) === F.dayOf(x.now))) await waTell(x, r.id, 'remind');
+  for (const r of await x.store.list('wastop', { upto: x.now - 365 * DAY, max: 200 })) await x.store.del('wastop', r.id);
 }
+/* ---------- WhatsApp to the customer ----------
+   Only when the owner has switched it on, the customer has said yes, and nobody at that number has said STOP. Each message goes once: it is written down before it is sent.
+   Where Meta gives no answer it is not sent again by itself, because the customer may have it already: the owner sees it and can send it by hand. */
+const waOn = (x, c) => !!(c.wa && c.wa.on && c.ask && c.ask.tel && !WA.missing(x.env.wa).length), waStop = async (x, phone) => (await print256('wa:' + phone + x.sys.salt)).slice(0, 24), RANK = { wait: 0, fail: 1, sent: 1, delivered: 2, read: 3 };
+const waLog = (d, tag, f) => ({ ...d, wa: { ...d.wa, log: d.wa.log.map(q => q.tag === tag ? f(q) : q) } });
+async function waTell(x, id, k) { const p = waSend(x, id, k).catch(e => { if (!(e instanceof No)) console.error('whatsapp', e && e.message); }); if (x.env.later) x.env.later(p); else await p; }
+async function waSend(x, id, k) {
+  const c = await rules(x), r = await x.store.get('ask', id); if (!waOn(x, c) || !r || r.d.gone || !r.d.wa || r.d.wa.off) return; const h = await waStop(x, r.d.phone), day = F.dayOf(x.now); if (await x.store.get('wastop', h)) return;
+  const tag = k === 'visit' || k === 'remind' ? k + r.d.visit : k; if (r.d.wa.log.some(q => q.tag === tag)) return; if (await x.store.add(`l:${day}:wa:${h}`) > 6 || k === 'got' && await x.store.add(`l:${day}:wag:${h}`) > 2 || await x.store.add(`l:${day}:wa`) > 500) return;
+  let q = null; await askEdit(x, id, d => { q = null; if (!d.wa || d.wa.off || d.wa.log.some(m => m.tag === tag) || k !== 'got' && k !== 'won' && k + d.visit !== tag) return d; q = d; return { ...d, wa: { ...d.wa, log: [...d.wa.log, { k, tag, t: x.now, s: 'wait' }].slice(-20) } }; }); if (!q) return;
+  const a = await WA.send(x, k, q, c.ask.tel, id + '.' + tag); await askEdit(x, id, d => d.wa ? waLog({ ...d, wa: { ...d.wa, ...(a.uid ? { uid: a.uid } : {}) } }, tag, m => a.err ? { ...m, s: 'fail', err: a.err } : RANK[m.s] > 0 ? m : { ...m, s: 'sent' }) : d);
+  if (a.err) await bells(x, ['w']); else await x.store.add('wa:' + day);
+}
+/* Meta tells how far a message is, and brings what customers answer */
+async function waHook(x, r) {
+  const w = x.env.wa; if (WA.missing(w).length) no('path'); if (r.get) return r.q.get('hub.mode') === 'subscribe' && same(String(r.q.get('hub.verify_token') || ''), w.verify) && /^[\w.-]{1,200}$/.test(r.q.get('hub.challenge') || '') ? new Response(r.q.get('hub.challenge'), { headers: { ...HEAD, 'content-type': 'text/plain' } }) : no('sig');
+  if (!await WA.signed(w, r.raw, r.headers.get('x-hub-signature-256'))) no('sig'); const { news, said } = WA.read(r.b, w.phone), soft = async f => { try { await f(); return true; } catch (e) { if (e instanceof No && e.code === 'none') return false; throw e; } }; let bell = false;
+  for (const n of news) { const [id, tag] = n.tag.split('.'); if (!tag || !Object.hasOwn(RANK, n.s)) continue; let bad = false; await soft(() => askEdit(x, id, d => d.wa ? waLog(d, tag, m => { bad = false; if (m.s === n.s || RANK[m.s] > RANK[n.s] || m.s === 'fail' && n.s === 'sent' && !/^no answer/.test(m.err || '')) return m; bad = n.s === 'fail'; const { err, ...rest } = m; return { ...rest, s: n.s, ...(bad ? { err: n.err } : {}) }; }) : d)); bell = bell || bad; }
+  if (said.length) {
+    const all = (await x.store.list('ask', { max: 1000 })).filter(q => !q.d.gone && q.d.wa), told = q => q.d.wa.log.reduce((n, m) => Math.max(n, m.t), 0); all.sort((a, b) => told(b) - told(a) || b.d.t - a.d.t);   // an answer belongs to the enquiry we wrote about last
+    for (const m of said) {
+      const num = /^91[6-9]\d{9}$/.test(m.from) ? m.from.slice(2) : '', mine = all.filter(q => num && q.d.phone === num || m.uid && q.d.wa.uid === m.uid), phones = [...new Set([num, ...mine.map(q => q.d.phone)].filter(Boolean))];
+      if (WA.isStop(m.text)) { for (const p of phones) await x.store.put('wastop', await waStop(x, p), { t: x.now }, 0, { n: x.now }); for (const q of mine) await soft(() => askEdit(x, q.id, d => d.wa ? { ...d, wa: { ...d.wa, off: d.wa.off || x.now } } : d)); continue; }
+      if (!mine.length) continue; let text = ''; try { text = clean(m.text.slice(0, 500), 500); } catch { continue; } let isNew = false;
+      await soft(() => askEdit(x, mine[0].id, d => { const back = d.wa.back || []; isNew = !back.some(q => q.id === m.id); return isNew ? { ...d, wa: { ...d.wa, back: [...back, { id: m.id, t: x.now, text }].slice(-10) } } : d; })); bell = bell || isNew;
+    }
+  }
+  if (bell) await bells(x, ['w']); return { ok: true };
+}
+const waSeen = (x, c, n) => ({ need: WA.missing(x.env.wa), on: waOn(x, c), tpl: c.wa && c.wa.tpl || null, sent: n });
 async function askEdit(x, id, f) { for (let i = 0; i < 8; i++) { const r = await x.store.get('ask', String(id || '')); if (!r || r.d.gone) no('none'); if (await askPut(x, f(r.d), r.v)) return; } no('busy'); }
 
 /* ---------- the society's vote ---------- */
@@ -379,7 +413,7 @@ async function ownerView(x) {
   return {
     practice: !x.live, now: x.now, cfg: c, today: { fresh: sum['n:' + d] || 0, k: n30 ? (v30 / n30).toFixed(2) : '0', open: all.filter(o => o.s !== 'closed' && o.s !== 'done').length, due: view.flatMap(o => o.owed).filter(q => !q.paid).reduce((a, q) => a + q.n, 0), sent: sent['s:' + d] || 0, n30, v30 },
     probs: view.flatMap(o => o.probs.map(p => ({ ...p, o: o.id, name: o.name, phone: o.phone, s: o.s }))).sort((a, b) => a.t - b.t), orders: view.map(({ owed, probs, msgs, ...o }) => ({ ...o, open: probs.length })).slice(0, 200), due: view.flatMap(o => o.owed.filter(q => !q.paid).map(q => ({ ...q, o: o.id, name: o.name }))).sort((a, b) => a.t - b.t),
-    kinds: KINDS.map(k => ({ k, sent: kinds[`c:${k}:sent`] || 0, open: kinds[`c:${k}:open`] || 0, fresh: kinds[`c:${k}:new`] || 0 })).filter(q => q.sent || q.open), firms: fs.map(f => ({ id: f.id, name: f.name, lic: f.lic, phone: f.phone, on: f.on, cap: f.cap || 1, link: !!f.keyh })), ready: ready(x, c, fs), asks: (await x.store.list('ask', { max: 1000 })).map(r => { const { keyh, ...d } = r.d; return d; }).sort((a, b) => b.t - a.t).slice(0, 400), odd: (await x.store.list('odd')).map(r => ({ id: r.id, ...r.d })),
+    kinds: KINDS.map(k => ({ k, sent: kinds[`c:${k}:sent`] || 0, open: kinds[`c:${k}:open`] || 0, fresh: kinds[`c:${k}:new`] || 0 })).filter(q => q.sent || q.open), firms: fs.map(f => ({ id: f.id, name: f.name, lic: f.lic, phone: f.phone, on: f.on, cap: f.cap || 1, link: !!f.keyh })), ready: ready(x, c, fs), asks: (await x.store.list('ask', { max: 1000 })).map(r => { const { keyh, ...d } = r.d; return d; }).sort((a, b) => b.t - a.t).slice(0, 400), wa: waSeen(x, c, (await x.store.sum('wa:' + d))['wa:' + d] || 0), odd: (await x.store.list('odd')).map(r => ({ id: r.id, ...r.d })),
     msgs: all.flatMap(o => o.msgs.filter(m => !x.live || m.who === 'owner').map(m => ({ ...m, o: o.id }))).sort((a, b) => b.t - a.t).slice(0, 30)
   };
 }
@@ -387,10 +421,12 @@ async function editCfg(x, f) { for (let i = 0; i < 8; i++) { await rules(x); con
 async function editFirm(x, id, f) { for (let i = 0; i < 8; i++) { const r = await x.store.get('firm', id), n = f(r ? structuredClone(r.d) : null); if (await x.store.put('firm', id, n, r ? r.v : 0)) return; } no('busy'); }
 async function ownerDo(x, e) {
   const out = {}; obj(e);
-  if (e.k === 'set') await editCfg(x, c => { const { seller, terms, esign, ask, ...cfg } = c, r = setRules(cfg, obj(e.d)); if (r.err) no('bad_' + r.err); return { ...r.cfg, seller, terms, esign, ask }; });
+  if (e.k === 'set') await editCfg(x, c => { const { seller, terms, esign, ask, wa, ...cfg } = c, r = setRules(cfg, obj(e.d)); if (r.err) no('bad_' + r.err); return { ...r.cfg, seller, terms, esign, ask, ...(wa ? { wa } : {}) }; });
   else if (e.k === 'seller') await editCfg(x, c => ({ ...c, seller: { name: clean(e.name, 80, 2), care: clean(e.care, 120, 2), tel: e.tel ? phone10(e.tel) : '', gstin: e.gstin ? gstin(e.gstin) : '' } }));
   else if (e.k === 'ask') await editCfg(x, c => { if (e.on !== true) return { ...c, ask: { ...(c.ask || {}), on: false } }; const tel = phone10(e.tel); return { ...c, seller: { care: '', gstin: '', ...c.seller, tel, name: clean(e.name, 80, 2) }, ask: { on: true, tel, wa: e.wa ? phone10(e.wa) : tel } }; });
-  else if (e.k === 'asked') await askEdit(x, e.id, d => { const s = ASKS.includes(e.s) ? e.s : d.s, visit = e.d === undefined ? d.visit : e.d === '' ? '' : /^20\d\d-[01]\d-[0-3]\d$/.test(e.d) && Number.isFinite(Date.parse(e.d)) ? e.d : no('text'); if (s === 'visit' && !visit) no('text'); return { ...d, s, visit, note: e.note === undefined ? d.note : e.note === '' ? '' : clean(e.note, 500), last: x.now }; });
+  else if (e.k === 'asked') await askEdit(x, e.id, d => { const s = ASKS.includes(e.s) ? e.s : d.s, visit = e.d === undefined ? d.visit : e.d === '' ? '' : /^20\d\d-[01]\d-[0-3]\d$/.test(e.d) && Number.isFinite(Date.parse(e.d)) ? e.d : no('text'); if (s === 'visit' && !visit) no('text'); return { ...d, s, visit, note: e.note === undefined ? d.note : e.note === '' ? '' : clean(e.note, 500), last: x.now }; }).then(() => e.s === 'visit' || e.s === 'won' ? waTell(x, String(e.id), e.s) : 0);
+  else if (e.k === 'waon') { if (e.on === true && WA.missing(x.env.wa).length) no('wa'); await editCfg(x, c => ({ ...c, wa: { ...(c.wa || {}), on: e.on === true } })); }
+  else if (e.k === 'watpl') { if (WA.missing(x.env.wa).length) no('wa'); const r = await WA.texts(x); if (r.all) await editCfg(x, c => ({ ...c, wa: { ...(c.wa || {}), tpl: r.all } })); if (r.err) out.waerr = r.err; }
   else if (e.k === 'askdel') { await askEdit(x, e.id, d => forgot(d, x.now, 'owner')); await x.store.blobDel(FACE(String(e.id)).own); }
   else if (e.k === 'terms' || e.k === 'esign') await editCfg(x, c => ({ ...c, [e.k]: e.v === true }));
   else if (e.k === 'pick' || e.k === 'goon' || e.k === 'settle') { const r = await x.store.get('order', String(e.o || '')); if (!r) no('none'); await act(x, r.d.id, 'owner', { k: e.k, id: e.id, b: e.b }); }
@@ -433,10 +469,10 @@ const ROUTE = {
     if (sub === 'do') { if (b.e && b.e.k === 'out') { const h = await print256(b.s); await x.store.put('owner', 'main', { ...r.d, sess: r.d.sess.filter(q => q.h !== h) }, r.v); return { ok: true }; } return ownerDo(x, b.e); }
     if (sub === 'see') return seePic(x, String(b.id), String(b.pic), []); if (sub === 'face') return askFace(x, b.id); if (sub) no('path'); return ownerView(x);
   },
-  hook: (x, r) => hook(x, r.raw, r.headers),
+  hook: (x, r) => hook(x, r.raw, r.headers), wa: (x, r) => waHook(x, r),
   tick: async x => { await limit(x, 'tick', 200, 'hour'); await sweep(x); return { ok: true }; }
 };
-const GETS = ['health', 'book', 'rates', 'slots', 'near', 'follow', 'lift', 'plan', 'fam', 'board', 'bell'];
+const GETS = ['health', 'book', 'rates', 'slots', 'near', 'follow', 'lift', 'plan', 'fam', 'board', 'bell', 'wa'];
 
 export async function handle(req, env, store) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...HEAD, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST', 'access-control-max-age': '86400' } });
@@ -447,7 +483,7 @@ export async function handle(req, env, store) {
     let b = {}; if (raw && a !== 'hook') { try { b = obj(JSON.parse(raw)); } catch { no('body'); } }
     const x = await ctx(req, env, store), t = swept.get(store) || 0;
     if (a !== 'tick' && a !== 'health' && x.now - t > MIN) { swept.set(store, x.now); const w = sweep(x).catch(e => console.error('sweep', e && e.message)); if (env.later) env.later(w); else await w; }
-    return J(200, await ROUTE[a](x, { id, sub, b, raw, headers: req.headers }));
+    const out = await ROUTE[a](x, { id, sub, b, raw, headers: req.headers, get: req.method === 'GET', q: new URL(req.url).searchParams }); return out instanceof Response ? out : J(200, out);
   } catch (e) {
     if (e instanceof No) return J(STATUS[e.code] || 400, { err: e.code, ...(e.more || {}) });
     if (e instanceof URIError) return J(400, { err: 'path' });
