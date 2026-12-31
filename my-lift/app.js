@@ -237,7 +237,7 @@ let lookedAt = 0, stands = false; const says = d => JSON.stringify([d.book, d.op
 function recheck() {
   if (DEMO || !mem.shop || Date.now() - mem.shop.at < 3e5 || Date.now() - lookedAt < 6e4 || cur.p === 'make' && cur.a[0] === 'quo') return; lookedAt = Date.now();
   getBook(true).then(function take(d) {
-    const was = S.shop, same = was && says(was) === says(d), box = $('dialog[open]'); if (box && !same) return box.addEventListener('close', () => take(d), { once: true }); S.shop = d; if (!same && stands && ask.saw) { const P = PAGES[cur.p]; if (P.fresh) P.fresh(); else render(true, 0, true); }
+    const was = S.shop, same = was && says(was) === says(d), box = $('dialog[open]'); if (box && !same) return box.addEventListener('close', () => take(d), { once: true }); S.shop = d; if (!same && stands && ask.saw && !shut()) { const P = PAGES[cur.p]; if (P.fresh) P.fresh(); else render(true, 0, true); }
   }).catch(() => {});
 }
 async function open() {

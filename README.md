@@ -585,8 +585,12 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   wider or narrower (phones: the viewport; computers: zoom), `my-lift/sizer.js` is the panel. The size is kept on that phone only. Wide pages put their cards in 2, 3 or 4 columns
   (`data-cols`, end of `look.css`). Heights counted from the screen must be written `calc(50dvh/var(--z))`. Test: `node tests/mylift-size.test.js`.
 * **The door, a selfie:** nobody sees a page of the customer app before a selfie (`my-lift/selfie.js`, words in `my-lift/words-selfie.js`), at every opening. Moving between pages and reloading belong to one visit; half an hour in another program ends it (`AWAY` in `my-lift/ui.js`). The camera opens inside
-  the page; where it is refused or missing, the phone's own camera program does it. Only the newest picture is kept, in that phone's memory (`mylift-me`), nothing sends it, and the page "Who we are"
+  the page; where it is refused or missing, the phone's own camera program does it. Only the newest picture is kept, in that phone's memory (`mylift-me`); only an enquiry sends it (see below), and the page "Who we are"
   deletes it. The door only tells a dark or blank picture from a real one; it cannot tell a face. The firm's page, the owner's page and `watch/` have no door. Test: `node tests/mylift-selfie.test.js`.
+* **Selfie and location with an enquiry:** `#/ask` sends the selfie of this visit and the place of the phone, only after the box "I agree" is ticked, anew for each enquiry. Without a selfie or
+  without the tick nothing is sent; whoever refuses the location is asked once more and can then send without it. The server takes both only with `agree: true` (`faceOf`, `spotOf` in
+  `server/orders/core.mjs`). The picture lies apart from the list and only the owner's page can fetch it (`/owner/face`); the message to the licensed firm and the Excel list hold neither. Both go when the
+  customer or the owner deletes the enquiry, or after six months. Tests: `node tests/mylift-ask.test.js` and `node tests/mylift-server.test.js`.
 * **Newest version, newest prices:** an untouched page shows a new version at once, a page in use with its next step. The price list that a phone has kept
   is asked for again when it is older than five minutes, and the page changes by itself (`newest` and `recheck` in `my-lift/app.js`).
 * **Real enquiries, without money in the app:** the owner types the phone and WhatsApp number on the owner's page and presses "Start real enquiries". From then on no page says
