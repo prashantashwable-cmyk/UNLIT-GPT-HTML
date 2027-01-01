@@ -10673,7 +10673,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 115;
+const APP_BUILD = 116;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -10805,7 +10805,7 @@ window.addEventListener('popstate', () => {
 /* closing or reloading the browser tab while signed in: the browser's own "Leave site?" question */
 window.addEventListener('beforeunload', e => { if (App.me && !App.exiting && App.mode === 'real') { e.preventDefault(); e.returnValue = ''; } });
 /* real company use only inside the installed app; practice mode works anywhere */
-const APP_URL = (h => /^https:\/\/(prashantashwable-cmyk\.github\.io\/UNLIT-GPT-HTML|aiec-elevator-os\.vercel\.app)\//.test(h) ? h.replace(/[?#].*$/, '').replace(/[^/]*$/, '') : 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/new/')(String(location.href)); /* share the copy the person uses (GitHub Pages or Vercel): each keeps its own data on the phone */
+const APP_URL = (h => /^https:\/\/[^/?#]+\.[a-z][a-z0-9-]+(:\d+)?\/([^?#]*\/)?(index\.html)?([?#]|$)/i.test(h) ? h.replace(/[?#].*$/, '').replace(/[^/]*$/, '') : 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/new/')(String(location.href)); /* share the copy the person uses, at whatever web address it stands: each address keeps its own data on the phone. A file on the phone names the public copy */
 /* inside the AIEC Android app (a WebView wrapper): it counts as installed, and files and printing go through the app */
 const inAndroidApp = () => /AIECAndroid\//.test(navigator.userAgent || '') && !!window.AIECAndroid;
 function androidSave(blob, name, type) {
@@ -19816,7 +19816,7 @@ document.addEventListener('input', e => {
 
 /* ===== 12-keep.js ===== */
 /* ---------- in the folder beside the current app: pictures stay on the phone, and the office hears when the app next door is newer ---------- */
-const NEW_V = '279aed59e8';
+const NEW_V = '0a519069b5';
 if (OLD_LOOK) {
   /* some seconds after the start the offline worker fetches the pictures not seen yet, one by one; with "data saver" on it only keeps what was shown */
   const ask = async n => { try { const r = await navigator.serviceWorker.getRegistration(); if (r && r.active && /\/new\/$/.test(new URL(r.scope).pathname)) return r.active.postMessage({ aiec: 'keep', v: NEW_V, all: !(navigator.connection && navigator.connection.saveData) }); } catch (e) { return; } if (n) setTimeout(ask, 9000, n - 1); };

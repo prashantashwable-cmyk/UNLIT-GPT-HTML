@@ -10,6 +10,7 @@ export default [
   ["  else if (App.qr) go('qr', {}, { replace: true });", "  else if (window.nWork && nWork(location.hash)) { /* the link chose the first page */ }\n  else if (App.qr) go('qr', {}, { replace: true });", 1],
   /* the new look lives in its own folder, so not one file of the current app changes: links open that folder, the server address is read one folder up */
   [": 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/')(String(location.href));", ": 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/new/')(String(location.href));", 1],
+  ["AIEC-Elevator-OS\\.html([?#]|$)/i.test(h) ?", "(index\\.html)?([?#]|$)/i.test(h) ?", 1],
   ["fetch('server.json', { cache: 'no-store' })", "fetch(/\\/new\\/[^/]*$/.test(location.pathname) ? '../server.json' : 'server.json', { cache: 'no-store' })", 1],
   /* the colour around the page, the small sign in the browser and the first moment while the page loads */
   ['<meta name="theme-color" content="#23262f">', '<meta name="theme-color" content="#FBC94B">\n<link rel="apple-touch-icon" href="icon-192.png">', 1],
