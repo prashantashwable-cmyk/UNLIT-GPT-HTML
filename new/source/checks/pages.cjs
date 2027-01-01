@@ -19,6 +19,8 @@ const LINKS = () => { const o = []; for (const e of document.querySelectorAll('#
   await new Promise(r => srv.listen(0, r)); const { p, err, end } = await open({ desk: !!desk, w: desk ? 1366 : 390, h: desk ? 768 : 844 }); await p.goto(`http://localhost:${srv.address().port}/new/`); await ready(p); await practice(p);
   /* one lift taken over for AMC: it looks different from a lift that went through the app */
   await p.evaluate(() => perform('AMC_LIFT_ADDED', 'AIEC-2612-AM1', { name: 'Shanti Niwas', phone: '9822012345', address: 'Karve Road, Pune', label: 'Wing A lift 1', make: '', floors: '7', year: '', start: addMonthsISO(todayStr(), -3), end: addMonthsISO(todayStr(), 9), visits: 12, amount: '', tech: '', licNo: 'LIC-1', licExp: addMonthsISO(todayStr(), 8) }, { as: 'PADMIN', quiet: true })); await as(p, who, lang);
+  /* the parts that are hidden until the owner turns them on are looked at too */
+  await p.evaluate(async () => { for (const k of ['showMarket', 'showRank']) await perform('CONFIG_SET', null, { key: k, value: 1 }, { as: 'POWNER', quiet: true }); });
   await p.evaluate(() => { App.set.fold = new Proxy({}, { get: () => true }); }); const q = ['nav|home'], had = new Set(q), seen = {}; let n = 0, bad = 0;
   while (q.length && n < 260) {
     const it = q.shift(), i = it.indexOf('|'), a = it.slice(0, i), v = it.slice(i + 1); let sig = ''; err.length = 0;

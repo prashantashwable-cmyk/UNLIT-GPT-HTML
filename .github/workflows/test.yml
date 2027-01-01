@@ -1,6 +1,6 @@
 name: tests
 # Every pull request and every push to main runs the fast checks first (words, script, size), then the browser
-# tests in four parts side by side. A red result means: do not ship this file to phones.
+# tests in four parts side by side, and the checks of the new look (/new/). A red result means: do not ship this file to phones.
 # Every Monday the same tests also run as if it were 45 days later: rules that start on fixed dates must not break the
 # practice company or the tests as time passes (that happened on 12 Nov 2026 and was found only by an audit).
 # The last job checks that the public link really serves this version (GitHub Pages silently stopped publishing on
@@ -50,6 +50,34 @@ jobs:
       - run: node tests/run-all.js --shard=${{ matrix.shard }}/4
         env:
           AIEC_SHIFT_DAYS: ${{ github.event_name == 'schedule' && '45' || '' }}
+  # The look people use (/new/): made from the app of today, one lift from the first visit to the handover, offline work,
+  # and every page for every kind of person in three languages.
+  newlook:
+    needs: static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cache the test browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: node new/source/checks/run.mjs
+      - name: Keep the picture of a stopped lift journey
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newlook-journey
+          path: /tmp/aiec-journey.png
+          if-no-files-found: ignore
+          retention-days: 14
   screens:
     needs: static
     runs-on: ubuntu-24.04

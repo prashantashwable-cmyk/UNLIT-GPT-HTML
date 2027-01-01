@@ -34,7 +34,7 @@ before, and **Me** tells the office so.
 
 ```
 npm ci && npx playwright install chromium     (once)
-node new/source/checks/run.mjs                 (about 5 minutes)
+node new/source/checks/run.mjs                 (about 7 minutes)
 ```
 
 They open every page for every kind of person, try it without internet, on a slow network, after an update and after the
