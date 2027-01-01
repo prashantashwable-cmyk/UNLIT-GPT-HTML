@@ -121,6 +121,16 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); };
   await pick('trade', 'siteDate'); await next(); assert((await err()).length, 'and a reason');
   await fill('reason', 'Festival offer'); await shot('quote_price'); await next(); await next(); await doneOk('quote');
   assert(await stage(pid) === 'quote_ready', 'quote within limit is ready: ' + await stage(pid));
+  /* --- the sample prices must be approved before a price reaches the customer: the owner does it, with their PIN --- */
+  assert(await page.evaluate(() => !myTasks(App.me).some(n => n.k === 'send_quote') && myWaits(App.me).some(n => n.k === 'wait_prices')), 'Sales waits: the prices are not approved yet');
+  await login('Olivia Owner');
+  await page.evaluate(() => { const i = App.tasks.findIndex(n => n.k === 'approve_prices'); ACT.openTask(String(i)); }); await W8(300);
+  for (const g of ['pricing', 'margins']) {
+    await tap(page, `[data-a="cfgApprove"][data-v="${g}"]`, { wait: 300 });
+    if (await page.$('#rpin')) { await page.fill('#rpin', PINS['Olivia Owner']); await tap(page, '[data-a="recheckGo"]', { wait: 400 }); }
+  }
+  assert(await page.evaluate(() => pricesOk()), 'costs and margins are approved by the owner');
+  await login('Sam Sales');
   await startTask('send_quote'); await pick('channel', 'whatsapp'); await next(); await doneOk('sent');
   await startTask('get_decision'); await pick('dec', 'lower'); await next(); // customer's offer, then a new quotation version
   assert(await page.evaluate(() => W && W.id) === 'counter', 'lower price asks what the customer offers');
