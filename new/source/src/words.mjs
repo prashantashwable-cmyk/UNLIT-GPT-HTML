@@ -21,6 +21,7 @@ export default {
   n_f1: ['Lead', 'लीड', 'लीड'], n_f2: ['Sales', 'सेल्स', 'विक्री'], n_f3: ['Deal', 'सौदा', 'करार'], n_f4: ['Site', 'साइट', 'साइट'], n_f5: ['Material', 'सामान', 'साहित्य'], n_f6: ['Install', 'इंस्टॉल', 'इन्स्टॉल'], n_f7: ['Handover', 'हैंडओवर', 'हस्तांतरण'],
 
   /* Today */
+  n_paused: ['Paused', 'रुका है', 'थांबले आहे'], n_paused_d: ['{who} must act. Waiting since {d}.', 'अब {who} को काम करना है। {d} से इंतज़ार।', 'आता {who} यांनी काम करायचे आहे. {d} पासून वाट पाहत आहे.'], n_map_d: ['Where the lifts and the people are', 'लिफ्ट और लोग कहाँ हैं', 'लिफ्ट आणि लोक कुठे आहेत'],
   n_start: ['Start', 'शुरू करें', 'सुरू करा'], n_open: ['Open', 'खोलें', 'उघडा'], n_call: ['Call', 'कॉल करें', 'कॉल करा'], n_this_job: ['This job', 'यह काम', 'हे काम'],
   n_step: ['Step {n} of {m}', '{m} में से चरण {n}', '{m} पैकी पायरी {n}'], n_you_earn: ['You earn', 'आपको मिलेंगे', 'तुम्हाला मिळतील'], n_co_gets: ['Your company gets', 'आपकी कंपनी को', 'तुमच्या कंपनीला'], n_money_waits: ['Money waiting', 'रुका हुआ पैसा', 'थांबलेले पैसे'], n_checked_by: ['Checked by', 'जाँच करेंगे', 'तपासणार'],
   n_then: ['After this', 'इसके बाद', 'यानंतर'], n_waiting: ['Waiting for others', 'दूसरों का इंतज़ार', 'इतरांची वाट'], n_see_all: ['See all {n}', 'सभी {n} देखें', 'सर्व {n} पाहा'], n_me_today: ['My day', 'मेरा दिन', 'माझा दिवस'],
@@ -115,6 +116,10 @@ export default {
   n_sure_d: ['Sales can then send it to the customer. This cannot be taken back.', 'फिर सेल्स इसे ग्राहक को भेज सकते हैं। यह वापस नहीं लिया जा सकता।', 'मग विक्री विभाग ती ग्राहकाला पाठवू शकतो. हे मागे घेता येत नाही.'],
   s_safety: ['Before work today: take these 6 photos.', 'आज काम से पहले: ये 6 फ़ोटो लें।', 'आज काम सुरू करण्यापूर्वी: हे 6 फोटो घ्या.'],
   star_5: ['Great', 'बहुत बढ़िया', 'उत्तम'],
+  /* Me: pages about one subject behind one door */
+  n_h_me: ['My profile', 'मेरी प्रोफ़ाइल', 'माझी प्रोफाइल'], n_h_help: ['Help and training', 'मदद और ट्रेनिंग', 'मदत आणि प्रशिक्षण'], n_h_people: ['People', 'लोग', 'लोक'], n_h_lifts: ['All lifts', 'सभी लिफ्ट', 'सर्व लिफ्ट'],
+  n_h_late: ['Late work', 'देर से चल रहे काम', 'उशीर झालेली कामे'], n_h_money: ['Money and bank', 'पैसा और बैंक', 'पैसे आणि बँक'], n_h_hist: ['History', 'इतिहास', 'इतिहास'], n_h_priv: ['Privacy and rights', 'गोपनीयता और अधिकार', 'गोपनीयता आणि अधिकार'],
+  n_h_phone: ['Phone and backup', 'फ़ोन और बैकअप', 'फोन आणि बॅकअप'], n_h_tabs: ['Pages about this', 'इससे जुड़े पेज', 'याविषयीची पाने'],
   /* a word that is missing in the current app: people saw the code inc_entrapment_d */
   inc_entrapment_d: ['A person was inside and could not come out. Talk to them and call for help first.', 'कोई अंदर फँस गया और बाहर नहीं आ सका। पहले उनसे बात करें और मदद बुलाएँ।', 'कोणी आत अडकले आणि बाहेर येऊ शकले नाही. आधी त्यांच्याशी बोला आणि मदत बोलवा.'],
 };

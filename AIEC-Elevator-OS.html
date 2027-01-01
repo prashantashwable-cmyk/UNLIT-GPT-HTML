@@ -2429,6 +2429,22 @@ const L = {
   prices_open: ['Check and approve the prices', 'कीमतें देखें और मंज़ूर करें', 'किमती तपासा आणि मंजूर करा'],
   doc_not_ok: ['DRAFT. The prices are not approved. Do not give this to the customer.', 'मसौदा। कीमतें मंज़ूर नहीं हैं। यह ग्राहक को न दें।', 'मसुदा. किमती मंजूर नाहीत. हे ग्राहकाला देऊ नका.'],
   rules_saved_apr: ['{n} saved. Now press Approve. Quotations wait until you do.', '{n} सेव हुए। अब मंज़ूर करें दबाएँ। तब तक कोटेशन रुके रहेंगे।', '{n} जतन झाले. आता मंजूर करा दाबा. तोपर्यंत कोटेशन थांबतील.'],
+  qc_last_note: ['The numbers of {d} are shown. Look at each one at the site. Tap it only if it is still the same.', '{d} की संख्याएँ दिख रही हैं। साइट पर हर एक देखें। वही हो तभी दबाएँ।', '{d} चे आकडे दिसत आहेत. साइटवर प्रत्येक पाहा. तेच असेल तरच दाबा.'],
+  qc_last_same: ['Still {v}', 'अब भी {v}', 'अजूनही {v}'],
+  qc_last_is: ['Same as last visit: {v}', 'पिछली विज़िट जैसा: {v}', 'मागच्या भेटीसारखे: {v}'],
+  qc_last_again: ['Last visit: {v}. Measure it again.', 'पिछली विज़िट: {v}। फिर से नापें।', 'मागची भेट: {v}. पुन्हा मोजा.'],
+  qc_last_was: ['Last visit: {v}', 'पिछली विज़िट: {v}', 'मागची भेट: {v}'],
+  qc_last_test: ['Last visit: {v}. Test it again after the repair.', 'पिछली विज़िट: {v}। मरम्मत के बाद फिर से जाँचें।', 'मागची भेट: {v}. दुरुस्तीनंतर पुन्हा तपासा.'],
+  qc_same_list: ['Not measured again, confirmed at the site: {l}', 'फिर से नहीं नापा, साइट पर पुष्टि की: {l}', 'पुन्हा मोजले नाही, साइटवर खात्री केली: {l}'],
+  pw_title: ['Approve the pay of the week', 'हफ़्ते का भुगतान मंज़ूर करें', 'आठवड्याचे पैसे मंजूर करा'],
+  pw_say: ['Check each name, days and amount. Tap a person to leave them out.', 'हर नाम, दिन और रकम देखें। किसी को छोड़ना हो तो उसे दबाएँ।', 'प्रत्येक नाव, दिवस आणि रक्कम पाहा. कोणाला वगळायचे असल्यास त्याला दाबा.'],
+  pw_row: ['{d} days, {n} items', '{d} दिन, {n} काम', '{d} दिवस, {n} कामे'],
+  pw_out: ['Left out', 'छोड़ा गया', 'वगळले'],
+  pw_see: ['See the work', 'काम देखें', 'काम पाहा'],
+  pw_change: ['Change the amount', 'रकम बदलें', 'रक्कम बदला'],
+  pw_sum: ['{n} people', '{n} लोग', '{n} लोक'],
+  pw_save: ['Approve the marked people', 'चुने हुए लोगों को मंज़ूर करें', 'निवडलेल्या लोकांना मंजूर करा'],
+  what_pay_week: ['{n} people approved, together {a}.', '{n} लोग मंज़ूर, कुल {a}।', '{n} लोक मंजूर, एकूण {a}.'],
   mg_eg: ['What {m}% means here: a lift that costs you {c} is sold for {p}, before GST.', 'यहाँ {m}% का मतलब: जिस लिफ्ट की लागत {c} है, वह GST से पहले {p} में बिकती है।', 'इथे {m}% म्हणजे: ज्या लिफ्टचा खर्च {c} आहे, ती GST आधी {p} ला विकली जाते.'],
   eq_title: ['New lift enquiries from the app', 'ऐप से नई लिफ्ट की पूछताछ', 'ॲपमधून नव्या लिफ्टच्या चौकशा'],
   eq_say: ['People who asked for a new lift from the app, with photos and location. Accept makes it a new lead for Sales and gives the person the app.', 'ऐप से नई लिफ्ट माँगने वाले लोग, फोटो और लोकेशन के साथ। स्वीकार करने से यह सेल्स के लिए नई लीड बनती है और व्यक्ति को ऐप मिलता है।', 'ॲपमधून नवी लिफ्ट मागणारे लोक, फोटो आणि ठिकाणासह. स्वीकारल्यावर ही सेल्ससाठी नवी लीड बनते आणि व्यक्तीला ॲप मिळते.'],
@@ -5398,6 +5414,8 @@ const L = {
   cel_job_d: ['Open it to see the address and the customer.', 'पता और ग्राहक देखने के लिए खोलें।', 'पत्ता आणि ग्राहक पाहण्यासाठी उघडा.'],
   rg_market: ['Job marketplace', 'काम मार्केटप्लेस', 'काम मार्केटप्लेस'],
   rg_market_d: ['Days before a post with no applicants goes to the office, open applications per worker, and the most jobs one person may hold at a time.', 'बिना आवेदन वाली पोस्ट कितने दिन बाद ऑफ़िस जाए, हर कर्मचारी के खुले आवेदन, और एक व्यक्ति एक साथ कितने काम रख सकता है।', 'अर्ज नसलेली पोस्ट किती दिवसांनी ऑफिसकडे जावी, प्रत्येक कर्मचाऱ्याचे खुले अर्ज, आणि एक व्यक्ती एकावेळी किती कामे घेऊ शकते.'],
+  cfg_showMarket: ['Show the job marketplace in the menu (1 = on, 0 = off)', 'मेन्यू में काम मार्केटप्लेस दिखाएँ (1 = चालू, 0 = बंद)', 'मेनूमध्ये काम मार्केटप्लेस दाखवा (1 = चालू, 0 = बंद)'],
+  cfg_showRank: ['Show the good work board in the menu (1 = on, 0 = off)', 'मेन्यू में अच्छे काम की सूची दिखाएँ (1 = चालू, 0 = बंद)', 'मेनूमध्ये चांगल्या कामाची यादी दाखवा (1 = चालू, 0 = बंद)'],
   cfg_postWarnDays: ['Days with no applicants before the office is told', 'बिना आवेदन कितने दिन बाद ऑफ़िस को बताएँ', 'अर्ज नसताना किती दिवसांनी ऑफिसला कळवावे'],
   cfg_maxOpenApps: ['Open applications per worker', 'हर कर्मचारी के खुले आवेदन', 'प्रत्येक कर्मचाऱ्याचे खुले अर्ज'],
   cfg_maxActiveJobs: ['Most jobs one person may lead at a time', 'एक व्यक्ति एक साथ कितने काम चला सकता है', 'एक व्यक्ती एकावेळी किती कामांचे नेतृत्व करू शकते'],
@@ -6230,7 +6248,7 @@ const CFG_LIMITS = (() => {
   set(['costAuto', 'costManual'], 10000, 10000000); set(['costPerStop', 'costSS', 'costDismantle', 'cap4', 'cap6', 'cap8', 'cap10', 'cap13', 'install', 'transport'], 0, 5000000);
   set(['gst'], 0, 28); set(['targetMargin'], 1, 90); set(['minMargin'], 0, 90); set(['salesDiscountLimit', 'adminDiscountLimit'], 0, 50); set(['negStep'], 1, 25);
   set(['token'], 0, 500000); set(['payPlan'], 1, 2); set(['arrivalPct', 'cabinPct', 'p1RailsPct', 'p1DoorsPct', 'p1DrivePct', 'leadWonPct', 'salesWonPct', 'cancelBefore', 'cancelAfter', 'dupCommission', 'qcRecheckPct', 'spotTrainee', 'spotTech', 'spotSenior'], 0, 100);
-  set(['tokenMode', 'dailySafety', 'licenceGate', 'permitGate', 'peerCheck', 'checkinGate', 'dualControl', 'requireTraining', 'sundayWork'], 0, 1);
+  set(['tokenMode', 'dailySafety', 'licenceGate', 'permitGate', 'peerCheck', 'checkinGate', 'dualControl', 'requireTraining', 'sundayWork', 'showMarket', 'showRank'], 0, 1);
   set(['payLeadValid', 'refReward', 'payCrewJob', 'payQcInspection', 'paySopStep', 'payQcBonus', 'payAmcVisit'], 0, 200000); set(['amcPrice', 'amcCompPrice', 'civilMin', 'civilMax'], 0, 2000000);
   set(['reservePct'], 0, 90); set(['reserveRelease'], 1, 100); set(['agreeVersion'], 1, 99);
   set(['installDays'], 1, 180); set(['warrantyMonths'], 0, 120); set(['amcVisits'], 0, 24); set(['validityDays'], 1, 365); set(['poAnswerHours'], 1, 168); set(['dbgTol'], 0.1, 5); set(['balLo', 'balHi'], 30, 70); set(['earthMax'], 0.1, 10); set(['costArd', 'costCurtain', 'costPremium'], 0, 5000000); set(['lowPit'], 300, 3000); set(['lowHead'], 2000, 6000); set(['costSpecial'], 0, 5000000); set(['firstContactHours'], 1, 48); set(['idleDays'], 14, 365); set(['amcYearly'], 0, 500000); set(['powerYearly'], 0, 200000); set(['retentionPct'], 0, 20); set(['retentionDays'], 0, 365); set(['acceptMins'], 2, 240); set(['poDays'], 1, 120);
@@ -6324,6 +6342,16 @@ const normCode = x => String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 const FAULTS = ['trapped', 'door_close', 'door_reopen', 'level', 'noise', 'no_power'];
 const SITE_CANT = ['no_show', 'unsafe'];
 const floorGaps = P => Math.max(1, Math.min(59, (+(P.req && P.req.stops) || 2) - 1));
+/* a second site visit: the numbers of the visit before are shown, QC confirms each one at the site. What failed is measured again,
+   and so is what its repair may have changed: new plaster makes the shaft narrower, a new floor makes the pit less deep */
+const lastMeas = P => P.qcSite.slice().reverse().find(x => x.meas) || null;
+const measAgain = q => uniq(measLow(q.meas).concat((q.checks || {}).plumb === 'no' ? ['width', 'depth'] : [], (q.checks || {}).pit_dry === 'no' ? ['pit'] : []));
+const lastLine = (key, v, again) => !(+v > 0) ? '' : again ? `<p class="small" style="margin:-6px 0 10px;color:var(--bad);font-weight:800">${t('qc_last_again', { v: v + ' mm' })}</p>`
+  : (W.ctx.same || {})[key] != null && +g(key) === +v ? `<p class="small" style="margin:-6px 0 10px">✅ ${t('qc_last_is', { v: v + ' mm' })}</p>` : `<button class="btn btn-sm" style="margin:-4px 0 12px" data-a="qcSame" data-v="${key}|${+v}">✓ ${t('qc_last_same', { v: v + ' mm' })}</button>`;
+const lastNote = q => q ? `<div class="note">📏 ${t('qc_last_note', { d: fmtD(q.t) })}</div>` : '';
+const lastAns = (v, good) => v ? `<p class="small ${v === good ? 'muted' : ''}" style="margin:-4px 0 8px${v === good ? '' : ';color:var(--bad);font-weight:800'}">${t('qc_last_was', { v: t({ yes: 'yes', no: 'no', pass: 'pass', fail: 'fail' }[v] || 'no') })}</p>` : '';
+const sameKeys = c => Object.keys(c.same || {}).filter(k => +getPath(c, k) === +c.same[k]);
+const sameName = k => k.startsWith('meas.') ? t('meas_' + k.slice(5)) : k.startsWith('door.') ? t('qs_door') : t('qs_floors');
 const lastSiteOk = P => P.qcSite.slice().reverse().find(x => x.outcome === 'approved') || null;
 /* drawings: the newest approved version is the one to work from; newer ones wait for a second person; older ones are replaced */
 const dwgVers = P => (P.drawings && P.drawings.versions) || (P.drawings ? [{ ref: P.drawings.ref, t: P.drawings.t, by: P.drawings.by, ev: [] }] : []);
@@ -6424,7 +6452,7 @@ const DEFAULT_CONFIG = {
   lvSeniorJobs: 10, lvSeniorPass: 80, lvSeniorStars: 4.2, lvSeniorReviews: 15, lvSeniorTrust: 75, lvSeniorDays: 180,
   lvQcJobs: 20, lvQcPass: 90, lvQcStars: 4.5, lvQcReviews: 30, lvQcTrust: 85, strikeDays: 90,
   rateTrainee: 60, rateHelper: 80, rateTech: 100, rateSenior: 120, payCrewJob: 3000, payQcInspection: 1500, qcRecheckPct: 10, spotTrainee: 50, spotTech: 20, spotSenior: 5,
-  postWarnDays: 2, maxOpenApps: 5, maxActiveJobs: 3, pinDigits: 4, partnerBigJobs: 2, partnerBigStars: 3.8, partnerMaxStrikes: 5, licWarnDays: 60, dailySafety: 1, sosNumber: '', helpline: '', licenceGate: 1, permitGate: 1, tolWidth: 1500, tolDepth: 1500, tolPit: 1200, tolHead: 3800, peerCheck: 1, officeNumber: '', cityCode: 'PUN', serveAreas: '', salesWonPct: 0, pilotCap: 5, commRate: 2, payPlan: 2, p1RailsPct: 30, p1DoorsPct: 40, p1DrivePct: 20, accessAlert: 15, poDays: 7, geoRadius: 150, checkinGate: 1, payUpi: '', payName: '', payBank: '', payAcc: '', payIfsc: '', safetyRetest: 12, slaUnsafe: 4, slaBreakdown: 24, slaRepeat: 24, slaRoutine: 72,
+  showMarket: 0, showRank: 0, postWarnDays: 2, maxOpenApps: 5, maxActiveJobs: 3, pinDigits: 4, partnerBigJobs: 2, partnerBigStars: 3.8, partnerMaxStrikes: 5, licWarnDays: 60, dailySafety: 1, sosNumber: '', helpline: '', licenceGate: 1, permitGate: 1, tolWidth: 1500, tolDepth: 1500, tolPit: 1200, tolHead: 3800, peerCheck: 1, officeNumber: '', cityCode: 'PUN', serveAreas: '', salesWonPct: 0, pilotCap: 5, commRate: 2, payPlan: 2, p1RailsPct: 30, p1DoorsPct: 40, p1DrivePct: 20, accessAlert: 15, poDays: 7, geoRadius: 150, checkinGate: 1, payUpi: '', payName: '', payBank: '', payAcc: '', payIfsc: '', safetyRetest: 12, slaUnsafe: 4, slaBreakdown: 24, slaRepeat: 24, slaRoutine: 72,
   remindDays: 1, escalateDays: 3, escOwnerDays: 7, onbDays: 7, sundayWork: 0, holidays: '', dualControl: 0, requireTraining: 0, paySopStep: 1000, payQcBonus: 2000, payAmcVisit: 500, amcPrice: 15000
 };
 /* every number belongs to a rule group that the Owner must approve */
@@ -6443,8 +6471,8 @@ const RULE_GROUPS = {
   contract: ['agreeVersion', 'reservePct', 'reserveRelease'],
   control: ['remindDays', 'escalateDays', 'escOwnerDays', 'onbDays', 'sundayWork', 'holidays', 'dualControl', 'requireTraining'],
   ladder: ['lvHelperJobs', 'lvHelperStars', 'lvHelperReviews', 'lvHelperDays', 'lvTechJobs', 'lvTechStars', 'lvTechReviews', 'lvTechTrust', 'lvTechDays',
-    'lvSeniorJobs', 'lvSeniorPass', 'lvSeniorStars', 'lvSeniorReviews', 'lvSeniorTrust', 'lvSeniorDays', 'lvQcJobs', 'lvQcPass', 'lvQcStars', 'lvQcReviews', 'lvQcTrust', 'strikeDays'],
-  market: ['postWarnDays', 'maxOpenApps', 'maxActiveJobs', 'pilotCap', 'commRate'],
+    'lvSeniorJobs', 'lvSeniorPass', 'lvSeniorStars', 'lvSeniorReviews', 'lvSeniorTrust', 'lvSeniorDays', 'lvQcJobs', 'lvQcPass', 'lvQcStars', 'lvQcReviews', 'lvQcTrust', 'strikeDays', 'showRank'],
+  market: ['showMarket', 'postWarnDays', 'maxOpenApps', 'maxActiveJobs', 'pilotCap', 'commRate'],
   partner: ['partnerBigJobs', 'partnerBigStars', 'partnerMaxStrikes', 'licWarnDays'],
   security: ['pinDigits'],
   safety: ['dailySafety', 'sosNumber', 'safetyRetest'],
@@ -6804,6 +6832,9 @@ function postStale(p) {
   }
   return false;
 }
+/* parts a small company does not use stay out of the menus until the owner turns them on (business rules). The pages and records stay:
+   a task still opens them, and the marketplace shows by itself while a job is offered there */
+const menuOn = k => k === 'rank' ? !!+S.config.showRank : !!+S.config.showMarket || S.postOrder.some(id => postLive(S.posts[id]));
 const postLive = p => p.status === 'open' && !postStale(p);
 /* why a person may not take this post (null = may apply); one place for all rules */
 function jobWhyNot(uid, post, at) {
@@ -8932,7 +8963,7 @@ function apply(S, ev) {
       const items = (d.items || []).filter(x => (x.text || '').trim()).map((x, i) => ({ id: ev.id + '-' + i, scope: 'site', text: x.text, due: x.due || '', role: x.role || 'customer', done: null, t: ev.t }));
       P.qc = ev.by;
       P.qcSite.push({ t: ev.t, by: ev.by, meas: d.meas, checks: d.checks, outcome: d.outcome, items: items.map(i => i.id), revisit: d.revisit || '', note: d.note || '', ev: ev_(d).map(e => e.id),
-        door: d.door || null, floors: d.floors || null, why: d.why || '', v: 1 });
+        door: d.door || null, floors: d.floors || null, why: d.why || '', v: 1, ...(Array.isArray(d.same) && d.same.length ? { same: d.same.map(String).slice(0, 80) } : {}) });
       P.corrections.push(...items);
       if (d.outcome === 'not_feasible') P.infeasible = { t: ev.t, by: ev.by, note: d.note, meas: d.meas, decided: null };
       if (d.outcome === 'approved' && d.variation) P.variation = { status: 'needed', low: measLow(d.meas), meas: d.meas, t: ev.t, by: ev.by };
@@ -9368,7 +9399,8 @@ function needs0(P) {
   const payNeed = purpose => {
     const p = activePay(P, purpose);
     if (!p && P.customer) add('pay_now', ['customer'], { uids: [P.customer], purpose });
-    if (!p) add('record_payment', ['sales', 'finance'], { uids: [P.sales], purpose });
+    /* one owner for the work: Sales records what the customer paid, Finance checks it in the bank. Finance records only when the job has no Sales person at work */
+    if (!p) add('record_payment', activeOf('sales') && (!P.sales || isActive(P.sales)) ? ['sales'] : ['finance'], { uids: [P.sales], purpose });
     else if (p.status === 'pending') add('verify_payment', ['finance'], { not: p.recordedBy, payId: p.id, purpose, urgent: true, since: p.t });
     return p && p.status === 'confirmed';
   };
@@ -9797,7 +9829,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 117;
+const APP_BUILD = 118;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -9871,7 +9903,8 @@ const raw = x => ({ __raw: String(x) });
 const hx = (strs, ...vals) => strs.reduce((a, str, i) => a + str + (i < vals.length ? (vals[i] && vals[i].__raw != null ? vals[i].__raw : Array.isArray(vals[i]) ? vals[i].join('') : esc(vals[i] == null ? '' : String(vals[i]))) : ''), '');
 function go(name, p = {}, opt = {}) {
   if (App.me && ACCESS_ROLES.includes(App.me.role) && ACCESS_SCREENS[name]) { try { const a = ACCESS_SCREENS[name](p); if (a) logAccess(name, a[0], a[1]); } catch (e) { /* never block navigation */ } }
-  if (!opt.replace && App.route && App.route.name !== 'boot') App.stack.push(App.route);
+  /* Back returns to the same place on the page, so a list can be worked through one by one */
+  if (!opt.replace && App.route && App.route.name !== 'boot') { App.route.y = window.scrollY; App.stack.push(App.route); }
   if (App.stack.length > 40) App.stack.shift();
   App.route = { name, p };
   render(); window.scrollTo(0, 0); focusTop();
@@ -9881,7 +9914,7 @@ function back() {
   Voice.stop();
   if (W && App.route.name === 'wiz' && wizPrev()) return;
   const prev = App.stack.pop();
-  if (prev) { if (prev.name !== 'wiz') W = null; App.route = prev; render(); window.scrollTo(0, 0); }
+  if (prev) { if (prev.name !== 'wiz') W = null; App.route = prev; render(); window.scrollTo(0, prev.y || 0); }
   else if (App.me) { App.route = { name: 'home', p: {} }; render(); }
 }
 /* keep the screen on while someone is working in the app (a form, the installation checklist, a critical alert, the lift help page);
@@ -9921,6 +9954,8 @@ function exitAsk() {
   if (document.getElementById('exitBox')) return;
   sheet(`<div id="exitBox"><h2>🚪 ${t('qx_title')}</h2><p>${t('qx_d')}</p><div class="row wrapw"><button class="btn btn-p btn-big" data-a="closeSheet">${t('qx_stay')}</button><button class="btn btn-big" data-a="exitApp">${t('qx_exit')}</button></div></div>`, { noClose: true });
 }
+/* the app itself remembers where a page was; the browser must not move it as well */
+try { history.scrollRestoration = 'manual'; } catch (e) { /* older phone */ }
 window.addEventListener('popstate', () => {
   if (App.exiting) return;
   aiecBack();
@@ -11213,17 +11248,17 @@ WIZ.qcsite = {
       check: c => { if (!c.can) return 'err_choose'; if (SITE_CANT.includes(c.can)) c.outcome = 'revisit'; return null; } },
     {
       id: 'meas', icon: '📏', say: 's_qc_meas', skip: c => SITE_CANT.includes(c.can),
-      body: c => QC_SITE_MEAS.map(m => inp('meas.' + m, 'meas_' + m, { type: 'number', mode: 'numeric', big: true }) + `<p class="small ${measLow(c.meas).includes(m) ? '' : 'muted'}" style="margin:-6px 0 8px${measLow(c.meas).includes(m) ? ';color:var(--bad);font-weight:800' : ''}">${measLow(c.meas).includes(m) ? '⚠️ ' : ''}${t('meas_min', { n: S.config[TOL[m]] })}</p>`).join(''),
+      body: (c, P) => lastNote(lastMeas(P)) + QC_SITE_MEAS.map(m => inp('meas.' + m, 'meas_' + m, { type: 'number', mode: 'numeric', big: true }) + (lastMeas(P) ? lastLine('meas.' + m, lastMeas(P).meas[m], measAgain(lastMeas(P)).includes(m)) : '') + `<p class="small ${measLow(c.meas).includes(m) ? '' : 'muted'}" style="margin:-6px 0 8px${measLow(c.meas).includes(m) ? ';color:var(--bad);font-weight:800' : ''}">${measLow(c.meas).includes(m) ? '⚠️ ' : ''}${t('meas_min', { n: S.config[TOL[m]] })}</p>`).join(''),
       check: c => QC_SITE_MEAS.every(m => +c.meas[m] > 0) ? null : 'err_meas'
     },
     { id: 'door', icon: '🚪', say: 's_qs_door', skip: c => SITE_CANT.includes(c.can),
-      body: (c, P) => inp('door.w', 'qs_door_w', { type: 'number', mode: 'numeric', big: true }) + inp('door.h', 'qs_door_h', { type: 'number', mode: 'numeric', big: true })
+      body: (c, P) => lastNote((lastMeas(P) || {}).door ? lastMeas(P) : null) + ['w', 'h'].map(k => inp('door.' + k, 'qs_door_' + k, { type: 'number', mode: 'numeric', big: true }) + lastLine('door.' + k, ((lastMeas(P) || {}).door || {})[k])).join('')
         + (+c.door.w > 0 && +c.door.w < 700 ? `<div class="warnbox">⚠️ ${t('qs_door_narrow')}</div>` : '')
         + `<h3>${t('qs_floors')}</h3><p class="small muted">${t('qs_floors_d', { n: floorGaps(P) })}</p>`
-        + Array.from({ length: floorGaps(P) }, (_, i) => `<p class="small" style="margin:6px 0 -4px"><b>${i === 0 ? t('qs_floor_g') : t('qs_floor_n', { n: i })} → ${t('qs_floor_n', { n: i + 1 })}</b></p>` + inp('floors.' + i, 'qs_floor_h', { type: 'number', mode: 'numeric' })).join('')
+        + Array.from({ length: floorGaps(P) }, (_, i) => `<p class="small" style="margin:6px 0 -4px"><b>${i === 0 ? t('qs_floor_g') : t('qs_floor_n', { n: i })} → ${t('qs_floor_n', { n: i + 1 })}</b></p>` + inp('floors.' + i, 'qs_floor_h', { type: 'number', mode: 'numeric' }) + lastLine('floors.' + i, ((lastMeas(P) || {}).floors || [])[i])).join('')
         + (c.floors.some(x => +x > 0 && (+x < 2400 || +x > 6000)) ? `<div class="warnbox">⚠️ ${t('qs_floor_odd')}</div>` : ''),
       check: (c, P) => !(+c.door.w > 0 && +c.door.h > 0) ? 'err_door' : Array.from({ length: floorGaps(P) }, (_, i) => +c.floors[i]).every(x => x > 0) ? null : 'err_floors' },
-    { id: 'checks', icon: '✔️', say: 's_qc_checks', skip: c => SITE_CANT.includes(c.can), body: () => `<div class="card">${QC_SITE_CHECKS.map(k => ynRow('checks.' + k, 'qcs_' + k)).join('')}</div>`, check: c => QC_SITE_CHECKS.every(k => c.checks[k]) ? null : 'err_checks' },
+    { id: 'checks', icon: '✔️', say: 's_qc_checks', skip: c => SITE_CANT.includes(c.can), body: (c, P) => `<div class="card">${QC_SITE_CHECKS.map(k => ynRow('checks.' + k, 'qcs_' + k) + lastAns(((lastMeas(P) || {}).checks || {})[k], 'yes')).join('')}</div>`, check: c => QC_SITE_CHECKS.every(k => c.checks[k]) ? null : 'err_checks' },
     { id: 'photos', icon: '📷', say: 's_qc_photos', body: c => SITE_CANT.includes(c.can) ? photoSlot('ph', c.can === 'no_show' ? 'qs_ph_door' : 'qs_ph_unsafe', 1, { tag: 'qc_site' }) : photoSlot('ph', 'ph_site_qc', 2, { video: true, tag: 'qc_site' }),
       check: c => c.ph.length >= (SITE_CANT.includes(c.can) ? 1 : 2) ? null : { k: 'err_photos', v: { n: SITE_CANT.includes(c.can) ? 1 : 2 } } },
     {
@@ -11237,12 +11272,12 @@ WIZ.qcsite = {
     { id: 'revisit', icon: '🔁', say: 's_qc_revisit', skip: c => c.outcome !== 'revisit', body: () => dateTiles('revisit') + inp('note', 'f_reason', { area: true, mic: true }),
       check: c => !c.revisit ? 'err_date' : SITE_CANT.includes(c.can) && !c.note.trim() ? 'err_reason' : null },
     { id: 'nf', icon: '⛔', say: 's_qc_nf', skip: c => c.outcome !== 'not_feasible', body: () => `<p class="say">${t('qo_not_feasible_d')}</p>` + inp('note', 'infeasible_why', { area: true, mic: true }), check: c => c.note.trim() ? null : 'err_reason' },
-    { id: 'review', icon: '✅', say: 's_qc_review', body: c => SITE_CANT.includes(c.can) ? `<div class="card"><p><b>${t('qs_' + c.can)}</b> · ${fmtD(c.revisit)}</p><p>${esc(c.note)}</p>${evGrid(c.ph)}</div>` : `<div class="card">${kv(QC_SITE_MEAS.map(m => ['meas_' + m, c.meas[m] + ' mm']).concat([['qs_door', c.door.w + ' × ' + c.door.h + ' mm'], ['qs_floors', c.floors.filter(x => +x > 0).join(', ') + ' mm']]))}${QC_SITE_CHECKS.map(k => `<div>${c.checks[k] === 'yes' ? '✅' : '❌'} ${t('qcs_' + k)}</div>`).join('')}<p><b>${t('qo_' + c.outcome)}</b></p>${evGrid(c.ph)}</div>` }
+    { id: 'review', icon: '✅', say: 's_qc_review', body: c => SITE_CANT.includes(c.can) ? `<div class="card"><p><b>${t('qs_' + c.can)}</b> · ${fmtD(c.revisit)}</p><p>${esc(c.note)}</p>${evGrid(c.ph)}</div>` : `<div class="card">${kv(QC_SITE_MEAS.map(m => ['meas_' + m, c.meas[m] + ' mm']).concat([['qs_door', c.door.w + ' × ' + c.door.h + ' mm'], ['qs_floors', c.floors.filter(x => +x > 0).join(', ') + ' mm']]))}${sameKeys(c).length ? `<p class="small">✓ ${t('qc_same_list', { l: uniq(sameKeys(c).map(sameName)).join(', ') })}</p>` : ''}${QC_SITE_CHECKS.map(k => `<div>${c.checks[k] === 'yes' ? '✅' : '❌'} ${t('qcs_' + k)}</div>`).join('')}<p><b>${t('qo_' + c.outcome)}</b></p>${evGrid(c.ph)}</div>` }
   ],
   async finish(c, P) {
     const cant = SITE_CANT.includes(c.can), outcome = cant ? 'revisit' : c.outcome;
     const data = cant ? { outcome, why: c.can, revisit: c.revisit, note: c.note, ev: c.ph }
-      : { meas: c.meas, door: { w: +c.door.w, h: +c.door.h }, floors: Array.from({ length: floorGaps(P) }, (_, i) => +c.floors[i]), checks: c.checks, outcome, variation: outcome === 'approved' && measLow(c.meas).length > 0, items: outcome === 'corrections' ? c.items : [], revisit: c.revisit, note: c.note, ev: c.ph };
+      : { meas: c.meas, door: { w: +c.door.w, h: +c.door.h }, floors: Array.from({ length: floorGaps(P) }, (_, i) => +c.floors[i]), checks: c.checks, outcome, variation: outcome === 'approved' && measLow(c.meas).length > 0, items: outcome === 'corrections' ? c.items : [], revisit: c.revisit, note: c.note, ev: c.ph, ...(sameKeys(c).length ? { same: sameKeys(c) } : {}) };
     const r = await run([['QC_SITE_RESULT', P.id, data]]);
     return r.ok ? doneRes(P.id, 'what_qc_' + outcome) : r;
   }
@@ -12409,10 +12444,10 @@ WIZ.qcfinal = {
   init: () => ({ checks: {}, crit: {}, critPh: Object.fromEntries(QC_CRITICAL.map(k => [k, []])), earthVal: '', vals: {}, ph: [], outcome: '', items: [], note: '', cause: '', stars: '' }),
   steps: [
     { id: 'info', icon: '📋', say: 's_qcf_info', body: (c, P) => `<div class="card"><h3>${t('sop_evidence')}</h3>${SOP.map(([k, i], n) => `<div class="list-item"><span>${P.sop[n] ? '✅' : '⬜'} ${i}</span><span class="grow">${t('sop_' + k)}${P.sop[n] && P.sop[n].read ? '<br><small>📏 ' + esc(readText(P.sop[n].read, n)) + '</small>' : ''}</span></div>${P.sop[n] ? evGrid(P.sop[n].ev) : ''}`).join('')}</div><div class="warnbox">📜 ${t('checklist_disclaimer')}</div>` },
-    { id: 'checks', icon: '✔️', say: 's_qcf_checks', body: () => `<div class="card">${QC_FINAL_CHECKS.map(k => ynRow('checks.' + k, 'qcf_' + k, ['pass', 'fail'])).join('')}</div>`, check: c => QC_FINAL_CHECKS.every(k => c.checks[k]) ? null : 'err_checks' },
-    { id: 'crit', icon: '🛡️', say: 's_qcf_crit', body: () => `<div class="warnbox">🛡️ ${t('qcc_note')}</div>` + QC_CRITICAL.map(k => `<div class="card"><h3>${t('qcc_' + k)}</h3>${ynRow('crit.' + k, 'qcc_' + k, ['pass', 'fail'])}${k === 'earthing' ? inp('earthVal', 'qcc_earth_val', { opt: true }) : ''}${photoSlot('critPh.' + k, 'qcc_' + k, 1, { tag: 'crit_' + k })}</div>`).join(''),
+    { id: 'checks', icon: '✔️', say: 's_qcf_checks', body: (c, P) => `<div class="card">${QC_FINAL_CHECKS.map(k => ynRow('checks.' + k, 'qcf_' + k, ['pass', 'fail']) + lastAns(((P.qcFinal.slice(-1)[0] || {}).checks || {})[k], 'pass')).join('')}</div>`, check: c => QC_FINAL_CHECKS.every(k => c.checks[k]) ? null : 'err_checks' },
+    { id: 'crit', icon: '🛡️', say: 's_qcf_crit', body: (c, P) => `<div class="warnbox">🛡️ ${t('qcc_note')}</div>` + QC_CRITICAL.map(k => `<div class="card"><h3>${t('qcc_' + k)}</h3>${ynRow('crit.' + k, 'qcc_' + k, ['pass', 'fail'])}${lastAns(((P.qcFinal.slice(-1)[0] || {}).crit || {})[k], 'pass')}${k === 'earthing' ? inp('earthVal', 'qcc_earth_val', { opt: true }) : ''}${photoSlot('critPh.' + k, 'qcc_' + k, 1, { tag: 'crit_' + k })}</div>`).join(''),
       check: c => !QC_CRITICAL.every(k => c.crit[k]) ? 'err_crit' : !QC_CRITICAL.every(k => (c.critPh[k] || []).length) ? 'err_crit_photos' : null },
-    { id: 'vals', icon: '📏', say: 's_qcf_vals', body: () => `<p class="small muted">${t('qcf_vals_d')}</p>` + TEST_VALS.map(([k, a, b]) => inp('vals.' + k, 'tv_' + k, { type: 'number', mode: 'decimal' }) + `<p class="small muted" style="margin:-6px 0 8px">${t('tv_range', { a, b })}</p>`).join(''),
+    { id: 'vals', icon: '📏', say: 's_qcf_vals', body: (c, P) => `<p class="small muted">${t('qcf_vals_d')}</p>` + TEST_VALS.map(([k, a, b]) => inp('vals.' + k, 'tv_' + k, { type: 'number', mode: 'decimal' }) + `<p class="small muted" style="margin:-6px 0 8px">${t('tv_range', { a, b })}${((P.qcFinal.slice(-1)[0] || {}).vals || {})[k] != null ? '<br>' + t('qc_last_test', { v: P.qcFinal.slice(-1)[0].vals[k] }) : ''}</p>`).join(''),
       check: c => QC_FINAL_CHECKS.some(k => c.checks[k] === 'fail') || QC_CRITICAL.some(k => c.crit[k] === 'fail') || testValsOk(c.vals) ? null : 'err_test_vals' },
     { id: 'photos', icon: '📷', say: 's_qc_photos', body: () => photoSlot('ph', 'ph_final_qc', 2, { video: true, tag: 'qc_final' }), check: c => c.ph.length >= 2 ? null : { k: 'err_photos', v: { n: 2 } } },
     {
@@ -13127,7 +13162,7 @@ SCREENS.home = () => {
       ['queues', excBanner() + fold('queues', t('queues'), queuesCard(true), { icon: '🗂️', count: qn, alert: qn > 0, sub: t('fold_tap') })],
       ['dash', fold('dash', t(u.role === 'owner' ? 'owner_dash' : 'admin_dash'), dashboard(true), { icon: '📊', sub: t('fold_tap') })]);
     h += orderSecs(u, secs) + `<button class="btn btn-sm" style="margin-top:12px" data-a="arrange">📌 ${t('sec_arrange')}</button>`; }
-  if (['partner', 'qc'].includes(u.role)) { const n = myOpenJobs(u.uid).length; h += `<button class="task" style="margin-top:12px" data-a="nav" data-v="jobs"><span class="ti">🧰</span><span class="grow" style="flex:1;min-width:0"><b>${t('jobs_title')}</b><span class="small muted">${t(n ? 'jobs_n' : 'jobs_none_short', { n })}</span></span>${n ? `<span class="chip c-info">${n}</span>` : ''}<span class="go">▶</span></button>`; }
+  if (['partner', 'qc'].includes(u.role) && menuOn('market')) { const n = myOpenJobs(u.uid).length; h += `<button class="task" style="margin-top:12px" data-a="nav" data-v="jobs"><span class="ti">🧰</span><span class="grow" style="flex:1;min-width:0"><b>${t('jobs_title')}</b><span class="small muted">${t(n ? 'jobs_n' : 'jobs_none_short', { n })}</span></span>${n ? `<span class="chip c-info">${n}</span>` : ''}<span class="go">▶</span></button>`; }
   if (gradeOf(u.uid)) { const st = ladderStatus(u.uid);
     h += fold('ladder', t('ladder_title'), ladderCard(u.uid, { short: true, bare: true }), { icon: GRADE_ICON[st.grade], sub: t('gr_' + st.grade) + (st.next ? ' → ' + t('gr_' + st.next) + ' · ' + t(st.ready ? 'ladder_ready_short' : 'ladder_left', { n: st.left }) : ''), open: st.left === 1 || st.ready, alert: st.ready }); }
   if (u.role === 'field') h += fold('score', t('my_score_t'), fieldScore(), { icon: '🏅' });
@@ -14024,7 +14059,7 @@ function projInfo(P) {
       ${target != null ? `<span class="chip ${target > S.config.installDays ? 'c-bad' : 'c-info'}">🎯 ${t('target_days', { n: target, m: S.config.installDays })}</span> ${ruleChip('install')}` : ''}</div>` : ''}
     ${P.qcSite.length || P.qcFinal.length ? `<div class="card"><h3>🔍 ${t('inspections')}</h3>${[...P.qcSite.map(x => [t('tk_inspect_site'), x]), ...P.qcFinal.map(x => [t('tk_final_inspect'), x])].map(([l, x]) => `<div class="list-item"><span class="grow">${l} · ${fmtD(x.t)} · ${userTag(x.by)}${x.v > 1 ? ` <span class="chip c-info">${t('qs_version', { n: x.v })}</span>` : ''}${x.why ? ` · ${t('qs_' + x.why)}` : ''}</span><b>${t('qo_' + x.outcome)}</b></div>`
         + (x.vals ? `<p class="small muted" style="margin:0 0 6px;overflow-wrap:anywhere">📏 ${TEST_VALS.map(([k]) => t('tv_' + k) + ' ' + x.vals[k]).join(' · ')}</p>` : '')
-        + (x.door || x.fix ? `<p class="small muted" style="margin:0 0 6px;overflow-wrap:anywhere">${x.meas ? QC_SITE_MEAS.map(m => t('meas_' + m) + ' ' + x.meas[m]).join(' · ') : ''}${x.door ? ' · ' + t('qs_door') + ' ' + x.door.w + '×' + x.door.h : ''}${x.floors ? ' · ' + t('qs_floors') + ' ' + x.floors.join('/') : ''} mm${x.fix ? '<br>✏️ ' + esc(x.note) : ''}</p>` : '')).join('')}
+        + (x.door || x.fix ? `<p class="small muted" style="margin:0 0 6px;overflow-wrap:anywhere">${x.meas ? QC_SITE_MEAS.map(m => t('meas_' + m) + ' ' + x.meas[m]).join(' · ') : ''}${x.door ? ' · ' + t('qs_door') + ' ' + x.door.w + '×' + x.door.h : ''}${x.floors ? ' · ' + t('qs_floors') + ' ' + x.floors.join('/') : ''} mm${x.fix ? '<br>✏️ ' + esc(x.note) : ''}${(x.same || []).length ? '<br>✓ ' + esc(t('qc_same_list', { l: uniq(x.same.map(sameName)).join(', ') })) : ''}</p>` : '')).join('')}
       ${allowed('QC_SITE_CORRECTED', P) && lastSiteOk(P) && lastSiteOk(P).door ? `<button class="btn btn-sm" data-a="wizOpen" data-v="sitefixv|${P.id}">✏️ ${t('qs_correct')}</button>` : ''}
       ${P.corrections.map(c => `<div class="small">${c.done ? '✅' : '🛠️'} ${esc(c.text)}</div>`).join('')}</div>` : ''}
     ${P.lost ? `<div class="err">❌ ${t('lr_' + P.lost.reason)} ${esc(P.lost.note || '')}</div>` : ''}
@@ -14775,9 +14810,9 @@ SCREENS.me = () => {
   const group = (icon, l, body) => !body.trim() ? '' : l === 'me_app' ? fold('me_app', t(l), `<div class="tiles">${body}</div>`, { icon, sub: t('fold_tap') }) : `<h2 class="sec">${icon} ${t(l)}</h2><div class="tiles">${body}</div>`;
   return topBar(t('me')) + `<main class="wrap"><div class="hero"><div class="row"><span style="font-size:2.4rem">${ROLE_ICON[r]}</span><div class="grow"><b>${esc(r === 'owner' ? (u.realName || HQ_NAME) : u.name)}</b><br><span class="muted">${t('r_' + r)}</span></div></div><p class="small muted" style="margin:8px 0 0">${t('role_note')}</p></div>
     ${staff && NEW_LOOK ? `<button class="btn btn-new" data-a="tryNew"><span aria-hidden="true">✨</span><span>${t('try_new')}<small>${t('try_new_d')}</small></span></button>` : ''}
-    ${group('🧰', 'me_work', tile('nav', 'jobs', '🧰', 'jobs_title', ['partner', 'qc'].includes(r)) + tile('nav2', 'worker|' + u.uid, '🏢', 'my_company', r === 'partner') + tile('nav2', 'ladder|' + u.uid, '🪜', 'my_ladder', !!gradeOf(u.uid)) + tile('nav2', 'worker|' + u.uid, '🪪', 'my_profile', staff) + tile('nav', 'faults', '🧯', 'fg_title', ['tech', 'qc', 'admin', 'owner'].includes(r)) + tile('nav', 'stock', '📦', 'sk_my_van', r === 'tech') + tile('nav', 'training', '🎓', 'training', staff) + tile('nav2', 'earn|' + u.uid, '💰', 'earnings', ['qc', 'partner', 'field'].includes(r))
-      + tile('nav2', 'leaders|', '🏆', 'leaderboard', staff) + tile('nav', 'templates', '💬', 'templates', ['owner', 'admin', 'sales', 'finance'].includes(r)) + tile('nav', 'helper', '🙋', 'helper') + tile('nav', 'chat', '💬', 'chat', !navHas('chat')))}
-    ${group('🏢', 'me_office', tile('nav', 'lifts', '🛗', 'lr_title', adm || r === 'sales') + tile('nav', 'stock', '📦', 'sk_title', adm || r === 'finance') + tile('nav', 'ageing', '⏳', 'ag_title', adm || r === 'finance') + tile('nav', 'posts', '📣', 'posts_title', adm) + tile('nav', 'escalations', '⏫', 'esc_title', adm) + tile('nav', 'workers', '🪪', 'workers', adm) + tile('nav', 'users', '👥', 'users', adm)
+    ${group('🧰', 'me_work', tile('nav', 'jobs', '🧰', 'jobs_title', ['partner', 'qc'].includes(r) && menuOn('market')) + tile('nav2', 'worker|' + u.uid, '🏢', 'my_company', r === 'partner') + tile('nav2', 'ladder|' + u.uid, '🪜', 'my_ladder', !!gradeOf(u.uid)) + tile('nav2', 'worker|' + u.uid, '🪪', 'my_profile', staff) + tile('nav', 'faults', '🧯', 'fg_title', ['tech', 'qc', 'admin', 'owner'].includes(r)) + tile('nav', 'stock', '📦', 'sk_my_van', r === 'tech') + tile('nav', 'training', '🎓', 'training', staff) + tile('nav2', 'earn|' + u.uid, '💰', 'earnings', ['qc', 'partner', 'field'].includes(r))
+      + tile('nav2', 'leaders|', '🏆', 'leaderboard', staff && menuOn('rank')) + tile('nav', 'templates', '💬', 'templates', ['owner', 'admin', 'sales', 'finance'].includes(r)) + tile('nav', 'helper', '🙋', 'helper') + tile('nav', 'chat', '💬', 'chat', !navHas('chat')))}
+    ${group('🏢', 'me_office', tile('nav', 'lifts', '🛗', 'lr_title', adm || r === 'sales') + tile('nav', 'stock', '📦', 'sk_title', adm || r === 'finance') + tile('nav', 'ageing', '⏳', 'ag_title', adm || r === 'finance') + tile('nav', 'posts', '📣', 'posts_title', adm && menuOn('market')) + tile('nav', 'escalations', '⏫', 'esc_title', adm) + tile('nav', 'workers', '🪪', 'workers', adm) + tile('nav', 'users', '👥', 'users', adm)
       + tile('nav', 'rules', '📏', 'business_rules', ['owner', 'admin', 'sales', 'finance'].includes(r)) + tile('nav', 'audit', '🧾', 'audit_log', adm) + tile('nav', 'problems', '⚠️', 'problems', adm) + tile('nav', 'access', '🛡️', 'access_log', adm))}
     ${r === 'owner' ? hqCard() : ''}
     ${fold('me_set', t('me_settings'), `
@@ -16549,6 +16584,23 @@ WIZ.payApprove = {
     check: c => +c.adjust && !c.reason.trim() ? 'err_reason' : payWeek().total + (+c.adjust || 0) < 0 ? 'err_amount' : null }],
   async finish(c) { const tot = payWeek().total, adj = +c.adjust || 0; const r = await run([['PAY_APPROVED', null, { uid: W.opts.uid, week: W.opts.week, computed: tot, adjust: adj, amount: tot + adj, reason: c.reason }]]); return r.ok ? { ok: true, title: t('done_title'), what: t(App.sentSecond ? 'what_sent_second' : 'what_pay_approved'), next: t('next_who', { who: t('r_finance'), task: t('tk_pay_tech') }) } : r; }
 };
+/* everybody whose pay of one week waits for the yes of the office */
+const payWaits = week => Object.values(S.users).filter(x => ['tech', 'qc', 'partner', 'field'].includes(x.role)).map(x => [x, weeksFor(x.uid).find(w => w.week === week)]).filter(([, w]) => w && w.total > 0 && (!w.pay || w.pay.status === 'open')).sort((a, b) => String(a[0].name).localeCompare(String(b[0].name)));
+const payIn = c => payWaits(W.opts.week).filter(([x]) => !(c.off || {})[x.uid]);
+/* the whole week on one page. Each person keeps their own record of the approval; another amount is given on the person's own page */
+WIZ.payWeek = {
+  title: 'pw_title', save: 'pw_save', saveIcon: '✅', noDraft: true, init: () => ({ off: {} }),
+  steps: [{ id: 'w', icon: '💰', say: 'pw_say', body: c => `<h3>${weekLabel(W.opts.week)}</h3>` + payWaits(W.opts.week).map(([x, w]) => { const on = !(c.off || {})[x.uid], days = new Set(w.lines.map(e => safeDay(e.t))).size;
+      return `<div class="card" style="padding:10px"><div class="tiles one"><button class="tile ${on ? 'on' : ''}" data-a="toggle" data-k="off.${x.uid}" aria-pressed="${on}"><span class="i" aria-hidden="true">${on ? '☑️' : '⬜'}</span><span><b>${esc(x.name)}</b> · ${money(w.total)}<br><small>${t('r_' + x.role)} · ${t('pw_row', { d: days, n: w.lines.length })}${on ? '' : ' · ' + t('pw_out')}</small></span></button></div>
+        <details class="small" style="margin-top:4px"><summary style="padding:12px 4px;cursor:pointer">${t('pw_see')}</summary>${w.lines.slice().sort((a, b) => a.t < b.t ? -1 : 1).map(e => `<div class="list-item"><span class="grow">${fmtD(e.t)} · ${esc(e.pid || '')} · ${esc(t(e.what))}${e.who ? ' · 👷 ' + esc(userName(e.who)) : ''}</span><b>${money(e.amount)}</b></div>`).join('')}<button class="btn btn-sm" data-a="wizOpen" data-v="payApprove||uid|${x.uid}|week|${w.week}">✏️ ${t('pw_change')}</button></details></div>`; }).join('')
+      + `<div class="okbox"><b>${t('pw_sum', { n: payIn(c).length })} · ${money(sum(payIn(c).map(([, w]) => w.total)))}</b></div><div class="note">${t('pay_human_note')}</div>`,
+    check: c => payIn(c).length ? null : 'err_choose' }],
+  async finish(c) {
+    const list = payIn(c), a = sum(list.map(([, w]) => w.total));
+    const r = await run(list.map(([x, w]) => ['PAY_APPROVED', null, { uid: x.uid, week: w.week, computed: w.total, adjust: 0, amount: w.total, reason: '' }]));
+    return r.ok ? { ok: true, title: t('done_title'), what: t('what_pay_week', { n: list.length, a: money(a) }), next: t('next_who', { who: t('r_finance'), task: t('tk_pay_tech') }) } : r;
+  }
+};
 WIZ.payPaid = {
   title: 'tk_pay_tech', save: 'save', noDraft: true, init: () => ({ ref: '' }),
   steps: [{ id: 'p', icon: '🏦', say: 's_pay_paid', body: () => `<div class="card">${kv([['r_' + roleOf(W.opts.uid), esc(userName(W.opts.uid))], ['week', weekLabel(W.opts.week)], ['amount', money(S.pay[W.opts.uid + '|' + W.opts.week].amount)]])}</div>` + inp('ref', 'f_bank_ref', { mic: 'digits' }), check: c => c.ref.trim() ? null : 'err_ref' }],
@@ -16719,7 +16771,7 @@ function openTask(n) {
     amc_visit: () => wiz('service', pid, { visit: n.visit }), amc_renew: () => wiz('renew', pid),
     assign_ticket: () => wiz('ticketAssign', pid, { tid: n.tid }), work_ticket: () => wiz('ticketUpdate', pid, { tid: n.tid }), confirm_ticket: () => wiz('ticketClose', pid, { tid: n.tid }),
     escalated: () => wiz('escalate', pid || null, { eid: n.eid, ref: n.ref, lvl: n.level, days: n.days, who: n.who, whoUids: n.whoUids, tid: n.tid, uid: n.uid, acks: n.acks }), second_approval: () => wiz('approve2', null, { aid: n.aid }),
-    approve_pay: () => wiz('payApprove', null, { uid: n.uid, week: n.week }), pay_tech: () => wiz('payPaid', null, { uid: n.uid, week: n.week }),
+    approve_pay: () => payWaits(n.week).length > 1 ? wiz('payWeek', null, { week: n.week }) : wiz('payApprove', null, { uid: n.uid, week: n.week }), pay_tech: () => wiz('payPaid', null, { uid: n.uid, week: n.week }),
     pay_dispute: () => wiz('payAnswer', null, { uid: n.uid, week: n.week }), training: () => wiz('train', null, { module: n.module }),
     onb_profile: () => wiz('wprofile', null, { uid: n.uid }), check_docs: () => go('worker', { uid: n.uid }),
     rate_work: () => wiz('rate', pid, { ref: n.ref, about: n.ref === 'handover' ? doneLead(P) : P.service[n.ref.split(':')[1]].by }), rate_crew: () => wiz('rateCrew', pid, { uid: n.uid }),
@@ -17116,6 +17168,8 @@ const ACT = {
   guide: () => { if (Voice.speaking()) { Voice.stop(); document.querySelectorAll('.guide-btn').forEach(b => b.classList.remove('rec')); } else Voice.say(App.pageSay); },
   toggleGuide: () => { App.set.guide = !guideOn(); saveSettings(); render(); if (guideOn()) Voice.say(t('voice_guide')); },
   testVoice: () => Voice.say(t('voice_test_say')),
+  /* one tap confirms one old number; it is kept apart, so the record says it was not measured again */
+  qcSame: v => { const [k, n] = v.split('|'); setPath(W.ctx, k, +n); W.ctx.same = Object.assign({}, W.ctx.same, { [k]: +n }); W.err = null; saveDraft(); const y = window.scrollY; render(); window.scrollTo(0, y); },
   toggle: (v, el) => { setPath(W.ctx, el.dataset.k, !getPath(W.ctx, el.dataset.k)); W.err = null; saveDraft(); render(); },
   toggleIn: (v, el) => { const arr = getPath(W.ctx, el.dataset.k) || []; const i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); setPath(W.ctx, el.dataset.k, arr); saveDraft(); render(); },
   step: (v, el) => { const k = el.dataset.k; setPath(W.ctx, k, Math.max(+el.dataset.min, Math.min(+el.dataset.max, (+getPath(W.ctx, k) || 0) + (+v)))); saveDraft(); render(); },

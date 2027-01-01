@@ -15,8 +15,10 @@ What the Android app adds to the web app:
 
 ## 1. Get the APK (no computer setup needed)
 1. Open the repository on GitHub → **Actions** → **android**.
-2. Open the newest green run → at the bottom, **Artifacts** → **AIEC-Elevator-OS-apk** → download.
-3. Unzip it: inside are `AIEC-Elevator-OS.apk` and `INSTALL.txt`.
+2. Open the newest green run → at the bottom, **Artifacts**:
+   - **AIEC-Elevator-OS-apk**: the app for people, signed with the company's own key. It is there once the key is set up, see [COMPANY-KEY.md](COMPANY-KEY.md).
+   - **AIEC-Elevator-OS-TEST-apk**: only for trying. Its key is public, so do not give it to the team or to customers.
+3. Unzip it: inside are the `.apk` file and `INSTALL.txt`.
 4. To build again at any time: **Actions → android → Run workflow**.
 
 ## 2. Install it on a phone
@@ -25,25 +27,19 @@ What the Android app adds to the web app:
 3. Open **AIEC Elevator OS**. Allow Camera, Location and Microphone when asked.
 
 ### If it says "App not installed"
-1. **An older AIEC app is already on the phone** (the usual cause). Builds before number 4 were each signed with a different
-   key, so Android refuses to replace them. Uninstall the old one once: **Settings → Apps → AIEC Elevator OS → Uninstall**,
-   then install again. From now on every build is signed with the same key (`aiec-test.jks`) and installs over the last one.
+1. **An older AIEC app with another key is already on the phone** (the usual cause). **Do not remove it at once: work that was not sent goes with it.**
+   First follow step 4 of [COMPANY-KEY.md](COMPANY-KEY.md): send, save a backup, check in the office, and only then uninstall.
 2. **The .zip was opened instead of the .apk.** Unzip first, then tap `AIEC-Elevator-OS.apk`.
 3. **Play Protect blocked it** → **More details → Install anyway**.
 4. **The download was cut off or the phone is full** → download again; keep at least 100 MB free.
 5. A Play Store copy and a GitHub copy cannot replace each other (different keys): uninstall one before installing the other.
 
-This APK is for testing and for giving to your own team. Its key `android/aiec-test.jks` (password `aiectest`) is public
-in this repository on purpose — never use it for the Play Store. For the Play Store use step 3.
+## 3. The company key and the Play Store
+1. Make the company's own key and give it to GitHub: [COMPANY-KEY.md](COMPANY-KEY.md). One key serves this app and the customer app.
+2. Run **Actions → android → Run workflow**. Download **AIEC-Elevator-OS-playstore** → upload the `.aab` file in Google Play Console (one-time $25 developer account).
+3. Package name (permanent): `com.allindiaelevators.os`.
 
-## 3. Play Store (signed)
-1. Make your company signing key once (keep it safe — losing it means you can never update the app):
-   `keytool -genkeypair -v -keystore aiec.jks -alias aiec -keyalg RSA -keysize 2048 -validity 10000`
-2. On GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add:
-   - `AIEC_KEYSTORE_B64` = the file made Base64 (`base64 -w0 aiec.jks`)
-   - `AIEC_KEYSTORE_PASSWORD`, `AIEC_KEY_ALIAS` (`aiec`), `AIEC_KEY_PASSWORD`
-3. Run **Actions → android → Run workflow**. Download **AIEC-Elevator-OS-playstore** → upload the `.aab` file in Google Play Console (one-time $25 developer account).
-4. Package name (permanent): `com.allindiaelevators.os`.
+The key `android/aiec-test.jks` (password `aiectest`) is public in this repository on purpose, for test builds only.
 
 ## 4. Open in Android Studio (optional)
 **File → Open** → choose this `android` folder → wait for Gradle → **Build → Build APK(s)**.

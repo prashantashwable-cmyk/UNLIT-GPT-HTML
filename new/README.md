@@ -34,11 +34,12 @@ before, and **Me** tells the office so.
 
 ```
 npm ci && npx playwright install chromium     (once)
-node new/source/checks/run.mjs                 (about 5 minutes)
+node new/source/checks/run.mjs                 (about 7 minutes)
 ```
 
-They open every page for every kind of person, try it without internet, on a slow network, after an update and after the
-folder was deleted. The automatic checks of this repository do not look into this folder.
+They take one lift from the first visit to the handover as ten people would, open every page for every kind of person, and
+try it without internet, on a slow network, after an update and after the folder was deleted. They run on every pull request
+and every push to `main` (job `newlook` in `.github/workflows/test.yml`).
 
 ## To take the new look away
 

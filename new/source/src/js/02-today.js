@@ -45,18 +45,26 @@ const cell = (k, v, sub = '') => `<span class="n-cl"><small>${t(k)}</small><b>${
 const canPhone = P => P && P.contact.phone && seeF(App.me, 'phone') && !OUTSIDERS.includes(App.me.role);
 /* the 3D thing of a task */
 const taskThing = n => obBig(thingSign(TASK_ICON[n.k]) || 'lift');
+/* work on site that stands still: who must act, and since when. The rules are not touched: the job itself can still be opened */
+const SITE_WORK = STEP_TASKS.concat(['material_handover', 'prepare_site', 'request_qc', 'fix_site']);
+function pauseOf(n, P, u = App.me) {
+  if (!P || !SITE_WORK.includes(n.k)) return null;
+  const office = hasAdmin() ? 'admin' : 'owner', i = openIncidents(P)[0], h = (P.holds || []).find(x => x.status === 'active'), b = STEP_TASKS.includes(n.k) || n.k === 'material_handover' ? P.blockers.find(x => x.open) : null;
+  const who = i || h ? office : b ? (b.role === 'admin' || !activeOf(b.role) ? office : b.role) : ''; if (!who || who === u.role) return null;
+  return { who, t: i ? i.t : h ? h.from || h.t : b.t };
+}
 /* the one card */
 function nowCard(n, u, i = 0) {
   const P = S.projects[n.pid], f = P ? floorOf(P) : 0, step = P && u.role === 'tech' && STEP_TASKS.includes(n.k), done = P ? sopNext(P) : 0, g = P && P.site.gps;
   const chk = u.role !== 'customer' && RESP_KEYS.includes(n.k) ? checkerTxt(n.k, P) : '', pay = u.role === 'customer' ? '' : payCell(n, u);
-  const info = !P ? taskInfo(n) : '', hot = isHot(n), tag = P || n.since ? timeTag(n, P) : '';
+  const info = !P ? taskInfo(n) : '', hot = isHot(n), ps = pauseOf(n, P, u), tag = !ps && (P || n.since) ? timeTag(n, P) : '';
   /* the picture beside the words: for the installation the step itself, for everything else one thing that says what to do */
   const pic = step ? `<i class="n-stg" style="--pic:var(--p-s${clamp(done, 0, 12)})" aria-hidden="true"></i>` : `<span class="n-one" aria-hidden="true">${taskThing(n)}</span>`;
   return `<section class="n-now ${hot ? 'hot' : ''}"><div class="n-nb"><div class="n-nt2">${pic}${P && P.stage !== 'lost' ? `<p class="n-flo"><b>${f}</b>${floorName(f)}</p>` : ''}<h2>${nb(esc(workName(n, P)))}</h2>${P ? `<p>${esc(projTitle(P))}${placeOf(P) && placeOf(P) !== projTitle(P) ? ', ' + esc(placeOf(P)) : ''}</p>` : info ? `<p>${esc(info)}</p>` : ''}
     ${step ? `<p class="n-stl"><b>${t('n_step', { n: Math.min(done + 1, SOP.length), m: SOP.length })}</b>${n.k === 'install' ? '' : ' ' + esc(t('sop_' + SOP[Math.min(done, SOP.length - 1)][0]))}</p>${seg(done, SOP.length, t('n_step', { n: done + 1, m: SOP.length }))}` : ''}</div>
-    ${tag || n.urgent ? `<div class="n-tgs">${n.urgent && !/bad/.test(tag) ? `<span class="n-tg bad">${ic('warn')}${t('urgent')}</span>` : ''}${tag}</div>` : ''}
+    ${ps ? `<div class="warnbox n-pse">${ic('pause')}<span><b>${t('n_paused')}</b><br>${t('n_paused_d', { who: t('r_' + ps.who), d: fmtD(ps.t) })}</span></div>` : tag || n.urgent ? `<div class="n-tgs">${n.urgent && !/bad/.test(tag) ? `<span class="n-tg bad">${ic('warn')}${t('urgent')}</span>` : ''}${tag}</div>` : ''}
     ${pay || chk ? `<div class="n-2">${pay}${chk ? cell('n_checked_by', chk.split(' · ').pop(), chk.includes(' · ') ? chk.split(' · ')[0] : '') : ''}</div>` : ''}
-    ${goBtn(`data-a="openTask" data-v="${i}"`, t('n_start'), 'play')}
+    ${ps ? '' : goBtn(`data-a="openTask" data-v="${i}"`, t('n_start'), 'play')}
     ${P ? `<div class="n-3">${g && SITE_KINDS.includes(n.k) && u.role !== 'customer' ? `<a href="${dirLink(g)}" target="_blank" rel="noopener">${ic('route')}${t('directions')}</a>` : ''}${canPhone(P) && u.role !== 'customer' ? `<a href="tel:+91${esc(P.contact.phone)}">${ic('phone')}${t('n_call')}</a>` : ''}<button data-a="openProject" data-v="${P.id}">${ic('lift')}${t('n_this_job')}</button></div>` : ''}</div></section>`;
 }
 /* what a task without a job is about, taken from the app's own task card */
@@ -66,7 +74,7 @@ function taskInfo(n) { const tp = document.createElement('template'); tp.innerHT
 /* a task as one line */
 function taskRow(n, i) {
   const P = S.projects[n.pid], tm = P || n.since ? timeOf(n, P) : null, late = n.overdue || (tm && !tm.paused && tm.pct >= 100), sub = P ? projTitle(P) + (placeOf(P) && placeOf(P) !== projTitle(P) ? ', ' + placeOf(P) : '') : taskInfo(n);
-  return row(`data-a="openTask" data-v="${i}"`, TASK_ICON[n.k] || '▶', esc(workName(n, P)), esc(sub), late ? `<span class="n-tg bad">${ic('alarm')}${esc(tm && !tm.paused ? String(tm.label).split(' · ')[0] : t('overdue'))}</span>` : '', late || n.urgent ? 'hot' : '');
+  return row(`data-a="openTask" data-v="${i}"`, TASK_ICON[n.k] || '▶', esc(workName(n, P)), esc(sub), late ? `<span class="n-tg bad">${ic('alarm')}${esc(tm && !tm.paused ? String(tm.label).split(' · ')[0] : t('overdue'))}</span>` : pauseOf(n, P) ? `<span class="n-tg warn">${ic('pause')}${t('n_paused')}</span>` : '', late || n.urgent ? 'hot' : '');
 }
 const listOf = (title, rows, end = '') => rows.length ? `<h2 class="sec">${title}</h2><div class="n-list">${rows.join('')}</div>${end}` : '';
 
@@ -81,6 +89,8 @@ function restOfHome(drop = []) {
   /* people outside who wait for an answer get their own place at the top; sections this person pinned stay in sight */
   m.querySelectorAll(':scope > [data-a="eqList"],:scope > [data-a="nav"][data-v="joins"],:scope > [data-a="nav"][data-v="reports"]').forEach(kill);
   const pinned = ((App.set.pins || {})[App.me.uid] || []).map(k => m.querySelector(k === 'waits' ? ':scope > [data-a="nav"][data-v="waits"]' : `:scope > details[data-fold="${k}"]`)).filter(Boolean); pinned.forEach(kill);
+  /* one to-do list: the next task, what comes after it and "See all". The same work is not listed again further down */
+  m.querySelectorAll(':scope > details[data-fold="tasks"],:scope > .task[data-a="openTask"]').forEach(kill); m.querySelectorAll(':scope > h2.sec').forEach(e => { const x = e.nextElementSibling; if (!x || x.matches('h2.sec,details,.card')) kill(e); });
   /* a warning is never put away: work that is blocked, papers that ended, no team yet */
   const al = [...m.children].filter(e => e.matches('.err,.warnbox,[role=alert]')); al.forEach(e => e.remove());
   return { html: [...m.children].map(e => e.outerHTML).join(''), part: k => got[k] || '', alarm: al.map(e => e.outerHTML).join(''), pinned: pinned.map(e => e.outerHTML).join('') };
@@ -134,7 +144,7 @@ const todayLine = tasks => tasks.length ? t(tasks.length === 1 ? 'n_line_1' : 'n
 SCREENS.home = () => {
   const u = App.me; if (u.role === 'customer') return customerHome();
   const office = ['owner', 'admin'].includes(u.role), old = restOfHome(), tasks = App.tasks || [], waits = myWaits(u), sh = S.shifts[u.uid], field = u.role === 'field';
-  const isDec = n => office && DECIDE.includes(n.k), first = office ? tasks.findIndex(isDec) : 0, at = first < 0 ? 0 : first, now = tasks[at];
+  const isDec = n => office && DECIDE.includes(n.k), first = office ? tasks.findIndex(isDec) : tasks.findIndex(n => !pauseOf(n, S.projects[n.pid], u)), at = first < 0 ? 0 : first, now = tasks[at];
   /* a rider works with one hand and in the sun: the map, the one job, one button */
   if (field) return riderHome(u, old, tasks, waits, sh);
   let h = topBar(t('n_today'), { scene: sceneTop(u, todayLine(tasks)) }) + `<main class="wrap n-home">${old.alarm}${askRows(u)}`;
@@ -146,12 +156,15 @@ SCREENS.home = () => {
   if (waits.length) h += listOf(t('n_waiting'), waits.slice(0, 3).map(n => row(n.pid ? `data-a="openProject" data-v="${n.pid}"` : 'data-a="nav" data-v="nalerts"', '⏳', esc(taskName(n)), n.pid && S.projects[n.pid] ? esc(projTitle(S.projects[n.pid])) : '', '', 'wait')));
   if (u.role === 'tech') { const open = visibleProjects(u).filter(P => checkedIn(P, safeDay(), u.uid) && !(((P.dayEnds || {})[safeDay()] || {})[u.uid])); if (open.length) h += `<div class="n-list" style="margin-top:12px">${open.map(P => row(`data-a="wizOpen" data-v="techEnd|${P.id}"`, '🏁', t('tk_end_day'), esc(projTitle(P)))).join('')}</div>`; }
   h += old.pinned; if (office) h += holdBoard(u) + joinBoard(u);
-  const wk = weekRow(u); h += wk || old.part('plan') ? `<h2 class="sec">${t('n_me_today')}</h2>${wk ? `<div class="n-list">${wk}</div>` : ''}${planFold(u, old.part('plan'))}` : '';
-  h += old.part('map'); if (u.role === 'sales') h += old.part('add');
-  h += old.part('calm') + more(old.html);
+  /* the office decides from one list: its plan of the day repeated that list, so it stands inside "More"; the map opens with one tap and stays as the person left it */
+  const wk = weekRow(u), plan = planFold(u, old.part('plan')); h += wk || (plan && !office) ? `<h2 class="sec">${t('n_me_today')}</h2>${wk ? `<div class="n-list">${wk}</div>` : ''}${office ? '' : plan}` : '';
+  h += office && old.part('map') ? fold('nmap', t('hm_title'), old.part('map').replace(/<h3[^>]*>[\s\S]*?<\/h3>/, '<span class="grow"></span>'), { icon: '🗺️', sub: t('n_map_d') }) : old.part('map'); if (u.role === 'sales') h += old.part('add');
+  h += old.part('calm') + more((office ? plan : '') + old.html);
   return h + '</main>' + nav('home');
 };
-/* the drawn map is started only after the page is on the screen, as before */
+/* the drawn map is started only after the page is on the screen, as before; a folded map loads nothing until it is opened */
+{ const old = AFTER.home; AFTER.home = () => { const d = document.querySelector('details[data-fold="nmap"]'); if (!d || d.open) old(); }; }
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.fold === 'nmap' && d.open) AFTER.home(); }, true);
 
 /* ---------- all alerts on one page: do now, then good to know ---------- */
 SCREENS.nalerts = () => {

@@ -6,3 +6,10 @@ server/node_modules/
 my-lift/source/pictures/out/
 __pycache__/
 .wrangler/
+# keys never go into the code; the two public test keys are the only ones
+*.jks
+*.keystore
+*.p12
+*.pfx
+AIEC_KEYSTORE_B64*
+!aiec-test.jks

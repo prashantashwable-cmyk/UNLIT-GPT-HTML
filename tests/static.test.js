@@ -39,5 +39,8 @@ try {
   assert(!missing.length, `every word the code asks for by name exists (${asked.size} checked)` + (missing.length ? ': ' + missing.slice(0, 15).join(', ') : ''));
   { const vi = fs.readFileSync(path.join(__dirname, '..', '.vercelignore'), 'utf8').split('\n').map(l => l.trim());
   assert(!['server.json', 'manifest.webmanifest', 'sw.js', 'aiec-new-customer-app/', '*.html', 'icon.svg'].some(f => vi.includes(f)), 'Vercel still serves every file the apps load (server.json, manifest, service worker)'); }
+  /* a private key in a public repository is open to everybody, even after it was deleted again */
+  { const root = path.join(__dirname, '..'), keys = []; const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { if (['node_modules', '.git'].includes(e.name)) return; const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.(jks|keystore|p12|pfx)$|KEYSTORE_B64/i.test(e.name)) keys.push(path.relative(root, f).split(path.sep).join('/')); }); walk(root);
+  assert(keys.sort().join() === 'aiec-new-customer-app/android/aiec-test.jks,android/aiec-test.jks', 'only the two public test keys stand in the code' + (keys.length > 2 ? ': ' + keys.join(', ') : '')); }
 console.log('STATIC PASSED');
 } catch (e) { console.error('FAILED', e.message); process.exit(1); }
