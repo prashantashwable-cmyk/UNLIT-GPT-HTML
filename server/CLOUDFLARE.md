@@ -17,6 +17,7 @@ Once, on a laptop. Cloudflare has to be told by the account's owner that it may 
    | Field | Value |
    |---|---|
    | Project name | `aiec-os` |
+   | Git branch (when the form shows it) | `main` |
    | Build command | `npm run build` |
    | Deploy command | `npx wrangler deploy` |
    | Everything else | leave as it is |
