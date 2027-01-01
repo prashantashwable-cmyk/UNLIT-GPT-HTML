@@ -64,7 +64,7 @@ SCREENS.rules = (p = {}) => {
   if (gk) {
     const a = appr(gk), rate = RATE_GROUPS.includes(gk), ch = ruleChanges(gk).length;
     const from = rate && own ? `<label class="n-from">${ic('cal')}<span><b>${t('n_starts')}</b><small>${t('n_starts_d')}</small></span><input type="date" id="${fid('cfgFrom.' + gk)}" data-f="cfgFrom.${gk}" min="${todayStr()}" value="${esc(App.form['cfgFrom.' + gk] || '')}"></label>` : '';
-    return topBar(t('rg_' + gk), { back: true }) + `<main class="wrap n-rules"><p class="n-sub">${t('rg_' + gk + '_d')}</p>${list(RULE_GROUPS[gk])}${from}${rate ? `<div class="n-rb">${rateBlock(gk, false)}</div>` : ''}
+    return topBar(t('rg_' + gk), { back: true }) + `<main class="wrap n-rules"><p class="n-sub">${t('rg_' + gk + '_d')}</p>${gk === 'margins' ? `<div class="note">${marginEg()}</div>` : ''}${list(RULE_GROUPS[gk])}${from}${rate ? `<div class="n-rb">${rateBlock(gk, false)}</div>` : ''}
       ${a ? `<div class="okbox n-ok">${ic('ok')}<span class="grow"><b>${t('rule_approved')}</b><br>${esc(userName(a.by))}, ${fmtD(a.t, true)}</span></div>` : `<div class="warnbox n-apr"><p>${ic('wait')}<span>${t(own ? 'n_apr_ask' : 'rule_proposed')}</span></p>${own && !ch ? `<button class="btn btn-ok btn-big" data-a="cfgApprove" data-v="${gk}">✅ ${t('n_apr')}</button>` : ''}</div>`}
       ${!own ? `<p class="small muted">${t('rules_owner_only')}</p>` : ''}</main>` + bar + nav('me');
   }

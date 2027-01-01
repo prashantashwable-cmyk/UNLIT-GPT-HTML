@@ -1,7 +1,7 @@
 /* ===================================================================
    Head Quarter and Admin: decide, see who holds each lift, bring people into the app
    =================================================================== */
-const DECIDE = ['approve_quote', 'second_approval', 'approve_pay', 'decide_infeasible', 'decide_expense', 'decide_damage', 'decide_claim', 'refund_decide', 'strike_appeal', 'rating_appeal', 'approve_finish', 'hold_request', 'dispute_open', 'approve_invoice', 'approve_member', 'promotion_ready', 'pick_applicant', 'approve_key'];
+const DECIDE = ['approve_prices', 'approve_quote', 'second_approval', 'approve_pay', 'decide_infeasible', 'decide_expense', 'decide_damage', 'decide_claim', 'refund_decide', 'strike_appeal', 'rating_appeal', 'approve_finish', 'hold_request', 'dispute_open', 'approve_invoice', 'approve_member', 'promotion_ready', 'pick_applicant', 'approve_key'];
 function decideCard(n, u, i, count) {
   const P = S.projects[n.pid], q = n.k === 'approve_quote' && P ? lastQuote(P) : null, days = P && P.since ? daysSince(P.since) : 0;
   if (!q) return nowCard(n, u, i).replace('<div class="n-nb">', `<div class="n-nb"><p class="n-ct">${t('n_decision', { a: 1, b: count })}</p>`);

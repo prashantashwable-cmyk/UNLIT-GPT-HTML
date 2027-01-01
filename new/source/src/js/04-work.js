@@ -32,7 +32,7 @@ SCREENS.wiz = () => {
     ${body}
     ${W.err ? `<div class="err" role="alert">⚠️ ${esc(W.err)}</div>` : ''}
     ${W.def.noDraft ? '' : `<p class="n-as">${ic('save')}${t('autosaved')}</p>`}</div></main>
-    <div class="foot ${st.foot ? 'n-ft2' : ''}"><div class="foot-in">${st.foot ? st.foot(ctx, P) : ''}${foot}</div></div>`;
+    ${st.shut && st.shut(ctx, P) ? '' : `<div class="foot ${st.foot ? 'n-ft2' : ''}"><div class="foot-in">${st.foot ? st.foot(ctx, P) : ''}${foot}</div></div>`}`;
 };
 /* five faces: the word is as large as any other word, the number of stars stands below it */
 starPicker = key => { const v = +g(key) || 0; return `<div class="starrow" role="group">${[1, 2, 3, 4, 5].map(n => `<button class="${v === n ? 'on' : ''}" data-a="pick" data-k="${key}" data-v="${n}" aria-pressed="${v === n}"><span class="f" aria-hidden="true">${FACES[n]}</span><small>${t('star_' + n)}</small><span class="n-stn">${n} ★</span></button>`).join('')}</div>`; };
