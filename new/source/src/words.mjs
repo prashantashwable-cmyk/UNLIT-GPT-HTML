@@ -21,6 +21,7 @@ export default {
   n_f1: ['Lead', 'लीड', 'लीड'], n_f2: ['Sales', 'सेल्स', 'विक्री'], n_f3: ['Deal', 'सौदा', 'करार'], n_f4: ['Site', 'साइट', 'साइट'], n_f5: ['Material', 'सामान', 'साहित्य'], n_f6: ['Install', 'इंस्टॉल', 'इन्स्टॉल'], n_f7: ['Handover', 'हैंडओवर', 'हस्तांतरण'],
 
   /* Today */
+  n_paused: ['Paused', 'रुका है', 'थांबले आहे'], n_paused_d: ['{who} must act. Waiting since {d}.', 'अब {who} को काम करना है। {d} से इंतज़ार।', 'आता {who} यांनी काम करायचे आहे. {d} पासून वाट पाहत आहे.'], n_map_d: ['Where the lifts and the people are', 'लिफ्ट और लोग कहाँ हैं', 'लिफ्ट आणि लोक कुठे आहेत'],
   n_start: ['Start', 'शुरू करें', 'सुरू करा'], n_open: ['Open', 'खोलें', 'उघडा'], n_call: ['Call', 'कॉल करें', 'कॉल करा'], n_this_job: ['This job', 'यह काम', 'हे काम'],
   n_step: ['Step {n} of {m}', '{m} में से चरण {n}', '{m} पैकी पायरी {n}'], n_you_earn: ['You earn', 'आपको मिलेंगे', 'तुम्हाला मिळतील'], n_co_gets: ['Your company gets', 'आपकी कंपनी को', 'तुमच्या कंपनीला'], n_money_waits: ['Money waiting', 'रुका हुआ पैसा', 'थांबलेले पैसे'], n_checked_by: ['Checked by', 'जाँच करेंगे', 'तपासणार'],
   n_then: ['After this', 'इसके बाद', 'यानंतर'], n_waiting: ['Waiting for others', 'दूसरों का इंतज़ार', 'इतरांची वाट'], n_see_all: ['See all {n}', 'सभी {n} देखें', 'सर्व {n} पाहा'], n_me_today: ['My day', 'मेरा दिन', 'माझा दिवस'],

@@ -9368,7 +9368,8 @@ function needs0(P) {
   const payNeed = purpose => {
     const p = activePay(P, purpose);
     if (!p && P.customer) add('pay_now', ['customer'], { uids: [P.customer], purpose });
-    if (!p) add('record_payment', ['sales', 'finance'], { uids: [P.sales], purpose });
+    /* one owner for the work: Sales records what the customer paid, Finance checks it in the bank. Finance records only when the job has no Sales person at work */
+    if (!p) add('record_payment', activeOf('sales') && (!P.sales || isActive(P.sales)) ? ['sales'] : ['finance'], { uids: [P.sales], purpose });
     else if (p.status === 'pending') add('verify_payment', ['finance'], { not: p.recordedBy, payId: p.id, purpose, urgent: true, since: p.t });
     return p && p.status === 'confirmed';
   };
@@ -9871,7 +9872,8 @@ const raw = x => ({ __raw: String(x) });
 const hx = (strs, ...vals) => strs.reduce((a, str, i) => a + str + (i < vals.length ? (vals[i] && vals[i].__raw != null ? vals[i].__raw : Array.isArray(vals[i]) ? vals[i].join('') : esc(vals[i] == null ? '' : String(vals[i]))) : ''), '');
 function go(name, p = {}, opt = {}) {
   if (App.me && ACCESS_ROLES.includes(App.me.role) && ACCESS_SCREENS[name]) { try { const a = ACCESS_SCREENS[name](p); if (a) logAccess(name, a[0], a[1]); } catch (e) { /* never block navigation */ } }
-  if (!opt.replace && App.route && App.route.name !== 'boot') App.stack.push(App.route);
+  /* Back returns to the same place on the page, so a list can be worked through one by one */
+  if (!opt.replace && App.route && App.route.name !== 'boot') { App.route.y = window.scrollY; App.stack.push(App.route); }
   if (App.stack.length > 40) App.stack.shift();
   App.route = { name, p };
   render(); window.scrollTo(0, 0); focusTop();
@@ -9881,7 +9883,7 @@ function back() {
   Voice.stop();
   if (W && App.route.name === 'wiz' && wizPrev()) return;
   const prev = App.stack.pop();
-  if (prev) { if (prev.name !== 'wiz') W = null; App.route = prev; render(); window.scrollTo(0, 0); }
+  if (prev) { if (prev.name !== 'wiz') W = null; App.route = prev; render(); window.scrollTo(0, prev.y || 0); }
   else if (App.me) { App.route = { name: 'home', p: {} }; render(); }
 }
 /* keep the screen on while someone is working in the app (a form, the installation checklist, a critical alert, the lift help page);
@@ -9921,6 +9923,8 @@ function exitAsk() {
   if (document.getElementById('exitBox')) return;
   sheet(`<div id="exitBox"><h2>🚪 ${t('qx_title')}</h2><p>${t('qx_d')}</p><div class="row wrapw"><button class="btn btn-p btn-big" data-a="closeSheet">${t('qx_stay')}</button><button class="btn btn-big" data-a="exitApp">${t('qx_exit')}</button></div></div>`, { noClose: true });
 }
+/* the app itself remembers where a page was; the browser must not move it as well */
+try { history.scrollRestoration = 'manual'; } catch (e) { /* older phone */ }
 window.addEventListener('popstate', () => {
   if (App.exiting) return;
   aiecBack();
