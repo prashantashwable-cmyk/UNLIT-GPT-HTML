@@ -9,7 +9,7 @@ const cut = (from, to) => { const a = big.indexOf(from); if (a < 0) throw new Er
 (async () => {
   const E = await import('../my-lift/engine.js'), R = await import('../my-lift/owner/rules.js'), { SAMPLE } = await import('../server/orders/costs.mjs');
   /* ---- the office app's own formulas, cut out of its file ---- */
-  const office = new Function('const sum = a => a.reduce((x, y) => x + (+y || 0), 0); const r100 = n => Math.round(n / 100) * 100;\n' + cut('const DEFAULT_CONFIG = {', '\n};') + '\n' + cut('function calcQuote(cfg, req, discountPct) {', '\n}') + '\n' + cut('function paySchedule(cfg, total, plan) {', '\n}') + '\nreturn { cfg: DEFAULT_CONFIG, calcQuote, paySchedule };')();
+  const office = new Function('const sum = a => a.reduce((x, y) => x + (+y || 0), 0); const r100 = n => Math.round(n / 100) * 100;\n' + cut('const DEFAULT_CONFIG = {', '\n};') + '\n' + cut('function calcQuote(cfg, req, discountPct, old) {', '\n}') + '\n' + cut('function paySchedule(cfg, total, plan) {', '\n}') + '\nreturn { cfg: DEFAULT_CONFIG, calcQuote, paySchedule };')();
   const lifts = []; for (let stops = E.MINSTOPS; stops <= E.MAXSTOPS; stops++) for (const cap of E.CAPS) for (const cabin of E.CABINS) lifts.push({ ...E.LIFT, stops, cap, cabin });
   assert(lifts.length === 135 && lifts.every(l => !E.badLift(l)), 'every lift a customer can choose: 135');
   const odd = lifts.filter(l => R.cost(SAMPLE, l) !== office.calcQuote(office.cfg, { type: 'auto', stops: l.stops, capacity: l.cap, finish: l.cabin === 'better' ? 'ss' : 'ms', premium: l.cabin === 'best', ard: true }, 0).cost);
