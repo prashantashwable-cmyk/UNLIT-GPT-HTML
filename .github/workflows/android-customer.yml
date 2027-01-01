@@ -1,6 +1,6 @@
 name: android-customer
 # Builds the AIEC Lift Customer Android app (APK) on every change to aiec-new-customer-app/android, and on demand
-# (Actions → android-customer → Run workflow). Download it from the run page: Artifacts → AIEC-Lift-Customer-apk.
+# (Actions → android-customer → Run workflow). Download it from the run page: Artifacts → AIEC-Lift-Customer-apk (with the company key) or AIEC-Lift-Customer-TEST-apk (without it).
 on:
   push:
     paths:
@@ -24,64 +24,80 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      # signed with the fixed test key (aiec-new-customer-app/android/aiec-test.jks), so every new build installs over the previous one
-      - name: Build the APK
+      # With the company key (repository secrets) this makes the app for people. Without it, only a TEST app with the public test key.
+      # A key that is only half set up stops the build: an app with the wrong key must never reach a phone.
+      - name: The company key
+        if: env.HAS_KEY == 'true'
+        env:
+          KEY_B64: ${{ secrets.AIEC_KEYSTORE_B64 }}
+          PW: ${{ secrets.AIEC_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AIEC_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.AIEC_KEY_PASSWORD }}
+        run: |
+          [ -n "$PW" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PW" ] || { echo "::error::The company key is only half set up. See android/COMPANY-KEY.md, step 2."; exit 1; }
+          (umask 077; printf '%s' "$KEY_B64" | base64 -d > "$RUNNER_TEMP/aiec.jks")
+          keytool -list -keystore "$RUNNER_TEMP/aiec.jks" -storepass:env PW -alias "$KEY_ALIAS" > /dev/null || { echo "::error::The company key does not open with this password and name."; exit 1; }
+          echo "AIEC_KEYSTORE=$RUNNER_TEMP/aiec.jks" >> "$GITHUB_ENV"
+      - name: Build the app
         working-directory: aiec-new-customer-app/android
-        run: gradle assembleRelease --no-daemon
+        env:
+          AIEC_KEYSTORE_PASSWORD: ${{ secrets.AIEC_KEYSTORE_PASSWORD }}
+          AIEC_KEY_ALIAS: ${{ secrets.AIEC_KEY_ALIAS }}
+          AIEC_KEY_PASSWORD: ${{ secrets.AIEC_KEY_PASSWORD }}
+        run: gradle assembleRelease ${{ env.HAS_KEY == 'true' && 'bundleRelease' || '' }} --no-daemon
       - name: Check the signature (a bad APK fails here, not on the phone)
         run: |
-          cp aiec-new-customer-app/android/app/build/outputs/apk/release/app-release.apk AIEC-Lift-Customer.apk
+          OUT=AIEC-Lift-Customer$([ "$HAS_KEY" = true ] || echo -TEST).apk
+          cp aiec-new-customer-app/android/app/build/outputs/apk/release/app-release.apk "$OUT"
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
-          "$SIGNER" verify --verbose --print-certs AIEC-Lift-Customer.apk | grep -E "Verified using|Signer #1 certificate SHA-256|Number of signers"
-          ls -l AIEC-Lift-Customer.apk
+          "$SIGNER" verify --verbose --print-certs "$OUT" | tee certs.txt | grep -E "Verified using|Signer #1 certificate SHA-256|Number of signers"
+          TEST=$(keytool -list -v -keystore aiec-new-customer-app/android/aiec-test.jks -storepass aiectest -alias aiec-test | grep -m1 'SHA256:' | sed 's/.*SHA256: *//; s/://g' | tr 'A-F' 'a-f')
+          [ ${#TEST} -eq 64 ] || { echo "::error::The public test key could not be read."; exit 1; }
+          if [ "$HAS_KEY" = true ] && grep -qi "$TEST" certs.txt; then echo "::error::This app is signed with the public test key, not with the company key."; exit 1; fi
+          ls -l "$OUT"
       - name: Install note
         run: |
           cat > INSTALL.txt <<'TXT'
           AIEC Lift Customer - Android app (build ${{ github.run_number }})
 
           English
-          1. Unzip the downloaded file first. Install AIEC-Lift-Customer.apk (not the .zip).
-          2. If an older AIEC app is on the phone and it says "App not installed": uninstall the old app once
-             (Settings > Apps > AIEC Lift Customer > Uninstall), then install again. Later builds install over this one.
+          1. Unzip the downloaded file first. Install the .apk file (not the .zip).
+          2. If it says "App not installed", an older AIEC app is on the phone. DO NOT remove it yet: work that was not sent is lost with it.
+             Open the old app with internet and wait until nothing waits to be sent.
+             Only then remove the old app (Settings > Apps > AIEC Lift Customer > Uninstall) and install this one.
           3. Allow "Install unknown apps" when asked. If Play Protect warns: More details > Install anyway.
           4. Keep at least 100 MB free.
 
           हिंदी
-          1. पहले डाउनलोड की गई फ़ाइल को अनज़िप करें। AIEC-Lift-Customer.apk इंस्टॉल करें (.zip नहीं)।
-          2. "App not installed" आए तो पुराना AIEC ऐप एक बार हटाएँ (Settings > Apps > AIEC Lift Customer > Uninstall), फिर दोबारा इंस्टॉल करें।
+          1. पहले डाउनलोड की गई फ़ाइल को अनज़िप करें। .apk फ़ाइल इंस्टॉल करें (.zip नहीं)।
+          2. "App not installed" आए तो फ़ोन में पुराना AIEC ऐप है। उसे अभी न हटाएँ: जो काम भेजा नहीं गया, वह मिट जाएगा।
+             पुराना ऐप इंटरनेट के साथ खोलें और सारा काम भेजे जाने तक रुकें।
+             उसके बाद ही पुराना ऐप हटाएँ (Settings > Apps > AIEC Lift Customer > Uninstall) और यह इंस्टॉल करें।
           3. "Install unknown apps" की अनुमति दें। Play Protect चेतावनी दे तो: More details > Install anyway.
           4. फ़ोन में कम से कम 100 MB जगह रखें।
 
           मराठी
-          1. आधी डाउनलोड केलेली फाइल अनझिप करा. AIEC-Lift-Customer.apk इन्स्टॉल करा (.zip नाही).
-          2. "App not installed" आल्यास जुने AIEC ॲप एकदा काढा (Settings > Apps > AIEC Lift Customer > Uninstall), मग पुन्हा इन्स्टॉल करा.
+          1. आधी डाउनलोड केलेली फाइल अनझिप करा. .apk फाइल इन्स्टॉल करा (.zip नाही).
+          2. "App not installed" आल्यास फोनमध्ये जुने AIEC ॲप आहे. ते लगेच काढू नका: न पाठवलेले काम त्यासोबत जाईल.
+             जुने ॲप इंटरनेटसह उघडा आणि सर्व काम पाठवले जाईपर्यंत थांबा.
+             त्यानंतरच जुने ॲप काढा (Settings > Apps > AIEC Lift Customer > Uninstall) आणि हे इन्स्टॉल करा.
           3. "Install unknown apps" ला परवानगी द्या. Play Protect ने इशारा दिल्यास: More details > Install anyway.
           4. फोनमध्ये किमान 100 MB जागा ठेवा.
           TXT
           sed -i 's/^          //' INSTALL.txt
+          if [ "$HAS_KEY" != true ]; then { echo "TEST APP, ONLY FOR TRYING. Do not give it to your team or to customers: its key is public, so anybody can make a false update for it."; echo; cat INSTALL.txt; } > i.txt && mv i.txt INSTALL.txt; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: AIEC-Lift-Customer-apk
+          name: AIEC-Lift-Customer${{ env.HAS_KEY == 'true' && '-apk' || '-TEST-apk' }}
           path: |
-            AIEC-Lift-Customer.apk
+            AIEC-Lift-Customer*.apk
             INSTALL.txt
-
-      # a signed Play Store build, only when the company's signing key is added as secrets
-      - name: Signed release (Play Store)
+      - name: For the Play Store
         if: env.HAS_KEY == 'true'
-        working-directory: aiec-new-customer-app/android
-        env:
-          AIEC_KEYSTORE: ${{ runner.temp }}/aiec.jks
-          AIEC_KEYSTORE_PASSWORD: ${{ secrets.AIEC_KEYSTORE_PASSWORD }}
-          AIEC_KEY_ALIAS: ${{ secrets.AIEC_KEY_ALIAS }}
-          AIEC_KEY_PASSWORD: ${{ secrets.AIEC_KEY_PASSWORD }}
-        run: |
-          echo "${{ secrets.AIEC_KEYSTORE_B64 }}" | base64 -d > "$AIEC_KEYSTORE"
-          gradle bundleRelease assembleRelease --no-daemon
-      - uses: actions/upload-artifact@v4
-        if: env.HAS_KEY == 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: AIEC-Lift-Customer-playstore
-          path: |
-            aiec-new-customer-app/android/app/build/outputs/bundle/release/*.aab
-            aiec-new-customer-app/android/app/build/outputs/apk/release/*.apk
+          path: aiec-new-customer-app/android/app/build/outputs/bundle/release/*.aab
+      - name: Take the key off this computer
+        if: always()
+        run: rm -f "$RUNNER_TEMP/aiec.jks"

@@ -30,7 +30,9 @@ android {
             enableV2Signing = true
             enableV3Signing = true
         }
-        if (ks != null && file(ks).exists()) {
+        if (!ks.isNullOrEmpty()) {
+            /* a company key that cannot be found must stop the build, never fall back to the public test key */
+            require(file(ks).exists()) { "AIEC_KEYSTORE is set, but there is no key file at that place" }
             create("store") {
                 storeFile = file(ks)
                 storePassword = System.getenv("AIEC_KEYSTORE_PASSWORD")
