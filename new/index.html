@@ -2494,7 +2494,7 @@ const L = {
   auto_day_t: ['Close the day', 'दिन बंद करना', 'दिवस बंद करणे'],
   auto_day: ['After 6 pm the office is asked to close the day; open items roll to tomorrow with a named person.', 'शाम 6 बजे के बाद ऑफ़िस से दिन बंद करने को कहा जाता है; खुले काम तय व्यक्ति के साथ कल पर जाते हैं।', 'संध्याकाळी 6 नंतर ऑफिसला दिवस बंद करायला सांगितले जाते; उघडी कामे ठरलेल्या व्यक्तीसह उद्यावर जातात.'],
   auto_backup_t: ['Backup reminder', 'बैकअप याद', 'बॅकअप आठवण'],
-  auto_backup: ['When data has not been saved or shared for a week, the office is reminded.', 'जब एक सप्ताह तक डेटा सेव या शेयर नहीं हुआ, ऑफ़िस को याद दिलाया जाता है।', 'आठवडाभर डेटा जतन किंवा शेअर झाला नाही तर ऑफिसला आठवण केली जाते.'],
+  auto_backup: ['When data has not been saved or shared for a week, the office is reminded. With a daily server backup: once a month.', 'जब एक सप्ताह तक डेटा सेव या शेयर नहीं हुआ, ऑफ़िस को याद दिलाया जाता है। रोज़ का सर्वर बैकअप हो तो महीने में एक बार।', 'आठवडाभर डेटा जतन किंवा शेअर झाला नाही तर ऑफिसला आठवण केली जाते. रोजचा सर्व्हर बॅकअप असेल तर महिन्यातून एकदा.'],
   ev_BACKUP_SET: ['Backup approver named', 'बैकअप मंज़ूरीकर्ता तय', 'बॅकअप मंजूरकर्ता ठरवला'],
   ev_BACKUP_ENDED: ['Backup approver ended', 'बैकअप मंज़ूरीकर्ता समाप्त', 'बॅकअप मंजूरकर्ता संपला'],
   ev_DAY_CLOSED: ['Day closed', 'दिन बंद किया', 'दिवस बंद केला'],
@@ -5294,6 +5294,24 @@ const L = {
   exp_logins_office_d: ['For another Head Quarter/Admin phone. Other people\'s PINs are removed.', 'दूसरे हेड क्वार्टर/एडमिन फ़ोन के लिए। बाकी लोगों के PIN हटाए जाते हैं।', 'दुसऱ्या हेड क्वार्टर/ॲडमिन फोनसाठी. इतरांचे PIN काढले जातात.'],
   exp_logins_all: ['Include everyone\'s logins', 'सबके लॉगिन शामिल करें', 'सर्वांचे लॉगिन समाविष्ट करा'],
   exp_logins_all_d: ['Only for a full backup you keep safe.', 'केवल सुरक्षित रखी जाने वाली पूरी बैकअप फ़ाइल के लिए।', 'फक्त सुरक्षित ठेवायच्या पूर्ण बॅकअपसाठी.'],
+  lc_title: ['Locked copy outside the server', 'सर्वर के बाहर लॉक की हुई कॉपी', 'सर्व्हरबाहेर कुलूपबंद प्रत'],
+  lc_why: ['Once a month, save the whole company in one locked file on Google Drive or a laptop. It opens only with the recovery code.', 'महीने में एक बार पूरी कंपनी को एक लॉक फ़ाइल में Google Drive या लैपटॉप पर सेव करें। यह केवल रिकवरी कोड से खुलती है।', 'महिन्यातून एकदा संपूर्ण कंपनी एका कुलूपबंद फाइलमध्ये Google Drive किंवा लॅपटॉपवर जतन करा. ती फक्त रिकव्हरी कोडने उघडते.'],
+  lc_save: ['Save the locked copy', 'लॉक कॉपी सेव करें', 'कुलूपबंद प्रत जतन करा'],
+  lc_last: ['Last copy: {t}', 'आखिरी कॉपी: {t}', 'शेवटची प्रत: {t}'],
+  lc_never: ['No copy outside the server yet.', 'सर्वर के बाहर अभी कोई कॉपी नहीं।', 'सर्व्हरबाहेर अजून प्रत नाही.'],
+  lc_wait: ['Making the copy. Keep the app open.', 'कॉपी बन रही है। ऐप खुला रखें।', 'प्रत तयार होत आहे. ॲप उघडे ठेवा.'],
+  lc_reading: ['Reading the file. Keep the app open.', 'फ़ाइल पढ़ी जा रही है। ऐप खुला रखें।', 'फाइल वाचली जात आहे. ॲप उघडे ठेवा.'],
+  lc_done: ['Copy made: {n} records, {p} photos. Keep it on Google Drive or a laptop.', 'कॉपी बनी: {n} रिकॉर्ड, {p} फ़ोटो। इसे Google Drive या लैपटॉप पर रखें।', 'प्रत तयार: {n} नोंदी, {p} फोटो. ती Google Drive किंवा लॅपटॉपवर ठेवा.'],
+  lc_nocode: ['First make the recovery code: Me → Company server.', 'पहले रिकवरी कोड बनाएँ: मैं → कंपनी सर्वर।', 'आधी रिकव्हरी कोड तयार करा: मी → कंपनी सर्व्हर.'],
+  lc_from: ['Or from a locked copy', 'या लॉक कॉपी से', 'किंवा कुलूपबंद प्रतीतून'],
+  lc_from_d: ['If the server is lost too: type the recovery code above, then choose the file.', 'सर्वर भी न हो तो: ऊपर रिकवरी कोड लिखें, फिर फ़ाइल चुनें।', 'सर्व्हरही नसेल तर: वर रिकव्हरी कोड लिहा, मग फाइल निवडा.'],
+  lc_choose_btn: ['Choose the file', 'फ़ाइल चुनें', 'फाइल निवडा'],
+  lc_choose: ['Choose the locked copy file.', 'लॉक कॉपी की फ़ाइल चुनें।', 'कुलूपबंद प्रतीची फाइल निवडा.'],
+  lc_notfile: ['This is not a locked copy file.', 'यह लॉक कॉपी की फ़ाइल नहीं है।', 'ही कुलूपबंद प्रतीची फाइल नाही.'],
+  lc_cut: ['This file is damaged or not complete. Use another copy.', 'यह फ़ाइल खराब या अधूरी है। दूसरी कॉपी लें।', 'ही फाइल खराब किंवा अपूर्ण आहे. दुसरी प्रत वापरा.'],
+  backup_out_n: ['Once a month outside the server · {n} new records', 'महीने में एक बार सर्वर के बाहर · {n} नए रिकॉर्ड', 'महिन्यातून एकदा सर्व्हरबाहेर · {n} नवीन नोंदी'],
+  rd_out: ['Copy outside the server this month', 'इस महीने सर्वर के बाहर कॉपी', 'या महिन्यात सर्व्हरबाहेर प्रत'],
+  rd_out_fix: ['press Save the locked copy', 'लॉक कॉपी सेव करें दबाएँ', 'कुलूपबंद प्रत जतन करा दाबा'],
   exp_logins_note: ['PINs are stored scrambled, but anyone with the file can try to guess them. Never send a full file on a group chat.', 'PIN छिपे रूप में रखे जाते हैं, पर फ़ाइल वाला कोई भी उन्हें अनुमान लगाने की कोशिश कर सकता है। पूरी फ़ाइल कभी ग्रुप चैट पर न भेजें।', 'PIN लपवलेल्या स्वरूपात ठेवले जातात, पण फाइल असलेला कोणीही ते ओळखण्याचा प्रयत्न करू शकतो. पूर्ण फाइल कधीही ग्रुप चॅटवर पाठवू नका.'],
   tk_backup_due: ['Save a backup of company data', 'कंपनी डेटा का बैकअप सेव करें', 'कंपनी डेटाचा बॅकअप जतन करा'],
   backup_n: ['{n} records only on this phone', '{n} रिकॉर्ड केवल इसी फ़ोन पर', '{n} नोंदी फक्त याच फोनवर'],
@@ -6581,6 +6599,8 @@ const Sync = {
     let why = '';
     try { const r = await fetch(url + '/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminSecret: secret || '', officeHash: await sha256(await this.tokenFor(ck, 'office')), org: S.org.id }) }); st = r.status; why = ((await r.json().catch(() => ({}))) || {}).error || ''; } catch (e) { st = 0; }
     if (st !== 200) return st === 403 ? (why === 'claimed' ? 'err_server_claimed' : 'err_server_secret') : 'err_server_down';
+    /* another server than before has nothing yet: everyone's records go there anew */
+    const was = (this.cfg() || {}).url || await KV.get(App.ns + 'phu'); if (was && was !== url) { await KV.del(App.ns + 'syncSent'); this.sentAll = ''; this.bkAsked = 0; }
     await this.save({ url, role: 'office', cur: 0, boxes: [] });
     await this.reportKey();
     await this.tick(); return null;
@@ -6602,11 +6622,12 @@ const Sync = {
   },
   /* send records in pieces small enough for the server, each piece signed and locked */
   async send(c, to, auth, pack, raw, wake) {
-    const groups = [], media = {};
+    const groups = [], media = {}, tix = {}; let once = this.oldServer !== c.url;
+    if (once) for (const ev of pack.events) for (const e of (ev.data && ev.data.ev) || []) { if (!once || !e.m || e.m in tix) continue; const k = await this.ticket(c, auth, e.m); if (k.fail) return k.fail; if (k.old) { once = false; this.oldServer = c.url; } else tix[e.m] = k.x; }
     let g = [], n = 0;
     for (const ev of pack.events) {
       let sz = JSON.stringify(ev).length;
-      for (const e of (ev.data && ev.data.ev) || []) if (e.m && !(e.m in media)) { media[e.m] = (await getMedia(e.m)) || null; sz += media[e.m] ? media[e.m].length : 0; }
+      for (const e of (ev.data && ev.data.ev) || []) if (e.m && !(e.m in media)) { media[e.m] = once ? null : (await getMedia(e.m)) || null; sz += once ? 220 : media[e.m] ? media[e.m].length : 0; }
       if (g.length && n + sz > 560000) { groups.push(g); g = []; n = 0; }
       g.push(ev); n += sz;
     }
@@ -6614,6 +6635,7 @@ const Sync = {
     for (const [gi, evs] of groups.entries()) {
       const part = await finishPack(Object.assign({}, pack, { events: evs, media: {} }));
       for (const ev of evs) for (const e of (ev.data && ev.data.ev) || []) if (e.m && media[e.m]) part.media[e.m] = media[e.m];
+      if (once) { part.ph = {}; for (const ev of evs) for (const e of (ev.data && ev.data.ev) || []) if (e.m && tix[e.m]) part.ph[e.m] = tix[e.m]; }
       const r = await this.api(c, '/send/' + to, auth, 'POST', Object.assign({ blob: await this.lock(raw, JSON.stringify(part)) }, wake && gi === groups.length - 1 ? { wake } : {}));
       if (!r.ok) return r;
     }
@@ -6655,6 +6677,8 @@ const Sync = {
       const sent = (await KV.get(App.ns + 'syncSent')) || {}, has = box => new Set(sent[box] || []);
       const mark = (box, ids) => { sent[box] = uniq((sent[box] || []).concat(ids)); };
       let r = { ok: true };
+      /* once after the update: read the kept messages again, so no photo is missing that came as a ticket before this phone knew tickets */
+      if (!c.ph1) { if (!App.archived.size) c.cur = 0; c.ph1 = 1; }
       if (c.role === 'office') {
         const ck = await this.ck(); if (!ck) return;
         const auth = { tok: await this.tokenFor(ck, 'office') };
@@ -6669,11 +6693,16 @@ const Sync = {
         if (r.ok) { const seen = has('inbox'), p = exportPack('full'); p.events = p.events.filter(e => e.dev === App.set.dev && !seen.has(e.id)); if (p.events.length) { r = await this.send(c, 'inbox', auth, p, await this.keyFor(ck, 'office'), this.wakeFor(p.events, App.me.uid)); if (r.ok) mark('inbox', p.events.map(e => e.id)); } }
         /* each person's box gets what their file would have, only what is new for them */
         if (r.ok) await this.pushSub(c, auth);
-        for (const uid of c.boxes || []) {
+        /* with hundreds of people this is work for a phone: only when something changed, else once an hour, and the screen stays free in between */
+        const mark1 = App.ns + EVENTS.length + '|' + (EVENTS.length ? EVENTS[EVENTS.length - 1].id : '') + '|' + (c.boxes || []).join(), skip = this.sentAll === mark1 && Date.now() - this.sentAt < 3600e3; let turn = Date.now();
+        for (const uid of skip ? [] : c.boxes || []) {
           if (!r.ok) break;
+          if (Date.now() - turn > 40) { await new Promise(go => setTimeout(go, 0)); turn = Date.now(); }
           const seen = has(uid), p = exportPack('person', uid); p.events = p.events.filter(e => !seen.has(e.id));
           if (p.events.length) { r = await this.send(c, uid, auth, p, await this.keyFor(ck, uid), this.wakeFor(p.events, uid)); if (r.ok) mark(uid, p.events.map(e => e.id)); }
         }
+        if (r.ok && !skip) { this.sentAll = mark1; this.sentAt = Date.now(); }
+        if (r.ok) r = await this.fetchPhotos(c, auth);
       } else {
         const auth = { tok: c.tok, box: c.box }, raw = unb64(c.k);
         r = await this.pull(c, c.box, auth, () => raw);
@@ -6681,6 +6710,7 @@ const Sync = {
           const seen = has('inbox'), p = exportPack('person', c.box); p.events = p.events.filter(e => e.by === c.box && !seen.has(e.id));
           if (p.events.length) { r = await this.send(c, 'inbox', auth, p, raw, this.wakeFor(p.events, '')); if (r.ok) mark('inbox', p.events.map(e => e.id)); }
         }
+        if (r.ok) r = await this.fetchPhotos(c, auth);
         if (r.ok) await this.pushSub(c, auth);
       }
       await KV.set(App.ns + 'syncSent', sent);
@@ -6735,20 +6765,137 @@ const Sync = {
     App.set.bkCode = Object.assign({}, App.set.bkCode, { [App.mode]: nowISO() }); await saveSettings();
     return code;
   },
+  /* ---------- each photo stands once on the server, locked with its own key. Messages and backups carry only its ticket:
+     [name on the server, key, day it was put there]. The tickets this phone knows are kept, so nothing is sent twice ---------- */
+  async tickets() { if (this.tkNs !== App.ns || !this.tk) { this.tk = (await KV.get(App.ns + 'ph')) || {}; this.tkNs = App.ns; }
+    /* another server has none of these photos: each goes up again when it is needed */
+    const c = this.cfg(); if (c) { const was = await KV.get(App.ns + 'phu'); if (was !== c.url) { if (was) { for (const x of Object.values(this.tk)) x[2] = 0; await KV.set(App.ns + 'ph', this.tk); } await KV.set(App.ns + 'phu', c.url); } }
+    return this.tk; },
+  async saveTickets() { await KV.set(App.ns + 'ph', this.tk); },
+  today() { return Math.floor(Date.now() / 864e5); },
+  async newTicket(key) { const tk = await this.tickets(), rnd = () => crypto.getRandomValues(new Uint8Array(32)); return tk[key] = [Array.from(rnd(), x => x.toString(16).padStart(2, '0')).join(''), b64(rnd()), 0]; },
+  /* the ticket of a photo; the photo goes up first when the server may not have it. again: the server said it is missing */
+  async ticket(c, auth, key, again) {
+    const tk = await this.tickets(); let x = tk[key]; if (x && !again && this.today() - x[2] < 60) return { x };
+    const v = await getMedia(key); if (!v) return { x: again ? null : x || null };
+    if (!x) x = await this.newTicket(key);
+    const b = await this.lockPhoto(unb64(x[1]), key, v); if (b.length > 7.9e6) return { x: null };
+    try { const r = await fetch(c.url + '/photos/' + x[0], { method: 'PUT', headers: Object.assign({ Authorization: 'Bearer ' + auth.tok, 'Content-Type': 'text/plain' }, auth.box ? { 'X-Box': auth.box } : {}), body: b }); if (!r.ok) return r.status === 404 ? { old: true } : { fail: { ok: false, status: r.status } }; } catch (e) { return { fail: { ok: false, status: 0 } }; }
+    x[2] = this.today(); await this.saveTickets(); return { x };
+  },
+  /* tickets that came in a message: the photos are fetched after the records */
+  async takeTickets(list) {
+    const tk = await this.tickets(), want = new Set((await KV.get(App.ns + 'phw')) || []);
+    for (const [k, x] of Object.entries(list || {})) { if (!/^M[\w-]{1,40}$/.test(k) || !Array.isArray(x) || !/^[0-9a-f]{64}$/.test(x[0]) || typeof x[1] !== 'string') continue; if (await KV.get(App.ns + 'm:' + k)) { if (!tk[k]) tk[k] = [x[0], x[1], +x[2] || 0]; continue; } tk[k] = [x[0], x[1], +x[2] || 0]; want.add(k); }
+    await this.saveTickets(); await KV.set(App.ns + 'phw', [...want]);
+  },
+  async fetchPhotos(c, auth) {
+    const want = (await KV.get(App.ns + 'phw')) || []; if (!want.length) return { ok: true };
+    const tk = await this.tickets(), left = new Set(want), t0 = Date.now(); let got = 0, res = { ok: true };
+    for (const k of want) {
+      if (Date.now() - t0 > 25000) break; /* the rest at the next minute */
+      if (!tk[k] || await KV.get(App.ns + 'm:' + k)) { left.delete(k); continue; }
+      let r; try { r = await fetch(c.url + '/photos/' + tk[k][0], { headers: Object.assign({ Authorization: 'Bearer ' + auth.tok }, auth.box ? { 'X-Box': auth.box } : {}) }); if (r.status === 404) { left.delete(k); continue; } if (!r.ok) { res = { ok: false, status: r.status }; break; } r = await r.text(); } catch (e) { res = { ok: false, status: 0 }; break; }
+      let v; try { v = await this.openPhoto(unb64(tk[k][1]), k, r); } catch (e) { left.delete(k); continue; }
+      await this.keepPhoto(k, v); left.delete(k); got++;
+    }
+    await KV.set(App.ns + 'phw', [...left]);
+    if (got) { const a = $('#app'); if (a) loadImages(a); }
+    return res;
+  },
+  /* the photos a backup needs: all in the records, without the ones put away in an archive file */
+  photoKeys() { const keys = new Set(); for (const ev of EVENTS) for (const e of (ev.data && ev.data.ev) || []) if (e.m && !App.archived.has(e.m)) keys.add(e.m); return keys; },
+  /* one photo, locked: its picture bytes and its own name inside, so a mixed-up photo is noticed */
+  async lockPhoto(raw, key, data) {
+    const m = /^(data:[^,]*;base64),/.exec(data); let bin = null;
+    if (m) { try { bin = unb64(data.slice(m[0].length)); if (b64big(bin) !== data.slice(m[0].length)) bin = null; } catch (e) { bin = null; } }
+    const head = new TextEncoder().encode(JSON.stringify(bin ? { k: key, h: m[1] } : { k: key }) + '\n'); if (!bin) bin = new TextEncoder().encode(data);
+    const all = new Uint8Array(head.length + bin.length); all.set(head); all.set(bin, head.length);
+    const iv = crypto.getRandomValues(new Uint8Array(12)), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    return b64(iv) + '.' + b64big(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, all));
+  },
+  async openPhoto(raw, key, blob) {
+    const [iv, ct] = String(blob).split('.'), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const all = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, k, unb64(ct))), at = all.indexOf(10), h = JSON.parse(new TextDecoder().decode(all.subarray(0, at)));
+    if (h.k !== key) throw new Error('other photo');
+    return h.h ? h.h + ',' + b64big(all.subarray(at + 1)) : new TextDecoder().decode(all.subarray(at + 1));
+  },
+  /* may this backup go onto this phone? asked before any photo is stored */
+  packFits(txt) { let p; try { p = JSON.parse(txt); } catch (e) { return null; } return p && p.format === 'aiec-elevator-os' && p.mode === App.mode && !(S.org && p.org !== S.org.id) ? p : null; },
+  async keepPhoto(key, data) { await KV.set(App.ns + 'm:' + key, data); App.archived.delete(key); },
+  async restored(code, txt, at) { /* at: the time of the server's backup; a file says nothing about what a server has */
+    const res = await importText(txt); if (!res.ok) return { err: 'imp_bad' };
+    const ph = JSON.parse(txt).ph || {}; if (!at) for (const x of Object.values(ph)) x[2] = 0; await this.takeTickets(ph);
+    await KV.set(App.ns + 'bk', b64(await this.bkKey(code)));
+    if (at) App.set.bkLast = Object.assign({}, App.set.bkLast, { [App.mode]: at });
+    await saveSettings();
+    return { ok: true, n: res.added };
+  },
+  /* ---------- a locked copy in one file, to keep outside the server (Google Drive, laptop). Line 1 says what it is, line 2 the
+     records, then one line for each photo, and END, so a file cut short is noticed. Opens with the recovery code ---------- */
+  async copyFile() {
+    const bk = await KV.get(App.ns + 'bk'); if (!bk) return null;
+    const raw = unb64(bk), tk = await this.tickets(), ph = {}, parts = []; let n = 0;
+    for (const key of this.photoKeys()) { const v = await getMedia(key); if (!v) continue; const x = ph[key] = tk[key] || await this.newTicket(key); parts.push(new Blob([x[0] + ' ' + await this.lockPhoto(unb64(x[1]), key, v) + '\n'])); n++; }
+    await this.saveTickets();
+    const pack = await finishPack(exportPack('full')); pack.sync = await this.creds('full'); pack.media = {}; pack.whole = true; pack.ph = ph;
+    return { blob: new Blob([JSON.stringify({ format: 'aiec-locked-copy', v: 1, at: nowISO(), photos: n }) + '\n', await this.lock(raw, JSON.stringify(pack)) + '\n', ...parts, 'END\n'], { type: 'text/plain' }), n: pack.events.length, photos: n };
+  },
+  async restoreFile(file, code) {
+    if (!file) return { err: 'lc_choose' };
+    const raw = await this.bkKey(code); let i = 0, txt = null, end = false, want = new Map(), rest = '';
+    const line = async l => {
+      if (i === 0) { let h; try { h = JSON.parse(l); } catch (e) { h = null; } if (!h || h.format !== 'aiec-locked-copy') return 'lc_notfile'; }
+      else if (i === 1) { try { txt = await this.unlock(raw, l); } catch (e) { return 'rs_bad_code'; } const p = this.packFits(txt); if (!p) return 'imp_bad'; for (const [k, x] of Object.entries(p.ph || {})) want.set(x[0], [k, x[1]]); }
+      else if (l === 'END') end = true;
+      else if (l) { const at = l.indexOf(' '), key = want.get(l.slice(0, at)); if (key) { let v; try { v = await this.openPhoto(unb64(key[1]), key[0], l.slice(at + 1)); } catch (e) { return 'lc_cut'; } await this.keepPhoto(key[0], v); want.delete(l.slice(0, at)); } }
+      i++; return null;
+    };
+    const dec = new TextDecoder(), size = 4 * 1024 * 1024;
+    for (let at = 0; at < file.size; at += size) {
+      let buf; try { buf = await file.slice(at, at + size).arrayBuffer(); } catch (e) { return { err: 'lc_cut' }; }
+      const ls = (rest + dec.decode(buf, { stream: true })).split('\n'); rest = ls.pop(); if (i === 0 && !ls.length) return { err: 'lc_notfile' };
+      for (const l of ls) { const e = await line(l); if (e) return { err: e }; }
+    }
+    if (!i) return { err: 'lc_notfile' };
+    if (!end || want.size) return { err: 'lc_cut' };
+    return this.restored(code, txt);
+  },
   async backup(force) {
     const c = this.cfg(), ck = c && c.role === 'office' && await this.ck(), bk = await KV.get(App.ns + 'bk');
     if (!ck || !bk) return { ok: true, none: true };
     const auth = { tok: await this.tokenFor(ck, 'office') };
+    const mineAt = (App.set.bkLast || {})[App.mode];
+    if (!force && mineAt && Date.now() - Date.parse(mineAt) < 20 * 3600e3 && Date.now() - (this.bkAsked || 0) < 3600e3) return { ok: true, skipped: true };
     const list = await this.api(c, '/backups', auth); if (!list.ok) return list;
+    this.bkAsked = Date.now();
     const last = (list.body.backups || [])[0];
     if (last) { App.set.bkLast = Object.assign({}, App.set.bkLast, { [App.mode]: last.t }); }
     if (!force && last && Date.now() - Date.parse(last.t) < 20 * 3600e3) return { ok: true, skipped: true };
-    const pack = await finishPack(exportPack('full')); pack.sync = await this.creds('full');
-    for (const ev of pack.events) for (const e of (ev.data && ev.data.ev) || []) if (e.m && !pack.media[e.m]) { const v = await getMedia(e.m); if (v) pack.media[e.m] = v; }
-    const blob = await this.lock(unb64(bk), JSON.stringify(pack)), d = new Date(), id = 'B' + d.toISOString().replace(/[-:]/g, '').slice(0, 15), size = 6 * 1024 * 1024, n = Math.ceil(blob.length / size);
-    for (let i = 0; i < n; i++) {
-      try { const r = await fetch(c.url + '/backups/' + id + '/' + i, { method: 'PUT', headers: { Authorization: 'Bearer ' + auth.tok, 'Content-Type': 'text/plain' }, body: blob.slice(i * size, (i + 1) * size) }); if (!r.ok) return { ok: false, status: r.status }; } catch (e) { return { ok: false, status: 0 }; }
+    /* the photos first, each only once; the backup itself holds the records and the tickets of its photos */
+    const raw = unb64(bk), t0 = Date.now(), tix = new Map(); let once = this.oldServer !== c.url;
+    const put = async (path, body) => { try { const r = await fetch(c.url + '/backups/' + path, { method: 'PUT', headers: { Authorization: 'Bearer ' + auth.tok, 'Content-Type': 'text/plain' }, body }); return { ok: r.ok, status: r.status }; } catch (e) { return { ok: false, status: 0 }; } };
+    for (const key of once ? this.photoKeys() : []) {
+      /* many photos: a part now, the rest at the next minutes, so the phone keeps syncing in between */
+      if (!force && Date.now() - t0 > 25000) return { ok: true, more: true };
+      const k = await this.ticket(c, auth, key); if (k.fail) return k.fail;
+      if (k.old) { once = false; this.oldServer = c.url; break; } /* a server from before this version: the photos travel inside the backup, as before */
+      if (k.x) tix.set(key, k.x);
     }
+    const id = 'B' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
+    if (once) {
+      const list = () => this.api(c, '/backups/' + id + '/photos', auth, 'PUT', { ids: [...tix.values()].map(x => x[0]) });
+      let need = await list(); if (!need.ok) return need;
+      if (need.body.missing.length) {
+        const miss = new Set(need.body.missing);
+        for (const [key, x] of [...tix]) if (miss.has(x[0])) { const k = await this.ticket(c, auth, key, true); if (k.fail) return k.fail; if (k.old) return { ok: false, status: 404 }; if (!k.x) tix.delete(key); }
+        need = await list(); if (!need.ok) return need;
+      }
+    }
+    const pack = await finishPack(exportPack('full')); pack.sync = await this.creds('full'); pack.media = {};
+    if (once) { pack.whole = true; pack.ph = Object.fromEntries(tix); } else for (const k of this.photoKeys()) { const v = await getMedia(k); if (v) pack.media[k] = v; }
+    const blob = await this.lock(raw, JSON.stringify(pack)), size = 6 * 1024 * 1024, n = Math.ceil(blob.length / size);
+    for (let i = 0; i < n; i++) { const r = await put(id + '/' + i, blob.slice(i * size, (i + 1) * size)); if (!r.ok) return r; }
     const r = await this.api(c, '/backups/' + id + '/meta', auth, 'PUT', { parts: n, size: blob.length, proof: await sha256(bk + '|restore') });
     if (r.ok) { App.set.bkLast = Object.assign({}, App.set.bkLast, { [App.mode]: nowISO() }); await saveSettings(); }
     return r;
@@ -6765,11 +6912,13 @@ const Sync = {
     let blob = '';
     for (let i = 0; i < last.parts; i++) { const x = await get('/backups/' + last.id + '/' + i); if (!x.ok) return { err: 'err_server_down' }; blob += await x.text(); }
     let txt; try { txt = await this.unlock(await this.bkKey(code), blob); } catch (e) { return { err: 'rs_bad_code' }; }
-    const res = await importText(txt);
-    if (!res.ok) return { err: 'imp_bad' };
-    await KV.set(App.ns + 'bk', b64(await this.bkKey(code)));
-    App.set.bkLast = Object.assign({}, App.set.bkLast, { [App.mode]: last.t }); await saveSettings();
-    return { ok: true, n: res.added };
+    const p = this.packFits(txt); if (!p) return { err: 'imp_bad' };
+    /* photos first: the phone counts as restored only when every one of them is here. A second try goes on where the first stopped */
+    for (const [key, x] of Object.entries(p.ph || {})) {
+      if (await KV.get(App.ns + 'm:' + key)) continue;
+      try { const g = await get('/backups/photo/' + x[0]); if (!g.ok) return { err: 'err_server_down' }; await this.keepPhoto(key, await this.openPhoto(unb64(x[1]), key, await g.text())); } catch (e) { return { err: 'err_server_down' }; }
+    }
+    return this.restored(code, txt, last.t);
   },
   /* ---------- lift sticker reports: residents lock them with the office's public key; only office phones can open them ---------- */
   /* lock for the office's public key (lift stickers, join requests): only office phones can open it */
@@ -10318,7 +10467,10 @@ function globalNeeds0(u, all) {
   /* backup: data on this phone that has not been shared for a week, or a lot of new records */
   if (App.mode === 'real' && ['owner', 'admin'].includes(u.role)) {
     const since = App.set.lastExport && App.set.lastExport[App.mode], mine = EVENTS.filter(e => e.dev === App.set.dev && (!since || e.t > since)).length;
-    if (mine >= 200 || (mine && (since ? daysSince(since) >= 7 : EVENTS.length && daysSince(EVENTS[0].t) >= 7))) add('backup_due', ['admin', 'owner'], { n: mine, urgent: mine >= 200 });
+    const night = (App.set.bkLast || {})[App.mode], safe = night && Date.now() - Date.parse(night) < 3 * 864e5, out = outCopyAt();
+    /* the server keeps a backup of every night: then one copy a month outside the server is enough */
+    if (safe) { const n = EVENTS.filter(e => !out || e.t > out).length; if (n && (out ? daysSince(out) >= 30 : daysSince(EVENTS[0].t) >= 7)) add('backup_due', ['admin', 'owner'], { n, out: true }); }
+    else if (mine >= 200 || (mine && (since ? daysSince(since) >= 7 : EVENTS.length && daysSince(EVENTS[0].t) >= 7))) add('backup_due', ['admin', 'owner'], { n: mine, urgent: mine >= 200 });
   }
   /* a person started using a new phone: the office confirms it before records from that phone are accepted */
   for (const [uid, list] of Object.entries(S.keys)) for (const k of list) if (!k.ok && S.users[uid] && S.users[uid].active) add('approve_key', ['admin', 'owner'], { uid, kid: k.kid, not: uid, urgent: true });
@@ -10521,7 +10673,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 114;
+const APP_BUILD = 115;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -11214,7 +11366,7 @@ function taskCard(n, i) {
   const sub = cm ? ' · ' + (cm.due ? fmtD(cm.due) + (cm.time ? ' ' + cm.time : '') + ' · ' : '') + esc(cm.text.slice(0, 40)) : ['approve_invoice', 'pay_invoice'].includes(n.k) && P ? ' · ' + ((P.invoices || []).find(i => i.id === n.iid) || {}).no + ' · ' + money(invPayable((P.invoices || []).find(i => i.id === n.iid) || {})) : n.k === 'review_checkin' && P ? ' · ' + userName(n.uid) + ' · ' + (((P.checkins || {})[n.day] || {})[n.uid] || {}).dist + ' m' : n.sev && ['assign_ticket', 'work_ticket', 'sla_breach'].includes(n.k) ? ' · ' + SEVERITIES[sevRank(n.sev)][1] + ' ' + t('sev_' + n.sev) : ['decide_claim', 'send_claim', 'receive_claim'].includes(n.k) && P && claimOf(P, n.cid) ? ' · ' + t(claimOf(P, n.cid).line) + ' · ' + t('clk_' + claimOf(P, n.cid).kind) : n.k === 'po_late' ? ' · ' + fmtD(n.date) : n.k === 'reassign_work' ? ' · ' + userName(n.uid) : ['job_open', 'pick_applicant', 'post_nobody'].includes(n.k) && S.posts[n.postId] ? ' · ' + jobTitle(S.posts[n.postId]) : n.k === 'post_job' ? ' · ' + t('jk_lead') : n.k === 'rate_crew' || n.k === 'spot_check' ? ' · ' + userName(n.uid) : n.k === 'rate_work' ? ' · ' + t(n.ref === 'handover' ? 'rate_handover' : 'rate_visit') : n.k === 'record_payment' || n.k === 'verify_payment' ? ` · ${t('pay_' + n.purpose)}` : n.k === 'sign_handover' ? ` · ${t('slot_' + n.slot)}` : n.k === 'escalated' ? ` · ${t('tk_' + n.ref)}` : '';
   if (!P || n.k === 'job_open') {
     const info = n.k === 'job_open' && S.posts[n.postId] ? jobTitle(S.posts[n.postId]) + ' · 📍 ' + S.posts[n.postId].card.area : n.k === 'second_approval' ? approvalText(S.approvals[n.aid]) : n.k === 'training' ? t('tr_' + n.module + '_t') : n.k === 'escalated' ? t('tk_' + n.ref) + (n.uid ? ' · ' + userName(n.uid) : '')
-      : n.k === 'clock_gap' ? t('clock_n', { n: n.n }) : n.k === 'day_close' ? t('day_close_sub', { n: officeQueue().length }) : n.k === 'backup_due' ? t('backup_n', { n: n.n }) : n.k === 'access_alert' ? userName(n.uid) + ' · ' + t(n.why, { n: n.n }) : n.k === 'sos' ? userName(n.uid) + ' · ' + fmtD(S.sos[n.sid].t, true) + (n.sosPid ? ' · ' + n.sosPid : '') : n.k === 'licence_renew' ? userName(n.uid) + ' · ' + (n.n < 0 ? t('lic_expired') : t('lic_days', { n: n.n })) : ['approve_member', 'link_company'].includes(n.k) ? userName(n.uid) + (companyOf(n.uid) ? ' · ' + userName(companyOf(n.uid)) : '') : ['onb_profile', 'check_docs', 'strike_appeal', 'review_meeting', 'suspend_review', 'approve_key'].includes(n.k) ? userName(n.uid) : n.k === 'promotion_ready' ? userName(n.uid) + ' → ' + t('gr_' + n.to) : n.k === 'help_newbie' ? userName(n.uid) : n.k === 'legal_renew' ? userName(n.uid) + ' · ' + (n.n < 0 ? t('lg_gone') : t('lg_days', { n: n.n })) : n.uid && n.week ? userName(n.uid) + ' · ' + weekLabel(n.week) : n.uid ? userName(n.uid) : '';
+      : n.k === 'clock_gap' ? t('clock_n', { n: n.n }) : n.k === 'day_close' ? t('day_close_sub', { n: officeQueue().length }) : n.k === 'backup_due' ? t(n.out ? 'backup_out_n' : 'backup_n', { n: n.n }) : n.k === 'access_alert' ? userName(n.uid) + ' · ' + t(n.why, { n: n.n }) : n.k === 'sos' ? userName(n.uid) + ' · ' + fmtD(S.sos[n.sid].t, true) + (n.sosPid ? ' · ' + n.sosPid : '') : n.k === 'licence_renew' ? userName(n.uid) + ' · ' + (n.n < 0 ? t('lic_expired') : t('lic_days', { n: n.n })) : ['approve_member', 'link_company'].includes(n.k) ? userName(n.uid) + (companyOf(n.uid) ? ' · ' + userName(companyOf(n.uid)) : '') : ['onb_profile', 'check_docs', 'strike_appeal', 'review_meeting', 'suspend_review', 'approve_key'].includes(n.k) ? userName(n.uid) : n.k === 'promotion_ready' ? userName(n.uid) + ' → ' + t('gr_' + n.to) : n.k === 'help_newbie' ? userName(n.uid) : n.k === 'legal_renew' ? userName(n.uid) + ' · ' + (n.n < 0 ? t('lg_gone') : t('lg_days', { n: n.n })) : n.uid && n.week ? userName(n.uid) + ' · ' + weekLabel(n.week) : n.uid ? userName(n.uid) : '';
     return `<button class="task ${n.urgent ? 'urgent' : ''}" data-a="openTask" data-v="${i}"><span class="ti" aria-hidden="true">${TASK_ICON[n.k] || '▶'}</span>
     <span class="grow" style="flex:1;min-width:0"><b>${esc(t('tk_' + n.k))}</b><span class="small muted">${esc(info)}</span>${n.urgent || n.level ? '<br>' : ''}${n.urgent && !(n.level >= 2 || n.k === 'escalated') ? `<span class="chip c-bad">⚠️ ${t('urgent')}</span> ` : ''}${escChip(n)}${taskBars(n, null)}</span><span class="go" aria-hidden="true">▶</span></button>`;
   }
@@ -15613,7 +15765,7 @@ function phonesCard() {
 function readyCard(c) {
   const seen = App.phonesSeen || {}, last = (App.set.bkLast || {})[App.mode];
   const people = Object.values(S.users).filter(u => u.active && !['owner', 'admin'].includes(u.role));
-  const items = [[/^https:\/\//.test(c.url), 'rd_https'], [!!(App.set.bkCode || {})[App.mode], 'rd_code'], [!!last && Date.now() - Date.parse(last) < 3 * 864e5, 'rd_backup'], [!!S.config.officeNumber, 'rd_office'], [!!App.phonesSeen && people.every(u => seen[u.uid]), 'rd_people']];
+  const items = [[/^https:\/\//.test(c.url), 'rd_https'], [!!(App.set.bkCode || {})[App.mode], 'rd_code'], [!!last && Date.now() - Date.parse(last) < 3 * 864e5, 'rd_backup'], [!outCopyOld(), 'rd_out'], [!!S.config.officeNumber, 'rd_office'], [!!App.phonesSeen && people.every(u => seen[u.uid]), 'rd_people']];
   return `<div class="card"><h3>🧭 ${t('rd_title')}</h3>${items.map(([ok, k]) => `<div class="small" style="margin:4px 0">${ok ? '✅' : '⚠️'} ${t(k)}${ok ? '' : ` <span class="muted">· ${t(k + '_fix')}</span>`}</div>`).join('')}</div>`;
 }
 function backupCard() {
@@ -15624,7 +15776,8 @@ function backupCard() {
 SCREENS.restore = () => {
   App.pageSay = t('rs_say');
   return topBar(t('rs_title'), { back: true }) + `<main class="wrap"><p class="say">🗄️ ${t('rs_say')}</p>
-    ${(App.form.rsUrl == null && App.defaultSrv ? (App.form.rsUrl = App.defaultSrv, '') : '')}${formInp('rsUrl', 'srv_url', { type: 'url' })}${formInp('rsCode', 'f_rcode', { big: true })}${formInp('rsSecret', 'srv_secret_opt', { type: 'password' })}<div id="ferr"></div></main>
+    ${(App.form.rsUrl == null && App.defaultSrv ? (App.form.rsUrl = App.defaultSrv, '') : '')}${formInp('rsUrl', 'srv_url', { type: 'url' })}${formInp('rsCode', 'f_rcode', { big: true })}${formInp('rsSecret', 'srv_secret_opt', { type: 'password' })}<div id="ferr"></div>
+    <div class="card"><h3>🔒 ${t('lc_from')}</h3><p class="small">${t('lc_from_d')}</p><label class="btn btn-big" for="lcFile">📥 ${t('lc_choose_btn')}</label><input id="lcFile" type="file" accept=".txt,text/plain" style="display:none" data-a-change="rsFile"></div></main>
     <div class="foot"><div class="foot-in"><button class="btn btn-ok btn-big" data-a="rsGo">🗄️ ${t('rs_go')}</button></div></div>`;
 };
 const liftOf = code => Object.values(S.projects).find(P => P.lift && P.lift.code === code);
@@ -15742,7 +15895,7 @@ SCREENS.server = () => {
     <div class="card"><b>${Sync.line()}</b>${c && c.role === 'office' ? `<p class="small muted">${t('srv_people', { n: (c.boxes || []).length })} · ${esc(c.url)}</p>` : c ? `<p class="small muted">${esc(c.url)}</p>` : ''}
       ${c ? `<div class="row wrapw" style="margin-top:8px"><button class="btn btn-p" data-a="srvNow">🔄 ${t('srv_now')}</button>${office ? `<button class="btn" data-a="srvOff">⏹ ${t('srv_off')}</button>` : ''}</div>` : ''}</div>
     ${office && !c ? `<div class="card">${(f.srvUrl == null && App.defaultSrv ? (f.srvUrl = App.defaultSrv, '') : '')}${formInp('srvUrl', 'srv_url', { type: 'url' })}${formInp('srvSecret', 'srv_secret_opt', { type: 'password' })}<div id="ferr"></div><button class="btn btn-ok btn-big" data-a="srvOn">☁️ ${t('srv_on')}</button></div>` : ''}
-    ${office && c && c.role === 'office' ? readyCard(c) + phonesCard() : ''}${office && c ? backupCard() : ''}${office ? `<div class="note">📤 ${t('srv_how')}</div>` : ''}<p class="small muted">${t('srv_note')}</p></main>` + nav('me');
+    ${office && c && c.role === 'office' ? readyCard(c) + phonesCard() : ''}${office && c ? backupCard() + ((App.set.bkCode || {})[App.mode] || (App.set.bkLast || {})[App.mode] ? lockedCopyCard() : '') : ''}${office ? `<div class="note">📤 ${t('srv_how')}</div>` : ''}<p class="small muted">${t('srv_note')}</p></main>` + nav('me');
 };
 SCREENS.rules = () => {
   const own = App.me.role === 'owner';
@@ -15777,6 +15930,7 @@ SCREENS.data = () => {
   App.pageSay = t('s_data');
   return topBar(t('share_data'), { back: true }) + `<main class="wrap"><div class="card">${kv([['storage', storageLabel()], ['records', EVENTS.length], ['not_shared', unshared ? `<span class="chip c-warn">📱 ${unshared}</span>` : `<span class="chip c-ok">✅ 0</span>`], ['last_shared', since ? fmtD(since, true) : '—']])}</div>
     <div class="note">📱 ${t('data_local_note')}</div>${syncCard()}
+    ${adm && ((App.set.bkCode || {})[App.mode] || (App.set.bkLast || {})[App.mode]) ? lockedCopyCard() : ''}
     ${adm ? `<button class="btn btn-p btn-big" data-a="exportFull">📤 ${t('export_full')}</button><p class="small muted">${t('export_full_d')}</p>
       <button class="btn btn-big" data-a="exportPerson">👤 ${t('export_person')}</button><p class="small muted">${t('export_person_d')}</p>`
     : `<button class="btn btn-p btn-big" data-a="exportMine">📤 ${t('export_mine')}</button><p class="small muted">${t('export_mine_d')}</p>`}
@@ -15947,11 +16101,11 @@ function exportPack(kind, forUid, opts = {}) {
 }
 /* share the file (or download it); false when the person cancelled */
 async function saveFile(name, pack) {
-  const blob = new Blob([JSON.stringify(pack)], { type: 'application/json' });
-  if (inAndroidApp()) return androidSave(blob, name, 'application/json');
+  const blob = pack instanceof Blob ? pack : new Blob([JSON.stringify(pack)], { type: 'application/json' }), type = blob.type;
+  if (inAndroidApp()) return androidSave(blob, name, type);
   let shared = false;
   try {
-    const file = new File([blob], name, { type: 'application/json' });
+    const file = new File([blob], name, { type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'AIEC data' }); shared = true; }
   } catch (e) { if (e && e.name === 'AbortError') return false; }
   if (!shared) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
@@ -15978,9 +16132,25 @@ async function exportFile(kind, forUid, opts) {
   const name = `AIEC-${kind}-${(forUid ? userName(forUid) : S.org.name).replace(/[^\w]+/g, '_').slice(0, 24)}-${todayStr()}.json`;
   if (!await saveFile(name, pack)) return;
   App.set.lastExport = Object.assign({}, App.set.lastExport, { [App.mode]: nowISO() });
+  if (kind === 'full') App.set.outCopy = Object.assign({}, App.set.outCopy, { [App.mode]: nowISO() });
   await saveSettings();
   toast(t('export_done', { n: pack.events.length }));
   render();
+}
+/* the whole company in one locked file, to keep outside the server */
+async function lockedCopy() {
+  if (!['owner', 'admin'].includes(App.me.role)) return;
+  if (!(await KV.get(App.ns + 'bk'))) return toast(t('lc_nocode'), true);
+  if (!(await pinRecheck())) return toast(t('err_pin_recheck'), true);
+  logAccess('export', 'full'); await flushAccess(); toast(t('lc_wait'));
+  const f = await Sync.copyFile(); if (!f || !await saveFile(`AIEC-locked-copy-${todayStr()}.txt`, f.blob)) return;
+  for (const k of ['lastExport', 'outCopy']) App.set[k] = Object.assign({}, App.set[k], { [App.mode]: nowISO() });
+  await saveSettings(); toast(t('lc_done', { n: f.n, p: f.photos })); render();
+}
+const outCopyAt = () => (App.set.outCopy || {})[App.mode], outCopyOld = () => { const x = outCopyAt(); return !x || daysSince(x) >= 30; };
+function lockedCopyCard() {
+  const at = outCopyAt();
+  return `<div class="card"><h3>🔒 ${t('lc_title')}</h3><p class="small">${t('lc_why')}</p><p class="small ${outCopyOld() ? '' : 'muted'}">${outCopyOld() ? '⚠️ ' : '✅ '}${at ? t('lc_last', { t: fmtD(at, true) }) : t('lc_never')}</p><button class="btn btn-big" data-a="lockedCopy">🔒 ${t('lc_save')}</button></div>`;
 }
 async function importText(text) {
   let pack;
@@ -16000,7 +16170,7 @@ async function importText(text) {
   const chk = await Sign.check(pack, fresh); refused += chk.bad; fresh = chk.keep;
   for (const ev of fresh) if (ev.sig) { delete ev.sig.phOf; delete ev.sig.phOf2; }
   for (const [k, v] of Object.entries(pack.media || {})) { if (typeof v === 'string' && v.startsWith('data:')) { await KV.set(App.ns + 'm:' + k, v); mediaKeep(k, v); App.archived.delete(k); } }
-  await saveArchived();
+  await saveArchived(); if (pack.ph && !pack.whole) await Sync.takeTickets(pack.ph);
   const before = S.rejected.length;
   const all = EVENTS.concat(fresh);
   S = rebuild(all); EVENTS = all;
@@ -17509,7 +17679,7 @@ async function exitPractice() {
   /* back to the same start screen as on opening the app (Customer, Join, Staff, Head Quarter), so a demo on a customer's phone never strands them */
   go('gate', {}, { replace: true });
 }
-async function wipeNamespace(ns) { for (const k of await KV.keys(ns)) await KV.del(k); try { Object.keys(localStorage).filter(k => k.startsWith('aiec:' + ns)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ } MEDIA.clear(); savedSig = { ns: null, sigs: [] }; snapK = 0; Sign.mine = {}; App.archived = new Set(); }
+async function wipeNamespace(ns) { Sync.tk = null;  for (const k of await KV.keys(ns)) await KV.del(k); try { Object.keys(localStorage).filter(k => k.startsWith('aiec:' + ns)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ } MEDIA.clear(); savedSig = { ns: null, sigs: [] }; snapK = 0; Sign.mine = {}; App.archived = new Set(); }
 function newPin() { const six = +S.config.pinDigits === 6, r = crypto.getRandomValues(new Uint32Array(1))[0]; return six ? String(100000 + (r % 900000)) : String(1000 + (r % 9000)); }
 
 const ACT = {
@@ -17552,7 +17722,8 @@ const ACT = {
   bkCode: async () => { if (App.me.role !== 'owner') return; const had = (App.set.bkCode || {})[App.mode], code = await Sync.newRecovery(); sheet(`<h2>🔐 ${t('bk_code_title')}</h2><div class="card center"><div style="font:800 1.5rem/1.5 monospace;letter-spacing:.06em;word-break:break-all">${esc(code)}</div></div><div class="warnbox">📝 ${t('bk_code_tell')}</div>${had ? `<p class="small">${t('bk_code_new_note')}</p>` : ''}`); Sync.backup(true).then(() => { if (App.route.name === 'server') render(); }); },
   phonesRefresh: async () => { await Sync.phones(); render(); },
   bkNow: async () => { const r = await Sync.backup(true); toast(t(r.ok ? 'bk_done' : 'srv_state_err'), !r.ok); render(); },
-  rsGo: async () => { const f = App.form, r = await Sync.restore(f.rsUrl, f.rsSecret, f.rsCode); if (r.err) { const el = $('#ferr'); if (el) el.innerHTML = `<div class="err">${t(r.err)}</div>`; toast(t(r.err), true); return; } App.form = {}; toast(t('rs_ok', { n: r.n })); go('door', { kind: 'staff' }, { replace: true }); },
+  rsEnd: r => { if (r.err) { const el = $('#ferr'); if (el) el.innerHTML = `<div class="err">${t(r.err)}</div>`; toast(t(r.err), true); return; } App.form = {}; toast(t('rs_ok', { n: r.n })); go('door', { kind: 'staff' }, { replace: true }); },
+  rsGo: async () => { const f = App.form; ACT.rsEnd(await Sync.restore(f.rsUrl, f.rsSecret, f.rsCode)); },
   splashSkip: () => { clearTimeout(App.splashT); go('gate', {}, { replace: true }); },
   door: v => { App.form = {}; go('door', { kind: v }); },
   joinRole: v => { App.form = { rqRole: v }; go('joinReq', { role: v }); },
@@ -18047,6 +18218,7 @@ const ACT = {
     await saveArchived();
     toast(t('arch_done', { n: Object.keys(media).length })); render();
   },
+  lockedCopy: () => lockedCopy(),
   exportFullGo: v => { closeSheet(); exportFile('full', null, { logins: v }); },
   exportMine: () => exportFile('person', App.me.uid),
   exportPerson: () => {
@@ -18109,6 +18281,7 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'f_scale') { setScale(+el.value); return; }
   if (el.id === 'ntf_qFrom' || el.id === 'ntf_qTo') { Notify.save(el.id.slice(4), el.value); return; }
+  if (el.dataset.aChange === 'rsFile' && el.files && el.files[0]) { const f = el.files[0], box = $('#ferr'); if (box) box.innerHTML = ''; toast(t('lc_reading')); Sync.restoreFile(f, App.form.rsCode).then(r => ACT.rsEnd(r)); el.value = ''; }
   if (el.dataset.aChange === 'import' && el.files && el.files[0]) { doImport(el.files[0]); el.value = ''; }
   if (el.dataset.aChange === 'recon' && el.files && el.files[0]) { const f = el.files[0]; f.text().then(txt => { App.recon = { name: f.name, lines: statementLines(txt), skip: new Set() }; if (!App.recon.lines.length) toast(t('recon_bad_file'), true); render(); }); el.value = ''; }
   if (el.type === 'checkbox' && el.dataset.f) App.form[el.dataset.f] = el.checked;
@@ -19643,7 +19816,7 @@ document.addEventListener('input', e => {
 
 /* ===== 12-keep.js ===== */
 /* ---------- in the folder beside the current app: pictures stay on the phone, and the office hears when the app next door is newer ---------- */
-const NEW_V = '056c98ed10';
+const NEW_V = '279aed59e8';
 if (OLD_LOOK) {
   /* some seconds after the start the offline worker fetches the pictures not seen yet, one by one; with "data saver" on it only keeps what was shown */
   const ask = async n => { try { const r = await navigator.serviceWorker.getRegistration(); if (r && r.active && /\/new\/$/.test(new URL(r.scope).pathname)) return r.active.postMessage({ aiec: 'keep', v: NEW_V, all: !(navigator.connection && navigator.connection.saveData) }); } catch (e) { return; } if (n) setTimeout(ask, 9000, n - 1); };

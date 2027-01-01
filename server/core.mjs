@@ -5,8 +5,8 @@
    - one box per person: only office phones may put; only that person (and the office) may read.
    Tokens are never stored, only their SHA-256 fingerprints. */
 
-export const VERSION = '1';
-const MAX_BLOB = 900 * 1024, PAGE = 50, KEEP_DAYS = 120, PER_MIN = 600;
+export const VERSION = '2';
+const MAX_BLOB = 900 * 1024, PAGE = 50, KEEP_DAYS = 120, PER_MIN = 600, RESTORE_MIN = 1200, OFFICE_MIN = 2400;
 const ID = /^[A-Za-z0-9_-]{2,40}$/;
 
 const enc = new TextEncoder();
@@ -75,7 +75,31 @@ async function caller(req, store) {
   return box && same(h, box.hash) ? { office: false, box: id } : null;
 }
 
+/* Photos are kept once (ph/<id>), each locked on its own with its own key, which travels only inside locked messages and backups.
+   A message and a backup only name the photos they need; a backup keeps its list in bk/<id>/photos. Each upload leaves the
+   day it came (phd/<day>/<id>): a photo goes when it is older than PHOTO_DAYS and no backup needs it. */
+const PHOTO = /^[0-9a-f]{64}$/, MAX_PHOTOS = 50000, PHOTO_DAYS = 200, LOCKED = /^[A-Za-z0-9+/=.]+$/;
+const photoList = async (store, id) => { const v = await store.getObj('bk/' + id + '/photos'); return v ? v.split(',') : []; };
+const idTime = id => Date.parse(id.replace(/^B(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3T$4:$5:$6Z')) || 0;
+/* the newest 7 backups stay; one that was never finished goes after a day; a photo goes when no backup left needs it */
+async function tidyBackups(store) {
+  const keys = await store.listObj('bk/'), idOf = k => k.split('/')[1];
+  const done = [...new Set(keys.filter(k => k.endsWith('/meta')).map(idOf))].sort().reverse(), full = new Set(done), keep = new Set(done.slice(0, 7));
+  for (const id of new Set(keys.map(idOf))) if (!full.has(id) && Date.now() - idTime(id) < 864e5) keep.add(id);
+  for (const k of keys) if (!keep.has(idOf(k))) await store.delObj(k);
+  const photos = await store.listObj('ph/'); if (!photos.length) return;
+  const need = new Set(), old = new Date(Date.now() - PHOTO_DAYS * 864e5).toISOString().slice(0, 10);
+  for (const id of keep) for (const p of await photoList(store, id)) need.add(p);
+  for (const k of await store.listObj('phd/')) { const [, day, id] = k.split('/'); if (day < old) await store.delObj(k); else need.add(id); }
+  for (const k of photos) if (!need.has(k.slice(3))) await store.delObj(k);
+}
+async function photoRead(id, store) {
+  if (!PHOTO.test(id || '')) return json(400, { error: 'bad_request' });
+  const v = await store.getObj('ph/' + id);
+  return v ? new Response(v, { status: 200, headers: Object.assign({ 'Content-Type': 'text/plain' }, CORS) }) : json(404, { error: 'not_found' });
+}
 async function backupRead(parts, store) {
+  if (parts[1] === 'photo') return photoRead(parts[2], store);
   if (!parts[1]) {
     const metas = [];
     for (const k of (await store.listObj('bk/')).filter(k => k.endsWith('/meta'))) { const v = await store.getObj(k); if (v) metas.push(JSON.parse(v)); }
@@ -127,16 +151,17 @@ export async function handle(req, env, store) {
     /* restoring after every office phone is lost: the setup secret opens the list of locked backups (the recovery code, kept only on paper, opens them) */
     const adm = req.headers.get('X-Admin-Secret');
     if (adm != null && req.method === 'GET' && parts[0] === 'backups') {
-      if (!(await store.allow('admin-secret', 20))) return json(429, { error: 'too_many' });
-      if (!env.ADMIN_SECRET || !same(await sha256hex(adm), await sha256hex(env.ADMIN_SECRET))) return json(403, { error: 'bad_secret' });
+      const right = !!env.ADMIN_SECRET && same(await sha256hex(adm), await sha256hex(env.ADMIN_SECRET));
+      if (!(await store.allow(right ? 'admin-read' : 'admin-secret', right ? RESTORE_MIN : 20))) return json(429, { error: 'too_many' });
+      if (!right) return json(403, { error: 'bad_secret' });
       return backupRead(parts, store);
     }
     /* or with proof made from the recovery code (the code itself never leaves the phone) */
     const rp = req.headers.get('X-Restore');
     if (rp != null && req.method === 'GET' && parts[0] === 'backups') {
-      if (!(await store.allow('restore', 20))) return json(429, { error: 'too_many' });
-      const want = await store.getMeta('restoreHash');
-      if (!want || !/^[0-9a-f]{64}$/.test(rp) || !same(await sha256hex(rp), want)) return json(403, { error: 'bad_code' });
+      const want = await store.getMeta('restoreHash'), right = !!want && /^[0-9a-f]{64}$/.test(rp) && same(await sha256hex(rp), want);
+      if (!(await store.allow(right ? 'restore-read' : 'restore', right ? RESTORE_MIN : 20))) return json(429, { error: 'too_many' });
+      if (!right) return json(403, { error: 'bad_code' });
       return backupRead(parts, store);
     }
 
@@ -167,7 +192,7 @@ export async function handle(req, env, store) {
 
     const who = await caller(req, store);
     if (!who) return json(401, { error: 'not_allowed' });
-    if (!(await store.allow(who.box, PER_MIN))) return json(429, { error: 'too_many' });
+    if (!(await store.allow(who.box, who.office ? OFFICE_MIN : PER_MIN))) return json(429, { error: 'too_many' });
 
     /* the office adds, changes or removes a person's box (removing it stops that phone at once) */
     if (parts[0] === 'box' && parts[1]) {
@@ -199,20 +224,44 @@ export async function handle(req, env, store) {
       if (req.method === 'DELETE') { await store.delSub(ep); return json(200, { ok: true }); }
       await store.putSub(ep, who.box); return json(200, { ok: true });
     }
+    /* one locked photo. Its name is 64 random letters that only people who got it in a locked message know */
+    if (parts[0] === 'photos' && parts[1]) {
+      if (req.method === 'GET') return photoRead(parts[1], store);
+      if (req.method !== 'PUT' || !PHOTO.test(parts[1])) return json(400, { error: 'bad_request' });
+      const text = await req.text();
+      if (!text.length || text.length > 8 * 1024 * 1024 || !LOCKED.test(text)) return json(413, { error: 'bad_photo' });
+      try {
+        /* a photo that is here is never written over; sending it again only makes it stay longer */
+        const have = (await store.listObj('ph/' + parts[1])).length > 0;
+        await store.putObj('phd/' + new Date().toISOString().slice(0, 10) + '/' + parts[1], '1');
+        if (!have) await store.putObj('ph/' + parts[1], text);
+      } catch (e) { return json(501, { error: 'no_photo_store' }); }
+      return json(200, { ok: true });
+    }
     /* locked backups of the whole company, made by an office phone; the newest 7 are kept */
     if (parts[0] === 'backups') {
       if (!who.office) return json(403, { error: 'office_only' });
       if (req.method === 'GET') return backupRead(parts, store);
+      /* the phone says which photos this backup needs; the answer is the ones the server does not have yet */
+      if (req.method === 'PUT' && /^B\d{8}T\d{6}$/.test(parts[1] || '') && parts[2] === 'photos') {
+        const b = await body(), ids = b && b.ids;
+        if (!Array.isArray(ids) || ids.length > MAX_PHOTOS || !ids.every(x => PHOTO.test(x))) return json(400, { error: 'bad_request' });
+        try { await store.putObj('bk/' + parts[1] + '/photos', ids.join(',') || '-'); } catch (e) { return json(501, { error: 'no_backup_store' }); }
+        const have = new Set(await store.listObj('ph/'));
+        return json(200, { missing: ids.filter(x => !have.has('ph/' + x)) });
+      }
       if (req.method === 'PUT' && /^B\d{8}T\d{6}$/.test(parts[1] || '') && parts[2] != null) {
         const text = await req.text();
         if (parts[2] === 'meta') {
           let m; try { m = JSON.parse(text); } catch (e) { return json(400, { error: 'bad_request' }); }
           if (!(m.parts > 0 && m.parts < 400)) return json(400, { error: 'bad_request' });
-          if (/^[0-9a-f]{64}$/.test(m.proof || '')) await store.setMeta('restoreHash', await sha256hex(m.proof));
-          for (let i = 0; i < m.parts; i++) if (!(await store.getObj('bk/' + parts[1] + '/' + i))) return json(400, { error: 'missing_part' });
+          const here = new Set(await store.listObj('bk/' + parts[1] + '/'));
+          for (let i = 0; i < m.parts; i++) if (!here.has('bk/' + parts[1] + '/' + i)) return json(400, { error: 'missing_part' });
+          const need = (await photoList(store, parts[1])).filter(x => x !== '-'), have = need.length ? new Set(await store.listObj('ph/')) : null;
+          if (need.some(x => !have.has('ph/' + x))) return json(409, { error: 'missing_photo' });
           await store.putObj('bk/' + parts[1] + '/meta', JSON.stringify({ id: parts[1], parts: m.parts, size: +m.size || 0, t: new Date().toISOString() }));
-          const ids = (await store.listObj('bk/')).filter(k => k.endsWith('/meta')).map(k => k.split('/')[1]).sort().reverse();
-          for (const old of ids.slice(7)) for (const k of await store.listObj('bk/' + old + '/')) await store.delObj(k);
+          if (/^[0-9a-f]{64}$/.test(m.proof || '')) await store.setMeta('restoreHash', await sha256hex(m.proof));
+          await tidyBackups(store);
           return json(200, { ok: true });
         }
         if (!/^\d{1,3}$/.test(parts[2]) || !text.length || text.length > 8 * 1024 * 1024 || !/^[A-Za-z0-9+/=.]+$/.test(text)) return json(413, { error: 'bad_part' });
@@ -239,6 +288,7 @@ export async function handle(req, env, store) {
       const seq = await store.addMsg(to, who.box, new Date().toISOString(), b.blob);
       if (b.wake === 'urgent' || b.wake === 'normal') await wake(env, store, to === 'inbox' ? 'office' : to, b.wake);
       if (seq % 50 === 0) await store.prune(new Date(Date.now() - KEEP_DAYS * 864e5).toISOString());
+      if (seq % 500 === 0) await tidyBackups(store);
       return json(200, { ok: true, seq });
     }
 

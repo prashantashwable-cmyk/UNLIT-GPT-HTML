@@ -114,7 +114,9 @@ How the code is protected:
 ## Backups and the recovery code
 
 - **Make the recovery code (Head Quarter only):** Me → Company server → **Make the recovery code**. Write the code on paper at once, and keep it with the setup secret, away from the office phones. It is shown only once.
-- **Nightly backups:** from then on an office phone uploads a locked backup of the whole company (records and photos) once a day. The newest 7 are kept.
+- **Nightly backups:** from then on an office phone uploads a locked backup of all records once a day. The newest 7 are kept.
+- **Photos are kept once.** Each photo is locked with its own key and stands on the server one time. Messages and backups carry only its name and key, inside their lock. A photo goes when it is older than 200 days and no kept backup needs it.
+- **A copy outside the server, once a month:** **Save the locked copy** makes one locked file of the whole company. Keep it on Google Drive or a laptop. It opens with the recovery code, also without any server (**Restore the company from backup** → Choose the file). The office is reminded every 30 days.
 - **Who can open a backup:** nobody without the recovery code, not even the server or Cloudflare.
 - **If every office phone is lost:** on a new phone, choose **Restore the company from backup** on the first screen. Type the server address, the setup secret and the recovery code. The whole company comes back, and the phone becomes an office phone on the server again.
 - **Changing the code:** a new code is used from then on. Keep the old code too for older backups.

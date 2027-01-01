@@ -1,0 +1,8 @@
+{
+  // The website on Cloudflare (free plan): npx wrangler deploy. Steps and the move from GitHub Pages: server/CLOUDFLARE.md
+  "name": "aiec-os",
+  "main": "server/site-worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "build": { "command": "node server/site.mjs" },
+  "assets": { "directory": "./dist/site", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" }
+}
