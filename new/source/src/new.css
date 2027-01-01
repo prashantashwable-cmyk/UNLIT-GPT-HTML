@@ -496,4 +496,4 @@ div.leaflet-container.leaflet-container{font-family:inherit;font-size:1rem}.leaf
 .n-pse{display:flex;gap:10px;align-items:flex-start}.n-pse svg,.n-pse .ic{flex:none}
 details[data-fold="nmap"]{margin-bottom:12px}
 /* tabs between the pages of one subject */
-.n-hub{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.n-hub button{flex:1 1 auto;min-height:46px;padding:6px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:620;line-height:1.15}.n-hub .on{background:var(--graph);color:#fff;border-color:var(--graph)}
+.n-hub{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.n-hub button{flex:1 1 auto;min-height:max(48px,42px/var(--z,1));padding:6px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:620;line-height:1.15}.n-hub .on{background:var(--graph);color:#fff;border-color:var(--graph)}
