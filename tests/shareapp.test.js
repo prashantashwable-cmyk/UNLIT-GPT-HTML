@@ -2,6 +2,7 @@
    short code (a customer's lift code, otherwise their user id) so enquiries are credited to them; the message is
    ready in English, Hindi and Marathi; a QR and a printable poster; office roles also get worker invites and login
    codes. Opening a shared link remembers who shared it and the enquiry carries it. */
+const fs = require('fs'), path = require('path');
 const { launch, miss } = require('./lib');
 const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('ok -', m); };
 (async () => {
@@ -59,6 +60,16 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   await page.evaluate(() => ACT.enqMake()); await page.waitForTimeout(150);
   assert(await ev(`/Ref: PFIELD/.test(reqDecode(App.reqOut.msg).note)`), 'an enquiry from a shared link carries who shared it');
   await page.evaluate(() => { App.set.ref = null; });
+  /* the same app at any other web address shares that address, in both looks (each address keeps its own data on the phone) */
+  { const root = path.join(__dirname, '..') + '/', AT = 'https://aiec-os.example.workers.dev/', c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await c.route(/^https:/, r => { const u = new URL(r.request().url()), f = root + decodeURIComponent(u.pathname.slice(1)) + (u.pathname.endsWith('/') ? 'index.html' : ''); return u.href.startsWith(AT) && fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort('internetdisconnected'); });
+    for (const at of ['AIEC-Elevator-OS.html', 'new/']) {
+      const p = await c.newPage(); await p.goto(AT + at + '?t=1#r=PFIELD'); await p.waitForFunction(() => typeof App !== 'undefined' && App.route && App.route.name !== 'boot');
+      await p.evaluate(() => { App.set.lang = LANG = 'en'; App.set.introDone = App.set.devNoInstallGate = true; App.set.guide = false; return enterPractice(); }); await p.waitForFunction(() => S.users && S.users.PFIELD && S.users.PADMIN);
+      for (const u of ['PFIELD', 'PADMIN']) { await p.evaluate(u => { loginAs(S.users[u]); ACT.permsDone(); Notify.hide(); go('shareApp'); }, u); const m = await p.inputValue('#shMsg'); assert(m.includes(' ' + AT + at + '#r=' + u) || m.includes('\n' + AT + at + '#r=' + u), `at ${AT}${at} ${u} shares that address`); assert(!/github\.io|vercel\.app/.test(m + await p.innerHTML('main')), 'and no other address stands on the page'); }
+      await p.close();
+    }
+    await c.close(); }
   const mm = await miss(page); assert(!mm.length, 'no missing words' + (mm.length ? ': ' + mm.join(' ') : ''));
   const errs = errors.filter(e => !/net::|Failed to fetch|ERR_|nominatim|CORS policy|leaflet/i.test(e)); assert(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
   await browser.close(); console.log('SHARE APP PASSED');

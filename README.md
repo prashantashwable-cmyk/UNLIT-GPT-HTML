@@ -20,7 +20,7 @@ One downloadable HTML file (`AIEC-Elevator-OS.html`) that runs on any Android ph
 
 **Install as an app (required for real use):** real company work only opens inside the installed app; opening the link in a normal browser tab shows an install screen (Practice mode still works there for demos). The installed app also asks the phone to keep its data permanently.
 
-**Hosting:** host the repository on GitHub Pages (Settings → Pages → deploy from branch) and open the link in Chrome → **Add to Home screen**. The service worker (`sw.js`) then keeps the app working offline. Opening the HTML file directly also works; installation is only for convenience.
+**Hosting:** host the repository on Cloudflare (`server/CLOUDFLARE.md`) or GitHub Pages (Settings → Pages → deploy from branch) and open the link in Chrome → **Add to Home screen**. The service worker (`sw.js`) then keeps the app working offline. Opening the HTML file directly also works; installation is only for convenience.
 
 ---
 
@@ -526,9 +526,10 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 * Personal data stays on the phone until deleted. The Head Quarter must set a keep-and-delete policy that follows the Digital Personal Data Protection Act, 2023.
 
 ## Live sites and production safeguards
-* **Two public copies of the same version:** GitHub Pages (`https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/`) and
-  Vercel (`https://aiec-elevator-os.vercel.app/`). A push to `main` updates both. Each phone keeps its data under the
-  address it was opened from, so give each person one link; share links in the app point to the copy in use.
+* **Public copies of the same version:** GitHub Pages (`https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/`) and
+  Vercel (`https://aiec-elevator-os.vercel.app/`). A push to `main` updates both. Cloudflare is ready to be the third and the one for
+  daily work (`server/CLOUDFLARE.md`). Each phone keeps its data under the address it was opened from, so give each person one link;
+  the app shares the address it was opened from, whatever that is.
 * **Security headers (Vercel, `vercel.json`):** the pages cannot be put inside another site's frame (clickjacking),
   files are not content-sniffed, referrers are limited, and only the camera, microphone and location are allowed.
   The customer app also has a strict content security policy: it runs only its own scripts and talks only to https
@@ -605,7 +606,7 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   estimate, on pages, cards and the quotation. The customer can delete name and number at any time; the server deletes them six months after the last step. "Stop" brings the practice app back.
   The numbers are in the server's settings only, never in this repository. Test: `node tests/mylift-ask.test.js`.
 * **Where it may stand:** GitHub's rules do not allow GitHub Pages for a site that mainly serves a business. The enquiry form is there for a trial with the first people; before the
-  address is spread widely the app has to move to its own web address (Cloudflare, `server/orders/README.md`).
+  address is spread widely the app has to move to its own web address (Cloudflare: `server/CLOUDFLARE.md`, the order server `server/orders/README.md`).
 * **What is this page for?** At the foot of every page a short explanation, to read and to hear (`my-lift/help.js`). Its second line says the purpose of the page: marketing and sharing,
   price and quotation, calculation, drawings and papers, enquiry, order (`my-lift/source/help-why.mjs`; a page that is there to spread the word says so). The words stand in
   `my-lift/source/help-words.mjs`, one text for each page and each step of an order, in three languages; after a change run `node my-lift/source/help.mjs`.
@@ -630,6 +631,7 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 | `index.html` | Redirects to the app (for web hosting) |
 | `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` | "Add to Home screen" and offline support when hosted over https |
 | `vercel.json`, `.vercelignore` | Vercel: security headers, and only the apps are published |
+| `wrangler.jsonc`, `server/site.mjs`, `server/site-worker.mjs` | Cloudflare: the same files, addresses and security headers (`npm run build`, `server/CLOUDFLARE.md`) |
 | `tests/` | Automated browser tests |
 
 ## For developers

@@ -4,5 +4,9 @@
   "main": "server/site-worker.mjs",
   "compatibility_date": "2026-10-01",
   "build": { "command": "node server/site.mjs" },
-  "assets": { "directory": "./dist/site", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" }
+  "assets": { "directory": "./dist/site", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
+  // stays on when an own web address is added: phones that started here keep their work under this one
+  "workers_dev": true,
+  // one public address only: unfinished versions of other branches get none
+  "preview_urls": false
 }

@@ -1,11 +1,13 @@
-/* The whole website for Cloudflare, with the same addresses as on GitHub Pages: dist/site (made by  npx wrangler deploy  itself,
-   see wrangler.jsonc). Only what phones load goes in: no server code, no tests, no working files.
-   SITE=https://the-new-address/  also changes the addresses written inside pages (share links and their pictures). */
+/* The whole website for Cloudflare, with the same addresses as on GitHub Pages: dist/site (npm run build; npx wrangler deploy makes
+   it too, see wrangler.jsonc). Only what phones load goes in: no server code, no tests, no working files.
+   Share links in the apps follow the address by themselves. The link pictures of My Lift cannot: for them, and for an app opened as a
+   file, the final address stands in server/site-address.txt (one line, https://.../). SITE=https://.../ sets it for one try. */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, statSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
-const root = new URL('..', import.meta.url).pathname, out = root + 'dist/site/', OLD = 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/';
-const site = (process.env.SITE || '').replace(/\/*$/, '/'), move = /^https:\/\/[^/]+\.[^/]+\/$/.test(site);
+const root = new URL('..', import.meta.url).pathname, out = root + 'dist/site/', OLD = 'https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/', note = root + 'server/site-address.txt';
+const said = (process.env.SITE ?? (existsSync(note) ? readFileSync(note, 'utf8') : '')).trim(), site = said.replace(/\/*$/, '/'), move = !!said;
+if (move && !/^https:\/\/[a-z0-9.-]+\.[a-z][a-z0-9-]+\/$/.test(site)) throw new Error('not a web address like https://app.example.in/ : ' + said);
 const skip = f => /^(server|tests|android|docs|\.github|\.claude)\//.test(f) || /(^|\/)(source|android)\//.test(f) || /\.(md|toml|jsonc|ya?ml|kts?|gradle|properties|jks)$/.test(f) || /(^|\/)(package(-lock)?|vercel)\.json$|(^|\/)\.[^/]+$/.test(f);
 rmSync(out, { recursive: true, force: true });
 /* the film page of My Lift plays the order server inside the page: the files it imports go along */

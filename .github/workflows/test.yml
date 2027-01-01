@@ -3,7 +3,7 @@ name: tests
 # tests in four parts side by side. A red result means: do not ship this file to phones.
 # Every Monday the same tests also run as if it were 45 days later: rules that start on fixed dates must not break the
 # practice company or the tests as time passes (that happened on 12 Nov 2026 and was found only by an audit).
-# The last job checks that the public link really serves this version (GitHub Pages silently stopped publishing on
+# The last two jobs check that the public links really serve this version (GitHub Pages silently stopped publishing on
 # 7 Nov 2026, after the repository was made private and public again).
 on:
   pull_request:
@@ -91,3 +91,16 @@ jobs:
           done
           echo "::error::The public link still serves '$got', not '$want'. GitHub Pages is not publishing. Repository Settings > Pages > Source: Deploy from a branch > main, / (root) > Save."
           exit 1
+  cloudflare:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The Cloudflare copy is complete and serves this version (waits for its address in server/site-address.txt)
+        run: node tests/site-live.js
+        env:
+          WAIT: 18
