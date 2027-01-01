@@ -53,7 +53,7 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
 
   /* profit (office only) */
   await page.evaluate(() => { loginAs(S.users.POWNER); ACT.permsDone(); Notify.hide(); go('project', { pid: 'AIEC-P001', tab: 'money' }); }); await page.waitForTimeout(250);
-  assert(/Profit on this job/.test(await page.innerText('main')) && /Markup/.test(await page.innerText('main')), 'the Owner sees margin and markup on the job');
+  assert(/Profit on this job/.test(await page.innerText('main')) && /Margin on the cost/.test(await page.innerText('main')), 'the Owner sees the margin on the job');
   await page.evaluate(() => { loginAs(S.users.PSALES); ACT.permsDone(); Notify.hide(); go('project', { pid: 'AIEC-P001', tab: 'money' }); }); await page.waitForTimeout(200);
   assert(!/Profit on this job/.test(await page.innerText('main')), 'Sales does not');
   const own = await page.evaluate(() => { App.me = S.users.PADMIN; const p = exportPack('person', 'PTECH'); return JSON.stringify(p.events.filter(e => e.type === 'COUNTER_OFFER' || (e.type === 'CONFIG_SET' && e.data.key === 'costAuto'))); });

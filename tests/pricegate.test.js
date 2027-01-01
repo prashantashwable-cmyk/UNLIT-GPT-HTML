@@ -44,8 +44,13 @@ await perform('ORG_CREATED', null, { orgId: 'ORG-T1', name: 'Test Lifts' }, { as
     await ok('QUOTE_CREATED', pid, { discountPct: 0 }, 'SAL1');
     if (await ev(`S.projects["${pid}"].stage`) === 'quote_approval') await ok('QUOTE_DECISION', pid, { decision: 'approve', reason: 'OK' }, 'OWN1');
   };
+  /* 60% is added on the cost: 6,00,000 sells at 9,60,000. A quotation from before this rule (no mark) keeps its price for ever */
+  const mg = await page.evaluate(() => { const c = Object.assign({}, DEFAULT_CONFIG, { costAuto: 600000, install: 0, transport: 0 }), r = { type: 'auto', stops: 2, capacity: '4' }, a = calcQuote(c, r, 0), b = calcQuote(c, r, 0, true); return [a.price, a.margin, a.mc, b.price, b.margin, b.mc || 0, calcQuote(c, r, 25).why.includes('below_floor'), calcQuote(c, r, 26).why.includes('below_floor')]; });
+  assert(JSON.stringify(mg) === '[960000,60,1,1500000,60,0,false,true]', 'margin on the cost: ' + JSON.stringify(mg));
   await job('AIEC-T001', 'Asha', '9822055501'); await job('AIEC-T002', 'Bina', '9822055502');
   assert(await ev('S.projects["AIEC-T001"].stage === "quote_ready" && !pricesOk()'), 'a quotation can be made while prices are not approved');
+  const rp = await page.evaluate(() => { const was = S.projects['AIEC-T001'].quotes[0], evs = EVENTS.map(e => e.type === 'QUOTE_CREATED' && e.pid === 'AIEC-T001' ? Object.assign({}, e, { data: { discountPct: 0 } }) : e), o = rebuild(evs).projects['AIEC-T001'].quotes[0], same = rebuild(EVENTS).projects['AIEC-T001'].quotes[0]; S = rebuild(EVENTS); return { mark: was.mc, same: same.price === was.price, up: Math.abs(was.price / was.cost - 1.6) < .001, old: Math.abs(o.price / o.cost - 2.5) < .001 }; });
+  assert(rp.mark === 1 && rp.same && rp.up && rp.old, 'a new quotation is marked and stays the same after a restart; one without the mark keeps the old price: ' + JSON.stringify(rp));
   let r = await act('QUOTE_SENT', 'AIEC-T001', { channel: 'whatsapp' }, 'SAL1');
   assert(!r.ok && /err_prices_first/.test(r.err), 'but it cannot be sent');
   assert(await ev('myTasks(S.users.OWN1).filter(n => n.k === "approve_prices").length') === 1, 'the Owner has one task for both waiting quotations');
@@ -63,7 +68,7 @@ await perform('ORG_CREATED', null, { orgId: 'ORG-T1', name: 'Test Lifts' }, { as
   await page.evaluate(() => { loginAs(S.users.OWN1); ACT.permsDone(); Notify.hide(); go('home'); }); await W8(250);
   const i = await ev('(App.tasks || myTasks(App.me)).findIndex(n => n.k === "approve_prices")');
   await page.evaluate(i => ACT.openTask(String(i)), i); await W8(300);
-  assert(await ev('App.route.name') === 'rules' && /₹6,00,000/.test(await main()) && /before GST/.test(await main()), 'the task opens the price rules, with an example of what the margin means');
+  assert(await ev('App.route.name') === 'rules' && /₹6,00,000/.test(await main()) && /₹9,60,000/.test(await main()) && /before GST/.test(await main()), 'the task opens the price rules, with an example of what the margin means');
   await ok('CONFIG_SET', null, { approve: 'pricing' }, 'OWN1');
   assert(await page.evaluate(() => { let to = ''; const g = ACT.rgJump; ACT.rgJump = v => { to = v; }; ACT.openPrices(); ACT.rgJump = g; return to; }) === 'margins', 'after the costs the same task opens the margin');
   assert(!(await act('QUOTE_SENT', 'AIEC-T001', { channel: 'whatsapp' }, 'SAL1')).ok, 'costs alone are not enough: the margin is half of the price');
