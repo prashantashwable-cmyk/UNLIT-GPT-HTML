@@ -986,15 +986,16 @@ const L = {
   q_price: ['Price before tax', 'टैक्स से पहले कीमत', 'करापूर्वी किंमत'],
   q_gst: ['GST {n}%', 'GST {n}%', 'GST {n}%'],
   q_total: ['Total', 'कुल', 'एकूण'],
-  q_margin: ['Margin {n}% (internal)', 'मार्जिन {n}% (अंदरूनी)', 'मार्जिन {n}% (अंतर्गत)'],
+  q_margin: ['Margin {n}% on the cost (internal)', 'लागत पर मार्जिन {n}% (अंदरूनी)', 'खर्चावर मार्जिन {n}% (अंतर्गत)'],
   q_needs_approval: ['Needs Head Quarter approval', 'हेड क्वार्टर की मंज़ूरी चाहिए', 'हेड क्वार्टरची मंजुरी हवी'],
   q_within_rules: ['Within your limit', 'आपकी सीमा में', 'तुमच्या मर्यादेत'],
   why_over_limit: ['discount above {lim}%', 'छूट {lim}% से ज़्यादा', 'सवलत {lim}% पेक्षा जास्त'],
+  q_margin_old: ['Margin {n}% of the price, old rule (internal)', 'कीमत का {n}% मार्जिन, पुराना नियम (अंदरूनी)', 'किमतीच्या {n}% मार्जिन, जुना नियम (अंतर्गत)'],
   why_below_floor: ['margin below {min}%', 'मार्जिन {min}% से कम', 'मार्जिन {min}% पेक्षा कमी'],
   q_will_need_approval: ['This quotation will go to the Head Quarter/Admin for approval before you can send it.', 'भेजने से पहले यह कोटेशन हेड क्वार्टर/एडमिन की मंज़ूरी के लिए जाएगा।', 'पाठवण्याआधी हे कोटेशन हेड क्वार्टर/प्रशासकाच्या मंजुरीसाठी जाईल.'],
   q_version_note: ['This will be saved as version {v}. Older versions are kept.', 'यह वर्ज़न {v} के रूप में सेव होगा। पुराने वर्ज़न रखे जाते हैं।', 'हे आवृत्ती {v} म्हणून जतन होईल. जुन्या आवृत्त्या ठेवल्या जातात.'],
   f_discount_reason: ['Reason for discount', 'छूट का कारण', 'सवलतीचे कारण'],
-  margin_def: ['Margin = (price before tax − cost) ÷ price before tax. Discount = % off the list price.', 'मार्जिन = (टैक्स से पहले कीमत − लागत) ÷ टैक्स से पहले कीमत। छूट = सूची कीमत पर %।', 'मार्जिन = (करापूर्वी किंमत − खर्च) ÷ करापूर्वी किंमत. सवलत = यादी किमतीवर %.'],
+  margin_def: ['Margin = (price before tax − cost) ÷ cost. Discount = % off the list price.', 'मार्जिन = (टैक्स से पहले कीमत − लागत) ÷ लागत। छूट = सूची कीमत पर %।', 'मार्जिन = (करापूर्वी किंमत − खर्च) ÷ खर्च. सवलत = यादी किमतीवर %.'],
   quote_v: ['Quotation v{v}', 'कोटेशन v{v}', 'कोटेशन v{v}'],
   qs_pending: ['Waiting for approval', 'मंज़ूरी का इंतज़ार', 'मंजुरीची प्रतीक्षा'],
   qs_auto: ['Within standard rules', 'सामान्य नियमों में', 'नेहमीच्या नियमांत'],
@@ -1835,9 +1836,9 @@ const L = {
   profit_price: ['Price before tax', 'टैक्स से पहले कीमत', 'करापूर्वी किंमत'],
   profit_cost: ['Estimated cost (rate card)', 'अनुमानित लागत (दर सूची)', 'अंदाजे खर्च (दर यादी)'],
   profit_labour: ['Labour paid so far (inside the cost)', 'अब तक दिया गया श्रम (लागत में शामिल)', 'आतापर्यंत दिलेली मजुरी (खर्चात समाविष्ट)'],
-  profit_margin: ['Margin', 'मार्जिन', 'मार्जिन'],
-  profit_markup: ['Markup', 'मार्कअप', 'मार्कअप'],
-  profit_note: ['Margin = (price − cost) ÷ price. Markup = (price − cost) ÷ cost. Cost from rate card version {v}; real material bills are not yet in the app.', 'मार्जिन = (कीमत − लागत) ÷ कीमत। मार्कअप = (कीमत − लागत) ÷ लागत। लागत दर सूची संस्करण {v} से; असली सामान बिल अभी ऐप में नहीं।', 'मार्जिन = (किंमत − खर्च) ÷ किंमत. मार्कअप = (किंमत − खर्च) ÷ खर्च. खर्च दर यादी आवृत्ती {v} वरून; खरी साहित्य बिले अजून ॲपमध्ये नाहीत.'],
+  profit_margin: ['Margin on the cost', 'लागत पर मार्जिन', 'खर्चावर मार्जिन'],
+  profit_markup: ['Part of the price', 'कीमत का हिस्सा', 'किमतीचा भाग'],
+  profit_note: ['Margin on the cost = (price − cost) ÷ cost. Part of the price = (price − cost) ÷ price. Cost from rate card version {v}; real material bills are not yet in the app.', 'लागत पर मार्जिन = (कीमत − लागत) ÷ लागत। कीमत का हिस्सा = (कीमत − लागत) ÷ कीमत। लागत दर सूची संस्करण {v} से; असली सामान बिल अभी ऐप में नहीं।', 'खर्चावर मार्जिन = (किंमत − खर्च) ÷ खर्च. किमतीचा भाग = (किंमत − खर्च) ÷ किंमत. खर्च दर यादी आवृत्ती {v} वरून; खरी साहित्य बिले अजून ॲपमध्ये नाहीत.'],
   err_tolerance: ['The shaft is smaller than the minimum. Ask for corrections, or approve only with a variation quote.', 'शाफ्ट न्यूनतम से छोटा है। सुधार माँगें, या केवल बदलाव कोटेशन के साथ मंज़ूर करें।', 'शाफ्ट किमानपेक्षा लहान आहे. दुरुस्ती मागा, किंवा फक्त बदल कोटेशनसह मंजूर करा.'],
   err_variation: ['The customer must sign the variation quote before material is released.', 'सामान भेजने से पहले ग्राहक को बदलाव कोटेशन पर साइन करना होगा।', 'साहित्य पाठवण्यापूर्वी ग्राहकाने बदल कोटेशनवर सही करायला हवी.'],
   err_peer_check: ['Another technician must check the last safety-critical step first.', 'पहले किसी दूसरे तकनीशियन को पिछला सुरक्षा-ज़रूरी चरण जाँचना होगा।', 'आधी दुसऱ्या तंत्रज्ञाने मागील सुरक्षा-महत्त्वाची पायरी तपासायला हवी.'],
@@ -4398,9 +4399,9 @@ const L = {
   cfg_install: ['Installation cost, ₹', 'इंस्टॉलेशन लागत, ₹', 'इन्स्टॉलेशन खर्च, ₹'],
   cfg_transport: ['Transport cost, ₹', 'ढुलाई लागत, ₹', 'वाहतूक खर्च, ₹'],
   cfg_gst: ['GST %', 'GST %', 'GST %'],
-  cfg_targetMargin: ['Starting margin %', 'शुरुआती मार्जिन %', 'सुरुवातीचे मार्जिन %'],
+  cfg_targetMargin: ['Starting margin on the cost %', 'लागत पर शुरुआती मार्जिन %', 'खर्चावर सुरुवातीचे मार्जिन %'],
   cfg_salesDiscountLimit: ['Max discount Sales can give %', 'सेल्स की अधिकतम छूट %', 'विक्रीची कमाल सवलत %'],
-  cfg_minMargin: ['Minimum margin without approval %', 'बिना मंज़ूरी न्यूनतम मार्जिन %', 'मंजुरीशिवाय किमान मार्जिन %'],
+  cfg_minMargin: ['Lowest margin on the cost without approval %', 'बिना मंज़ूरी लागत पर न्यूनतम मार्जिन %', 'मंजुरीशिवाय खर्चावर किमान मार्जिन %'],
   cfg_token: ['Token amount, ₹', 'टोकन रकम, ₹', 'टोकन रक्कम, ₹'],
   cfg_arrivalPct: ['% of total paid by material arrival', 'सामान पहुँचने तक कुल का %', 'साहित्य पोहोचेपर्यंत एकूणचे %'],
   cfg_installDays: ['Installation target days', 'इंस्टॉलेशन लक्ष्य दिन', 'इन्स्टॉलेशन लक्ष्य दिवस'],
@@ -6497,7 +6498,7 @@ const pricesOk = () => App.mode === 'practice' || SELL_RULES.every(g => S.config
 const pgOpen = () => pricesOk() && !EVENTS.some(e => e.cut && e.type === 'CONFIG_SET' && e.data && e.data.key && isRateKey(e.data.key));
 /* no price may leave yet: nothing was sent to this customer before, and the prices are not approved */
 const priceWait = P => !pricesOk() && !(P.quotes || []).some(q => q.sent);
-const marginEg = () => { const m = +priceCfg().targetMargin || 0; return m < 100 ? t('mg_eg', { m, c: money(600000), p: money(600000 / (1 - m / 100)) }) : ''; };
+const marginEg = () => { const m = +priceCfg().targetMargin || 0; return t('mg_eg', { m, c: money(600000), p: money(600000 * (1 + m / 100)) }); };
 function priceCfg(at) {
   const day = safeDay(at || nowISO()), cfg = Object.assign({}, S.config);
   for (const [k, log] of Object.entries(S.priceLog || {})) { const ok = log.filter(x => effOf(x) <= day).sort((a, b) => effOf(a) < effOf(b) ? -1 : effOf(a) > effOf(b) ? 1 : a.t < b.t ? -1 : 1); cfg[k] = ok.length ? ok[ok.length - 1].value : DEFAULT_CONFIG[k]; }
@@ -6508,7 +6509,9 @@ const ratePending = () => Object.entries(S.priceLog || {}).flatMap(([k, log]) =>
 
 /* ---------- money + quotation maths (deterministic) ---------- */
 const r100 = n => Math.round(n / 100) * 100;
-function calcQuote(cfg, req, discountPct) {
+/* the margin is a part of the COST: 60% on a cost of 6,00,000 gives 9,60,000 (owner, 1 Jan 2027). Until version 118 it was a part of the price
+   (15,00,000). Each new quotation is marked `mc`; one without the mark keeps the old rule, so a price a customer already has never changes */
+function calcQuote(cfg, req, discountPct, old) {
   const d = Math.max(0, Math.min(90, +discountPct || 0));
   const base = req.type === 'manual' ? cfg.costManual : cfg.costAuto;
   const extra = Math.max(0, (+req.stops || 2) - 2) * cfg.costPerStop;
@@ -6516,19 +6519,19 @@ function calcQuote(cfg, req, discountPct) {
   const fin = req.finish === 'ss' ? cfg.costSS : 0;
   const parts = [['ql_lift', base], ['ql_stops', extra], ['ql_cap', cap], ['ql_finish', fin], ['ql_install', cfg.install], ['ql_transport', cfg.transport], ['ql_dismantle', req.job === 'replace' ? +cfg.costDismantle || 0 : 0], ['ql_special', req.special ? +cfg.costSpecial || 0 : 0], ['ql_ard', req.ard ? +cfg.costArd || 0 : 0], ['ql_curtain', req.curtain ? +cfg.costCurtain || 0 : 0], ['ql_premium', req.premium ? +cfg.costPremium || 0 : 0]];
   const cost = sum(parts.map(p => p[1]));
-  const k = 1 / (1 - cfg.targetMargin / 100);
+  const k = old ? 1 / (1 - cfg.targetMargin / 100) : 1 + cfg.targetMargin / 100;
   const lines = parts.filter(p => p[1] > 0).map(p => [p[0], r100(p[1] * k)]);
   const list = sum(lines.map(l => l[1]));
   const discount = r100(list * d / 100);
   const price = list - discount;
   const gst = Math.round(price * cfg.gst / 100);
   const total = price + gst;
-  const margin = price > 0 ? Math.round((price - cost) / price * 1000) / 10 : 0;
+  const of = old ? price : cost, margin = of > 0 ? Math.round((price - cost) / of * 1000) / 10 : 0;
   const why = [];
   if (d > cfg.salesDiscountLimit) why.push('over_limit');
   if (d > (cfg.adminDiscountLimit == null ? 100 : cfg.adminDiscountLimit)) why.push('over_admin');
   if (margin < cfg.minMargin) why.push('below_floor');
-  return { lines, cost, list, discountPct: d, discount, price, gstPct: cfg.gst, gst, total, margin, why, needsApproval: why.length > 0 };
+  return { lines, cost, list, discountPct: d, discount, price, gstPct: cfg.gst, gst, total, margin, ...(old ? {} : { mc: 1 }), why, needsApproval: why.length > 0 };
 }
 /* token credited to the material payment (default) or paid on top (Owner/CA decision); an optional cabin milestone */
 function paySchedule(cfg, total, plan) {
@@ -8910,8 +8913,8 @@ function apply(S, ev) {
     case 'FOLLOWUP_SET': P.followUp = { due: d.due, by: ev.by, note: d.note || '' }; break;
     case 'REQ_SAVED': P.req = Object.assign({}, d.req, P.survey ? { special: svSpecial(P.survey), anchors: P.survey.wall === 'brick' } : {}); P.materials = materialList(P.req); if (P.stage === 'contacted') setStage(P, 'requirements', ev); break;
     case 'QUOTE_CREATED': {
-      let q = calcQuote(priceCfg(ev.t), P.req, d.discountPct);
-      if (d.tiers) { const opts = TIERS.map(([k]) => Object.assign(calcQuote(priceCfg(ev.t), tierReq(P.req, k), d.discountPct), { k, req: tierReq(P.req, k) }));
+      const old = !d.mc; let q = calcQuote(priceCfg(ev.t), P.req, d.discountPct, old);
+      if (d.tiers) { const opts = TIERS.map(([k]) => Object.assign(calcQuote(priceCfg(ev.t), tierReq(P.req, k), d.discountPct, old), { k, req: tierReq(P.req, k) }));
         q = Object.assign({}, opts[1], { options: opts, chosen: null, why: uniq([].concat(...opts.map(o => o.why))), needsApproval: opts.some(o => o.needsApproval) }); delete q.k; }
       if (roleOf(ev.by) === 'owner' && q.margin >= S.config.minMargin && (!q.options || q.options.every(o => o.margin >= S.config.minMargin))) q.needsApproval = false;
       Object.assign(q, { v: P.quotes.length + 1, t: ev.t, by: ev.by, rv: rateVersion(ev.t), reason: d.reason || '', trade: d.trade || '', req: clone(q.options ? q.options[1].req : P.req), status: q.needsApproval ? 'pending' : 'auto', validity: S.config.validityDays });
@@ -9829,7 +9832,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 118;
+const APP_BUILD = 119;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -9865,6 +9868,7 @@ async function perform(type, pid, data, opt = {}) {
   const by = opt.as || (App.me && App.me.uid);
   /* a new job made on this phone (its key from newPid) gets the next job number */
   if (['LEAD_CREATED', 'AMC_LIFT_ADDED'].includes(type) && data && !data.no && !S.projects[pid] && /^AIEC-\d{4}-[A-Za-z0-9]{3}$/.test(pid || '')) data = Object.assign({}, data, { no: newJobNo() });
+  if (type === 'QUOTE_CREATED') data = Object.assign({}, data, { mc: 1 });
   let tt = opt.t || nowISO();
   const last = EVENTS[EVENTS.length - 1];
   /* keep records made in the same moment in order; a record from a phone whose clock ran far ahead must not drag new records into the future */
@@ -11040,7 +11044,7 @@ function profitCard(P) {
   /* actual money so far: bills, crew pay and approved expenses against the price; gross contribution, never "profit" */
   const bills = (P.invoices || []).filter(x => x.status !== 'rejected').reduce((a, x) => a + invPayable(x), 0), exps = (P.expenses || []).filter(x => x.decided && x.decided.ok).reduce((a, x) => a + x.amount, 0);
   const contrib = price - bills - labour - exps, inNow = paidTotal(P), outNow = (P.invoices || []).filter(x => x.status === 'paid').reduce((a, x) => a + invPayable(x), 0) + exps;
-  return `<div class="card"><h3>📊 ${t('profit_title')}</h3>${kv([['profit_price', money(price)], ['profit_cost', money(est)], ['profit_labour', money(labour)], ['profit_margin', margin + '%'], ['profit_markup', markup + '%']])}
+  return `<div class="card"><h3>📊 ${t('profit_title')}</h3>${kv([['profit_price', money(price)], ['profit_cost', money(est)], ['profit_labour', money(labour)], ['profit_margin', markup + '%'], ['profit_markup', margin + '%']])}
     <p class="small muted">${t('profit_note', { v: q.rv || 1 })}</p>
     <h3 style="margin-top:8px">🧾 ${t('cm_money')}</h3>${kv([['cs_bills', money(bills)], ['profit_labour', money(labour)], ['cs_exp', money(exps)], ['cs_contrib', money(contrib) + (price ? ' · ' + Math.round(contrib / price * 1000) / 10 + '%' : '')], ['cs_in', money(inNow)], ['cs_out', money(outNow)]])}
     <p class="small muted">${t('cs_note')}</p></div>`;
@@ -11052,7 +11056,7 @@ function quoteBox(q, internal) {
     <tr><td>${t('q_price')}</td><td style="text-align:right">${money(q.price)}</td></tr>
     <tr><td>${t('q_gst', { n: q.gstPct })}</td><td style="text-align:right">${money(q.gst)}</td></tr>
     <tr><td><b>${t('q_total')}</b></td><td style="text-align:right;font-size:1.15rem"><b>${money(q.total)}</b></td></tr></table>
-    ${internal ? `<div style="margin-top:8px"><span class="chip ${q.margin >= S.config.minMargin ? 'c-info' : 'c-bad'}">🔒 ${t('q_margin', { n: q.margin })}</span>
+    ${internal ? `<div style="margin-top:8px"><span class="chip ${q.margin >= S.config.minMargin ? 'c-info' : 'c-bad'}">🔒 ${t(q.mc ? 'q_margin' : 'q_margin_old', { n: q.margin })}</span>
       ${q.needsApproval ? `<span class="chip c-warn">⏳ ${t('q_needs_approval')}</span><div class="small muted" style="margin-top:4px">${q.why.map(w => t('why_' + w, { lim: w === 'over_admin' ? S.config.adminDiscountLimit : S.config.salesDiscountLimit, min: S.config.minMargin })).join(' · ')}</div>` : `<span class="chip c-ok">✅ ${t('q_within_rules')}</span>`}
       ${q.discount && q.trade ? `<div class="small" style="margin-top:4px">🤝 ${t('q_traded', { x: t('tr_' + q.trade) })}${q.reason ? ' · ' + esc(q.reason) : ''}</div>` : ''}</div>` : ''}`;
 }
@@ -14050,7 +14054,7 @@ function projInfo(P) {
       ${P.corrected.length ? `<details style="margin-top:6px"><summary class="small">✏️ ${t('corrections_history')} (${P.corrected.length})</summary>${P.corrected.map(c => `<div class="small">${fmtD(c.t, true)} · ${userTag(c.by)} · ${t(c.field === 'address' ? 'f_address' : c.field === 'phone' ? 'f_phone' : 'f_contact_name')}: <s>${esc(c.old)}</s> → <b>${esc(c.val)}</b> (${esc(c.reason)})</div>`).join('')}</details>` : ''}</div>`}
     ${seeF(u, 'lead') ? `<details class="card"><summary><b>🏍️ ${t('lead_details')}</b></summary>${leadSummary(P)}</details>` : ''}
     ${P.req ? `<div class="card"><h3>📝 ${t('lift_needs')}</h3>${reqKv(P.req)}</div>` : ''}
-    ${q && seeF(u, 'money') ? `<div class="card"><h3>📄 ${t('quote_v', { v: q.v })}</h3>${kv([['q_total', money(q.total)], ['status', t('qs_' + q.status)]])}${seeF(u, 'internal') ? `<span class="chip c-info">🔒 ${t('q_margin', { n: q.margin })}</span>` : ''}</div>` : ''}
+    ${q && seeF(u, 'money') ? `<div class="card"><h3>📄 ${t('quote_v', { v: q.v })}</h3>${kv([['q_total', money(q.total)], ['status', t('qs_' + q.status)]])}${seeF(u, 'internal') ? `<span class="chip c-info">🔒 ${t(q.mc ? 'q_margin' : 'q_margin_old', { n: q.margin })}</span>` : ''}</div>` : ''}
     <div class="card"><h3>👥 ${t('team')}</h3>${kv(team)}${P.tech && !['lost', 'amc'].includes(P.stage) && stageIdx(P.stage) >= stageIdx('material_order') && allowed('CREW_ADDED', P) && (u.role !== 'tech' || (P.tech === u.uid && gradeOf(u.uid) === 'senior')) && (u.role !== 'partner' || P.partner === u.uid) ? `<button class="btn btn-sm" style="margin-top:8px" data-a="wizOpen" data-v="crewAdd|${P.id}">👷 ${t('crew_add')}</button>` : ''}<p class="small muted">📏 ${t('js_' + jobSize(P))}</p></div>
     ${P.materials.length && stageIdx(P.stage) >= stageIdx('material_order') && P.stage !== 'lost' ? `<div class="card"><h3>📦 ${t('material')}</h3>${kv([['f_drawings', esc(P.drawings && P.drawings.ref)], ['f_seal', P.dispatch ? esc(P.dispatch.seal) : ''], ['f_vehicle', P.dispatch ? esc(P.dispatch.vehicle) : ''],
       ['arrived', P.arrival ? fmtD(P.arrival.t, true) + (P.arrival.sealMatch ? ' · ✅ ' + t('seal_match') : ' · ❌ ' + t('seal_mismatch')) : ''], ['handed_over', P.mhand ? fmtD(P.mhand.t, true) : '']])}
@@ -14210,7 +14214,7 @@ function projMoney(P) {
       ${p.hist.map(h => `<div class="small muted">${fmtD(h.t, true)} · ${t('ps_' + h.status)} · ${userName(h.by)} ${esc(h.reason || h.note || '')}</div>`).join('')}
       ${p.status === 'confirmed' && u.role === 'finance' && p.recordedBy !== u.uid ? `<button class="btn btn-sm btn-bad" data-a="payReverse" data-v="${p.id}">↩️ ${t('pay_reverse')}</button>` : ''}</div>`).join('') : `<p class="muted">${t('nothing_here')}</p>`}
       <div class="note">🏦 ${t('pay_trusted_note')}</div></div>
-    <div class="card"><h3>📄 ${t('quotations')}</h3>${quotes.length ? quotes.map(q => `<div class="list-item"><span class="grow">${t('quote_v', { v: q.v })} · ${fmtD(q.t)}<br><b>${money(q.total)}</b>${q.discountPct ? ` · −${q.discountPct}%` : ''} ${internal ? `· 🔒 ${t('q_margin', { n: q.margin })}` : ''}<br><span class="small muted">${userName(q.by)}${q.reason ? ' · ' + esc(q.reason) : ''}${q.decision ? ' · ' + t('dec_' + (q.status === 'approved' ? 'approve' : 'reject')) + ' ' + userName(q.decision.by) : ''}</span></span>
+    <div class="card"><h3>📄 ${t('quotations')}</h3>${quotes.length ? quotes.map(q => `<div class="list-item"><span class="grow">${t('quote_v', { v: q.v })} · ${fmtD(q.t)}<br><b>${money(q.total)}</b>${q.discountPct ? ` · −${q.discountPct}%` : ''} ${internal ? `· 🔒 ${t(q.mc ? 'q_margin' : 'q_margin_old', { n: q.margin })}` : ''}<br><span class="small muted">${userName(q.by)}${q.reason ? ' · ' + esc(q.reason) : ''}${q.decision ? ' · ' + t('dec_' + (q.status === 'approved' ? 'approve' : 'reject')) + ' ' + userName(q.decision.by) : ''}</span></span>
       <span class="chip c-info">${t('qs_' + q.status)}</span><button class="btn btn-sm" data-a="openDocV" data-v="${q.v}">📄</button></div>`).join('') : `<p class="muted">${t('nothing_here')}</p>`}</div>`;
 }
 function projDocs(P) {

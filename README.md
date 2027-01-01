@@ -485,7 +485,7 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 | Rule | Default |
 |---|---|
 | Prices per component | sample numbers only — enter real costs |
-| Margin: start / Sales discount limit / minimum without approval | 60% / 30% / 20% (margin = (price before tax − cost) ÷ price before tax) |
+| Margin: start / Sales discount limit / minimum without approval | 60% / 30% / 20% (margin = (price before tax − cost) ÷ cost: a cost of ₹6,00,000 at 60% sells at ₹9,60,000; quotations made before version 119 keep the old rule, margin as a part of the price) |
 | Token payment | ₹10,000 |
 | Payment milestones | 90% of total by material arrival, rest at handover |
 | Installation target | 14 days from material handover (planning target, not a penalty) |
