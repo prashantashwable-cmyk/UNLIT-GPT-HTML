@@ -116,6 +116,10 @@ export default {
   n_sure_d: ['Sales can then send it to the customer. This cannot be taken back.', 'फिर सेल्स इसे ग्राहक को भेज सकते हैं। यह वापस नहीं लिया जा सकता।', 'मग विक्री विभाग ती ग्राहकाला पाठवू शकतो. हे मागे घेता येत नाही.'],
   s_safety: ['Before work today: take these 6 photos.', 'आज काम से पहले: ये 6 फ़ोटो लें।', 'आज काम सुरू करण्यापूर्वी: हे 6 फोटो घ्या.'],
   star_5: ['Great', 'बहुत बढ़िया', 'उत्तम'],
+  /* Me: pages about one subject behind one door */
+  n_h_me: ['My profile', 'मेरी प्रोफ़ाइल', 'माझी प्रोफाइल'], n_h_help: ['Help and training', 'मदद और ट्रेनिंग', 'मदत आणि प्रशिक्षण'], n_h_people: ['People', 'लोग', 'लोक'], n_h_lifts: ['All lifts', 'सभी लिफ्ट', 'सर्व लिफ्ट'],
+  n_h_late: ['Late work', 'देर से चल रहे काम', 'उशीर झालेली कामे'], n_h_money: ['Money and bank', 'पैसा और बैंक', 'पैसे आणि बँक'], n_h_hist: ['History', 'इतिहास', 'इतिहास'], n_h_priv: ['Privacy and rights', 'गोपनीयता और अधिकार', 'गोपनीयता आणि अधिकार'],
+  n_h_phone: ['Phone and backup', 'फ़ोन और बैकअप', 'फोन आणि बॅकअप'], n_h_tabs: ['Pages about this', 'इससे जुड़े पेज', 'याविषयीची पाने'],
   /* a word that is missing in the current app: people saw the code inc_entrapment_d */
   inc_entrapment_d: ['A person was inside and could not come out. Talk to them and call for help first.', 'कोई अंदर फँस गया और बाहर नहीं आ सका। पहले उनसे बात करें और मदद बुलाएँ।', 'कोणी आत अडकले आणि बाहेर येऊ शकले नाही. आधी त्यांच्याशी बोला आणि मदत बोलवा.'],
 };
