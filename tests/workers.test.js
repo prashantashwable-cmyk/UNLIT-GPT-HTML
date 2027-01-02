@@ -48,7 +48,10 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   if (post) assert((await act('JOB_APPLIED', null, { postId: post, team: {} }, 'PPART2')).err === 'err_contract', 'and cannot apply for jobs until they do');
   await page.evaluate(() => { loginAs(S.users.PPART2); ACT.permsDone(); Notify.hide(); go('contract', {}); }); await page.waitForTimeout(250);
   const ct = await page.innerText('main');
-  assert(/independent contractor/.test(ct) && /accept or decline any job/.test(ct) && /never taken away/.test(ct) && /lawyer must review/.test(ct), 'the agreement says: contractor, free to decline, money never taken, lawyer review');
+  assert(/independent contractor/.test(ct) && /accept or decline any job/.test(ct) && /never taken away/.test(ct) && !/lawyer must review/.test(ct), 'the agreement says: contractor, free to decline, money never taken');
+  /* the note to have it checked is for the office that gives the agreement out, not for the person who signs */
+  const said = await page.evaluate(() => { const me = App.me; App.me = S.users.POWNER; const own = contractText(); App.me = me; return own; });
+  assert(/lawyer must review/.test(said), 'the office is told that a lawyer must review it');
   assert((await act('CONTRACT_ACCEPTED', null, { v: 1, consent: true, signer: 'Om', ev: [] }, 'PPART2')).err === 'err_sign', 'acceptance needs a signature');
   assert((await act('CONTRACT_ACCEPTED', null, { v: 1, consent: true, signer: 'Om', ev: await sgn() }, 'PPART2')).ok && await ev('contractOk("PPART2")'), 'accepted with name, time and signature');
   assert((await act('CONFIG_SET', null, { key: 'agreeVersion', value: 2 }, 'POWNER')).ok && !(await ev('contractOk("PPART2")')), 'a new version must be accepted again');

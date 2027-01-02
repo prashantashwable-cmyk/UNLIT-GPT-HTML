@@ -16,6 +16,8 @@ fs.writeFileSync(out + '/index.html', page.replace("'__NEW_V__'", `'${v}'`));
 fs.writeFileSync(out + '/sw.js', worker.replace('__VERSION__', v).replace('/*__PICTURES__*/', files.map(x => `'./${x[0]}'`).join(', ')));
 fs.copyFileSync(at('src/release/manifest.webmanifest'), out + '/manifest.webmanifest');
 fs.writeFileSync(out + '/LICENSES.txt', `The new look of AIEC Elevator OS uses these free works.\n\n==== Letters: Anek Devanagari (SIL Open Font License 1.1) ====\n\n${fs.readFileSync(at('assets/fonts/OFL.txt'), 'utf8').trim()}\n\n==== Line icons: Lucide ====\n\n${fs.readFileSync(at('assets/icons/LICENSE-lucide.txt'), 'utf8').trim()}\n`);
+/* the picture WhatsApp shows with the link */
+fs.copyFileSync(at('src/release/share.jpg'), out + '/share.jpg');
 for (const f of ['icon-192.png', 'icon-512.png', 'icon-mask-512.png']) fs.copyFileSync(at('src/release/icons/' + f), out + '/' + f);
 for (const f of JSON.parse(fs.readFileSync(out + '/manifest.webmanifest')).icons) if (!fs.existsSync(out + '/' + f.src)) throw new Error('icon missing ' + f.src);
 const kb = l => (l.reduce((a, f) => a + fs.statSync(`${out}/${f}`).size, 0) / 1024).toFixed(0) + ' KB';

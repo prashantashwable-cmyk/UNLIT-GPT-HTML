@@ -181,7 +181,8 @@ export async function handle(req, env, store) {
     if (req.method === 'GET' && parts[0] === 'pubkey') { const k = await store.getMeta('officePub'); return k ? json(200, { key: k }) : json(404, { error: 'not_ready' }); }
     if (req.method === 'POST' && parts[0] === 'request') {
       const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'local';
-      if (!(await store.allow('req|' + ip, 5)) || !(await store.allow('req', 60))) return json(429, { error: 'too_many' });
+      /* five a minute and forty a day from one network: phones of one mobile company share addresses, so the day stays generous */
+      if (!(await store.allow('req|' + ip, 5)) || !(await store.allow('req', 60)) || !(await store.allow('day|' + ip, 40, 864e5))) return json(429, { error: 'too_many' });
       const b = await body();
       if (!(await store.getMeta('officePub'))) return json(404, { error: 'not_ready' });
       if (!b || typeof b.blob !== 'string' || !b.blob.length || b.blob.length > 400 * 1024 || !/^[A-Za-z0-9+/=._-]+$/.test(b.blob)) return json(413, { error: 'bad_blob' });
@@ -332,7 +333,7 @@ export function memoryStore() {
     async addMsg(box, frm, t, blob) { msgs.push({ seq: ++seq, box, frm, t, blob }); return seq; },
     async listMsgs(box, after, n) { return msgs.filter(m => m.box === box && m.seq > after).slice(0, n).map(m => ({ seq: m.seq, from: m.frm, t: m.t, blob: m.blob })); },
     async prune(before) { for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].t < before) msgs.splice(i, 1); },
-    async allow(who, max) { const k = who + '|' + Math.floor(Date.now() / 60000), n = (hits.get(k) || 0) + 1; hits.set(k, n); return n <= max; }
+    async allow(who, max, span = 60000) { const k = who + '|' + Math.floor(Date.now() / span), n = (hits.get(k) || 0) + 1; hits.set(k, n); return n <= max; }
   };
 }
 
@@ -359,8 +360,8 @@ export function d1Store(db, bucket) {
     async addMsg(box, frm, t, blob) { const r = await db.prepare('INSERT INTO msgs (box, frm, t, blob) VALUES (?, ?, ?, ?)').bind(box, frm, t, blob).run(); return r.meta.last_row_id; },
     async listMsgs(box, after, n) { const r = await db.prepare('SELECT seq, frm, t, blob FROM msgs WHERE box = ? AND seq > ? ORDER BY seq LIMIT ?').bind(box, after, n).all(); return r.results.map(m => ({ seq: m.seq, from: m.frm, t: m.t, blob: m.blob })); },
     async prune(before) { await db.prepare('DELETE FROM msgs WHERE t < ?').bind(before).run(); },
-    async allow(who, max) {
-      const k = 'rate|' + who + '|' + Math.floor(Date.now() / 60000);
+    async allow(who, max, span = 60000) {
+      const k = 'rate|' + who + '|' + Math.floor(Date.now() / span);
       await db.prepare('INSERT INTO meta (k, v) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1').bind(k).run();
       const r = await db.prepare('SELECT v FROM meta WHERE k = ?').bind(k).first();
       return +r.v <= max;

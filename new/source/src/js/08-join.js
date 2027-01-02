@@ -138,7 +138,7 @@ ACT.nKey = async v => {
   const s = v === 'x' ? (j[k] || '').slice(0, -1) : ((j[k] || '') + v).slice(0, 4); j[k] = s; j.err = ''; j.first = false; render(); if (s.length < 4 || v === 'x') return;
   j.wait = true; await sleep(170); j.wait = false; if (App.nw !== j) return;
   if (j.st === 'digits') return openLink();
-  if (j.st === 'pin1') { if (easyPin(s, j.d)) { j.err = t('n_jn_easy'); j.pin1 = ''; } else j.st = 'pin2'; render(); return; }
+  if (j.st === 'pin1') { if (easyPin(s, j.d)) { j.err = t('n_jn_easy'); j.pin1 = ''; } else j.st = 'ready'; render(); return; }
   if (j.pin2 !== j.pin1) { Object.assign(j, { err: t('n_jn_diff'), st: 'pin1', pin1: '', pin2: '' }); render(); return; }
   await ownPin();
 };
@@ -163,6 +163,7 @@ SCREENS.njoin = () => {
   const cells = `<div class="n-led ${j.err ? 'bad' : ''}" role="img" aria-label="${val.length} / 4">${[0, 1, 2, 3].map(i => `<i class="${i < val.length ? 'f' : i === val.length ? 'c' : ''}">${i < val.length ? (j.st === 'digits' ? val[i] : '•') : ''}</i>`).join('')}</div>`;
   const keys = `<div class="n-key12">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'x'].map(k => k === '' ? '<span></span>' : `<button data-a="nKey" data-v="${k}" ${k === 'x' ? `aria-label="${esc(t('remove'))}"` : ''}><i>${k === 'x' ? ic('back') : k}</i></button>`).join('')}</div>`;
   const plate = num ? `<div class="n-ph"><h1>${t(head)}</h1><p class="${j.err ? 'bad' : ''}" ${j.err ? 'role="alert"' : ''}>${j.err ? esc(j.err) : t(sub)}</p></div>${cells}${keys}${j.show !== undefined && j.st === 'digits' ? `<p class="n-hint">🎓 ${t('n_jn_show', { d: j.want })}</p>` : ''}${pin ? `<button class="n-lnk" data-a="nNotMe">${t('n_jn_notme_b')}</button>` : ''}`
+    : j.st === 'ready' ? `<div class="n-ph"><h1>${t('n_e_pin_t')}</h1><p>${t('n_e_pin_d')}</p></div><div class="n-led e-see">${[...j.pin1].map(d => `<i class="f">${d}</i>`).join('')}</div>${goBtn('data-a="eIn"', t('n_e_agree'), 'right', 'e-ok')}<p class="e-pv">${t('n_e_priv')}</p><button class="n-lnk" data-a="ePinNo">${t('n_e_pin_no')}</button>`
     : j.st === 'busy' || j.st === 'save' ? `<div class="n-wup" role="status"><i></i><i></i><i></i></div><div class="n-ph"><h1>${t('n_jn_busy')}</h1></div>`
       : `<div class="n-ph n-pm"><span class="n-pi">${ic({ net: 'nonet', gone: 'lock', office: 'office', other: 'person', org: 'warn', notme: 'ok' }[j.st] || 'warn')}</span><h1>${j.st === 'org' ? esc(j.msg || '') : t('n_jn_' + j.st, { name: esc(c && S.users[c.box] ? S.users[c.box].name : '') })}</h1></div>
         ${j.st === 'net' ? goBtn('data-a="nJnAgain"', t('n_jn_again'), 'again') : j.st === 'other' ? goBtn('data-a="nJnStay"', t('n_jn_stay', { name: esc(firstName((S.users[c && c.box] || {}).name)) }), 'lock') + `<button class="btn btn-big" data-a="nJnUse">${t('n_jn_use')}</button>` : goBtn('data-a="nJnGate"', t('n_jn_gate'), 'right')}`;

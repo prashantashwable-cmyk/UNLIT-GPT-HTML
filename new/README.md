@@ -20,6 +20,19 @@ Both start at 75% screen size (Me, Settings, Screen size); each remembers its ow
 
 The new look is a layer over `AIEC-Elevator-OS.html`. Rules, prices, records and the server address are not changed by it.
 
+## The easy door
+
+A new person gives a name and a number, and nothing else. The office sees one card with one button to call, and one
+"yes" makes the WhatsApp link that brings the person in with a PIN typed once.
+
+- **The public number.** Put the 10 digits in `office` in `server.json` one folder up. Everybody can see that number.
+  Without it the WhatsApp buttons stay hidden and everything else works.
+- **Office phones first.** The short requests need version 120 or newer. Open the app once on every office phone after an
+  update: an older version passes over a short request without showing it.
+- **The link picture** is `source/src/release/share.jpg`.
+- **Another web address later.** Phones keep their work under the address they opened. Move before many people are inside,
+  and change the address in `source/src/changes.mjs` (the app address and the link picture) and in `APP_URL` of the app.
+
 ## When the app one folder up changes
 
 ```
@@ -34,10 +47,11 @@ before, and **Me** tells the office so.
 
 ```
 npm ci && npx playwright install chromium     (once)
-node new/source/checks/run.mjs                 (about 7 minutes)
+node new/source/checks/run.mjs                 (about 8 minutes)
 ```
 
-They take one lift from the first visit to the handover as ten people would, open every page for every kind of person, and
+They take one lift from the first visit to the handover as ten people would, bring two new people through the easy door,
+open every page for every kind of person, and
 try it without internet, on a slow network, after an update and after the folder was deleted. They run on every pull request
 and every push to `main` (job `newlook` in `.github/workflows/test.yml`).
 

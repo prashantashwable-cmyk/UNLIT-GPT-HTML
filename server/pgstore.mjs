@@ -49,6 +49,6 @@ export function pgStore(sql, schema = 'aiec') {
     async getObj(k) { const r = await one(sql`SELECT v FROM ${T('objs')} WHERE k = ${k}`); return r ? r.v : null; },
     async listObj(prefix) { return (await sql`SELECT k FROM ${T('objs')} WHERE starts_with(k, ${prefix}) ORDER BY k COLLATE "C"`).map(x => x.k); },
     async delObj(k) { await sql`DELETE FROM ${T('objs')} WHERE k = ${k}`; },
-    async allow(who, max) { const k = who + '|' + Math.floor(Date.now() / 60000), n = (hits.get(k) || 0) + 1; hits.set(k, n); if (hits.size > 5000) hits.clear(); return n <= max; }
+    async allow(who, max, span = 60000) { const k = who + '|' + Math.floor(Date.now() / span), n = (hits.get(k) || 0) + 1; hits.set(k, n); if (hits.size > 5000) hits.clear(); return n <= max; }
   };
 }

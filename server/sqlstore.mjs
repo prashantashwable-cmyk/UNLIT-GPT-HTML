@@ -42,7 +42,7 @@ export function sqlStore(sql) {
     async getObj(k) { const r = rows('SELECT v FROM objs WHERE k = ? ORDER BY i', k); return r.length ? r.map(x => x.v).join('') : null; },
     async listObj(prefix) { return rows('SELECT DISTINCT k FROM objs WHERE k >= ? AND k < ? ORDER BY k', prefix, prefix + '￿').map(x => x.k); },
     async delObj(k) { sql.exec('DELETE FROM objs WHERE k = ?', k); },
-    async allow(who, max) { const k = who + '|' + Math.floor(Date.now() / 60000), n = (hits.get(k) || 0) + 1; hits.set(k, n); if (hits.size > 5000) hits.clear(); return n <= max; }
+    async allow(who, max, span = 60000) { const k = who + '|' + Math.floor(Date.now() / span), n = (hits.get(k) || 0) + 1; hits.set(k, n); if (hits.size > 5000) hits.clear(); return n <= max; }
   };
 }
 

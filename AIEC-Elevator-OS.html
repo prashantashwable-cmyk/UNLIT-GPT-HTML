@@ -4941,6 +4941,13 @@ const L = {
   ev_AMC_RENEWED: ['Maintenance contract renewed', 'रखरखाव अनुबंध नवीनीकृत', 'देखभाल करार नूतनीकृत'],
   ev_APPROVAL_REQUESTED: ['Second approval asked', 'दूसरी मंज़ूरी माँगी', 'दुसरी मंजुरी मागितली'],
   ev_APPROVAL_DECIDED: ['Second approval decided', 'दूसरी मंज़ूरी का फ़ैसला', 'दुसऱ्या मंजुरीचा निर्णय'],
+  ev_WORKER_PAPER: ['Photo for the ID card or the ID sent', 'ID कार्ड की फ़ोटो या पहचान पत्र भेजा', 'ID कार्डचा फोटो किंवा ओळखपत्र पाठवले'],
+  wp_face: ['Photo of the face', 'चेहरे की फ़ोटो', 'चेहऱ्याचा फोटो'],
+  wp_id: ['Photo of the ID', 'पहचान पत्र की फ़ोटो', 'ओळखपत्राचा फोटो'],
+  wp_see: ['Touch a photo to make it larger. Only the office and this person can see them.', 'बड़ा देखने के लिए फ़ोटो दबाएँ। इन्हें सिर्फ़ ऑफ़िस और यह व्यक्ति देख सकते हैं।', 'मोठा पाहण्यासाठी फोटो दाबा. हे फक्त ऑफिस आणि ही व्यक्ती पाहू शकते.'],
+  sh_short: ['Asked with name and number only. Call first, then decide.', 'सिर्फ़ नाम और नंबर दिया है। पहले फ़ोन करें, फिर तय करें।', 'फक्त नाव आणि नंबर दिला आहे. आधी फोन करा, मग ठरवा.'],
+  sh_enq_ok: ['Called. Add to the enquiries', 'बात हुई। पूछताछ में जोड़ें', 'बोललो. चौकशीत जोडा'],
+  sh_enq_done: ['Added to the enquiries. Now plan the visit.', 'पूछताछ में जुड़ गया। अब विज़िट तय करें।', 'चौकशीत जोडले. आता भेट ठरवा.'],
   ev_WORKER_PROFILE: ['Worker profile saved', 'कर्मचारी प्रोफ़ाइल सेव', 'कर्मचारी प्रोफाइल जतन'],
   ev_DOC_VERIFIED: ['Worker document checked', 'कर्मचारी कागज़ जाँचा', 'कर्मचारी कागदपत्र तपासले'],
   ev_TRAINING_PASSED: ['Training passed', 'ट्रेनिंग पास', 'प्रशिक्षण पास'],
@@ -6085,9 +6092,11 @@ const Sync = {
           const o = await this.unseal(m.blob, rk), x = o && o.kind === 'enq' ? enqCheck(o) : joinCheck(o);
           if (x && !list.some(y => y.rid === x.rid)) {
             if (x.kind === 'enq') { for (const p of x.photos) { p.hash = await sha256(p.data); p.m = await putMedia(p.data); delete p.data; } }
-            else { x.photo = await putMedia(x.photo); x.idPhoto = await putMedia(x.idPhoto); }
+            else if (!x.short) { x.photo = await putMedia(x.photo); x.idPhoto = await putMedia(x.idPhoto); }
             x.got = m.t; list.unshift(x);
-            const old = x.prev && list.find(y => y.rid === x.prev && y.phone === x.phone); if (old && !S.joins[old.rid]) old.st = 'replaced';
+            const old = x.prev && list.find(y => y.rid === x.prev && (y.phone === x.phone || (x.short && y.short))); if (old && !S.joins[old.rid]) old.st = 'replaced';
+            /* name-and-number requests: the same number asks again = one card with a count, never a pile */
+            if (x.short) for (const y of list) if (y !== x && y.short && y.kind === x.kind && y.phone === x.phone && !jqStatus(y)) { y.st = 'replaced'; x.times = (x.times || 1) + (y.times || 1); if (y.called && !x.called) x.called = y.called; }
           }
         } catch (e) { /* a request this phone cannot open is skipped */ }
         c.jcur = m.seq;
@@ -7142,7 +7151,7 @@ function contractCard(uid) {
   return `<div class="card"><div class="row wrapw"><b class="grow">📝 ${t('ct_title')}</b><span class="chip ${ok ? 'c-ok' : 'c-warn'}">${ok ? t('ct_ok', { v: c.v, d: fmtD(c.t) }) : t('ct_needed', { v: S.config.agreeVersion })}</span></div>
     <button class="btn btn-sm" style="margin-top:6px" data-a="nav2" data-v="contract|${uid}">📄 ${t('open')}</button></div>`;
 }
-const contractText = () => `<h2>📝 ${t('ct_title')}</h2><p class="small">${t('ct_version', { v: S.config.agreeVersion })} · ${esc(S.org ? S.org.name : '')}</p><ol style="padding-left:20px">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<li style="margin:6px 0">${t('ct_p' + i)}</li>`).join('')}</ol><p class="small" style="color:var(--warn)">⚖️ ${t('ct_legal')}</p>`;
+const contractText = () => `<h2>📝 ${t('ct_title')}</h2><p class="small">${t('ct_version', { v: S.config.agreeVersion })} · ${esc(S.org ? S.org.name : '')}</p><ol style="padding-left:20px">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<li style="margin:6px 0">${t('ct_p' + i)}</li>`).join('')}</ol>${App.me && ['owner', 'admin'].includes(App.me.role) ? `<p class="small" style="color:var(--warn)">⚖️ ${t('ct_legal')}</p>` : ''}`;
 function weeksFor(uid) { return drawMemo('weeks', uid, () => weeksFor0(uid)); }
 function weeksFor0(uid) {
   const g = {};
@@ -8646,6 +8655,8 @@ const RULES = {
       return need(!ev.data.availability || ['available', 'busy', 'leave'].includes(ev.data.availability), 'err_choose');
     }
   },
+  /* the person's own photo and ID photo. A record of its own: files for other people never carry it (see exportPack) */
+  WORKER_PAPER: { roles: STAFF, check: (S, ev, u) => !['face', 'id'].includes(ev.data.k) ? 'err_choose' : ev.data.uid !== u.uid ? 'err_access' : need(ev_(ev.data).length === 1, { k: 'err_photos', v: { n: 1 } }) },
   DOC_VERIFIED: {
     roles: ['owner', 'admin'], check: (S, ev, u) => {
       if (!S.users[ev.data.uid] || ev.data.uid === u.uid) return ev.data.uid === u.uid ? 'err_same_person' : 'err_no_user';
@@ -9268,6 +9279,7 @@ function apply(S, ev) {
     case 'CAPACITY_CHECKED': P.capOk = { note: (d.note || '').trim(), t: ev.t, by: ev.by }; break;
     case 'PARTNER_STATUS_SET': { const w = worker(d.uid); (w.pstLog = w.pstLog || []).push({ s: d.status, reason: d.reason.trim(), t: ev.t, by: ev.by }); w.pst = { s: d.status, reason: d.reason.trim(), t: ev.t, by: ev.by }; break; }
     case 'PARTNER_DD_SET': { const w = worker(d.uid); (w.dd = w.dd || {})[d.item] = { ok: d.ok, note: d.note.trim(), expiry: d.expiry || null, t: ev.t, by: ev.by }; break; }
+    case 'WORKER_PAPER': { const w = worker(d.uid); w.papers = Object.assign({}, w.papers, { [d.k]: { m: ev_(d)[0].m, t: ev.t } }); break; }
     case 'WORKER_PROFILE': { const w = worker(d.uid); if (d.stripped) w.profile.filled = true; ['phone', 'area', 'skills', 'availability'].forEach(k => { if (d[k] !== undefined) w.profile[k] = k === 'phone' ? phone10(d[k]) : d[k]; }); w.profile.t = ev.t; break; }
     case 'REFERRAL_SET': { const R = refProject(d.code); P.referral = { from: R.id, code: R.lift.code, t: ev.t, by: ev.by, paid: null }; break; }
     case 'REFERRAL_REWARDED': P.referral.paid = { t: ev.t, by: ev.by, note: d.note.trim(), amount: +S.config.refReward || 0 }; break;
@@ -9832,7 +9844,7 @@ async function getMedia(key) {
    older phones answer "update the app" for them instead of guessing */
 const EV_V = 2, ACT_V = 2;
 /* shown on Me; the same number as the cache name in sw.js (checked by the tests), so anyone can tell which version a phone runs */
-const APP_BUILD = 119;
+const APP_BUILD = 120;
 const evV = ev => ev.v || 1;
 /* money going out, forgiving money, who-can-do-what and taking data off the phone need the PIN again (2-minute grace) */
 const RECHECK = (type, d) => ['REFUND_DECIDED', 'REFUND_PAID', 'CONFIG_SET', 'DATA_EXPORTED'].includes(type) || (type === 'CHARGE_SETTLED' && d.how === 'waived') || (type === 'USER_UPDATED' && d.role != null);
@@ -12659,7 +12671,27 @@ async function enqSend(ctx) {
     return true;
   } catch (e) { return false; }
 }
+/* version 3: a new person gives only name and number (a customer the area too). Everything else is asked on the phone call */
+function shortReq(o, kind) {
+  if (!o || o.v !== 3 || o.kind !== kind || !/^R[A-Z0-9]{8}$/.test(o.rid || '') || typeof o.name !== 'string' || !o.name.trim() || o.name.length > 40 || !validPhone(o.phone || '')) return null;
+  if ((o.area != null && (typeof o.area !== 'string' || o.area.length > 60)) || (o.prev && !/^R[A-Z0-9]{8}$/.test(o.prev)) || (o.ref != null && !REF_RE.test(o.ref)) || (kind === 'join' && !JOIN_ROLES.some(([r]) => r === o.role))) return null;
+  const x = { short: 1, kind, rid: o.rid, name: o.name.trim(), phone: phone10(o.phone), t: typeof o.t === 'string' ? o.t.slice(0, 30) : nowISO() }; if (o.prev) x.prev = o.prev;
+  return kind === 'enq' ? Object.assign(x, { address: (o.area || '').trim(), photos: [] }, o.ref ? { ref: o.ref } : {}) : Object.assign(x, { role: o.role, area: (o.area || '').trim(), skills: [] });
+}
+async function shortSend(o) {
+  const url = joinSrv().replace(/\/+$/, ''); if (!url) return false;
+  try { const key = await officeKey(url); if (!key) return false; return (await fetch(url + '/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blob: await Sync.seal(key, Object.assign({ v: 3, t: nowISO() }, o)) }) })).ok; } catch (e) { return false; }
+}
+/* the office says yes to a name-and-number request: a worker gets a login that only a link or a code opens, a customer becomes an enquiry with a visit to plan */
+async function shortYes(x, o = {}) {
+  if (x.kind === 'enq') return run([['ENQUIRY_ADDED', null, { eid: x.rid, name: x.name, phone: x.phone, address: x.address || '', gps: null, floors: null, who: '', note: [x.ref ? refNote(x.ref) : '', o.note || ''].filter(Boolean).join(' | ') }], ['JOIN_DECIDED', null, { rid: x.rid, ok: true, uid: App.me.uid }]]);
+  const uid = 'U' + x.rid.slice(1), role = o.role || x.role, pin = newPin(), salt = rid(10);
+  const r = await run([['USER_ADDED', null, Object.assign({ uid, name: x.name, role, salt, pin: await pinHash(pin, salt), pinLen: pin.length }, role === 'tech' ? { grade: 'trainee' } : {})], ['JOIN_DECIDED', null, { rid: x.rid, ok: true, uid }]]
+    .concat(['supplier', 'partner'].includes(role) ? [] : [['WORKER_PROFILE', null, { uid, phone: x.phone, area: x.area || '', skills: [], availability: 'available' }]]));
+  return Object.assign(r, { uid });
+}
 function enqCheck(o) {
+  if (o && o.v === 3) return shortReq(o, 'enq');
   const str = (v, n) => v == null || (typeof v === 'string' && v.length <= n), img = v => typeof v === 'string' && v.length < 300000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v);
   const num = v => typeof v === 'number' && isFinite(v), gpsOk = g => g == null || (g && num(g.lat) && num(g.lng) && Math.abs(g.lat) <= 90 && Math.abs(g.lng) <= 180);
   if (!o || o.v !== 2 || o.kind !== 'enq' || !/^R[A-Z0-9]{8}$/.test(o.rid || '') || typeof o.name !== 'string' || !o.name.trim() || o.name.length > 60 || !validPhone(o.phone || '')) return null;
@@ -12700,6 +12732,7 @@ async function joinSend(url, o, f) {
 }
 /* what the office accepts from a join request: anything else is dropped */
 function joinCheck(o) {
+  if (o && o.v === 3) return shortReq(o, 'join');
   const str = (v, n) => v == null || (typeof v === 'string' && v.length <= n), img = v => typeof v === 'string' && v.length < 300000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v);
   if (!o || o.v !== 2 || o.kind !== 'join' || !/^R[A-Z0-9]{8}$/.test(o.rid || '') || !JOIN_ROLES.some(([r]) => r === o.role) || typeof o.name !== 'string' || !o.name.trim() || o.name.length > 60) return null;
   if (!validPhone(o.phone || '') || !/^[A-Za-z0-9]{24}$/.test(o.secret || '') || !str(o.pin, 200) || !o.pin || !str(o.salt, 40) || !o.salt || !(o.pinLen >= 4 && o.pinLen <= 6)) return null;
@@ -14993,10 +15026,10 @@ SCREENS.joinCheck = ({ rid }) => {
       <button class="btn btn-big ${f.jcCalled ? 'btn-ok' : ''}" style="margin-top:10px;text-align:left" data-a="jcCalled" aria-pressed="${!!f.jcCalled}">${f.jcCalled ? '☑️' : '⬜'} ${t('jq_called')}</button>
       ${formInp('jcNote', 'jq_note', { mic: true })}<div id="ferr"></div>
       <button class="btn btn-ok btn-big" data-a="jqOk" data-v="${x.rid}">✅ ${t('jq_ok')}</button>
-      <div class="row wrapw" style="margin-top:8px"><button class="btn grow" data-a="jqMore" data-v="${x.rid}">📝 ${t('jq_more')}</button><button class="btn grow btn-bad" data-a="jqNo" data-v="${x.rid}">❌ ${t('jq_no')}</button></div>`;
+      <div class="row wrapw" style="margin-top:8px">${x.short ? '' : `<button class="btn grow" data-a="jqMore" data-v="${x.rid}">📝 ${t('jq_more')}</button>`}<button class="btn grow btn-bad" data-a="jqNo" data-v="${x.rid}">❌ ${t('jq_no')}</button></div>`;
   return topBar(t('jq_check_t'), { back: true }) + `<main class="wrap">
     <div class="card"><h2 style="margin:0">${esc(x.name)}</h2><p class="muted" style="margin:4px 0">${t('jr_' + x.role)}${x.co ? ' · ' + esc(x.co) : ''}</p>
-      ${x.prev ? `<div class="note">🔁 ${t('jq_fixed')}</div>` : ''}
+      ${x.short ? `<div class="note">📞 ${t('sh_short')}</div>` : x.prev ? `<div class="note">🔁 ${t('jq_fixed')}</div>` : ''}
       <div class="row wrapw" style="gap:8px">${pic(x.photo)}${pic(x.idPhoto)}</div>${x.photo || x.idPhoto ? `<p class="small muted">${t('jq_photo_tap')}</p>` : ''}
       <div class="row wrapw"><a class="btn btn-p" href="tel:+91${esc(x.phone)}">📞 ${esc(x.phone)}</a><a class="btn" href="https://wa.me/91${esc(x.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a></div>
       ${kv([['f_area', esc(x.area || '')], ['jq_exp', x.exp != null ? String(x.exp) : ''], ['jq_skills', (x.skills || []).map(k => t('skill_' + k)).join(', ')], ['jq_employer', esc(x.emp || '')], ['f_gst', esc(x.gst || '')], ['f_lic_no', esc(x.lic || '')], ['f_lic_exp', x.licExp ? fmtD(x.licExp) : ''],
@@ -15015,15 +15048,15 @@ function enqCheckScreen(x) {
     ...(same ? [[true, t('eq_c_same', { n: esc(userName(same.uid)) })]] : []), ...(sib ? [[true, t('eq_c_more', { n: sib })]] : [])];
   const pics = (x.photos || []).filter(p => p.m).map(p => `<img data-m="${p.m}" data-a="jqZoom" data-v="${p.m}" alt="" style="width:46%;max-width:220px;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in">`).join('');
   const decide = st ? `<div class="${st === 'ok' ? 'okbox' : 'err'}">${t('jq_st_' + st)}${d && d.note ? ': ' + esc(d.note) : ''}${d ? ' · ' + esc(userName(d.by)) + ' · ' + fmtD(d.t, true) : ''}</div>
-      ${st !== 'replaced' ? `<button class="btn" data-a="jqResend" data-v="${x.rid}">📨 ${t('jq_resend')}</button>` : ''}${d && d.uid && S.users[d.uid] && custJobs(S.users[d.uid])[0] ? `<button class="btn" data-a="openProject" data-v="${custJobs(S.users[d.uid])[0]}">🛗 ${esc(custJobs(S.users[d.uid])[0])}</button>` : ''}`
+      ${x.secret && st !== 'replaced' ? `<button class="btn" data-a="jqResend" data-v="${x.rid}">📨 ${t('jq_resend')}</button>` : ''}${d && d.uid && S.users[d.uid] && custJobs(S.users[d.uid])[0] ? `<button class="btn" data-a="openProject" data-v="${custJobs(S.users[d.uid])[0]}">🛗 ${esc(custJobs(S.users[d.uid])[0])}</button>` : ''}`
     : `${formInp('jcNote', 'jq_note', { mic: true })}<div id="ferr"></div>
-      <button class="btn btn-ok btn-big" data-a="jqOk" data-v="${x.rid}">✅ ${t('eq_ok')}</button>
+      <button class="btn btn-ok btn-big" data-a="jqOk" data-v="${x.rid}">✅ ${t(x.short ? 'sh_enq_ok' : 'eq_ok')}</button>
       <button class="btn btn-bad" style="margin-top:8px" data-a="jqNo" data-v="${x.rid}">❌ ${t('eq_no')}</button>`;
   return topBar(t('jq_check_t'), { back: true }) + `<main class="wrap">
-    <div class="card"><h2 style="margin:0">${esc(x.name)}</h2><p class="muted" style="margin:4px 0">🛗 ${t('cl_new_lift')}</p>${x.prev ? `<div class="note">🔁 ${t('eq_changed')}</div>` : ''}${same && !st ? `<div class="okbox">👤 ${t('eq_c_same', { n: esc(userName(same.uid)) })}</div>` : ''}
+    <div class="card"><h2 style="margin:0">${esc(x.name)}</h2><p class="muted" style="margin:4px 0">🛗 ${t('cl_new_lift')}</p>${x.short ? `<div class="note">📞 ${t('sh_short')}</div>` : x.prev ? `<div class="note">🔁 ${t('eq_changed')}</div>` : ''}${same && !st ? `<div class="okbox">👤 ${t('eq_c_same', { n: esc(userName(same.uid)) })}</div>` : ''}
       <div class="row wrapw" style="gap:8px">${pics}</div>${pics ? `<p class="small muted">${t('jq_photo_tap')}</p>` : ''}
       <div class="row wrapw"><a class="btn btn-p" href="tel:+91${esc(x.phone)}">📞 ${esc(x.phone)}</a><a class="btn" href="https://wa.me/91${esc(x.phone)}" target="_blank" rel="noopener">💬 WhatsApp</a>${x.gps ? `<a class="btn" href="${mapsLink(x.gps)}" target="_blank" rel="noopener">🗺️ ${t('open_map')}</a>` : ''}</div>
-      ${kv([['sha_ref', x.ref ? esc(S.users[x.ref] ? userName(x.ref) : x.ref) : ''], ['f_address', esc(x.address || '')], ['f_landmark', esc(x.landmark || '')], ['f_tower', esc(x.tower || '')], ['q_shaft_ready', t(x.shaft === 'unknown' ? 'not_sure' : x.shaft)], ['q_floors', x.floors == null ? t('not_sure') : String(x.floors)], ['q_btype', t('bt_' + x.bType)], ['q_need', t('nd_' + x.need)], ['f_note', esc(x.note || '')]])}</div>
+      ${kv([['sha_ref', x.ref ? esc(S.users[x.ref] ? userName(x.ref) : x.ref) : ''], ['f_address', esc(x.address || '')], ['f_landmark', esc(x.landmark || '')], ['f_tower', esc(x.tower || '')], ...(x.short ? [] : [['q_shaft_ready', t(x.shaft === 'unknown' ? 'not_sure' : x.shaft)], ['q_floors', x.floors == null ? t('not_sure') : String(x.floors)], ['q_btype', t('bt_' + x.bType)], ['q_need', t('nd_' + x.need)]]), ['f_note', esc(x.note || '')]])}</div>
     ${x.more ? `<div class="card"><h3 style="margin-top:0">📱 ${t('ca_from')}</h3><p class="small muted">${t('ca_ref')}: <b>${esc(x.more.ref)}</b></p>${kvRows(x.more.rows)}
       ${x.more.survey ? `<div class="note">📐 <b>${t('ca_survey')}</b>${kvRows(x.more.svRows)}</div>` : ''}${x.fin ? `<div class="note">🏦 ${t('ca_fin_' + x.fin.want)}</div>` : ''}</div>` : ''}
     <div class="card"><h3 style="margin-top:0">🔎 ${t('jq_check_t')}</h3>${checks.map(([ok, txt]) => `<div style="margin:4px 0">${ok ? '✅' : '⚠️'} ${txt}</div>`).join('')}</div>
@@ -15698,7 +15731,7 @@ SCREENS.worker = ({ uid }) => {
     ${gradeOf(uid) ? ladderCard(uid, { short: true }) : ''}${trialCard(uid)}
     <div class="card"><h3>👤 ${t('profile')}</h3>${kv([['f_phone', esc(p.phone || '')], ['w_area', esc(p.area || '')], ['w_avail', p.availability ? t('av_' + p.availability) : ''], ['w_skills', (p.skills || []).map(x => t('skill_' + x)).join(', ')]])}
       ${u.role === 'customer' ? '' : `<button class="btn btn-sm" style="margin-top:8px" data-a="wizOpen" data-v="wprofile||uid|${uid}">✏️ ${t('edit')}</button>`}<p class="small muted">${t('w_privacy')}</p></div>
-    <div class="card"><h3>🪪 ${t('w_docs')}</h3>${DOCS.map(d => `<div class="list-item"><span class="grow">${t('doc_' + d)}</span><span class="chip ${w.docs[d] === 'verified' ? 'c-ok' : w.docs[d] === 'rejected' ? 'c-bad' : 'c-mute'}">${t('ds_' + (w.docs[d] || 'pending'))}</span>
+    <div class="card"><h3>🪪 ${t('w_docs')}</h3>${(adm || uid === me.uid) && w.papers ? `<div class="photos">${['face', 'id'].filter(k => w.papers[k]).map(k => `<figure style="margin:0"><img data-m="${w.papers[k].m}" data-a="jqZoom" data-v="${w.papers[k].m}" alt="${esc(t('wp_' + k))}" style="width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in"><figcaption class="small">${t('wp_' + k)}</figcaption></figure>`).join('')}</div><p class="small muted">${t('wp_see')}</p>` : ''}${DOCS.map(d => `<div class="list-item"><span class="grow">${t('doc_' + d)}</span><span class="chip ${w.docs[d] === 'verified' ? 'c-ok' : w.docs[d] === 'rejected' ? 'c-bad' : 'c-mute'}">${t('ds_' + (w.docs[d] || 'pending'))}</span>
       ${adm ? `<button class="btn btn-sm" data-a="docVerify" data-v="${uid}|${d}|verified">✅</button><button class="btn btn-sm" data-a="docVerify" data-v="${uid}|${d}|rejected">❌</button>` : ''}</div>`).join('')}<p class="small muted">${t('w_docs_note')}</p></div>
     <div class="card"><h3>🎓 ${t('training')}</h3>${modulesFor(u.role).map(m => `<div class="list-item"><span>${w.training[m] ? '✅' : '⬜'}</span><span class="grow">${t('tr_' + m + '_t')}${w.training[m] ? `<br><span class="small muted">${fmtD(w.training[m].t)} · ${w.training[m].score}/3</span>` : ''}</span>${uid === me.uid && !w.training[m] ? `<button class="btn btn-sm btn-p" data-a="wizOpen" data-v="train||module|${m}">▶</button>` : ''}</div>`).join('') || `<p class="muted">${t('nothing_here')}</p>`}</div>
     ${u.role === 'tech' && u.company && (me.uid === u.company || ['owner', 'admin'].includes(me.role)) ? `<button class="btn" data-a="wizOpen" data-v="shareSet||uid|${uid}">💰 ${t('sh_btn', { p: (S.workers[uid] || {}).share ?? '—' })}</button>` : ''}
@@ -16968,6 +17001,12 @@ const ACT = {
   jcCalled: () => { App.form.jcCalled = !App.form.jcCalled; render(); },
   jqOk: async v => {
     const x = (App.joinReqs || []).find(y => y.rid === v), f = App.form; if (!x) return;
+    if (x.short) {
+      if (x.kind !== 'enq' && !f.jcCalled) { const el = $('#ferr'); if (el) el.innerHTML = `<div class="err">${t('jq_need_call')}</div>`; toast(t('jq_need_call'), true); return; }
+      const r = await shortYes(x, { role: f.jcRole, note: (f.jcNote || '').trim() }); if (!r.ok) { toast(t(r.err || 'err_access'), true); return; }
+      if (x.kind === 'enq') { toast(t('sh_enq_done')); go('enquiries', {}, { replace: true }); } else { render(); ACT.codeFor(r.uid); }
+      return;
+    }
     if (x.kind === 'enq') {
       const pid = newPid(), same = sameCust(x);
       const uid = same ? same.uid : 'U' + x.rid.slice(1), ev = x.photos.filter(p => p.m).map(p => ({ id: 'E' + rid(10), m: p.m, kind: 'photo', label: p.label, t: p.t, gps: p.gps, hash: p.hash, dev: 'customer app', q: {} }));
@@ -16997,6 +17036,7 @@ const ACT = {
     const x = (App.joinReqs || []).find(y => y.rid === v), note = (App.form.jcNote || '').trim(); if (!x) return;
     if (!note) { toast(t('err_reason'), true); return; }
     const r = await perform('JOIN_DECIDED', null, { rid: x.rid, ok: false, note }); if (!r.ok) return;
+    if (x.short) { toast(t('saved_item')); render(); return; }
     const a = await jqAnswer(x, { decision: 'no', note }); x.answered = a.ok ? nowISO() : '';
     for (const k of ['photo', 'idPhoto']) if (x[k]) { await KV.del(App.ns + 'm:' + x[k]); MEDIA.delete(x[k]); x[k] = ''; }
     for (const p of x.photos || []) if (p.m) { await KV.del(App.ns + 'm:' + p.m); MEDIA.delete(p.m); p.m = ''; }
@@ -17709,7 +17749,7 @@ async function boot() {
   Sync.start();
   /* a new person waiting for the office's answer: check every minute while the app is open */
   setInterval(() => { if (!document.hidden) myReqPoll(); }, 60000); setTimeout(myReqPoll, 1500);
-  if (/^https?:$/.test(location.protocol)) fetch('server.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && /^https:\/\/[^\s]+$/.test(j.url || '')) { const had = joinSrv(); App.defaultSrv = j.url.replace(/\/+$/, ''); if (App.set.defSrv !== App.defaultSrv) { App.set.defSrv = App.defaultSrv; saveSettings(); } if (!had && App.route && App.route.name === 'door') render(); } }).catch(() => { });
+  if (/^https?:$/.test(location.protocol)) fetch('server.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && /^https:\/\/[^\s]+$/.test(j.url || '')) { const had = joinSrv(); App.defaultSrv = j.url.replace(/\/+$/, ''); const off = phone10(j.office || ''), pub = validPhone(off) ? off : ''; if (App.set.defSrv !== App.defaultSrv || (App.set.pubOffice || '') !== pub) { App.set.defSrv = App.defaultSrv; App.set.pubOffice = pub; saveSettings(); } if (!had && App.route && App.route.name === 'door') render(); } }).catch(() => { });
   KV.get(App.ns + 'reports').then(v => { App.reports = v || []; }).catch(() => { });
   window.addEventListener('offline', () => toast(t('offline_saved')));
   window.addEventListener('online', () => toast(t('online_again')));
