@@ -32,7 +32,8 @@ The same places for everybody, from the owner to the customer (`source/src/js/23
    work today, money to collect. Each number opens the list it was counted from.
 
 Everything else from the page before stands in "More". A new company finds its first steps in the
-big card: the team, the phone number, the first customer. Each one goes away when it is done.
+big card: the team, the phone number, the first customer. Each one goes away when it is done, and with the first
+lift in the app an open step is only a line.
 
 ## The easy door
 
@@ -65,8 +66,8 @@ node new/source/checks/run.mjs                 (about 10 minutes)
 ```
 
 They take one lift from the first visit to the handover as ten people would, bring two new people through the easy door, press every button
-and number on the first page of every person, open every page for every kind of person, and
-try it without internet, on a slow network, after an update and after the folder was deleted. They run on every pull request
+and number on the first page of every person, measure that every word there can be read in the dark look, open every page for every
+kind of person, and try it without internet, on a slow network, after an update and after the folder was deleted. They run on every pull request
 and every push to `main` (job `newlook` in `.github/workflows/test.yml`).
 
 ## To take the new look away
