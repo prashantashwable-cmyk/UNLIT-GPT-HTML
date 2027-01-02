@@ -65,7 +65,7 @@ async function promised(x, b, lift, c) {
   const sum = r => price(book(r), lift).total; return { rule: sum(q) < sum(c) ? { ...c, ...pick(q, RATES) } : c, quo: { at: b.at, no: no1 } };
 }
 /* real enquiries: the customer writes name and number, the owner calls. On only when the owner has switched it on with a phone number. What the customer's page needs to know about it: whom to call, and whether the prices are still estimates */
-const asksOn = c => !!(c.ask && c.ask.on && c.ask.tel), asking = (c, rough = c.sample) => asksOn(c) ? { tel: c.ask.tel, wa: c.ask.wa || c.ask.tel, rough: !!rough, ...(c.wa && c.wa.on ? { auto: true } : {}) } : null;
+const asksOn = c => !!(c.ask && c.ask.on && c.ask.tel), asking = (c, rough = c.sample) => asksOn(c) ? { tel: c.ask.tel, wa: c.ask.wa || c.ask.tel, rough: !!rough, short: true, ...(c.wa && c.wa.on ? { auto: true } : {}) } : null;
 /* the name of a firm that is only a sample is never shown to a real customer */
 const firmSeen = (f, c) => asksOn(c) && /^SAMPLE/.test(f.lic || '') ? { name: '', lic: '' } : { name: f.name || '', lic: f.lic || '' };
 async function firms(x) {
@@ -147,7 +147,7 @@ async function other(x, o) { for (const f of await firms(x)) if (f.on && !o.trie
 export async function sweep(x) {
   for (const r of await x.store.list('order', { from: 1, upto: x.now, max: 25 })) try { await run(x, r.id); } catch (e) { console.error('order', r.id, e && e.message); }
   if (await x.store.add('sweep:' + Math.floor(x.now / HOUR)) !== 1) return;
-  await x.store.drop('l:', 'l:' + F.dayOf(x.now)); await x.store.drop('sweep:', 'sweep:' + Math.floor(x.now / HOUR));
+  await x.store.drop('l:', 'l:' + F.dayOf(x.now)); await x.store.drop('sweep:', 'sweep:' + Math.floor(x.now / HOUR)); await x.store.drop('step:', 'step:' + F.dayOf(x.now - 60 * DAY));
   for (const r of await x.store.list('slot', { upto: x.now - DAY, max: 200 })) await x.store.del('slot', r.id);
   for (const k of ['plan', 'fam', 'board']) for (const r of await x.store.list(k, { upto: x.now, max: 200 })) await x.store.del(k, r.id);
   await askSweep(x);
@@ -230,12 +230,14 @@ function faceOf(b) { if (b.face === undefined) return ''; if (b.agree !== true) 
 function spotOf(b) { if (b.gps === undefined) return null; if (b.agree !== true) no('agree'); const { lat, lng, acc } = obj(b.gps), ok = (v, m) => typeof v === 'number' && Math.abs(v) <= m; if (!ok(lat, 90) || !ok(lng, 180) || !ok(acc, 1e8) || acc < 0) no('gps'); return { lat: +lat.toFixed(5), lng: +lng.toFixed(5), acc: Math.ceil(acc) }; }
 async function askFace(x, id) { id = String(id || ''); const r = await x.store.get('ask', id), f = FACE(id); if (!r || r.d.gone || !r.d.face) no('none'); const p = await x.store.blobGet(f.id); return p && p.own === f.own ? { d: p.d } : no('none'); }
 async function askId(x, k) { if (typeof k !== 'string' || !/^[a-z0-9]{24}$/.test(k)) no('key'); const h = await print256('ask:' + k + x.sys.salt); return { id: h.slice(0, 12), no: String(parseInt(h.slice(12, 24), 16) % 90000 + 10000), keyh: await print256(k) }; }
+/* whoever only leaves a number says so (short), and may leave name and area empty. An older page sends all three */
+const some = (b, k, max) => b.short === true && !String(b[k] || '').trim() ? '' : clean(b[k], max, 2);
 async function askNew(x, b) {
   const c = await rules(x); if (!asksOn(c)) no('off'); const phone = phone10(b.phone), w = await askId(x, b.k), was = await x.store.get('ask', w.id); if (was) return was.d.gone ? no('gone') : askAnswer(x, was.d, c);
   await limit(x, 'ask', 30); if (await x.store.add(`l:${F.dayOf(x.now)}:asks`) > 400) no('slow');
   /* about a lift that already runs: the answers to the nine questions of the law, how many lifts, how many floors. There is no price before somebody has seen it */
   const law = b.law === undefined ? null : cleanLaw(b.law) || no('law'), lift = { ...LIFT, ...pick(law ? {} : obj(b.lift), Object.keys(LIFT)) }; if (badLift(lift)) no('lift'); const deals = Object.fromEntries(['fast', 'amc', 'two'].filter(q => b.deals && b.deals[q] === true).map(q => [q, true])), way = law ? null : await promised(x, b.quo, lift, c), face = faceOf(b), gps = spotOf(b), f = FACE(w.id);
-  const d = { ...w, t: x.now, last: x.now, s: 'new', name: clean(b.name, 60, 2), phone, area: clean(b.area, 120, 2), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), ...(law ? { lift: null, law, deals: {}, est: 0, rough: false, quo: null } : { lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo }), from: code(b.r, 16), rang: 1, visit: '', note: '', ...(face ? { face: true } : {}), ...(gps ? { gps } : {}), ...(face || gps ? { agreed: x.now } : {}), ...(b.wa === true ? { wa: { yes: x.now, log: [] } } : {}) };
+  const d = { ...w, t: x.now, last: x.now, s: 'new', name: some(b, 'name', 60), phone, area: some(b, 'area', 120), when: WHEN.includes(b.when) ? b.when : 'any', say: b.say ? clean(b.say, 500) : '', lang: langOf(b.lang), ...(law ? { lift: null, law, deals: {}, est: 0, rough: false, quo: null } : { lift: cleanLift(lift), deals, est: price(book(way.rule), lift, deals).total, rough: !!c.sample, quo: way.quo }), from: code(b.r, 16), rang: 1, visit: '', note: '', ...(face ? { face: true } : {}), ...(gps ? { gps } : {}), ...(face || gps ? { agreed: x.now } : {}), ...(b.wa === true ? { wa: { yes: x.now, log: [] } } : {}) };
   if (face) await x.store.blobPut(f.id, f.own, face);
   if (!await askPut(x, d, 0)) { const r = await x.store.get('ask', w.id); if (!r || !r.d.face) await x.store.blobDel(f.own); return r && !r.d.gone ? askAnswer(x, r.d, c) : no('busy'); }
   await x.store.add('asks:' + F.dayOf(x.now)); if (await x.store.add(`l:${F.dayOf(x.now)}:ringask:${Math.floor(x.now / MIN)}`) === 1) await bells(x, ['w']); await waTell(x, w.id, 'got'); return askAnswer(x, d, c);
@@ -379,9 +381,12 @@ async function poll(x, b) {
 }
 /* counts without names: how many came, how many of them through a link somebody sent, and which idea brought them */
 export const KINDS = ['lift', 'fam', 'vote', 'notice', 'stairs', 'film', 'paati', 'photo', 'poll', 'carry', 'button', 'draw', 'farewell', 'ride', 'follow', 'done', 'fest', 'steps', 'plate', 'arch', 'box', 'near', 'app', 'door', 'floor', 'gate', 'album', 'rush', 'sqft', 'date', 'quote', 'bill', 'plan', 'docs', 'form', 'job', 'fit', 'guess', 'ac', 'quiz', 'board', 'sun', 'doors', 'quo', 'legal', 'lboard'];
+/* how far people come on the first page: opened, other floors, other people, the society, WhatsApp, call, a number left, the vote sent, everything else. One phone counts once a day for each, and no phone is known by it */
+export const STEPS = ['in', 'up', 'who', 'soc', 'wa', 'call', 'num', 'vote', 'more'];
 async function hit(x, b) {
   await limit(x, 'hit', 1500); const d = F.dayOf(x.now), c = KINDS.includes(b.c) ? b.c : '', r = code(b.r, 12);
   if (b.k === 'new') { await x.store.add('n:' + d); if (r) await x.store.add('nr:' + d); if (c && r) await x.store.add(`c:${c}:new`); }
+  else if (b.k === 'step') { if (!STEPS.includes(b.s)) no('what'); await x.store.add(`step:${d}:${b.s}`); }
   else if (b.k === 'share') { if (b.f === 1) await x.store.add('s:' + d); if (c) await x.store.add(`c:${c}:sent`); } else if (b.k === 'open') { if (c) await x.store.add(`c:${c}:open`); } else no('what');
   return { ok: true };
 }
@@ -408,11 +413,12 @@ async function login(x, b) {
 /* a first owner: the claim code is given to the owner by hand and works once */
 export async function setClaim(store, text) { const r = await store.get('owner', 'main'), d = { claimh: await print256(text.trim().toUpperCase()) }; return store.put('owner', 'main', r ? { ...r.d, ...d } : d, r ? r.v : 0); }
 async function ownerView(x) {
-  const c = await rules(x), fs = await firms(x), all = (await x.store.list('order')).map(r => r.d), sum = await x.store.sum('n:'), via = await x.store.sum('nr:'), sent = await x.store.sum('s:'), kinds = await x.store.sum('c:'), d = F.dayOf(x.now), from = F.dayOf(x.now - 29 * DAY);
+  const c = await rules(x), fs = await firms(x), all = (await x.store.list('order')).map(r => r.d), sum = await x.store.sum('n:'), via = await x.store.sum('nr:'), sent = await x.store.sum('s:'), kinds = await x.store.sum('c:'), went = await x.store.sum('step:'), d = F.dayOf(x.now), from = F.dayOf(x.now - 29 * DAY);
   const last = (o, p) => Object.entries(o).filter(([k]) => k.slice(p.length) >= from).reduce((a, [, n]) => a + n, 0), n30 = last(sum, 'n:'), v30 = last(via, 'nr:'), view = all.map(o => F.forOwner(o, x.now)).sort((a, b) => b.made - a.made);
   return {
     practice: !x.live, now: x.now, cfg: c, today: { fresh: sum['n:' + d] || 0, k: n30 ? (v30 / n30).toFixed(2) : '0', open: all.filter(o => o.s !== 'closed' && o.s !== 'done').length, due: view.flatMap(o => o.owed).filter(q => !q.paid).reduce((a, q) => a + q.n, 0), sent: sent['s:' + d] || 0, n30, v30 },
     probs: view.flatMap(o => o.probs.map(p => ({ ...p, o: o.id, name: o.name, phone: o.phone, s: o.s }))).sort((a, b) => a.t - b.t), orders: view.map(({ owed, probs, msgs, ...o }) => ({ ...o, open: probs.length })).slice(0, 200), due: view.flatMap(o => o.owed.filter(q => !q.paid).map(q => ({ ...q, o: o.id, name: o.name }))).sort((a, b) => a.t - b.t),
+    steps: Object.fromEntries(STEPS.map(k => [k, Object.entries(went).reduce((a, [q, n]) => q.slice(5, 15) >= from && q.slice(16) === k ? a + n : a, 0)])),
     kinds: KINDS.map(k => ({ k, sent: kinds[`c:${k}:sent`] || 0, open: kinds[`c:${k}:open`] || 0, fresh: kinds[`c:${k}:new`] || 0 })).filter(q => q.sent || q.open), firms: fs.map(f => ({ id: f.id, name: f.name, lic: f.lic, phone: f.phone, on: f.on, cap: f.cap || 1, link: !!f.keyh })), ready: ready(x, c, fs), asks: (await x.store.list('ask', { max: 1000 })).map(r => { const { keyh, ...d } = r.d; return d; }).sort((a, b) => b.t - a.t).slice(0, 400), wa: waSeen(x, c, (await x.store.sum('wa:' + d))['wa:' + d] || 0), odd: (await x.store.list('odd')).map(r => ({ id: r.id, ...r.d })),
     msgs: all.flatMap(o => o.msgs.filter(m => !x.live || m.who === 'owner').map(m => ({ ...m, o: o.id }))).sort((a, b) => b.t - a.t).slice(0, 30)
   };
@@ -441,7 +447,7 @@ async function ownerDo(x, e) {
 /* ---------- addresses ---------- */
 const ROUTE = {
   health: async x => ({ ok: true, v: VERSION, mode: x.live ? 'live' : 'practice' }),
-  book: async x => { const c = await rules(x), fs = await firms(x), f = fs.find(q => q.on) || {}, why = await shut(x, c, fs); return { practice: !x.live, open: !why, why, book: book(c), firm: firmSeen(f, c), seller: c.seller, ask: asking(c), site: x.site, best: await best(x), all: await together(x), v: VERSION, now: x.now, seal: await sealOf(x, x.now) }; },
+  book: async x => { const c = await rules(x), fs = await firms(x), f = fs.find(q => q.on) || {}, why = await shut(x, c, fs); return { practice: !x.live, open: !why, why, book: book(c), firm: firmSeen(f, c), seller: c.seller, ask: asking(c), site: x.site, best: await best(x), all: await together(x), steps: true, v: VERSION, now: x.now, seal: await sealOf(x, x.now) }; },
   /* a quotation once more, out of our own price rules of that moment: a changed link can never show a price that we did not make */
   rates: async (x, { id }) => { const m = /^([0-9a-z]{8})([0-9a-f]{8})$/.exec(id || ''), at = m ? parseInt(m[1], 36) : 0; if (!m || !same(m[2], await sealOf(x, at))) no('none'); const c = await rules(x), { q, until, ok } = await ratesOf(x, at, c); if (!ok) no('over', { until }); const f = (await firms(x)).find(w => w.on) || {}; return { practice: !x.live, book: book(q), until, firm: firmSeen(f, c), seller: c.seller, ask: asking(c, q.sample), now: x.now }; },
   slots: async x => { const f = (await firms(x)).find(q => q.on); return { days: f ? await freeSlots(x, f) : [] }; },

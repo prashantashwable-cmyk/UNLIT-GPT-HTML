@@ -2,12 +2,11 @@
    Everything else is fetched only when somebody goes there, so the first page opens fast on a weak network.
    A page is { html, load?, after?, fresh?, leave? } in PAGES; every button says in data-do what it does. */
 import { LIFT, MINSTOPS, MAXSTOPS, CABINS, badLift, flatsOf, price, building, shares, stages, withGst, unpack, inr } from './engine.js';
-import { $, $$, esc, t, br, L, ic, img, bar, brand, cofoot, letters, stepper, toast, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO, dayOf, shut, enter, overdue } from './ui.js';
+import { $, $$, esc, t, br, L, ic, img, bar, brand, cofoot, letters, stepper, toast, lang, setLang, LANGS, LNAME, mem, keep, ROOT, DEMO } from './ui.js';
 import { api, getBook, hit } from './net.js';
-import { app, S, ask, soc, B, practice, asking, rough, bookW, askCard, restrip, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, IDEA, tile, orders, noteOrder } from './state.js';
+import { step, counted } from './steps.js';
+import { app, S, ask, soc, B, practice, asking, rough, bookW, askCard, restrip, gplus, strip, show, quote, save, PAGES, DO, go, swap, back, nav, redraw, draw, wait, oops, fail, busy, rangeOf, orders, noteOrder } from './state.js';
 import { readLink, myCode } from './share.js';
-import { festNow } from './fest.js';
-import { daysLeft } from './due.js';
 import * as life from './life.js';
 import { explain, aloud, hear, quiet, talks } from './help.js';
 
@@ -16,58 +15,56 @@ const ROOMS = [0, 1, 2, 3, 4, 5, 6, 7, 2, 5], hour = new Date().getHours(), SKY 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, nap = ms => new Promise(r => setTimeout(r, ms));
 const H = { pos: 0, lit: new Set(), turn: 0, seen: calm || !!mem.rode, idle: 0, rides: 0, sum: 0, big: false, calls: [], busy: false, been: new Set(), u: 40 };        // where the cabin is, which rooms have light, was the first ride shown, the last price; the buttons that were pressed, the floors that were visited
 const top = () => S.lift.stops - 1, cabPic = () => 'cab' + (S.lift.cap > 6 ? 8 : S.lift.cap);
+/* the price book of this page: the server's, and while that one is silent the last one known. Then the price is called an estimate, and nothing can be ordered with it */
+let last = null; const bookNow = () => S.shop ? S.shop.book : last;
+async function late() { if (S.shop || last) return; try { last = (mem.shop || {}).d ? mem.shop.d.book : (await import('./last.js')).default.book; } catch { return; } if (cur.p === '' && !S.shop) paint(); }
+const line = () => asking() || !S.shop && !S.lost ? '' : strip();          // with real enquiries the way to us stands large below, so no line above
+/* what somebody can do with the price. With real enquiries: write or call, in one tap, with the lift and its price already in the message. In practice there is nobody to call: then it goes to the family */
+function ways() {
+  const a = S.shop && S.shop.ask, off = S.shop || S.lost ? '' : ' disabled', own = (v, w, p) => `<button class="b pale" data-do="go" data-v="${v}"${off}>${p}${t(w)}</button>`;
+  const main = soc() ? `<button class="b wa" data-do="group"${off}>${ic('wa')}${t('to_group')}</button>` : a ? `<a class="b wa" data-step="wa" target="_blank" rel="noopener">${ic('wa')}${t('wa_ask')}</a>` : `<button class="b wa" data-do="go" data-v="make/lift"${off}>${ic('wa')}${t('send_fam')}</button>`;
+  const two = !a ? own('make/quo', 'quo_s', '') : soc() ? `<a class="b pale" data-step="wa" target="_blank" rel="noopener">${t('ask_us')}</a>` : `<a class="b pale" data-step="call" href="tel:+91${esc(a.tel)}">${ic('call')}${t('call_us')}</a>`;
+  return `<div class="duo act">${main}${two}</div><div class="lnk">${a ? `<button data-do="number">${t('num_b')}</button>` : `<button data-do="go" data-v="book"${off}>${t('book_b')}</button>`}<button data-do="go" data-v="more">${t('more_b')}</button></div>`;
+}
+/* the first words of the message, in the language of the page */
+export function askText() {
+  const l = S.lift, p = quote(), n = flatsOf(l); return soc() ? t('m_soc', { g: gplus(l.stops), n, a: L(p.total), e: inr(shares(p.total, n, l.free).each) }) : t('m_home', { g: gplus(l.stops), p: t('ppl', { n: l.cap }), a: show(p) });
+}
+const wire = () => { const a = S.shop && S.shop.ask; if (a) for (const e of $$('#next [data-step=wa]')) e.href = `https://wa.me/91${a.wa}?text=${encodeURIComponent(askText())}`; };
 PAGES[''] = {
   soft: true,
   html() {
     const l = S.lift, fl = []; if (H.seen) { H.pos = top(); for (let k = 0; k <= top(); k++) H.lit.add(k); }
     for (let k = MAXSTOPS - 1; k >= 0; k--) fl.push(`<div class="fl${H.lit.has(k) ? ' on' : ''}" data-k="${k}" data-do="call" data-v="${k}"${k >= l.stops ? ' hidden' : ''}>${img('h' + ROOMS[k], '', k >= l.stops ? 'loading="lazy"' : '')}<i></i></div>`);
-    return `<section class="home${SKY}${H.big ? ' big' : ''}">${strip()}${bar()}
+    return `<section class="home${SKY}${H.big ? ' big' : ''}">${line()}${bar()}
       <h1>${br(t(soc() ? 'h_soc' : 'h_home')).replace('<br>', ' <br>')}</h1>
       <div class="seg">${[['home', 't_home', 'f_home'], ['soc', 't_tower', 'f_soc']].map(([v, p, w]) => `<button data-do="for" data-v="${v}" aria-pressed="${l.for === v}">${img(p)}${t(w)}</button>`).join('')}</div>
       <div class="yard"><div class="view">${img('hills', '', 'class="hills"')}<div class="house ride">${img('hroof', '', 'class="hroof"')}${letters('bsgn', '0 0 760 252', 'translate(47 -26) scale(.42)')}${fl.join('')}${img('hfoot', '', 'class="hfoot"')}<div class="shaft"></div><i class="cw"></i><i class="rope"></i>
-        <button class="cab" data-do="call" data-v="here" role="slider" aria-label="${t('floors_l')}" aria-valuemin="${MINSTOPS}" aria-valuemax="${MAXSTOPS}" aria-valuenow="${l.stops}" aria-valuetext="${gplus(l.stops)}">${mem.pulled ? '' : `<span class="hint">${ic('up')}</span>`}${img(cabPic())}<span class="drs"><i></i><i></i></span></button>
+        <button class="cab" data-do="call" data-v="here" role="slider" aria-label="${t('floors_l')}" aria-valuemin="${MINSTOPS}" aria-valuemax="${MAXSTOPS}" aria-valuenow="${l.stops}" aria-valuetext="${gplus(l.stops)}">${img(cabPic())}<span class="drs"><i></i><i></i></span></button>
         <div class="nos"></div></div></div>
         <div class="cop${mem.tapped ? '' : ' try'}" role="group" aria-label="${t('lf_cop')}"><p class="dsp" aria-hidden="true"><i></i><b></b></p><div class="keys"></div></div>
-        <div class="pm"><button data-do="stops" data-v="1" aria-label="${t('more')}">${ic('plus')}</button><button data-do="stops" data-v="-1" aria-label="${t('less1')}">${ic('minus')}</button><button class="sm" data-do="hush" aria-label="${t('lf_snd')}" aria-pressed="${!mem.hush}">${ic(mem.hush ? 'nobell' : 'bell')}</button><button class="sm" data-do="big" aria-label="${t('lf_big')}" aria-pressed="${H.big}">${ic(H.big ? 'small' : 'big')}</button></div></div>
-      <div class="sheet">${soc()
-        ? `<div class="rowq"><span>${t('per_floor')}</span>${stepper('per', l.per, 1, 12)}</div><button class="deal" data-do="gf" aria-pressed="${l.gf}" style="padding:8px 0 0"><span>${t('gf')}</span><i class="tg"></i></button>`
-        : `<p class="q">${t('who_rides')}</p><div class="pick">${[4, 6, 8].map(n => `<button data-do="cap" data-v="${n}" aria-pressed="${l.cap === n}">${img('cab' + n)}${t('ppl', { n })}</button>`).join('')}</div>`}
-        <div class="sum"><button id="sum" data-do="go" data-v="lift"></button><button class="b gold" data-do="go" data-v="make/quo">${t('mk_quot')}</button></div></div></section><section class="under">${under()}</section>`;
+        <div class="pm"><button class="in" data-do="stops" data-v="1" aria-label="${t('more')}">${ic('plus')}</button><button class="in" data-do="stops" data-v="-1" aria-label="${t('less1')}">${ic('minus')}</button><button class="sm in" data-do="hush" aria-label="${t('lf_snd')}" aria-pressed="${!mem.hush}">${ic(mem.hush ? 'nobell' : 'bell')}</button><button class="sm" data-do="big" aria-label="${t('lf_big')}" aria-pressed="${H.big}">${ic(H.big ? 'small' : 'big')}</button></div></div>
+      <div class="sheet"><div class="rowq"><span>${t('q_up')}</span><span class="step"><button data-do="stops" data-v="-1" aria-label="${t('less1')}">${ic('minus')}</button><output id="up">${l.stops - 1}</output><button data-do="stops" data-v="1" aria-label="${t('more')}">${ic('plus')}</button></span></div>
+        <div class="rowq">${soc() ? `<span>${t('q_per')}</span>${stepper('per', l.per, 1, 12)}` : `<span>${t('who_rides')}</span><span class="step caps" role="group" aria-label="${t('who_rides')}">${[4, 6, 8].map(n => `<button data-do="cap" data-v="${n}" aria-label="${t('ppl', { n })}" aria-pressed="${l.cap === n}">${n}</button>`).join('')}</span>`}</div>
+        <button id="sum" data-do="go" data-v="lift"></button><div id="next">${ways()}</div></div></section><section class="under">${under()}</section>`;
   },
-  after() { paint(); if (H.seen) { arm(); tip(); const h = $('.house'); requestAnimationFrame(() => requestAnimationFrame(() => H.busy || h.classList.remove('ride'))); } else opening(); myOrder(); },
-  fresh() { const p = $('.home>.prac'), s = strip(); if (p ? p.outerHTML !== s : s) { if (p) p.remove(); $('.home').insertAdjacentHTML('afterbegin', s); fit(); } paint(); $('.under').innerHTML = under(); },
+  after() { step('in'); paint(); if (H.seen) { arm(); const h = $('.house'); requestAnimationFrame(() => requestAnimationFrame(() => H.busy || h.classList.remove('ride'))); } else opening(); myOrder(); },
+  fresh() { const p = $('.home>.prac'), s = line(); if (p ? p.outerHTML !== s : s) { if (p) p.remove(); $('.home').insertAdjacentHTML('afterbegin', s); fit(); } paint(); $('.under').innerHTML = under(); const f = same(document.activeElement); $('#next').innerHTML = ways(); if (f) $(f, app)?.focus({ preventScroll: true }); wire(); },
   leave() { stopRide(); clearTimeout(H.idle); pull = null; H.big = false; }
 };
 /* below the house: things to make and send, how it goes, who we are */
-const LUCK = Math.floor(Math.random() * 97);
-function tiles() {
-  const f = festNow(dayOf(Date.now())), all = (S.shop && S.shop.best || Object.keys(IDEA)).filter(k => Object.hasOwn(IDEA, k)), rest = all.slice(3), one = rest.length ? [rest[LUCK % rest.length]] : [];
-  return [...(f ? [['make/fest/' + f.k, 'fest_' + f.k, t('mk_new')]] : []), ...[...all.slice(0, 3), ...one].map(k => [IDEA[k], k, t('i_' + k)])];
-}
-/* how long lifts that already run still have for the new rules */
-const lawLeft = () => { const n = daysLeft(); return t(n > 1 ? 'lg_left' : n === 1 ? 'lg_left1' : n === 0 ? 'lg_left0' : 'lg_past', { n }); };
-const stepWord = o => o.s === 'done' ? t('fo_done') : t('step_n', { a: Math.min(10, Math.max(0, o.floor || 0) + 1) });
 function under() {
-  const o = orders()[0], a = S.shop && S.shop.all, plan = (mem.plans || [])[0];
-  return `${askCard()}${o ? `<button class="card rowb mine" data-do="go" data-v="o/${esc(o.id)}.${esc(o.k)}">${img('cab6', '', 'width="58"')}<span><b>${t('my_t')}</b><small id="mystep">${stepWord(o)}</small></span>${ic('next')}</button>` : ''}${plan ? `<button class="card rowb mine" data-do="go" data-v="v/${esc(plan.id)}">${img('t_tower', '', 'width="58"')}<span><b>${esc(plan.name || t('v_q'))}</b><small>${t('i_vote')}</small></span>${ic('next')}</button>` : ''}
-    <div class="uh"><h2>${t('mk_t')}</h2><button data-do="go" data-v="all">${t('mk_all')}</button></div><div class="strip">${tiles().map(tile).join('')}</div>
-    <button class="card rowb lgrow" data-do="go" data-v="legal">${img('t_shield', '', 'width="58"')}<span><small>${t('lg_row')}</small><b>${t('i_legal')}</b><small><i>${lawLeft()}</i> ${t('lg_till')}</small></span>${ic('next')}</button>
-    ${a && a.n ? `<button class="card together" data-do="go" data-v="make/stairs">${img('t_medal', '', 'width="64" height="64"')}<p><b>${t('all_up', { n: inr(Math.floor(a.m / 8849)).slice(1) })}</b><small>${t('all_p', { p: inr(a.n).slice(1) })} ${t('all_me')}.</small></p></button>` : ''}
-    <div class="card"><h2>${t('hw_t')}</h2><ol class="how">${[['t_calc', 'hw1'], ['t_tape', 'hw2'], ['t_pen', asking() ? 'hwa3' : 'hw3'], ['t_key', 'hw4']].map(([p, w]) => `<li>${img(p)}<span>${t(w)}</span></li>`).join('')}</ol>${practice() ? `<a class="b pale" href="${ROOT}watch/?l=${lang}">${ic('next')}${t('watch_b')}</a>` : ''}</div>
-    <button class="card rowb" data-do="go" data-v="pass">${img('t_team', '', 'width="58"')}<span><b>${t('pass_b')}</b></span>${ic('next')}</button>
-    <button class="card rowb" data-do="go" data-v="make/bill">${img('t_calc', '', 'width="58"')}<span><b>${t('mo_bill')}</b></span>${ic('next')}</button>
-    <button class="card rowb" data-do="go" data-v="make/sun">${img('t_sun', '', 'width="58"')}<span><b>${t('mo_sun')}</b></span>${ic('next')}</button>
-    <button class="card rowb" data-do="go" data-v="docs">${img('t_paper', '', 'width="58"')}<span><b>${t('mo_home')}</b></span>${ic('next')}</button>
-    <button class="card rowb" data-do="go" data-v="b">${img('t_plan', '', 'width="58"')}<span><b>${t('arch_b')}</b></span>${ic('next')}</button>
-    <button class="b gold" id="keepb" data-do="keepapp"${canKeep() ? '' : ' hidden'}>${t('keep_b')}</button>
-    <button class="b line" data-do="go" data-v="about">${t('about_b')}</button>`;
+  const o = orders()[0], plan = (mem.plans || [])[0];
+  return `${askCard()}${o ? `<button class="card rowb mine" data-do="go" data-v="o/${esc(o.id)}.${esc(o.k)}">${img('cab6', '', 'width="58"')}<span><b>${t('my_t')}</b><small id="mystep">${stepWord(o)}</small></span>${ic('next')}</button>` : ''}${plan ? `<button class="card rowb mine" data-do="go" data-v="v/${esc(plan.id)}">${img('t_tower', '', 'width="58"')}<span><b>${esc(plan.name || t('v_q'))}</b><small>${t('i_vote')}</small></span>${ic('next')}</button>` : ''}`;
 }
+const stepWord = o => o.s === 'done' ? t('fo_done') : t('step_n', { a: Math.min(10, Math.max(0, o.floor || 0) + 1) });
 /* how far the own order is: asked quietly, the page does not wait for it */
 async function myOrder() { const o = orders()[0]; if (!o || H.asked) return; H.asked = true; try { const { order } = await api('/order/' + o.id, { k: o.k }); noteOrder({ id: o.id, s: order.s, floor: Math.max(0, order.floor) }); const m = $('#mystep'); if (m) m.textContent = stepWord(orders()[0]); } catch { /* the card shows what was known last */ } }
 
 /* the camera: rooms stay large on every phone. A house that is higher than the picture is not made small: the picture follows the cabin, and the hills sink */
 function fit() {
-  const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight, rows = Math.ceil(n / 2), name = (h - 60) / rows >= 40 ? 12 : 0, b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - name - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(y.clientWidth > 620 ? 132 : 84, room / 3.5);
+  const y = $('.yard'); if (!y) return; const n = S.lift.stops, h = y.clientHeight; if (!H.big) { const w = y.clientWidth, room = Math.min(w > 620 ? 120 : 84, (w - 130) / 3.5); H.u = Math.max(Math.min(room, (h - 12) / (n + 1.36)), Math.min(room, 58, h / 5)); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', '50%'); y.style.setProperty('--n', n); return look(); }
+  const rows = Math.ceil(n / 2), name = (h - 60) / rows >= 40 ? 12 : 0, b = Math.max(28, Math.min(42, y.clientWidth * .097, (h - 54 - name - rows * 5) / rows)), left = 2 * b + 34, room = y.clientWidth - left - 78, wide = Math.min(y.clientWidth > 620 ? 132 : 84, room / 3.5);
   H.u = Math.max(Math.min(wide, (h - 12) / (n + 1.36)), Math.min(wide, 84, h / 3.5)); y.style.setProperty('--b', b.toFixed(1) + 'px'); y.style.setProperty('--c', Math.max(b + 5, Math.min(42, (h - 48 - name) / rows)).toFixed(1) + 'px'); y.style.setProperty('--u', H.u.toFixed(2) + 'px'); y.style.setProperty('--cx', (left + room / 2).toFixed(1) + 'px'); y.style.setProperty('--n', n); y.classList.toggle('bare', !name); look();
 }
 function look() {
@@ -92,10 +89,10 @@ function paint() {
   for (const f of $$('.house .fl')) { const k = +f.dataset.k, off = k >= l.stops; if (f.hidden && !off) { f.classList.add('new'); lamp(k); } if (off) { f.classList.remove('new', 'on'); H.lit.delete(k); } f.hidden = off; }
   c.setAttribute('aria-valuenow', l.stops); c.setAttribute('aria-valuetext', gplus(l.stops));
   $('.nos').innerHTML = Array.from({ length: l.stops }, (_, k) => `<span class="no" style="--k:${k}">${k}</span>`).join('');
-  const [a, z] = $$('.pm button'); a.disabled = l.stops >= MAXSTOPS; z.disabled = l.stops <= MINSTOPS; H.at = -1; keys(); fit();
-  const s = $('#sum'); if (!B()) { s.innerHTML = '<b>…</b>'; return; }
-  const p = price(B(), l); if (B().show === 'range' && !soc()) { s.innerHTML = `<b class="long">${show(p)}</b><small>${gplus(l.stops)}, ${t('allin')}</small>`; return; }
-  if (soc()) { const n = flatsOf(l); roll(s, shares(p.total, n, l.free).each, v => `<small>${t('each')}</small><b>${inr(v)}</b><small>${t('all_n', { a: L(p.total), n })}</small>`); } else roll(s, p.total, v => `<b>${L(v)}</b><small>${gplus(l.stops)}, ${t('allin')}</small>`);
+  for (const b of $$('.home [data-do=stops]')) b.disabled = b.dataset.v > 0 ? l.stops >= MAXSTOPS : l.stops <= MINSTOPS; $('#up').textContent = l.stops - 1; H.at = -1; keys(); fit(); wire();
+  const s = $('#sum'), b = (B(), bookNow()), box = (small, big, note, c = '') => `<span><small>${small}</small><b${c}>${big}</b></span><small class="nt">${note}</small>${ic('next')}`; if (!b) { s.innerHTML = '<span><small>&nbsp;</small><b>…</b></span>'; return; }
+  const p = price(b, l), est = practice() || rough() ? t('est_p') : t('sure_p'); if (b.show === 'range' && !soc()) { s.innerHTML = box(est, rangeOf(p), t('allin'), ' class="long"'); return; }
+  if (soc()) { const n = flatsOf(l); roll(s, shares(p.total, n, l.free).each, v => box(t(practice() || rough() ? 'each_e' : 'each'), inr(v), t('all_n', { a: L(p.total), n }))); } else roll(s, p.total, v => box(est, L(v), t('allin')));
 }
 /* light and life in a room */
 const lamp = k => { H.lit.add(k); $(`.fl[data-k="${k}"]`)?.classList.add('on'); };
@@ -105,7 +102,6 @@ function wave(k) {
 }
 /* somebody in the room says a word */
 function bub(k, words, stay) { $$('.bub').forEach(x => x.remove()); const h = $('.house'); if (!h) return; const d = document.createElement('span'); d.className = 'bub' + (stay ? ' stay' : ''); d.style.setProperty('--k', k); d.textContent = words; h.append(d); if (!stay) setTimeout(() => d.remove(), 2600); }
-const tip = () => { if (!mem.tapped && $('.house')) bub(top(), t('lf_tip'), true); };
 /* the room comes alive: the light, a wave, a word, its own sound and its own small play (steam, a ball, the clock) */
 function greet(k) {
   const r = ROOMS[k], f = $(`.fl[data-k="${k}"]`); if (!f || k > top()) return; lamp(k); wave(k); bub(k, t('lf_' + r)); life.room(r); $('.fx', f)?.remove();
@@ -120,7 +116,7 @@ function party() {
 }
 function setStops(n) {
   n = Math.max(MINSTOPS, Math.min(MAXSTOPS, n)); if (n === S.lift.stops) return; const up = n > S.lift.stops; stopRide();
-  S.lift.stops = n; right(); H.pos = n - 1; H.seen = true; for (let k = 0; k < n; k++) lamp(k); save(); keep({ pulled: 1, rode: 1 }); $('.hint')?.remove(); buzz(8); life.note(n - 1); paint(); if (up) wave(n - 1);
+  S.lift.stops = n; right(); H.pos = n - 1; H.seen = true; for (let k = 0; k < n; k++) lamp(k); save(); keep({ pulled: 1, rode: 1 }); step('up'); buzz(8); life.note(n - 1); paint(); if (up) wave(n - 1);
 }
 const buzz = x => { if (navigator.vibrate && !DEMO) navigator.vibrate(x); };
 /* fewer floors can make "flats that pay nothing" or "no flats on the ground floor" impossible */
@@ -137,7 +133,7 @@ async function ride(to, mine) {
 }
 /* a button in the lift, or a tap on a room. The lift remembers every button and serves them as a real lift does: first all on its way, then back */
 async function call(k) {
-  clearTimeout(H.idle); $('.bub.stay')?.remove(); $('.treat')?.remove(); $('.cop')?.classList.remove('try'); if (!mem.tapped) keep({ tapped: 1, rode: 1 }); H.seen = true; life.press(); buzz(10); if (k > top()) return;
+  clearTimeout(H.idle); $('.treat')?.remove(); $('.cop')?.classList.remove('try'); if (!mem.tapped) keep({ tapped: 1, rode: 1 }); H.seen = true; life.press(); buzz(10); if (k > top()) return;
   if (!H.busy) { stopRide(); if (Math.abs(H.pos - k) < .02) { H.pos = k; look(); greet(k); return arm(9000); } }
   if (!H.calls.includes(k)) H.calls.push(k); called(); if (H.busy) return; H.busy = true; let way = Math.sign(k - H.pos);
   try {
@@ -148,7 +144,7 @@ async function call(k) {
     }
   } finally { H.busy = false; H.calls = []; called(); if (cur.p === '') arm(9000); }
 }
-async function opening() { H.seen = true; H.pos = 0; look(); const c = $('.cab'); $('.house').classList.add('ride'); c.classList.add('ride', 'shut'); lamp(0); await nap(380); if ($('.cab') !== c || pull || H.pos || H.busy) return; if (await ride(top())) { keep({ rode: 1 }); arm(); tip(); } }
+async function opening() { H.seen = true; H.pos = 0; look(); const c = $('.cab'); $('.house').classList.add('ride'); c.classList.add('ride', 'shut'); lamp(0); await nap(380); if ($('.cab') !== c || pull || H.pos || H.busy) return; if (await ride(top())) { keep({ rode: 1 }); arm(); } }
 /* nobody touches the page: now and then the lift fetches somebody and comes back */
 function arm(ms = 6500) {
   clearTimeout(H.idle); if (calm || H.rides >= 3) return;
@@ -166,6 +162,7 @@ for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e =
   if (!pull || e.pointerId !== pull.id) return; const { was, on, shaft } = pull; pull = null; $('.house')?.classList.remove('drag'); if (on) slid = Date.now();
   if (on && was !== S.lift.stops) { life.chime(true); wave(top()); } else if (!on && shaft && k === 'pointerup') { const r = $('.house').getBoundingClientRect(); return call(Math.max(0, Math.min(top(), Math.floor((r.bottom - e.clientY) * $('.house').offsetHeight / r.height / H.u - .2)))); } arm(9000);
 });
+document.addEventListener('click', e => { const a = e.target.closest?.('[data-step]'); if (a) { step(a.dataset.step); keep({ won: 1 }); } const m = $('.lgs'); if (m && !m.hidden && !e.target.closest('[data-do=langs]')) { m.hidden = true; $('[data-do=langs]').setAttribute('aria-expanded', false); } });
 document.addEventListener('keydown', e => { if (e.target.closest?.('.cab') && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); setStops(S.lift.stops + (e.key === 'ArrowUp' ? 1 : -1)); arm(9000); } });
 
 /* ---------- the lift and its price ---------- */
@@ -209,9 +206,9 @@ PAGES.lift = {
 document.addEventListener('scroll', e => { if (e.target.id !== 'snap') return; const s = e.target, i = Math.round(s.scrollLeft / s.clientWidth); if (CABINS[i] && CABINS[i] !== S.lift.cabin && Math.abs(s.scrollLeft - i * s.clientWidth) < 2) { S.lift.cabin = CABINS[i]; save(); relift(); } }, true);
 
 /* ---------- which page: the first word after the # ---------- */
-const NEED = { make: 'cards', got: 'cards', quo: 'quo', film: 'film', doors: 'doors', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order', ask: 'ask', a: 'ask', legal: 'legal' };
+const NEED = { make: 'cards', got: 'cards', quo: 'quo', film: 'film', doors: 'doors', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order', ask: 'ask', a: 'ask', legal: 'legal', more: 'more' };
 const KIND_IN = { quo: 'quo', rush: 'builder', date: 'builder', sqft: 'builder', quote: 'builder', notice: 'papers', gate: 'papers', plate: 'papers', steps: 'papers', arch: 'papers', photo: 'photo', bill: 'bill', sun: 'roof', plan: 'plans', form: 'docs', job: 'team', fit: 'team', guess: 'fun', ac: 'fun', quiz: 'fun', legal: 'lawcards', lboard: 'lawcards' };
-const FILES = { cards: () => import('./cards.js'), quo: () => import('./quo.js'), film: () => import('./film.js'), door: () => import('./door.js'), doors: () => import('./doors.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), roof: () => import('./roof.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js'), ask: () => import('./ask.js'), legal: () => import('./legal.js'), lawcards: () => import('./lawcards.js') };
+const FILES = { more: () => import('./more.js'), cards: () => import('./cards.js'), quo: () => import('./quo.js'), film: () => import('./film.js'), door: () => import('./door.js'), doors: () => import('./doors.js'), builder: () => import('./builder.js'), papers: () => import('./papers.js'), photo: () => import('./photo.js'), vote: () => import('./vote.js'), poll: () => import('./poll.js'), live: () => import('./live.js'), bill: () => import('./bill.js'), roof: () => import('./roof.js'), plans: () => import('./plans.js'), docs: () => import('./docs.js'), team: () => import('./team.js'), fun: () => import('./fun.js'), order: () => import('./order.js'), ask: () => import('./ask.js'), legal: () => import('./legal.js'), lawcards: () => import('./lawcards.js') };
 const here = new Set(), spot = {}; let cur = { p: '', a: [], h: '' }, turn = 0;
 const safe = s => { try { return decodeURIComponent(s); } catch { return ''; } };
 function route() { const h = location.hash.replace(/^#\/?/, ''), [p, ...a] = h.split('/').map(safe); return p === '' || p === 'lift' || Object.hasOwn(NEED, p) ? { p, a, h } : { p: '', a: [], h: '' }; }
@@ -227,7 +224,7 @@ function render(stay, y = 0, late) {
 }
 /* a new version came while the page was open. A page that nobody has touched yet shows it at once; any other takes it with the next step, so old and new parts never meet and nothing that was typed is lost.
    A phone that comes back to an open page after a while asks for the newest version */
-const SW = !DEMO && 'serviceWorker' in navigator && navigator.serviceWorker, PLAIN = ['', 'lift', 'doors', 'all', 'about', 'b', 'docs', 'pass']; let renew = false, still = true, left = 0;
+const SW = !DEMO && 'serviceWorker' in navigator && navigator.serviceWorker, PLAIN = ['', 'lift', 'more', 'doors', 'all', 'about', 'b', 'docs', 'pass']; let renew = false, still = true, left = 0;
 const newest = () => { if (!renew || !still || S.give || talks() || document.hidden || !PLAIN.includes(cur.p) || $('dialog[open]')) return; try { if (Date.now() - (sessionStorage.mlnew || 0) < 6e5) return; sessionStorage.mlnew = Date.now(); } catch { return; } location.reload(); };
 if (SW && SW.controller) SW.addEventListener('controllerchange', () => { renew = true; newest(); });
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { still = false; }, { capture: true, passive: true });
@@ -237,11 +234,10 @@ let lookedAt = 0, stands = false; const says = d => JSON.stringify([d.book, d.op
 function recheck() {
   if (DEMO || !mem.shop || Date.now() - mem.shop.at < 3e5 || Date.now() - lookedAt < 6e4 || cur.p === 'make' && cur.a[0] === 'quo') return; lookedAt = Date.now();
   getBook(true).then(function take(d) {
-    const was = S.shop, same = was && says(was) === says(d), box = $('dialog[open]'); if (box && !same) return box.addEventListener('close', () => take(d), { once: true }); S.shop = d; if (!same && stands && ask.saw && !shut()) { const P = PAGES[cur.p]; if (P.fresh) P.fresh(); else render(true, 0, true); }
+    const was = S.shop, same = was && says(was) === says(d), box = $('dialog[open]'); if (box && !same) return box.addEventListener('close', () => take(d), { once: true }); S.shop = d; counted(); if (!same && stands && ask.saw) { const P = PAGES[cur.p]; if (P.fresh) P.fresh(); else render(true, 0, true); }
   }).catch(() => {});
 }
 async function open() {
-  if (shut()) return;
   stands = false; if (renew && !S.give && !talks()) return location.reload(); const my = ++turn, was = cur, next = route(); spot[was.h] = scrollY; if (was.on && PAGES[was.p] && PAGES[was.p].leave) PAGES[was.p].leave(); cur = { ...next, on: true };
   const y = nav.fresh ? 0 : spot[next.h] || 0, k = next.a[0] || '', need = [NEED[next.p], /^(make|got)$/.test(next.p) && Object.hasOwn(KIND_IN, k) ? KIND_IN[k] : ''].filter(n => n && !here.has(n)); nav.fresh = false;
   try {
@@ -249,8 +245,8 @@ async function open() {
     if (need.length) { app.innerHTML = wait(); await Promise.all(need.map(n => FILES[n]().then(() => here.add(n), e => { console.warn(e); throw Object.assign(new Error(n), { code: 'offline' }); }))); if (my !== turn) return; }
     const P = PAGES[next.p], known = !!S.shop; ask.must = ask.want = ask.saw = false; render(false, y); stands = true;
     if (!known) {
-      let d = null, no; try { d = await getBook(); } catch (e) { no = e; } if (my !== turn) return;
-      if (d) { S.shop = d; if (P.fresh) P.fresh(); else if (ask.must || ask.want || !practice()) render(true, 0, true); restrip(); } else restrip(true); if (d) { /* it stands */ } else if (P.soft) return fail(no); else if (ask.must) throw no;
+      let d = null, no; const wait3 = P.soft && setTimeout(late, 2500); try { d = await getBook(); } catch (e) { no = e; } clearTimeout(wait3); if (d && !S.shop) { S.shop = d; counted(); } if (my !== turn) return;
+      if (d) { if (P.fresh) P.fresh(); else if (ask.must || ask.want || !practice()) render(true, 0, true); restrip(); } else restrip(true); if (d) { /* it stands */ } else if (P.soft) { await late(); if (my !== turn) return; if (!$('.home>.prac')) $('.home').insertAdjacentHTML('afterbegin', strip()); $('#next').innerHTML = ways(); if (!last || no.code === 'offline') fail(no); return; } else if (ask.must) throw no;
     }
     recheck(); if (P.load) { const quiet = await P.load(...next.a); if (my !== turn) return; if (!quiet) render(true); }
   } catch (e) { if (my !== turn) return; console.warn(e && (e.code || e)); app.innerHTML = oops(e) + cofoot(); explain(''); }
@@ -259,18 +255,22 @@ redraw.f = render;
 
 Object.assign(DO, {
   go: v => go(v), back: () => back(), home: () => go(''), again: () => location.reload(), speak: () => aloud(app), hear2: hear,
-  lang: () => { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); document.title = t('app'); draw(true); if ((mem.bells || []).length) import('./bell.js').then(b => b.relearn()).catch(() => {}); },
-  for: v => { S.lift.for = v; S.lift.shaft = v === 'soc' ? 'no' : 'yes'; S.lift.bld = v === 'soc' ? 'old' : 'new'; right(); H.sum = 0; stopRide(); save(); draw(true); },
+  langs: (v, b) => { const m = $('.lgs'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); if (!m.hidden) $('button', m).focus(); },
+  lang: v => { setLang(v || LANGS[(LANGS.indexOf(lang) + 1) % 3]); toast(LNAME[lang]); document.title = t('app'); draw(true); if ((mem.bells || []).length) import('./bell.js').then(b => b.relearn()).catch(() => {}); },
+  for: v => { if (v === 'soc') step('soc'); S.lift.for = v; S.lift.shaft = v === 'soc' ? 'no' : 'yes'; S.lift.bld = v === 'soc' ? 'old' : 'new'; right(); H.sum = 0; stopRide(); save(); draw(true); },
   stops: v => { setStops(S.lift.stops + +v); arm(9000); }, call: v => { if (v !== 'here') return call(+v); if (Date.now() - slid > 400) call(Math.round(H.pos)); },
   hush: (v, b) => { keep({ hush: mem.hush ? 0 : 1 }); if (mem.hush) { life.hush(); quiet(); window.speechSynthesis && speechSynthesis.cancel(); } else life.chime(true); b.setAttribute('aria-pressed', !mem.hush); b.innerHTML = ic(mem.hush ? 'nobell' : 'bell'); },
   big: (v, b) => { H.big = !H.big; $('.home').classList.toggle('big', H.big); b.setAttribute('aria-pressed', H.big); b.innerHTML = ic(H.big ? 'small' : 'big'); scrollTo(0, 0); fit(); },
-  cap: v => { S.lift.cap = +v; save(); if (cur.p !== '') return draw(true); $$('.pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('.cab img').src = `${ROOT}img/${cabPic()}.webp`; paint(); },
-  gf: () => { S.lift.gf = !S.lift.gf; right(); save(); if (cur.p !== '') return draw(true); $('[data-do=gf]').setAttribute('aria-pressed', S.lift.gf); paint(); },
+  cap: v => { S.lift.cap = +v; save(); if (cur.p !== '') return draw(true); step('who'); $$('.caps button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('.cab img').src = `${ROOT}img/${cabPic()}.webp`; paint(); },
+  gf: () => { S.lift.gf = !S.lift.gf; right(); save(); if (cur.p !== '') return draw(true); paint(); },
   step: (v, b) => {
     const k = b.dataset.id, m = { per: [1, 12], stops: [MINSTOPS, MAXSTOPS] }[k]; if (!m) return; S.lift[k] = Math.max(m[0], Math.min(m[1], S.lift[k] + +v)); right(); save(); if (cur.p !== '') return draw(true);
-    $('#' + k).textContent = S.lift[k]; const [x, z] = $$('button', b.parentNode); x.disabled = S.lift[k] <= m[0]; z.disabled = S.lift[k] >= m[1]; $('[data-do=gf]').setAttribute('aria-pressed', S.lift.gf); paint();
+    $('#' + k).textContent = S.lift[k]; const [x, z] = $$('button', b.parentNode); x.disabled = S.lift[k] <= m[0]; z.disabled = S.lift[k] >= m[1]; step('who'); paint();
   },
   cabin: v => { S.lift.cabin = v; save(); const s = $('#snap'); if (s) s.scrollTo({ left: CABINS.indexOf(v) * s.clientWidth, behavior: calm ? 'auto' : 'smooth' }); relift(); }, relift: () => relift(), deal: v => { S.deals[v] = !S.deals[v]; relift(); }, shaft: v => { S.lift.shaft = v; save(); relift(); },
+  number: () => import('./number.js').then(m => m.open(), () => fail({ code: 'offline' })),
+  /* the vote of the society is made and sent in one tap. Where the phone wants a second tap for the sending, the page of the vote has the button */
+  group: (v, b) => busy(b, async () => { await FILES.vote(); here.add('vote'); await PAGES.v.group(); step('vote'); }),
   keepapp: async () => { if (!asked) return; asked.prompt(); await asked.userChoice.catch(() => {}); asked = null; offerKeep(); }
 });
 addEventListener('hashchange', open); addEventListener('resize', () => fit()); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -284,20 +284,17 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); asked = e; of
 const BUILD = ['rush', 'sqft', 'date', 'quote', 'arch', 'album'];
 export function target({ kind, d }) {
   const q = encodeURIComponent(d), page = { vote: ['v', 'vnew'], notice: ['v', 'vnew'], fam: ['fam', 'fam'], poll: ['poll', 'poll/ground'], follow: ['t', ''], floor: ['t', ''], gate: ['t', ''], done: ['t', ''], album: ['t', 'b'], plate: ['x', ''], near: ['n', ''], door: ['d', 'door'], doors: ['doors', 'doors'], quo: ['quo', 'make/quo'], film: ['film', 'film'], arch: ['make/arch', 'b'], steps: ['make/steps', 'make/steps'], plan: ['make/plan', 'make/plan'], form: ['make/form', 'docs'], docs: ['docs', 'docs'], guess: ['guess', 'guess'], quiz: ['quiz', 'quiz/home'], board: ['board', 'quiz/site'], legal: ['legal', 'legal'], lboard: ['legal', 'legal'] }[kind];
-  if (page) return d ? page[0] + '/' + q : page[1]; if (kind === 'app') return ''; if (kind === 'box') return d ? 'lift' : ''; return d ? `got/${kind}/${q}` : BUILD.includes(kind) ? 'b' : 'make/' + kind;
+  if (page) return d ? page[0] + '/' + q : page[1]; if (kind === 'app') return ''; if (kind === 'box') return ''; return d ? `got/${kind}/${q}` : BUILD.includes(kind) ? 'b' : 'make/' + kind;
 }
 (() => {
   const u = new URL(location.href), r = u.searchParams.get('r') || '', l = readLink(u) || (/^[a-z0-9]{1,12}$/.test(r) ? { kind: 'app', d: '', r, lang: '' } : null); if (!l) return;
   if (!mem.lang && LANGS.includes(l.lang)) setLang(l.lang); const own = l.r && l.r === mem.code; if (l.r && !own && !mem.ref) keep({ ref: l.r });                          // the page opens in the sender's language, and the first sender counts
-  if (l.kind === 'box') { const x = unpack(l.d); if (x) { S.lift = { ...LIFT, ...x }; save(); } }
+  if (l.kind === 'box' || l.kind === 'app') { const x = unpack(l.d); if (x) { S.lift = { ...LIFT, ...x }; save(); } }
   history.replaceState(null, '', ROOT + '#/' + target(l)); if (own) return; hit('open', { c: l.kind }); if (!mem.met) { hit('new', { c: l.kind }); keep({ met: 1 }); }
 })();
 if (!mem.met) { hit('new'); keep({ met: 1 }); }
 setLang(); document.title = t('app'); myCode();
-/* the visit is counted from the moment the page was left. Who listens in the background is still here */
-const away = () => { if (!shut() && !overdue()) enter(true); }; addEventListener('pagehide', away); document.addEventListener('visibilitychange', () => { if (document.hidden) return away(); if (shut()) return; if (talks()) return enter(true); if (overdue()) { enter(false); location.reload(); } });
-/* nobody comes in without a selfie; the door is only fetched by those who still stand before it */
-if (shut()) import('./selfie.js').then(m => m.gate(open)).catch(e => { console.warn(e.message); app.innerHTML = oops({ code: 'offline' }); }); else open();
+open();
 /* later, when the first page stands: pictures of the other floors, and the helper that keeps the app for a phone without network */
 addEventListener('load', () => setTimeout(() => {
   if (cur.p === '' && !(navigator.connection && navigator.connection.saveData)) for (const n of new Set(ROOMS)) for (const s of ['', 'b']) new Image().src = `${ROOT}img/h${n}${s}.webp`;

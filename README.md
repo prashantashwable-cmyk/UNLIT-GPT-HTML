@@ -562,7 +562,12 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   The licensed firm is always named separately: the tests refuse a text that calls the company licensed.
 * **Order server `server/orders/`:** the same `core.mjs` runs on Supabase (practice), on Cloudflare (real orders), in the
   tests and in `my-lift/watch/`, the page that plays one whole order in two minutes. Go-live list: `server/orders/README.md`.
-* **The living house on the first page:** tap a floor or a button of the lift and it comes, with sounds; every room has its own word, sound and
+* **The first page is the answer:** the price stands there without a tap (`PAGES['']` in `my-lift/app.js`). Below it: WhatsApp with the lift and its price already written, a call, or only
+  a number (`my-lift/number.js`). A society sees the share of each flat and sends the vote to its group in one tap. In practice there is nobody to call, so the buttons are "send to family" and "quotation".
+  Everything else is one tap away on `#/more` (`my-lift/more.js`). When the order server does not answer, the page shows an estimate from `my-lift/last.js`; the check of the public address says when that file
+  is old, then run `node my-lift/source/last.mjs`. How many people come how far is counted without names (`my-lift/steps.js`, last 30 days on the owner's page). The owner's page also makes a
+  link for one building, which opens the first page with its floors. Test: `node tests/mylift-home.test.js`.
+* **The living house on the first page:** the button beside it makes it large; then tap a floor or a button of the lift and it comes, with sounds; every room has its own word, sound and
   small play. The ride and the camera are in `my-lift/app.js`, the sounds (made by the phone, no sound files) in `my-lift/life.js`, the
   words `lf_…` in `my-lift/words.js`. Nothing sounds before the first tap. Test: `node tests/mylift-house.test.js`.
 * **Tools for customers, architects and builders:** `#/make/bill` (electricity of the lift per month; rates and rules in `my-lift/power.js`, change
@@ -586,16 +591,14 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   with a score board for one group at `#/board/…`, kept 60 days on the order server), `#/guess` and `#/make/ac` (guess the lift's bill, lift or AC),
   and `#/pass` ("to whom do you send?"). They live in `my-lift/team.js`, `my-lift/fun.js` and `my-lift/words-team.js`. When the lift rules change,
   check the answers in `QUIZ` (`fun.js`) and in `tests/mylift-tools.test.js`.
-* **Screen size slider, 30 to 120 %:** the row "Screen size" at the foot of every page and the sign in the top bar. `my-lift/size.js` runs in the head and makes the page
+* **Screen size slider, 30 to 120 %:** the row "Screen size" at the foot of every page and the sign in the top bar (not on the first page). A new phone starts at 100 (`FIRST` in `size.js`). `my-lift/size.js` runs in the head and makes the page
   wider or narrower (phones: the viewport; computers: zoom), `my-lift/sizer.js` is the panel. The size is kept on that phone only. Wide pages put their cards in 2, 3 or 4 columns
   (`data-cols`, end of `look.css`). Heights counted from the screen must be written `calc(50dvh/var(--z))`. Test: `node tests/mylift-size.test.js`.
-* **The door, a selfie:** nobody sees a page of the customer app before a selfie (`my-lift/selfie.js`, words in `my-lift/words-selfie.js`), at every opening. Moving between pages and reloading belong to one visit; half an hour in another program ends it (`AWAY` in `my-lift/ui.js`). The camera opens inside
-  the page; where it is refused or missing, the phone's own camera program does it. Only the newest picture is kept, in that phone's memory (`mylift-me`); only an enquiry sends it (see below), and the page "Who we are"
-  deletes it. The door only tells a dark or blank picture from a real one; it cannot tell a face. The firm's page, the owner's page and `watch/` have no door. Test: `node tests/mylift-selfie.test.js`.
-* **Selfie and location with an enquiry:** `#/ask` sends the selfie of this visit and the place of the phone, only after the box "I agree" is ticked, anew for each enquiry. Without a selfie or
-  without the tick nothing is sent; whoever refuses the location is asked once more and can then send without it. The server takes both only with `agree: true` (`faceOf`, `spotOf` in
+* **Selfie and location, only by choice:** no page asks for a selfie. Whoever wants to adds one in the folded part of the enquiry form (`my-lift/selfie.js`, words in `my-lift/words-selfie.js`). The camera opens inside
+  the page; where it is refused or missing, the phone's own camera program does it. Only the newest picture is kept, in that phone's memory (`mylift-me`), and the page "Who we are" deletes it.
+  Selfie and location go with an enquiry only after the box "I agree" is ticked, anew for each enquiry. The server takes both only with `agree: true` (`faceOf`, `spotOf` in
   `server/orders/core.mjs`). The picture lies apart from the list and only the owner's page can fetch it (`/owner/face`); the message to the licensed firm and the Excel list hold neither. Both go when the
-  customer or the owner deletes the enquiry, or after six months. Tests: `node tests/mylift-ask.test.js` and `node tests/mylift-server.test.js`.
+  customer or the owner deletes the enquiry, or after six months. Tests: `node tests/mylift-selfie.test.js`, `node tests/mylift-ask.test.js` and `node tests/mylift-server.test.js`.
 * **WhatsApp to customers by itself:** four messages (enquiry received, day of the site check, the day before, order confirmed; `my-lift/wa-texts.js`) go through Meta's own Cloud API
   (`server/orders/wa.mjs`). Three things must be true: the server has all five keys, the owner has switched it on, and the customer has ticked the WhatsApp box on the form. The keys are settings of the server
   (Supabase: Edge Functions, Secrets), never of a page or of this repository: `WA_TOKEN`, `WA_PHONE_ID`, `WA_ACCOUNT_ID`, `WA_SECRET` (app secret), `WA_VERIFY` (a word of one's own). `WA_VERSION` is optional.
@@ -604,7 +607,7 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
 * **Newest version, newest prices:** an untouched page shows a new version at once, a page in use with its next step. The price list that a phone has kept
   is asked for again when it is older than five minutes, and the page changes by itself (`newest` and `recheck` in `my-lift/app.js`).
 * **Real enquiries, without money in the app:** the owner types the phone and WhatsApp number on the owner's page and presses "Start real enquiries". From then on no page says
-  practice, every "Book" button leads to `#/ask` (name, number, area, when to call; `my-lift/ask.js`), and the enquiry stands on the owner's page
+  practice, every "Book" button leads to `#/ask` (only the number must be filled; `my-lift/ask.js`), and the enquiry stands on the owner's page
   (`my-lift/owner/asks.js`): call, WhatsApp, send to the licensed firm, a day for the site check, a private note, the list for Excel. The owner's phone gets an alert, and again
   every two hours by day, three times at most, until somebody has pressed "Spoken". As long as the costs on the owner's page are samples, every price is called an
   estimate, on pages, cards and the quotation. The customer can delete name and number at any time; the server deletes them six months after the last step. "Stop" brings the practice app back.
