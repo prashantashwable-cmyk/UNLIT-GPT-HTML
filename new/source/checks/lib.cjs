@@ -2,8 +2,10 @@
 const { chromium } = require('playwright'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const NEW = path.resolve(__dirname, '../..'), ROOT = path.resolve(NEW, '..');
 const open = async (o = {}) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiec-new-')), c = await chromium.launchPersistentContext(dir, { viewport: { width: o.w || 390, height: o.h || 844 }, isMobile: !o.desk, hasTouch: !o.desk, permissions: ['geolocation'], geolocation: { latitude: 18.52, longitude: 73.85 } });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiec-new-')), c = await chromium.launchPersistentContext(dir, { viewport: { width: o.w || 390, height: o.h || 844 }, isMobile: !o.desk, hasTouch: !o.desk, timezoneId: process.env.AIEC_TZ || undefined, permissions: ['geolocation'], geolocation: { latitude: 18.52, longitude: 73.85 } });
   await c.route(/^https?:\/\/(?!localhost)/, r => r.abort('internetdisconnected'));
+  /* AIEC_SHIFT_DAYS=0.25 runs a check as if it were six hours later, as in tests/lib.js: a page must be right at night and on a Sunday too */
+  const shift = +process.env.AIEC_SHIFT_DAYS || 0; if (shift) await c.addInitScript(ms => { const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + ms); } static now() { return R.now() + ms; } }; }, shift * 864e5);
   const p = c.pages()[0] || await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) err.push(m.text()); });
   return { p, c, err, end: async () => { await c.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
 };

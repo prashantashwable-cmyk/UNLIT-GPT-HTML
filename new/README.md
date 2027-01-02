@@ -65,6 +65,8 @@ npm ci && npx playwright install chromium     (once)
 node new/source/checks/run.mjs                 (about 10 minutes)
 ```
 
+`AIEC_SHIFT_DAYS=0.5 AIEC_TZ=Asia/Kolkata node new/source/checks/home.cjs team en` runs a check as if it were twelve hours later on a phone in India: the first page must be right at night and on a Sunday too.
+
 They take one lift from the first visit to the handover as ten people would, bring two new people through the easy door, press every button
 and number on the first page of every person, measure that every word there can be read in the dark look, open every page for every
 kind of person, and try it without internet, on a slow network, after an update and after the folder was deleted. They run on every pull request
