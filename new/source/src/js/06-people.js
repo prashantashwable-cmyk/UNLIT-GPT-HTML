@@ -51,7 +51,7 @@ SCREENS.users = () => {
   return topBar(t('users'), { back: true }) + `<main class="wrap">${goBtn('data-a="userAdd"', t('add_person'), 'plus')}
     ${all.length > 8 ? `<label class="n-sr">${ic('search')}<input class="in" id="${fid('pq')}" data-f="pq" type="search" value="${esc(App.form.pq || '')}" placeholder="${esc(t('n_pp_find'))}" aria-label="${esc(t('search'))}" autocomplete="off"></label>` : ''}
     ${groups.map(([l, xs]) => `<h2 class="sec">${t(l)}<small>${xs.length}</small></h2><div class="n-pgr">${xs.map(mateCard).join('')}</div>`).join('') || `<div class="card center">${t('n_pp_none')}</div>`}
-    <h2 class="sec">${t('n_pp_new')}</h2><div class="n-tls">${tool('joins', 'id', t('jq_title'), nj)}${tool('joinlink', 'qr', t('join_link'))}${tool('paste', 'mail', t('paste_title'))}${tool('enquiries', 'call', t('enq_list'))}</div>
+    <h2 class="sec">${t('n_pp_new')}</h2><div class="n-tls">${tool('joins', 'id', t('jq_title'), nj)}${tool('joinlink', 'qr', t('join_link'))}${tool('paste', 'mail', t('paste_title'))}${tool('enquiries', 'call', t('enq_list'))}${tool('eCount', 'chart', t('n_e_f_t'))}</div>
     <h2 class="sec">${t('n_pp_duty')}</h2><div class="n-list">${duty('stlPick', 'paper', t('stl_title'), statLead(), t('stl_none'))}${duty('svcPick', 'toolbox', t('svc_title'), svcLead(), t(hasQc() ? 'svc_none' : 'svc_none_admin'))}</div></main>` + nav('me');
 };
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.f === 'pq' && App.route && App.route.name === 'users') rerenderKeep(e.target.id); });

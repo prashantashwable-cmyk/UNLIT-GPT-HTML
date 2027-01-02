@@ -22,4 +22,10 @@ export default [
   ['const errBar = () => App.lastErr', 'let errBar = () => App.lastErr', 1],
   /* shared links open the new look */
   ["const shareLink = u => APP_URL + 'AIEC-Elevator-OS.html'", "const shareLink = u => APP_URL + ''", 1],
+  /* no wait before the first page */
+  ['quick ? 300 : 1900', '0', 1],
+  /* the agreement gets five plain lines above its full text */
+  ['const contractText = () =>', 'let contractText = () =>', 1],
+  /* what WhatsApp shows under the link: a picture and one line, the same for a person who wants a lift and one who wants work */
+  ['<title>AIEC Elevator OS</title>', '<title>AIEC Elevator OS</title>\n<meta property="og:type" content="website">\n<meta property="og:title" content="AIEC - लिफ्ट हवी? काम हवे?">\n<meta property="og:description" content="नाव आणि नंबर द्या. आम्ही फोन करतो. Want a lift? Want work? We call you.">\n<meta property="og:image" content="https://prashantashwable-cmyk.github.io/UNLIT-GPT-HTML/new/share.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">', 1],
 ];

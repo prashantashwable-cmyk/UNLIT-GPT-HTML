@@ -23,6 +23,10 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   assert(ok.status === 200 && store.msgs.some(m => m.box === 'requests'), 'a new person\'s locked request is kept');
   let last; for (let i = 0; i < 6; i++) last = await call('POST', '/request', { blob: 'abc.def.ghi' }, { 'X-Forwarded-For': '3.3.3.3' });
   assert(last.status === 429, 'one network cannot flood the office with requests');
+  /* slowly, a few each minute: the day has an end too, and the next day starts again */
+  const now = Date.now, from = Math.floor(now() / 864e5) * 864e5 + 864e5; let went = 0; for (let i = 0; i < 60; i++) { Date.now = () => from + i * 60000; if ((await call('POST', '/request', { blob: 'abc.def.ghi' }, { 'X-Forwarded-For': '4.4.4.4' })).status === 200) went++; }
+  const other = await call('POST', '/request', { blob: 'abc.def.ghi' }, { 'X-Forwarded-For': '5.5.5.5' }); Date.now = () => from + 864e5; const nextDay = await call('POST', '/request', { blob: 'abc.def.ghi' }, { 'X-Forwarded-For': '4.4.4.4' }); Date.now = now;
+  assert(went === 40 && other.status === 200 && nextDay.status === 200, 'one network sends at most 40 requests a day, others are not held up, and the next day is open again');
 
   assert((await call('GET', '/recv/requests')).status === 401, 'a stranger cannot read requests');
   assert((await call('GET', '/recv/requests', null, { Authorization: 'Bearer ' + per, 'X-Box': 'U1' })).status === 403, 'a person\'s phone cannot read requests');

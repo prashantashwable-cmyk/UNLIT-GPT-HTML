@@ -73,7 +73,7 @@ function stepsPage(P) {
     <div class="n-dn"><b>${t('n_done_n', { n: done, m: SOP.length })}</b>${used != null ? `<span class="n-tg ${used > S.config.installDays ? 'bad' : ''}">${ic('clock')}${t('target_days', { n: used, m: S.config.installDays })}</span>` : ''}</div>${seg(done, SOP.length)}
     ${done ? `<div class="n-film">${SOP.map((x, i) => P.sop[i] ? `<button class="cl-item done" data-a="clItem" data-v="sop|${i}" aria-label="${i + 1}. ${esc(sopName(i))}, ${t('done_word')}">${pic(i)}<b>${i + 1}</b>${ic('ok')}</button>` : '').join('')}</div>` : ''}
     ${all ? '' : `<section class="n-now n-hero">${sopPic(nx)}<div class="n-cap">${floorSign(nx + 1)}<span><small>${t('n_now')}</small><b>${esc(sopName(nx))}</b></span></div>
-      <div class="n-nb"><p class="n-warn">${ic('helmet')}${t('sop_safety')}</p>
+      <div class="n-nb"><p class="e-do">${esc(t('sop_' + SOP[nx][0] + '_d'))}</p><p class="n-warn">${ic('helmet')}${t('sop_safety')}</p>
       ${chargesDue(P).length ? `<div class="err">⏸️ ${t('dm_paused', { a: '' })}</div>` : ''}${stop === 'err_work_stopped' ? `<div class="err">🛑 ${t('work_stopped')}</div>` : ''}${blk ? `<div class="warnbox">⛔ ${t('br_' + blk.reason)} → ${t('r_' + blk.role)}</div>` : ''}${peer(nx) ? `<div class="n-tgs">${peer(nx)}</div>` : ''}
       ${go1 || (P.tech && !mine ? `<p class="n-who">${face('tech', 40, P.tech, userName(P.tech))}<span>${t('n_does_this', { n: esc(userName(P.tech)) })}</span></p>` : '')}
       ${mine && allowed('BLOCKER_RAISED', P) ? `<button class="btn" style="margin-top:10px" data-a="wizOpen" data-v="blocker|${P.id}|step|${nx}">🙋 ${t('n_problem')}</button>` : ''}</div></section>`}
@@ -88,7 +88,7 @@ function stepsPage(P) {
 Cam.start = async function (o, resolve) {
   Geo.get();
   const ov = $('#ov'), practice = App.mode === 'practice', sop = W && W.id === 'sopstep' && !o.front ? W.opts.step : -1, cnt = this.count;
-  const shell = (inner, foot) => { ov.innerHTML = `<div class="overlay cam" role="dialog" aria-modal="true"><div class="cam-top"><button class="n-bk" data-x="close" aria-label="${t('close')}">${ic('x')}</button><span class="grow">${sop >= 0 ? `<small>${t('n_step', { n: sop + 1, m: SOP.length })}</small>` : cnt ? `<small>${t('n_photo_n', { n: cnt[0], m: cnt[1] })}</small>` : ''}<b>${esc(sop >= 0 ? sopName(sop) : o.label)}</b></span></div>${inner}<div class="cam-bar">${foot}</div></div>`; };
+  const shell = (inner, foot) => { ov.innerHTML = `<div class="overlay cam" role="dialog" aria-modal="true"><div class="cam-top"><button class="n-bk" data-x="close" aria-label="${t('close')}">${ic('x')}</button><span class="grow">${sop >= 0 ? `<small>${t('n_step', { n: sop + 1, m: SOP.length })}</small>` : cnt ? `<small>${t('n_photo_n', { n: cnt[0], m: cnt[1] })}</small>` : ''}<b>${esc(sop >= 0 ? sopName(sop) : W && W.id === 'prepitem' && !o.front ? t('prep_' + W.opts.item) : o.label)}</b></span></div>${inner}<div class="cam-bar">${foot}</div></div>`; };
   App.ovClose = () => this.close(resolve, null);
   const wire = () => ov.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
     const x = b.dataset.x;
@@ -106,7 +106,7 @@ Cam.start = async function (o, resolve) {
   catch (e) { return fail(e && e.name === 'NotAllowedError' ? t('cam_denied') : t('cam_unavailable')); }
   const tr = this.stream.getVideoTracks()[0], caps = tr && tr.getCapabilities ? tr.getCapabilities() : {}, side = (x, i, l, c = '') => `<button class="n-cs ${c}" data-x="${x}">${c === 'ex' ? sopPic(sop) : ic(i)}<small>${l}</small></button>`;
   const rec = o.video && window.MediaRecorder;
-  shell(`<div class="pv n-vf"><video autoplay playsinline muted></video><i class="n-co"></i><p class="n-tip">${t(sop >= 0 ? 'n_cam_tip_step' : o.front ? 'n_cam_tip_face' : 'n_cam_tip')}</p>${sop >= 0 ? `<div class="n-ex">${sopPic(sop)}<span>${t('n_like_this')}</span></div>` : ''}${caps.torch ? `<button class="n-lt" data-x="light" aria-label="${t('n_light')}">${ic('bulb')}</button>` : ''}</div>`,
+  shell(`<div class="pv n-vf"><video autoplay playsinline muted></video><i class="n-co"></i><p class="n-tip">${t(sop >= 0 ? 'n_cam_tip_step' : o.front ? 'n_cam_tip_face' : W && W.id === 'prepitem' ? 'prep_' + W.opts.item + '_d' : 'n_cam_tip')}</p>${sop >= 0 ? `<div class="n-ex">${sopPic(sop)}<span>${t('n_like_this')}</span></div>` : ''}${caps.torch ? `<button class="n-lt" data-x="light" aria-label="${t('n_light')}">${ic('bulb')}</button>` : ''}</div>`,
     `${sop >= 0 ? side('example', '', t('n_example'), 'ex') : practice ? side('sample', 'image', t('practice_photo')) : '<span class="n-cs"></span>'}<button class="shutter" data-x="shot" aria-label="${t('take_photo')}">${ic('camera')}</button>${rec ? side('video', 'video', t('video_10s')) : '<span class="n-cs"></span>'}`);
   const v = ov.querySelector('video'); v.srcObject = this.stream; try { await v.play(); } catch (e) { /* autoplay may need a touch */ }
   wire();
