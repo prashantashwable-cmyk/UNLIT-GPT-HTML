@@ -6,6 +6,7 @@ import { api } from './net.js';
 import { link, send } from './share.js';
 import { tower, rideTower, STEPS, dm } from './tower.js';
 import { FEST, festNow } from './fest.js';
+import { cabins } from './cabin.js';
 
 /* ---------- a lift that is being built, step by step; several codes = all lifts of a builder ---------- */
 const codes = d => String(d || '').split('.').filter(s => /^[a-z0-9]{6,16}$/.test(s)).slice(0, 12), FO = { all: {}, stop: null, at: '' };
@@ -26,11 +27,11 @@ PAGES.t = {
 PAGES.x = {
   html(c) {
     const p = S.plate; if (!p || p.c !== c) return wait();
-    return `${strip()}<div class="hero"><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="brand in onpic" data-do="home">${brand()}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button>${img('c_' + p.cabin, '', 'style="width:100%;aspect-ratio:1000/640;object-fit:cover"')}</div><div class="pad over"><div class="card"><h1 class="h1" style="margin:0">${t('pl_t')}</h1><p class="chips" style="margin-top:8px"><span class="chip">${gplus(p.stops)}</span><span class="chip">${t('ppl', { n: p.cap })}</span><span class="chip">${t('pl_since', { d: dm(p.t) + ' ' + dayOf(p.t).slice(0, 4) })}</span></p></div>
+    return `${strip()}<div class="hero"><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="brand in onpic" data-do="home">${brand()}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><canvas data-cab="${esc(p.cabin)}" width="1000" height="640" aria-hidden="true" style="width:100%;height:auto;display:block"></canvas></div><div class="pad over"><div class="card"><h1 class="h1" style="margin:0">${t('pl_t')}</h1><p class="chips" style="margin-top:8px"><span class="chip">${gplus(p.stops)}</span><span class="chip">${t('ppl', { n: p.cap })}</span><span class="chip">${t('pl_since', { d: dm(p.t) + ' ' + dayOf(p.t).slice(0, 4) })}</span></p></div>
       <div class="card"><ul class="safe">${[['t_spark', 'pl_1'], ['t_bell', 'pl_2'], ['t_warn', 'pl_3']].map(([i, w]) => `<li>${img(i)}<span>${t(w)}</span></li>`).join('')}</ul></div>
       <div class="card rowb">${img('t_medal', '', 'width="58"')}<span><b>${esc(p.firm)}</b><small>${esc(p.lic)}</small></span></div><button class="b line" data-do="go" data-v="make/stairs">${t('i_stairs')}</button></div><div class="dock"><button class="b gold" data-do="go" data-v="">${t('see_price')}</button></div>`;
   },
-  async load(c) { if (!/^[a-z0-9]{6,16}$/.test(c || '')) throw none(); S.plate = { c, ...await api('/lift/' + c) }; }
+  async load(c) { if (!/^[a-z0-9]{6,16}$/.test(c || '')) throw none(); S.plate = { c, ...await api('/lift/' + c) }; }, after() { if (S.plate) cabins(document, S.plate); }
 };
 
 /* ---------- a neighbour gets a lift ---------- */

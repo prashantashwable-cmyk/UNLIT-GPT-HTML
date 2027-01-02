@@ -2,6 +2,7 @@
    so the page, the card and the test show exactly the same. No picture files: metal, paint and glass are drawn here. */
 import { WAY, PAINT, panels, beside } from './doorway.js';
 import { got, rr, stand, shade, letters, F } from './canvas.js';
+import { cabinPic } from './cabin.js';
 
 const TAU = Math.PI * 2, ease = p => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); };
 const sheet = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
@@ -32,15 +33,13 @@ function panelPic(s, w, h, inner) {
   if (!WAY[way].auto) { const x = inner > 0 ? W - 26 * z : 14 * z, y = H * .54; rr(g, x, y, 12 * z, H * .13, 6 * z, m === 'g' ? '#7A5510' : '#2E3A46'); rr(g, x + 2 * z, y + 2 * z, 4 * z, H * .13 - 4 * z, 2 * z, 'rgba(255,255,255,.55)'); }
   g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 0, Math.max(1, 2 * z), H); g.fillStyle = dark; g.fillRect(W - Math.max(1, 2.5 * z), 0, Math.max(1, 2.5 * z), H); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, H - 5 * z, W, 5 * z); store.set(key, cv); return cv;
 }
-/* the cabin behind the door: light, back wall with a mirror, handrail, floor */
-function cabin(g, x, y, w, h, who) {
-  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#C9D3DD'; g.fillRect(x, y, w, h); const a = w * .15, t = h * .07, b = h * .86; g.save(); g.translate(x, y);
-  g.fillStyle = across(g, w, ['#9EABB8', '#D7DEE5', '#D7DEE5', '#97A4B1']); g.fillRect(0, 0, w, h); g.fillStyle = down(g, h, ['#F7F9FB', '#DCE3EA', '#C6D0DA']); g.fillRect(a, t, w - 2 * a, b - t); g.fillStyle = 'rgba(90,108,126,.35)'; for (const p of [a, w / 2, w - a]) g.fillRect(p - 1, t, 2, b - t);
-  g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w - a, t); g.lineTo(a, t); g.fill(); g.fillStyle = '#FFE9A6'; g.beginPath(); g.moveTo(w * .24, 0); g.lineTo(w * .76, 0); g.lineTo(w * .7, t * .8); g.lineTo(w * .3, t * .8); g.fill();
-  g.fillStyle = down(g, h, ['#6D7C8B', '#4D5C6C', '#8A97A4']); g.beginPath(); g.moveTo(a, b); g.lineTo(w - a, b); g.lineTo(w, h); g.lineTo(0, h); g.fill(); const q = across(g, w, ['#BFE0F5', '#EAF6FD', '#A9D2EC']); rr(g, a + w * .1, h * .15, w - 2 * a - w * .2, h * .36, w * .02, q, '#8FA9BD', Math.max(1, w * .008)); rr(g, a + w * .03, h * .575, w - 2 * a - w * .06, h * .017, h * .008, '#6E7C8A');
-  const l = g.createRadialGradient(w / 2, 0, 0, w / 2, 0, h * .8); l.addColorStop(0, 'rgba(255,243,200,.5)'); l.addColorStop(1, 'rgba(255,243,200,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); g.restore();
-  who.forEach((n, i) => { if (!got[n]) return; const X = x + w * (who.length > 1 ? i ? .7 : .32 : .5); shade(g, X, y + h * .945, w * .5, h * .035, .45); stand(g, n, X, y + h * .955, h * .62); }); g.restore();
+/* the cabin behind the door. A cabin that stands still is drawn once and kept: seven small doors then move on any phone */
+const kept = new Map();
+function cabin(g, x, y, w, h, o) {
+  const M = g.getTransform(), m = M.a, W = Math.round(w * m), H = Math.round(h * m), key = [o.cab, o.stops, o.cap, o.words, W, H].join(), all = { ...o, who: [], floor: undefined }; let im = kept.get(key);
+  if (o.moving) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); cabinPic(g, M.e + x * m, M.f + y * m, w * m, h * m, all); g.restore(); } else { if (!im) { if (kept.size > 24) kept.clear(); im = sheet(W, H); cabinPic(im.getContext('2d'), 0, 0, W, H, all); if (document.fonts && document.fonts.check('800 20px Anek')) kept.set(key, im); } g.drawImage(im, x, y, w, h); }
 }
+const folk = (g, n, x, foot, h, a = 1) => { if (!got[n] || a <= 0) return; g.save(); g.globalAlpha = a; shade(g, x, foot - h * .016, h * .8, h * .056, .45); stand(g, n, x, foot, h); g.restore(); };
 /* a panel that turns on its hinge towards us: thin upright strips, each a little higher the nearer it comes */
 function swing(g, im, x, y, w, h, turn, q) {
   const A = q * 1.36, wide = Math.cos(A), near = Math.sin(A), N = 44; for (let i = 0; i < N; i++) { const u = i / N, v = (i + 1) / N, k = 1 + near * u * .22, X = x + (turn < 0 ? u : 1 - v) * w * wide + (turn < 0 ? 0 : w * (1 - wide)), H = h * k; g.drawImage(im, (turn < 0 ? u : 1 - v) * im.width, 0, im.width / N, im.height, X, y - (H - h) * .3, w * wide / N + .8, H); }
@@ -54,13 +53,18 @@ function gate(g, x, y, w, h, m, c, turn, q) {
   for (let i = 0; i < N; i++) { const p = at(i), k = i === N - 1 ? 2.2 : 1.3; g.fillStyle = dark; g.fillRect(p - u * k, y, u * k * 2, h); g.fillStyle = col; g.fillRect(p - u * k + 1, y, u * k * 2 - 2, h); } rr(g, at(N - 1) - u * 3, y + h * .5, u * 6, h * .13, u * 2, '#2E3A46'); g.restore();
 }
 /* the whole picture in the box [x, y, w, h]: landing wall, frame, floor sign, button, door open by q.
-   o = { who: pictures of people inside, floor: what the sign shows, up: arrow of the sign, ghost: where the panels go inside the wall, hand: a hand pulls, name: the company's sign and AIEC over the door, wide: how much of the box the door may take (0.5 when nothing is said) } */
+   o = { who: pictures of people inside, floor: what the sign shows, up: arrow of the sign, ghost: where the panels go inside the wall, hand: a hand pulls, name: the company's sign and AIEC over the door, wide: how much of the box the door may take (0.5 when nothing is said),
+   cab, stops, cap, words: the cabin behind the door (cabin.js), room: the box that the cabin fills when one steps in, away: how far it still is below this floor (1 to 0),
+   walk: how far the one inside has come out (0 to 1), gone: nobody is there any more, sky: more wall above the picture } */
+/* where the opening stands in such a picture: left, top, width, height */
+export const opening = ([x, y, w, h], wide = .5) => { const H = h * .72, D = Math.min(H * .47, w * wide); return [x + w / 2 - D / 2, y + h * .915 - H, D, H]; };
 export function doorPic(g, [x, y, w, h], s, q, o = {}) {
-  const [way, m, , c, side] = s, K = WAY[way], fl = y + h * .915, H = h * .72, D = Math.min(H * .47, w * (o.wide || .5)), L = x + w / 2 - D / 2, T = fl - H, fr = Math.max(3, D * .075), z = H / 640; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  const [way, m, , c, side] = s, K = WAY[way], fl = y + h * .915, [L, T, D, H] = opening([x, y, w, h], o.wide), fr = Math.max(3, D * .075), z = H / 640, sky = o.sky || 0, who = o.who || [], walk = o.walk || 0; g.save(); g.beginPath(); g.rect(x, y - sky, w, h + sky); g.clip();
   /* wall and floor */
-  g.save(); g.translate(x, y); g.fillStyle = down(g, h, ['#FBF3E4', '#F3E6CF', '#E9D7B9']); g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(150,112,60,.12)'; for (let i = 1; i < 6; i++) g.fillRect(w * i / 6, 0, 1.5, h); g.fillRect(0, h * .32, w, 1.5); g.fillRect(0, h * .62, w, 1.5); g.fillStyle = down(g, h, ['#B8A98F', '#8F7F66']); g.fillRect(0, fl - y, w, h); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, fl - y, w, 2); g.restore();
+  g.save(); g.translate(x, y); g.fillStyle = down(g, h, ['#FBF3E4', '#F3E6CF', '#E9D7B9']); g.fillRect(0, -sky, w, h + sky); g.fillStyle = 'rgba(150,112,60,.12)'; for (let i = 1; i < 6; i++) g.fillRect(w * i / 6, -sky, 1.5, h + sky); g.fillRect(0, h * .32, w, 1.5); g.fillRect(0, h * .62, w, 1.5); g.fillStyle = down(g, h, ['#B8A98F', '#8F7F66']); g.fillRect(0, fl - y, w, h); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, fl - y, w, 2); { const l = g.createRadialGradient(w / 2, fl - y - H * 1.05, 0, w / 2, fl - y - H * 1.05, H * .95); l.addColorStop(0, 'rgba(255,255,255,.75)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, -sky, w, fl - y + sky); } g.restore();
   /* the cabin, only seen through the opening */
-  g.fillStyle = '#26313D'; g.fillRect(L, T, D, H); cabin(g, L, T, D, H, o.who || []);
+  { const room = o.room || [L, T, D, H], far = (o.away || 0) * H * 1.12; g.fillStyle = '#26313D'; g.fillRect(L, T, D, H); g.save(); g.beginPath(); g.rect(L, T, D, H); g.clip(); if (far) { g.fillStyle = '#1B2530'; g.fillRect(L, T, D, H); g.fillStyle = 'rgba(255,255,255,.08)'; for (const i of [.16, .84]) g.fillRect(L + D * i, T, 3 * z, H); }
+    if (far < H * 1.1) { cabin(g, room[0], room[1] + far, room[2], room[3], o); if (far) { g.fillStyle = '#4B5763'; g.fillRect(L, T + far - 16 * z, D, 16 * z); } if (!walk && !o.gone) who.forEach((n, i) => folk(g, n, L + D * (who.length > 1 ? i ? .7 : .32 : .5), T + far + H * .955, H * .62, o.fade ?? 1)); } g.restore(); }
   if (way === 'w') { const p = Math.min(1, q / .34) * D / 2, im = panelPic('csn0l', D / 2, H, 0); g.save(); g.beginPath(); g.rect(L, T, D, H); g.clip(); g.globalAlpha = 1; g.drawImage(im, L - ease(p / (D / 2)) * D / 2, T); g.drawImage(im, L + D / 2 + ease(p / (D / 2)) * D / 2, T); g.fillStyle = 'rgba(10,22,36,.16)'; g.fillRect(L, T, D, H); g.restore(); }      // a swing door: first the cabin's own door opens by itself
   const Q = way === 'w' ? ease((q - .3) / .7) : q, list = panels(way, side), pw = p => (p.b - p.a) * D, X = p => L + (p.a + p.go * Q) * D;
   /* inside the wall: where the panels go */
@@ -69,9 +73,12 @@ export function doorPic(g, [x, y, w, h], s, q, o = {}) {
   /* the frame, in the door's own metal */
   const jamb = (a, b, e, f) => { const j = sheet(e, f), k = j.getContext('2d'); skin(k, j.width, j.height, m, c, 11); g.drawImage(j, a, b, e, f); g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = Math.max(1, 1.6 * z); g.strokeRect(a, b, e, f); }; jamb(L - fr, T - fr, fr, H + fr); jamb(L + D, T - fr, fr, H + fr); jamb(L - fr, T - fr, D + 2 * fr, fr); g.fillStyle = '#6C7884'; g.fillRect(L - fr, fl - 2, D + 2 * fr, 7 * z + 2);
   if (way === 'w') swing(g, panelPic(s, D, H, side === 'r' ? -1 : 1), L, T, D, H, list[0].turn, Q); if (way === 'k') gate(g, L, T, D, H, m, c, list[0].turn, Q);
+  /* the light of the cabin falls on the landing; the door shines in the floor */
+  { const open = K.n ? K.both ? Q : Math.min(1, Q * 1.05) : way === 'w' ? Q : q, lit = Math.max(0, open) * (1 - (o.away || 0)); if (lit > .02) { const c0 = L + D * (K.both || !K.n ? .5 : side === 'r' ? open / 2 : 1 - open / 2), e = D * open / 2, y1 = y + h; g.save(); g.beginPath(); g.moveTo(c0 - e, fl + 5 * z); g.lineTo(c0 + e, fl + 5 * z); g.lineTo(c0 + e * 1.5, y1); g.lineTo(c0 - e * 1.5, y1); g.closePath(); const l = g.createLinearGradient(0, fl, 0, y1); l.addColorStop(0, `rgba(255,240,196,${.62 * lit})`); l.addColorStop(1, 'rgba(255,240,196,0)'); g.fillStyle = l; g.fill(); g.restore(); } }
+  if (walk && !o.gone) { const p = ease(walk), f = 1 + p * .34, step = Math.abs(Math.sin(walk * TAU * 1.6)) * H * .018 * (1 - p * .3), to = side === 'r' ? 1 : -1; who.forEach(n => folk(g, n, L + D / 2 + to * (walk < .3 ? 0 : ease((walk - .3) / .7)) * (D / 2 + w * .5), fl - H * .045 + p * H * .15 - step, H * .62 * f, o.fade ?? 1)); }
   /* the sign over the door and the button beside it */
-  const sw = D * .5, sh = h * .062, sx = L + D / 2 - sw / 2, sy = T - fr - sh - h * .022; rr(g, sx, sy, sw, sh, sh * .22, '#0A2142', '#C8D0D8', Math.max(1, 2 * z)); g.fillStyle = '#FFC23D'; g.font = F(sh * .72, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(o.floor ?? 2), sx + sw * .66, sy + sh * .55); const ar = sh * .24, ax = sx + sw * .3, ay = sy + sh / 2; g.globalAlpha = o.up === false ? .3 : 1; g.beginPath(); g.moveTo(ax, ay - ar); g.lineTo(ax + ar, ay + ar * .8); g.lineTo(ax - ar, ay + ar * .8); g.fill(); g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  const bx = L + D + fr + D * (side === 'r' && K.n || K.both ? .2 : .16), by = T + H * .5, bw = D * .13; rr(g, bx - bw / 2, by - bw, bw, bw * 2, bw * .22, '#EEF2F5', '#8D99A5', Math.max(1, 2 * z)); g.fillStyle = q > .02 && q < .98 ? '#FFC23D' : '#fff'; g.beginPath(); g.arc(bx, by, bw * .3, 0, TAU); g.fill(); g.strokeStyle = '#B87C00'; g.lineWidth = Math.max(1, 2 * z); g.stroke();
+  const sw = D * .5, sh = h * .062, sx = L + D / 2 - sw / 2, sy = T - fr - sh - h * .022; rr(g, sx, sy, sw, sh, sh * .22, '#0A2142', '#C8D0D8', Math.max(1, 2 * z)); g.fillStyle = '#FFC23D'; g.font = F(sh * .72, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.floor === 0 ? 'G' : String(o.floor ?? 2), sx + sw * .66, sy + sh * .55); const ar = sh * .24, ax = sx + sw * .3, ay = sy + sh / 2; g.globalAlpha = o.up === false ? .3 : 1; g.beginPath(); g.moveTo(ax, ay - ar); g.lineTo(ax + ar, ay + ar * .8); g.lineTo(ax - ar, ay + ar * .8); g.fill(); g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const bx = L + D + fr + D * (side === 'r' && K.n || K.both ? .2 : .16), by = T + H * .5, bw = D * .13; rr(g, bx - bw / 2, by - bw, bw, bw * 2, bw * .22, '#EEF2F5', '#8D99A5', Math.max(1, 2 * z)); g.fillStyle = o.away || q > .02 && q < .98 ? '#FFC23D' : '#fff'; g.beginPath(); g.arc(bx, by, bw * .3, 0, TAU); g.fill(); g.strokeStyle = '#B87C00'; g.lineWidth = Math.max(1, 2 * z); g.stroke();
   if (o.name) { const k = D * .36 / 390, i = got.icon ? h * .07 : 0, a = L + D / 2 - (i * 1.2 + 390 * k) / 2; if (i) g.drawImage(got.icon, a, sy - h * .078, i, i); letters(g, a + i * 1.2, sy - h * .075 + Math.max(0, h * .064 - 126 * k) / 2, k, '#0B3A78'); } g.restore();
 }
 /* the same door from above: the cut wall, the panels, and where they go. Box [x, y, w, h] */

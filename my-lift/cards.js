@@ -14,6 +14,7 @@ import { ASK } from './poll.js';
 import './words-doors.js';
 import { WAY, okDoor, doorOf, doorWords } from './doorway.js';
 import { doorPic } from './doorpic.js';
+import { cabinPic, plateWords } from './cabin.js';
 
 export const KIND = {};
 export const WHO = ['aai', 'baba', 'aaji', 'ajoba', 'me'], KALSU = 1646;
@@ -114,11 +115,11 @@ const panel = (o, x) => { const top = x.t + 222, room = x.b - 60 - top; return {
 /* ---------- a child's drawing on the cabin wall. The photo never leaves the phone ---------- */
 let photo = null;
 KIND.draw = {
-  def: () => ({}), read: () => null, write: () => '', names: () => ['c_better'], call: () => t('see_price'), text: () => t('tx_any'),
+  def: () => ({}), read: () => null, write: () => '', names: () => [], call: () => t('see_price'), text: () => t('tx_any'),
   form: () => `<label class="b pale">${ic('cam')}${t('dr_b')}<input type="file" accept="image/*" data-pic="draw" class="sr"></label><p class="mut sm" style="margin-top:8px">${t('dr_s')}</p>`,
   async file(f) { photo = await createImageBitmap(f); },
   draw(g, x) {
-    const k = W / 478, i = got.c_better; g.drawImage(i, 270, 0, 478, Math.min(804, x.b / k), 0, 0, W, Math.min(804 * k, x.b));
+    cabinPic(g, 0, 0, W, x.b, { cab: 'better', stops: S.lift.stops, cap: S.lift.cap });
     const cx = 496, cy = x.tall ? 760 : 650, w = 480, ph = photo ? Math.max(300, Math.min(620, w * photo.height / photo.width)) : 372; g.save(); g.translate(cx, cy); g.rotate(-.03); g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; g.shadowOffsetY = 14; g.fillStyle = '#fff'; g.fillRect(-w / 2 - 20, -ph / 2 - 20, w + 40, ph + 40); g.restore();
     if (photo) { const s = Math.max(w / photo.width, ph / photo.height); g.drawImage(photo, (photo.width - w / s) / 2, (photo.height - ph / s) / 2, w / s, ph / s, -w / 2, -ph / 2, w, ph); } else crayon(g, -w / 2, -ph / 2, w, ph);
     for (const a of [-1, 1]) { g.fillStyle = '#C8342B'; g.beginPath(); g.arc(a * (w / 2 - 6), -ph / 2 - 4, 13, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(a * (w / 2 - 6) - 4, -ph / 2 - 8, 4, 0, 7); g.fill(); } g.restore();
@@ -164,10 +165,10 @@ KIND.fest = {
 
 /* ---------- my cabin, my price ---------- */
 KIND.lift = {
-  def: () => ({ l: { ...S.lift }, n: B() ? quote().total : 0, on: Object.keys(S.deals).filter(k => S.deals[k]).length }), read: d => { const [a, n, on] = String(d).split('~'), l = unpack(a), v = int(n || '', 1e4, 5e8), o = int(on || '0', 0, 3); return l && v && !Number.isNaN(o) ? { l, n: v, on: o } : null; }, write: o => `${pack(o.l)}~${o.n}~${o.on}`, names: o => ['c_' + o.l.cabin, 'cab' + (o.l.cap > 6 ? 8 : o.l.cap)],
+  def: () => ({ l: { ...S.lift }, n: B() ? quote().total : 0, on: Object.keys(S.deals).filter(k => S.deals[k]).length }), read: d => { const [a, n, on] = String(d).split('~'), l = unpack(a), v = int(n || '', 1e4, 5e8), o = int(on || '0', 0, 3); return l && v && !Number.isNaN(o) ? { l, n: v, on: o } : null; }, write: o => `${pack(o.l)}~${o.n}~${o.on}`, names: () => [],
   form: () => '', call: () => t('li_c'), text: o => t('tx_lift', { g: gplus(o.l.stops), a: L(o.n) }),
   draw(g, x, o) {
-    const i = got['c_' + o.l.cabin], ih = x.tall ? 1010 : 700, k = Math.max(W / 1000, ih / 804), sw = W / k, sh = ih / k; g.drawImage(i, (1000 - sw) / 2 + (x.tall ? 10 : 0), 0, sw, sh, 0, 0, W, ih); g.fillStyle = grad(g, 0, x.t + 130, 'rgba(8,20,44,.72)', 'rgba(8,20,44,0)'); g.fillRect(0, 0, W, x.t + 130); put(g, t('li_t'), 52, x.t - 6, { s: 82, max: 960, c: '#fff' });
+    const ih = x.tall ? 1010 : 700, top = x.t + 96; cabinPic(g, 0, top, W, ih - 46 - top, { cab: o.l.cabin, stops: o.l.stops, cap: o.l.cap, words: plateWords(t('ppl', { n: o.l.cap }), o.l.cap) }); g.fillStyle = '#0A2142'; g.fillRect(0, 0, W, top); put(g, t('li_t'), 52, x.t - 6, { s: 82, max: 960, c: '#fff' });
     rr(g, 0, ih - 46, W, x.b - ih + 90, 46, '#fff'); let y = ih - 14; const soc1 = o.l.for === 'soc', n = flatsOf(o.l);
     let X = 52; for (const w of [gplus(o.l.stops), t('ppl', { n: o.l.cap }), t('c_' + o.l.cabin)]) X += plate(g, w, X, y, { s: 40, h: 70, bg: '#E3EDFA', c: NAVY, max: 420 }) + 14;
     y = put(g, soc1 ? inr(shares(o.n, n, o.l.free).each) : inr(o.n), 48, y + 80, { s: x.tall ? 176 : 150, w: 820, max: 980, lh: 1.08 }).y; put(g, soc1 ? t('each') + ' · ' + t('all_n', { a: L(o.n), n }) : t('fitted'), 52, y - 4, { s: 44, w: 620, max: 980, lines: 2, c: '#475C75' });
@@ -183,7 +184,7 @@ KIND.doors = {
     const d = doorWords(o.s, lang), T = x.tall; g.fillStyle = '#FBF3E4'; g.fillRect(0, 0, W, x.H);
     const words = () => { let y = put(g, t('dr_ct'), 52, x.t, { s: 60, w: 700, max: 976 }).y; y = put(g, d.name, 52, y - 4, { s: T ? 104 : 88, w: 820, max: 976, lines: 2, lh: 1.08, c: '#0B3A78' }).y + 12;
     let X = 48; for (const w of [d.metal, d.glass]) { const s = 40; g.font = F(s, 760); const need = Math.min(976, g.measureText(w).width + 52); if (X > 48 && X + need > 1032) { X = 48; y += 84; } X += plate(g, w, X, y, { s, h: 72, bg: X === 48 ? NAVY : GOLD, c: X === 48 ? '#fff' : '#1B1400', max: 984 }) + 14; } return y + 72; };
-    const y0 = words(), h = (x.b - y0 - 40) / .829; doorPic(g, [-200, x.b - 14 - .915 * h, W + 400, h], o.s, WAY[o.s[0]].n ? .58 : .8, { who: KIND.doors.names(o) }); words();
+    const y0 = words(), h = (x.b - y0 - 40) / .829; doorPic(g, [-200, x.b - 14 - .915 * h, W + 400, h], o.s, WAY[o.s[0]].n ? .58 : .8, { who: KIND.doors.names(o), cab: S.lift.cabin, stops: S.lift.stops, cap: S.lift.cap }); words();
   }
 };
 
