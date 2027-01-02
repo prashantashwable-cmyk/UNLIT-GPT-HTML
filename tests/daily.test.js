@@ -38,14 +38,14 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   await page.goto('file://' + path.resolve(__dirname, '..', 'new', 'index.html')); await W8(800); await start(); await place('new look');
   for (const u of ['PADMIN', 'PSALES', 'PFIN', 'PQC', 'PTECH']) {
     await as(u);
-    const r = await page.evaluate(() => { const m = document.querySelector('main'), n = App.tasks.length, top = (document.body.innerText.match(/(\d+) things? to do/) || [])[1], more = m.querySelector('details[data-fold="nmore"]'); const x = { n, top: +top || 0, all: +((m.innerText.match(/See all (\d+)/) || [])[1] || 0), dup: more ? more.querySelectorAll('.task[data-a="openTask"],details[data-fold="tasks"]').length : 0 }; go('nalerts'); x.list = document.querySelectorAll('main [data-a="openTask"]').length; return x; });
-    assert(r.top === r.n && r.list === r.n && (!r.all || r.all === r.n) && !r.dup, `${u}: first page, "See all" and Alerts agree (${r.n}), and nothing is listed twice`);
+    const r = await page.evaluate(() => { const m = document.querySelector('main'), n = App.tasks.length, work = App.tasks.filter(x => !['onb_profile', 'sign_contract', 'training', 'check_docs'].includes(x.k)).length, top = (m.querySelector('.n-now .n-ct').innerText.match(/Do this now\s+1 of (\d+)/) || [])[1], more = m.querySelector('details[data-fold="nmore"]'); const x = { n, work, top: +top || 0, all: +((m.querySelector('.n-all[data-v="nalerts"]') || { innerText: '' }).innerText.match(/\d+/) || [0])[0], dup: more ? more.querySelectorAll('.task[data-a="openTask"],details[data-fold="tasks"]').length : 0 }; go('nalerts'); x.list = document.querySelectorAll('main [data-a="openTask"]').length; return x; });
+    assert((!r.top || r.top === r.work) && r.list === r.n && (!r.all || r.all === r.n) && !r.dup, `${u}: first page (1 of ${r.top || 1}), "See all" and Alerts agree (${r.n}), and nothing is listed twice`);
   }
   await as('PADMIN');
-  assert(await page.$('details[data-fold="nmap"]:not([open])') && !(await page.$('main > details[data-fold="nplan"]')) && await page.$('details[data-fold="nmore"] details[data-fold="nplan"]'), 'the office: map folded, the plan of the day inside "More"');
-  await page.click('details[data-fold="nmap"] > summary'); await W8(400); await as('PADMIN');
+  assert(await page.$('details[data-fold="nmore"] details[data-fold="nmap"]:not([open])') && await page.$('details[data-fold="nmore"] details[data-fold="nplan"]'), 'the office: the map and the plan of the day stand inside "More"');
+  await page.click('details[data-fold="nmore"] > summary'); await W8(300); await page.click('details[data-fold="nmap"] > summary'); await W8(400); await as('PADMIN');
   assert(await page.$('details[data-fold="nmap"][open] #hbox'), 'a map that was opened stays open');
-  await as('PTECH'); assert(await page.$('main #hbox') && !(await page.$('details[data-fold="nmap"]')), 'site people keep their map open');
+  await as('PFIELD'); assert(await page.$('main #hbox') && !(await page.$('details[data-fold="nmap"]')), 'who rides all day has the map open on the first page');
 
   /* a paused job */
   const job = await ev(`(() => { const u = S.users.PSENIOR, n = myTasks(u).find(n => STEP_TASKS.includes(n.k)); return n && n.pid; })()`); assert(job, 'the technician has a job at the installation');

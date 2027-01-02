@@ -88,7 +88,7 @@ function jobsNow() {
   App.pageSay = t('s_projects');
   const f = App.form.pf || 'all', q = (App.form.pq || '').toLowerCase().trim(), is = { all: () => true, mine: P => ids.has(P.id), late: P => P.stage !== 'lost' && lateOf(P, need.get(P.id)), lost: P => P.stage === 'lost' };
   const fl = P => P.stage !== 'lost' ? STAGES[P.stage][0] : -1, test = is[f] || (P => fl(P) === +f), cnt = k => every.filter(is[k] || (P => fl(P) === k)).length;
-  let list = every.filter(test); if (q) list = list.filter(P => [P.id, P.contact.name, P.site.address, P.contact.phone].join(' ').toLowerCase().includes(q));
+  let list = every.filter(test); if (q) { const num = /^[\d\s+-]{6,}$/.test(q) ? q.replace(/\D/g, '').slice(-10) : ''; list = list.filter(P => [P.id, jobNo(P), projTitle(P), P.contact.name, P.site.address, P.contact.phone, (P.lift || {}).code].join(' ').toLowerCase().includes(q) || (num && String(P.contact.phone || '').includes(num))); }
   if (f === 'all') list = list.map((P, i) => [P, i]).sort((a, b) => (is.lost(a[0]) - is.lost(b[0])) || (is.late(b[0]) - is.late(a[0])) || a[1] - b[1]).map(x => x[0]);
   const title = u.role === 'field' ? 'nav_sites' : u.role === 'supplier' ? 'nav_orders' : 'n_jobs', chip = (v, l) => { const n = cnt(v); return n || v === 'all' || f === v ? `<button class="${f === v ? 'on' : ''} n-c-${v}" data-a="pfilter" data-v="${v}" aria-pressed="${f === v}">${t(l)} <b>${n}</b></button>` : ''; };
   return { u, every, need, f, q, list, title, chip, cnt, is, fl };

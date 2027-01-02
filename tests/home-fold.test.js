@@ -32,7 +32,8 @@ const assert = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log(
   /* customer and technician */
   await page.evaluate(() => { loginAs(S.users.PCUST); ACT.permsDone(); Notify.hide(); }); await page.waitForTimeout(200);
   assert(await vis('.tiles .tile[data-a="openDocP"]') === 0 && await page.$('details[data-fold="cdocs"]'), 'customer papers and help are folded');
-  const pageH = {}; await page.evaluate(() => { App.set.fold = {}; });
+  /* the plan of the day has more lines in the early afternoon than in the morning: the height is always measured as at 10 o'clock, whatever the hour of the run */
+  const pageH = {}; await page.evaluate(() => { App.set.fold = {}; App.planNow = todayStr() + 'T10:00'; });
   for (const uid of ['POWNER', 'PADMIN', 'PTECH', 'PSALES', 'PCUST']) { await page.evaluate(uid => { loginAs(S.users[uid]); ACT.permsDone(); }, uid); await page.waitForTimeout(80); pageH[uid] = await page.evaluate(() => document.documentElement.scrollHeight); }
   console.log('page heights', JSON.stringify(pageH));
   assert(pageH.POWNER < 2600 && pageH.PADMIN < 2600, 'Owner/Admin home is short');
