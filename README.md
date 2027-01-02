@@ -568,7 +568,7 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   is old, then run `node my-lift/source/last.mjs`. How many people come how far is counted without names (`my-lift/steps.js`, last 30 days on the owner's page). The owner's page also makes a
   link for one building, which opens the first page with its floors. Test: `node tests/mylift-home.test.js`.
 * **The living house on the first page:** the button beside it makes it large; then tap a floor or a button of the lift and it comes, with sounds; every room has its own word, sound and
-  small play. The ride and the camera are in `my-lift/app.js`, the sounds (made by the phone, no sound files) in `my-lift/life.js`, the
+  small play. The ride and the camera are in `my-lift/app.js`, the sounds (made by the phone, no sound files) in `my-lift/tones.js`, when they play in `my-lift/life.js`, the
   words `lf_…` in `my-lift/words.js`. Nothing sounds before the first tap. Test: `node tests/mylift-house.test.js`.
 * **Tools for customers, architects and builders:** `#/make/bill` (electricity of the lift per month; rates and rules in `my-lift/power.js`, change
   them there when MSEDCL gets new rates), `#/make/sun` (solar panels for the lift, the inverter and battery that run it in a power cut, savings and payback;
@@ -621,8 +621,9 @@ These numbers come from the original brainstorm and are marked **"Proposed — n
   To record: `node my-lift/source/help.mjs say FOLDER`, then `my-lift/source/voice.py`, then `help.mjs take FOLDER` and `help.mjs` again (each file says how).
   They play one and a half times as fast (button: 1.5, 2, 1) and go on while the person scrolls, opens another page or another app, or locks the phone: a small player stays in sight, and the
   lock screen has the same buttons. A film or another voice that starts lets them wait.
-  The recordings are in `my-lift/voice/`, about 100 KB each, and are fetched only when somebody presses Listen. The voices are computer voices: the female ones of
-  AI4Bharat Indic-TTS (MIT licence). Test: `node tests/mylift-help.test.js`.
+  The recordings are in `my-lift/voice/`, about 180 KB each, and are fetched only when somebody presses Listen. The voices are computer voices: the female ones of
+  AI4Bharat Indic-TTS (MIT licence), finished like in a studio by `my-lift/source/master.mjs`, which also makes the floors that the lift says (`voice/floors/`). Test: `node tests/mylift-help.test.js`.
+* **Sounds:** the house, the doors and the films share one kit, `my-lift/tones.js`. `node tests/mylift-sound.test.js` measures each: none may clip, be cut off, or lie so low that a phone cannot play it.
 * **After every change in `my-lift/`** run `node my-lift/source/share.mjs pages` (if `index.html` changed) and, last,
   `node my-lift/source/stamp.mjs`. The static test fails when that was forgotten.
 * **Tests:** the check of the public address makes one practice order; when real enquiries are on it makes none and sends none. `node tests/mylift.test.js` takes one order from link to key on four phones and fails if the owner's phone had

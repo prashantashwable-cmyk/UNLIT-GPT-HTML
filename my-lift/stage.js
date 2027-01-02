@@ -1,5 +1,6 @@
 /* stage.js: the moving pictures. The lift door that opens on a message, the sounds, and the recorder that makes a video on the phone itself.
    Every scene is a function of time, drawn on a canvas 720 × 1280: so the page, the video and the test show exactly the same. */
+import { kit } from './tones.js';
 import { t } from './ui.js';
 import { F, got, put, rr, stand, shade, mark, NAVY, GOLD } from './canvas.js';
 import { drawQr } from './qr.js';
@@ -34,12 +35,12 @@ const corner = (f, cut = () => 0) => (g, T) => { f(g, T); g.save(); g.globalAlph
 /* the end of every video: whose app it is, and the code to scan. It lies over the lower wall */
 export function sign(g, url, p, call) { const a = ease(p); if (a <= 0) return; const y = VH - 214 + (1 - a) * 230; g.fillStyle = NAVY; g.fillRect(0, y, VW, 260); g.fillStyle = GOLD; g.fillRect(0, y, VW, 6); rr(g, VW - 186, y + 22, 158, 158, 18, '#fff'); drawQr(g, url, VW - 176, y + 32, 138); put(g, call, 30, y + 22, { s: 42, w: 780, max: 480, lines: 2, c: GOLD, lh: 1.1 }); mark(g, 30, y + 130, 54, { max: 490, sub: t('app') }); }
 
-/* ---------- sounds, made here: a ding, and a few soft notes under a film ---------- */
-let ac = null;
+/* ---------- sounds: the lift's own (tones.js). Every film has its own kit, so that the picture on the page and the file get the same ---------- */
+let ac = null; const kits = new WeakMap();
 export function sound() { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!ac) ac = new C(); if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; }
-const tone = (a, out, f, at, len, vol, type = 'sine') => { const o = a.createOscillator(), v = a.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(vol, at + .012); v.gain.exponentialRampToValueAtTime(.0008, at + len); o.connect(v).connect(out); o.start(at); o.stop(at + len + .05); };
-export function ding(out, at = 0) { const a = sound(); if (!a) return; const n = a.currentTime + at, d = out || a.destination; tone(a, d, 880, n, 1.1, .20); tone(a, d, 1318.500, n + .16, 1.5, .16); tone(a, d, 1760, n + .16, .9, .05); }
-export function tune(out, secs) { const a = sound(); if (!a) return; const n = a.currentTime + .05, S = [261.630, 293.660, 329.630, 392, 440, 523.250], M = [0, 2, 3, 5, 4, 3, 2, 3, 0, 1, 2, 4, 3, 2, 1, 0]; for (let i = 0; i * .42 < secs - 1; i++) { const f = S[M[i % 16]]; tone(a, out, f, n + i * .42, .9, .10, 'triangle'); if (i % 4 === 0) tone(a, out, f / 2, n + i * .42, 1.8, .10); } }
+const on = out => { const a = sound(); if (!a) return null; const d = out || a.destination; if (!kits.has(d)) kits.set(d, kit(a, d)); return kits.get(d); };
+export function ding(out, at = 0) { const k = on(out); if (k) k.ding(at); }
+export function tune(out, secs) { const k = on(out); if (k) k.tune(secs); }
 
 /* ---------- the recorder ---------- */
 const TYPES = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4;codecs=avc1'];

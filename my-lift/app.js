@@ -128,7 +128,7 @@ async function ride(to, mine) {
   h.classList.add('ride'); c.classList.add('ride', 'shut'); d.className = 'dsp ' + (up ? 'up' : 'down'); if (mine) life.doors(false); await nap(430); if (!on()) return false; if (mine) life.motor(T / 1000, far); const t0 = performance.now(); let last = Math.round(from);
   const done = await new Promise(ok => { const f = now => { if (!on()) return ok(false); const p = Math.max(0, Math.min(1, (now - t0) / T)), e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; H.pos = from + (to - from) * e; look(); const k = Math.round(H.pos); if (k !== last) { last = k; lamp(k); if (mine && k !== to) life.pass(k); } if (p < 1) requestAnimationFrame(f); else ok(true); }; requestAnimationFrame(f); });
   if (!done || !on()) return false; H.pos = to; look(); lamp(to); c.classList.remove('shut'); d.className = 'dsp'; let wait = 520;
-  if (mine) { life.chime(up); life.doors(true); buzz(18); if (!talks() && life.tell(names()[to])) wait = 1050; } else wave(to);
+  if (mine) { life.chime(up); life.doors(true); buzz(18); if (!talks() && life.tell(to, names()[to])) wait = 1050; } else wave(to);
   await nap(wait); if (!on()) return false; c.classList.remove('ride'); h.classList.remove('ride'); return true;
 }
 /* a button in the lift, or a tap on a room. The lift remembers every button and serves them as a real lift does: first all on its way, then back */
