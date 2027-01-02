@@ -20,7 +20,7 @@ const L = path.join(ROOT, 'my-lift') + '/', LANGS = ['en', 'hi', 'mr'], DAY = 86
   execFileSync(process.execPath, [L + 'source/help.mjs', 'check'], { stdio: 'pipe' }); const list = JSON.parse(fs.readFileSync(L + 'voice/list.json', 'utf8')); let all = 0; const files = LANGS.flatMap(l => fs.readdirSync(L + 'voice/' + l).map(f => `${l}/${f}`));
   assert.deepStrictEqual(files.sort(), LANGS.flatMap(l => keys.map(k => `${l}/${k}.mp3`)).sort(), 'one recording for each text, and none left over');
   for (const f of files) { const b = fs.readFileSync(L + 'voice/' + f), r = list[f.slice(0, -4)], [l, k] = f.slice(0, -4).split('/'), t = HELP[k][l]; all += b.length; assert.strictEqual(createHash('sha256').update(b).digest('hex').slice(0, 8), r.f, f + ' is not the file in the list'); assert.strictEqual(r.at.length, t.length, f); assert(r.at[0] === 0 && r.at.every((s, i) => !i || s > r.at[i - 1] + .5) && r.s > r.at.at(-1) + .5, f + ': the lines begin one after the other');
-    const rate = t.join(' ').length / r.s; assert(rate > 7 && rate < 26, `${f}: ${rate.toFixed(1)} letters a second`); assert(Math.abs(b.length / 4000 - r.s) < 1.5, f + ': as long as it says'); assert(b.length < 26e4, f + ' is heavy'); }
+    const rate = t.join(' ').length / r.s; assert(rate > 7 && rate < 26, `${f}: ${rate.toFixed(1)} letters a second`); assert(Math.abs(b.length / 6000 - r.s) < 1.5, f + ': as long as it says'); assert(b.length < 39e4, f + ' is heavy'); }
   ok(`${files.length} recordings, each for the words as they stand now, ${Math.round(all / files.length / 1024)} KB each`);
 
   /* ---------- every page says what it is for ---------- */

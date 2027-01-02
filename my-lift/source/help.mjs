@@ -10,6 +10,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { HELP, SAY } from './help-words.mjs';
 const at = new URL('../', import.meta.url).pathname, [what, to, all] = process.argv.slice(2), LANGS = ['en', 'hi', 'mr'], list = existsSync(at + 'voice/list.json') ? JSON.parse(readFileSync(at + 'voice/list.json', 'utf8')) : {};
+import { master } from './master.mjs';
 /* a line as it is spoken: signs as words, no quotation marks, only stops that the voices know */
 const LETTERS = { en: /[^A-Za-z .,?!'-]/g, hi: /[^\u0900-\u097f .,?!-]/g, mr: /[^\u0900-\u097f .,?!-]/g };
 export const spoken = (s, l) => { let r = s; for (const [k, w] of Object.entries(SAY[l])) r = r.replace(new RegExp('(?<![A-Za-z])' + k + '(?![A-Za-z])', 'g'), w); r = r.replace(/[“”]/g, '').replace(/’/g, "'").replace(/।/g, '.').replace(/[:;]/g, ',').replace(/ॲ/g, 'अॅ').replace(/\?\./g, '?').replace(/\s+/g, ' ').trim(); const odd = r.match(LETTERS[l]); if (odd) throw new Error(`${l}: the voice does not know ${[...new Set(odd)].join(' ')} in: ${s}`); return r; };
@@ -21,7 +22,7 @@ if (process.argv[1] && process.argv[1].endsWith('source/help.mjs')) {
     let n = 0, old = 0; const todo = LANGS.flatMap(l => Object.keys(HELP).map(k => [l, k])), run = promisify(execFile); for (const l of LANGS) mkdirSync(`${at}voice/${l}`, { recursive: true });
     const one = async () => { for (let x; (x = todo.shift());) {
       const [l, k] = x, f = `${to}/${l}/${k}`, m = `${at}voice/${l}/${k}.mp3`; if (!existsSync(f + '.json')) continue; const r = JSON.parse(readFileSync(f + '.json', 'utf8')); if (r.v !== mark(HELP[k][l], l)) { old++; continue; }
-      if (!(existsSync(m) && statSync(m).mtimeMs > statSync(f + '.wav').mtimeMs)) await run('ffmpeg', ['-v', 'error', '-y', '-threads', '1', '-i', f + '.wav', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ac', '1', '-ar', '22050', '-c:a', 'libmp3lame', '-b:a', '32k', '-map_metadata', '-1', '-fflags', '+bitexact', m]);
+      if (!(existsSync(m) && statSync(m).mtimeMs > statSync(f + '.wav').mtimeMs)) await master(f + '.wav', m);
       const w = readFileSync(f + '.wav'); list[`${l}/${k}`] = { v: r.v, at: r.at, s: Math.round((w.length - 44) / w.readUInt32LE(28) * 100) / 100, f: sum(readFileSync(m)) }; n++;
     } }; await Promise.all([one(), one(), one(), one()]);
     for (const k of Object.keys(list)) if (!HELP[k.split('/')[1]]) delete list[k];
