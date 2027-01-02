@@ -26,20 +26,20 @@ function peopleRow(P) {
 const oldProject = SCREENS.project;
 SCREENS.project = ({ pid, tab }) => {
   const P = S.projects[pid], u = App.me; if (!P || !canSee(u, P)) return oldProject({ pid, tab });
-  const cust = u.role === 'customer'; tab = tab || (cust ? 'chat' : 'info');
+  const cust = u.role === 'customer'; tab = tab || 'info';
   const tabs = [['info', '📋', 'tab_info'], ['photos', '📷', 'tab_photos'], ['chat', '💬', 'chat']];
   if (seeF(u, 'money')) tabs.push(['money', '💰', 'tab_money']);
   tabs.push(['docs', '📄', 'tab_docs'], ['timeline', '🕒', 'tab_timeline']);
   const all = needs(P).filter(n => isMine(n, u)), mine = all.filter(n => !n.info), waits = all.filter(n => n.info), need = mainNeed(P), who = needRole(P, need);
   App.pageSay = `${projTitle(P)}. ${stName(P.stage)}. ${nextLine(P)}`; App.tasks = mine;
-  const body = { info: projInfo, timeline: projTimeline, chat: projChat, photos: projPhotos, money: projMoney, docs: projDocs }[tab] || projInfo, info = tab === 'info' && !cust;
+  const body = { info: projInfo, timeline: projTimeline, photos: projPhotos, money: projMoney, docs: projDocs }[tab] || projInfo, info = tab === 'info' && !cust;
   const tag = need ? timeTag(need, P) : '', days = daysSince(P.since);
   const act = mine.length ? goBtn('data-a="openTask" data-v="0"', esc(t('tk_' + mine[0].k)) + (tkAbout(mine[0]) ? `<small>${esc(tkAbout(mine[0]))}</small>` : ''), 'play') + (mine.length > 1 ? `<div class="n-list" style="margin-top:10px">${mine.slice(1).map((n, i) => row(`data-a="openTask" data-v="${i + 1}"`, TASK_ICON[n.k] || '▶', esc(t('tk_' + n.k)) + (n.slot ? ' · ' + t('slot_' + n.slot) : ''), n.slot ? '' : esc(tkAbout(n)))).join('')}</div>` : '') : '';
   const next = `<section class="n-now n-nx1"><div class="n-nb"><div class="n-who">${faceNext(P, need, who, 46)}<span><small>${P.stage === 'lost' ? t('st_lost') : days ? t('n_waits_days', { n: days }) : t('what_next')}</small><b>${esc(nextLine(P))}</b></span></div>${tag || waits.length ? `<div class="n-tgs">${tag}${waits.map(n => `<span class="n-tg warn">⏳ ${esc(t('tk_' + n.k))}</span>`).join('')}</div>` : ''}${P.mhand && P.mhand.wait && !cust ? `<p class="n-tg warn n-wt">⏳ ${t('mh_wait_cust')}</p>` : ''}${act}</div></section>`;
   /* the customer and marketplace jobs: the whole list of steps on the first page, on the others only where the job stands, so a tap on "Photos" shows photos */
-  const long = (cust || isMkt(P)) && tab === (cust ? 'chat' : 'info'), mini = `<div class="n-mini">${floorPic(P.stage === 'lost' ? 0 : floorOf(P), 'sm')}<span><b>${esc(stName(P.stage))}</b><small>${esc(nextLine(P))}</small></span></div>`;
+  const long = (cust || isMkt(P)) && tab === 'info', mini = `<div class="n-mini">${floorPic(P.stage === 'lost' ? 0 : floorOf(P), 'sm')}<span><b>${esc(stName(P.stage))}</b><small>${esc(nextLine(P))}</small></span></div>`;
   const top = long ? `<div class="wrap" style="padding-bottom:0">${noLicBanner(P)}<div class="card">${journeyCard(P)}<p style="margin:8px 0 0">👉 ${esc(nextLine(P))}</p></div>${act}</div>` : info && !isMkt(P) ? building(P, FIG[who], floorSub(P)) + `<div class="wrap" style="padding-bottom:0">${noLicBanner(P)}${next}${quick(P)}</div>`
-    : `<div class="wrap" style="padding-bottom:0">${noLicBanner(P)}${mini}${tab === 'chat' ? '' : act}</div>`;
+    : `<div class="wrap" style="padding-bottom:0">${noLicBanner(P)}${mini}${act}</div>`;
   return topBar(projTitle(P), { back: true, row: info && !isMkt(P) }) + top + `<div class="tabs ${info ? 'n-tl' : ''}">${tabs.map(([k, i, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ''}>${i} ${t(l)}</button>`).join('')}</div>
     <main class="wrap" style="padding-top:4px">${info ? jobInfo(P, body(P)) : body(P)}</main>` + nav('projects');
 };
