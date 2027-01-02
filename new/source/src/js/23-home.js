@@ -134,7 +134,9 @@ SCREENS.home = () => {
   const office = hmOffice(u), field = u.role === 'field', old = restOfHome(), tasks = App.tasks || [], sh = S.shifts[u.uid], idx = tasks.map((n, i) => [n, i]), real = idx.filter(([n]) => !hmPaper(n)), steps = hmSteps(u), all = office || field ? [] : hmOpen(u);
   const isDec = n => office && DECIDE.includes(n.k), dec = real.filter(([n]) => isDec(n)), free = real.filter(([n]) => !pauseOf(n, S.projects[n.pid], u));
   /* what stands in the big card: a decision, the next work, the lift that waits for somebody else, the first step of a company that has no lift yet, and only then papers */
-  let now = field ? null : dec[0] || free[0] || real[0], wait = null, step = null, card;
+  /* a company without a lift has no day to close in the evening: its first step stays first */
+  const fresh = steps.length && !Object.keys(S.projects).length, big = l => l.find(([n]) => !(fresh && n.k === 'day_close'));
+  let now = field ? null : dec[0] || big(free) || big(real) || null, wait = null, step = null, card;
   if (!now && !field) { wait = ['tech', 'qc', 'supplier', 'partner'].includes(u.role) ? all.slice().sort((a, b) => floorOf(b) - floorOf(a) || hmDays(b) - hmDays(a))[0] : null; step = Object.keys(S.projects).length ? null : steps[0]; if (!wait && !step && !all.length && !office) now = idx[0]; }
   if (field) card = hmCard(hmLabel('n_hm_now', 'hand'), sh ? 'camera' : 'scooter', t(sh ? 'n_hm_seen' : 'n_hm_ride'), t('n_ride'), sh ? goBtn('data-a="addSite"', t('add_site'), 'camera') : goBtn('data-a="startShift"', t('start_shift'), 'play'), sh ? `<button data-a="endShift">${ic('flag')}${t('end_shift')}</button>` : `<button data-a="addSite">${ic('plus')}${t('add_site')}</button>`);
   else if (now) card = isDec(now[0]) ? decideCard(now[0], u, now[1], dec.length) : hmNow(now[0], u, now[1], real.length);
