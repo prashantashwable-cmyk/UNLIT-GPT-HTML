@@ -57,7 +57,7 @@ function sceneTop(u, line = '') {
   /* a laptop has room for the whole company: the rooms beside mine, each with the person who works there */
   const more = wide() ? NEAR.filter(r => r[0] !== k).slice(0, 3).map(([r, who], i) => `<div class="n-bx n-bx2 n-rm-${r}" style="--k:${i + 1}" aria-hidden="true">${roomPic(r)}<i class="n-p2" style="background-image:var(--p-p_${who})"></i></div>`).join('') : '';
   return `<section class="n-scene n-rm-${k}" data-sky="${sky()}"><i class="n-grd" aria-hidden="true"></i>${more}<div class="n-bx" style="--rx:${rx}" aria-hidden="true">${roomPic(k)}</div><i class="n-ngt" aria-hidden="true"></i><i class="n-psn" style="background-image:var(--p-p_${faceOf(u.role, u.uid, u.name)})" aria-hidden="true"></i>
-  <div class="n-hang n-hi ${line ? 'hm-ln' : ''}"><span><small>${esc(t('hello', { name: '' }).replace(/[\s,]+$/, ''))}</small><b>${esc(name)}</b><small>${esc(new Intl.DateTimeFormat(LOCALE(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now))}</small>${line ? `<em>${line}</em>` : ''}</span></div></section>`;
+  <div class="n-hang n-hi ${line ? 'hm-ln' : ''}"><span><span class="hm-nm"><small>${esc(t('hello', { name: '' }).replace(/[\s,]+$/, ''))}</small> <b>${esc(name)}</b></span><small>${esc(new Intl.DateTimeFormat(LOCALE(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now))}</small>${line ? `<em>${line}</em>` : ''}</span></div></section>`;
 }
 
 /* two steel leaves that slide apart */
