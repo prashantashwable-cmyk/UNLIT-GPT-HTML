@@ -169,13 +169,12 @@ document.addEventListener('keydown', e => { if (e.target.closest?.('.cab') && /^
 function body() {
   const l = S.lift, b = B(), p = quote(), n = flatsOf(l), base = price(b, { ...l, cabin: 'good' }).fullTotal, [ca, cb] = building(b, l), st = stages(p.total, b.pay);
   const deal = (k, pic, words) => `<button class="deal" data-do="deal" data-v="${k}" aria-pressed="${!!S.deals[k]}">${img(pic)}<span>${words}<small>${t('less', { a: inr(p.stepTotal) })}</small></span><i class="tg"></i></button>`;
-  return `<div class="card"><p class="chips"><span class="chip">${gplus(l.stops)}</span>${soc() ? `<span class="chip">${t('v_equal', { a: L(p.total), n })}</span>` : `<span class="chip">${t('ppl', { n: l.cap })}</span>`}</p>
-      <p class="tot" style="margin-top:8px">${soc() ? inr(shares(p.total, n, l.free).each) : b.show === 'range' && !p.on.length ? show(p) : inr(p.total)}${p.on.length ? `<s>${inr(soc() ? shares(p.fullTotal, n, l.free).each : p.fullTotal)}</s>` : ''}</p>
+  return `<div class="card pricec"><p class="chips"><span class="chip">${gplus(l.stops)}</span>${soc() ? `<span class="chip">${t('v_equal', { a: L(p.total), n })}</span>` : `<span class="chip">${t('ppl', { n: l.cap })}</span>`}</p>
+      <p class="tot">${soc() ? inr(shares(p.total, n, l.free).each) : b.show === 'range' && !p.on.length ? show(p) : inr(p.total)}${p.on.length ? `<s>${inr(soc() ? shares(p.fullTotal, n, l.free).each : p.fullTotal)}</s>` : ''}</p>
       <p class="mut">${soc() ? t('each') + ', ' : ''}${t('fitted')}</p>${rough() ? `<p class="estn">${t('est_n')}</p>` : ''}
-      <div class="cabs">${CABINS.map(c => { const d = price(b, { ...l, cabin: c }).fullTotal - base; return `<button data-do="cabin" data-v="${c}" aria-pressed="${l.cabin === c}">${t('c_' + c)}<small>${d ? t('plus', { a: inr(d) }) : t('base_p')}</small></button>`; }).join('')}</div>
+      <div id="dbox"><div class="cabs">${CABINS.map(c => { const d = price(b, { ...l, cabin: c }).fullTotal - base; return `<button data-do="cabin" data-v="${c}" aria-pressed="${l.cabin === c}">${t('c_' + c)}<small>${d ? t('plus', { a: inr(d) }) : t('base_p')}</small></button>`; }).join('')}</div></div>
       <details class="det" id="rows"${H.rows ? ' open' : ''}><summary>${t('pb_t')}</summary><div></div></details>
       <button class="b gold" data-do="go" data-v="make/quo" style="margin-top:12px">${img('t_paper', '', 'width="34"')}${t('mk_quot')} (PDF)</button></div>
-    <section class="doorc" aria-label="${t('mo_door')}"><div id="dbox"></div></section>
     ${mem.near ? `<p class="good" style="margin-bottom:14px">${img('t_deal')}<span>${t('nr_on')}</span></p>` : ''}
     <div class="card"><h2>${t('cheaper')}</h2>${deal('fast', 't_pen', t('d_fast', { n: b.fastDays }))}${deal('amc', 't_wrench', t('d_amc', { n: b.visits, a: inr(withGst(b.amc, b.gst)) }))}${deal('two', 't_home', t('d_two'))}</div>
     <div class="card"><h2>${t('sh_q')}</h2><div class="cabs" style="margin-top:0">${['yes', 'no', 'unk'].map(v => `<button data-do="shaft" data-v="${v}" aria-pressed="${l.shaft === v}">${t(v)}</button>`).join('')}</div>
@@ -191,19 +190,17 @@ async function rows() {
   const { ROWS } = await import('./paper.js'), i = { en: 0, hi: 1, mr: 2 }[lang], p = quote(), box = $('#rows div'); if (!box) return;
   box.innerHTML = `<table class="pbt">${p.rows.map(([k, n]) => `<tr><td>${esc(ROWS[k][i])}</td><td>${inr(n)}</td></tr>`).join('')}${p.on.length ? `<tr class="ok"><td>${t('cheaper')}</td><td>−${inr(p.step * p.on.length)}</td></tr>` : ''}<tr><td>GST ${B().gst}%</td><td>${inr(p.gst)}</td></tr><tr class="sumr"><td>${t('fitted')}</td><td>${inr(p.total)}</td></tr></table>`;
 }
-/* the doors that open and the list of details: their files come after the price. Once they are here, they are drawn together with the page */
+/* the living picture, its tabs and the list of details: their files come after the price. Once they are here, they are drawn together with the page */
 let doors = null; const fill = () => { const a = $('#dbox'), b = $('#spec'); if (a) doors[0].box(a); if (b) b.innerHTML = doors[1].table(S.lift); };
-async function extra() { if (!doors) { doors = await Promise.all([import('./doors.js'), import('./spec.js')]); here.add('doors'); } fill(); }
-/* only what has changed is drawn again, so the big picture never blinks */
-function relift() { const el = $('#lb'); if (!el) return draw(true); const f = same(document.activeElement); el.innerHTML = body(); rows().catch(fail); if (doors) fill(); if (f) $(f, app)?.focus({ preventScroll: true }); }
+async function extra() { if (!doors) { doors = await Promise.all([import('./doors.js'), import('./spec.js')]); here.add('doors'); } fill(); if ($('#ds')) doors[0].stage(); }
+/* only what has changed is drawn again, so the big picture never blinks. Another price moves once, so the eye finds it */
+function relift() { const el = $('#lb'); if (!el) return draw(true); const f = same(document.activeElement), was = $('.tot')?.textContent; el.innerHTML = body(); if (was && $('.tot').textContent !== was) $('.tot').classList.add('hit'); rows().catch(fail); if (doors) fill(); if (f) $(f, app)?.focus({ preventScroll: true }); }
 PAGES.lift = {
   help: () => asking() ? 'lift_ask' : 'lift',
-  html: () => !B() ? wait() : `${strip()}<div class="hero"><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="brand in onpic" data-do="home">${brand()}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button>
-      <div class="snap" id="snap">${CABINS.map(c => `<figure>${img('c_' + c, t('c_' + c))}</figure>`).join('')}</div></div><div class="pad over" id="lb">${body()}</div>
+  html: () => !B() ? wait() : `${strip()}<div class="hero dstage"><canvas id="ds" role="button" tabindex="0" data-do="dsee" aria-label="AIEC"></canvas><button class="ic back" data-do="back" aria-label="${t('back')}">${ic('back')}</button><button class="brand in onpic" data-do="home">${brand()}</button><button class="ic turn" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><div id="dctl"></div></div><div class="pad over" id="lb">${body()}</div>
     <div class="dock duo">${soc() ? `<button class="b line" data-do="go" data-v="book">${bookW()}</button><button class="b gold" data-do="go" data-v="vnew">${t('ask_soc')}</button>` : `<button class="b wa" data-do="go" data-v="make/lift">${ic('wa')}${t('send_fam')}</button><button class="b gold" data-do="go" data-v="book">${bookW()}</button>`}</div>`,
-  after() { const s = $('#snap'); if (s) s.scrollLeft = CABINS.indexOf(S.lift.cabin) * s.clientWidth; if (!B()) return; if (doors) fill(); else extra().catch(e => { console.warn(e && e.message); $('.doorc')?.remove(); $('#spec')?.closest('.card').remove(); }); return rows(); }
+  after() { if (!B()) return; extra().catch(e => { console.warn(e && e.message); $('#spec')?.closest('.card').remove(); }); return rows(); }
 };
-document.addEventListener('scroll', e => { if (e.target.id !== 'snap') return; const s = e.target, i = Math.round(s.scrollLeft / s.clientWidth); if (CABINS[i] && CABINS[i] !== S.lift.cabin && Math.abs(s.scrollLeft - i * s.clientWidth) < 2) { S.lift.cabin = CABINS[i]; save(); relift(); } }, true);
 
 /* ---------- which page: the first word after the # ---------- */
 const NEED = { make: 'cards', got: 'cards', quo: 'quo', film: 'film', doors: 'doors', door: 'door', d: 'door', b: 'builder', vnew: 'vote', v: 'vote', fam: 'vote', poll: 'poll', t: 'live', x: 'live', n: 'live', all: 'live', about: 'live', docs: 'docs', pass: 'team', guess: 'fun', quiz: 'fun', board: 'fun', book: 'order', o: 'order', ask: 'ask', a: 'ask', legal: 'legal', more: 'more' };
@@ -267,7 +264,8 @@ Object.assign(DO, {
     const k = b.dataset.id, m = { per: [1, 12], stops: [MINSTOPS, MAXSTOPS] }[k]; if (!m) return; S.lift[k] = Math.max(m[0], Math.min(m[1], S.lift[k] + +v)); right(); save(); if (cur.p !== '') return draw(true);
     $('#' + k).textContent = S.lift[k]; const [x, z] = $$('button', b.parentNode); x.disabled = S.lift[k] <= m[0]; z.disabled = S.lift[k] >= m[1]; step('who'); paint();
   },
-  cabin: v => { S.lift.cabin = v; save(); const s = $('#snap'); if (s) s.scrollTo({ left: CABINS.indexOf(v) * s.clientWidth, behavior: calm ? 'auto' : 'smooth' }); relift(); }, relift: () => relift(), deal: v => { S.deals[v] = !S.deals[v]; relift(); }, shaft: v => { S.lift.shaft = v; save(); relift(); },
+  cabin: v => { S.lift.cabin = v; save(); life.press(); doors && doors[0].see('in'); relift(); doors && doors[0].look(); }, relift: () => relift(),
+  lset: (v, b) => { const k = b.dataset.id, l = S.lift; if (k === 'cap') l.cap = +v; else { const [a, z] = k === 'stops' ? [MINSTOPS, MAXSTOPS] : [1, 12]; l[k] = Math.max(a, Math.min(z, l[k] + +v)); right(); } save(); life.press(); doors && doors[0].see('out'); relift(); }, deal: v => { S.deals[v] = !S.deals[v]; relift(); }, shaft: v => { S.lift.shaft = v; save(); relift(); },
   number: () => import('./number.js').then(m => m.open(), () => fail({ code: 'offline' })),
   /* the vote of the society is made and sent in one tap. Where the phone wants a second tap for the sending, the page of the vote has the button */
   group: (v, b) => busy(b, async () => { await FILES.vote(); here.add('vote'); await PAGES.v.group(); step('vote'); }),

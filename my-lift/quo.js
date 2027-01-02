@@ -14,6 +14,7 @@ import { api, getBook, me } from './net.js';
 import { sheet } from './sheet.js';
 import { doorOf, doorLine } from './doorway.js';
 import { doorPic } from './doorpic.js';
+import { cabinPic } from './cabin.js';
 import { details } from './spec.js';
 import { ROWS, FIRM } from './paper.js';
 
@@ -47,8 +48,8 @@ function sheetOf(g, x, o, page, url, air = 0) {
   const f = mem.qn || {}, name = [f.n, f.p].map(s => (s || '').trim()).filter(Boolean), fx = X + 540, fw = R - fx - 24; P(t('qn_for'), fx, y + 14, { s: 20, c: '#54667A' });
   if (name.length) { P(name[0], fx, y + 40, { s: name[1] ? 27 : 31, w: 760, max: fw, c: NAVY }); if (name[1]) P(name[1], fx, y + 70, { s: 20, max: fw }); } else line(y + 80, fx, fw, '#8FA2B7');
   /* the lift: its cabin, its door, everything about it */
-  y = head(t('qn_lift'), X, y + 118 + air); const ph = 336, cab = got['c_' + o.l.cabin], round = (a, z, d) => { g.save(); g.beginPath(); g.roundRect(a, y, z, ph, 16); g.clip(); d(); g.restore(); };
-  round(X, 186, () => doorPic(g, [X, y, 186, ph], doorOf(o.l), .8, { who: [who(o.l)], wide: .6 })); round(X + 200, 186, () => { const k = Math.max(186 / cab.width, ph / cab.height); g.drawImage(cab, X + 200 + 93 - cab.width * k / 2, y, cab.width * k, cab.height * k); });
+  y = head(t('qn_lift'), X, y + 118 + air); const ph = 336, round = (a, z, d) => { g.save(); g.beginPath(); g.roundRect(a, y, z, ph, 16); g.clip(); d(); g.restore(); };
+  round(X, 186, () => doorPic(g, [X, y, 186, ph], doorOf(o.l), .8, { who: [who(o.l)], wide: .6, cab: o.l.cabin, stops: o.l.stops, cap: o.l.cap })); round(X + 200, 186, () => cabinPic(g, X + 200, y, 186, ph, { cab: o.l.cabin, stops: o.l.stops, cap: o.l.cap }));
   const gx = X + 412, cw = (R - gx) / 3; details(o.l).forEach(([k, v], i) => { const a = gx + (i % 3) * cw, q = y + Math.floor(i / 3) * 68; P(t(k), a, q, { s: 18, max: cw - 16, c: '#54667A' }); g.font = F(21, 680); P(v, a, q + 21, { s: g.measureText(v).width > cw - 16 ? 19 : 21, w: 680, max: cw - 16, lines: 2, lh: 1.04, min: 14, c: NAVY }); });
   /* the price row by row on the left, the four payments on the right */
   y += ph + 22 + air; const lw = 620, rx = X + lw + 44, rw = R - rx, y0 = y; y = head(t('qn_price'), X, y);
@@ -73,7 +74,7 @@ function sheetOf(g, x, o, page, url, air = 0) {
 /* ---------- the page that makes one ---------- */
 const deal = (k, pic, o) => { const b = o.src.book, p = sum(o), on = !!o.deals[k]; return `<button class="deal" data-do="mk" data-id="deal" data-v="${k}" aria-pressed="${on}">${img(pic)}<span>${t('d_' + k, { n: k === 'fast' ? b.fastDays : b.visits, a: inr(withGst(b.amc, b.gst)) })}<small>${t('less', { a: inr(p.stepTotal) })}</small></span><i class="tg"></i></button>`; };
 KIND.quo = {
-  a4: 1, z: 1.35, anew: 1, pdf: o => `${quoteNo(o)}.pdf`, def: fresh, read: () => null, write, call: () => '', names: o => ['c_' + o.l.cabin, who(o.l), ...PAY], made: note, draw: sheetOf,
+  a4: 1, z: 1.35, anew: 1, pdf: o => `${quoteNo(o)}.pdf`, def: fresh, read: () => null, write, call: () => '', names: o => [who(o.l), ...PAY], made: note, draw: sheetOf,
   text: o => est(o) ? t('qe_tx', { a: inr(sum(o).total) }) : t('qn_tx', { a: inr(sum(o).total), d: fmt(until(o)) }), txt: (o, k, v) => keep({ qn: { ...(mem.qn || {}), [k]: String(v).slice(0, 80) } }),
   shut: () => !practice() && !asking() && S.shop.why === 'setup' ? `${strip()}${bar(1)}<div class="pad" style="text-align:center;padding-top:50px">${img('t_hourglass', '', 'width="150" style="margin:0 auto 14px"')}<p class="q" style="justify-content:center;font-size:20px">${t('e_setup')}</p></div>` : '',
   /* what is changed here is the lift of the whole app. A lift that cannot be is not taken */

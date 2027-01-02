@@ -7,6 +7,7 @@ import { S, PAGES, DO, B, go, swap, gplus, strip, wait, save, busy, waB, draw, w
 import { api, me } from './net.js';
 import { link, send } from './share.js';
 import { bellButton, seen } from './bell.js';
+import { cabins as drawCabins } from './cabin.js';
 
 const V = { flat: '', clear: '', stop: null, name: '' };
 const face = f => 'y' + ([...f].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % 5 + 1), myOf = p => Object.fromEntries((p.my || []).map(q => [q.f, q.v]));
@@ -78,7 +79,7 @@ document.addEventListener('change', e => { if (e.target.id === 'pickflat' && e.t
 /* ---------- the family picks the cabin ---------- */
 const HOME = ['aai', 'baba', 'aaji', 'ajoba', 'sib'], who = w => 'w_' + (w === 'sib' ? 'me' : w), FM = { stop: null };
 const famLead = m => { const c = CABINS.map(k => [k, m.votes.filter(v => v.v === k).length]).sort((a, b) => b[1] - a[1]); return c[0][1] && c[0][1] > c[1][1] ? c[0][0] : ''; };
-const cabins = (m, press) => { const base = price(m.book, { ...m.lift, cabin: 'good' }).total; return CABINS.map(c => { const d = price(m.book, { ...m.lift, cabin: c }).total - base; return `<button class="famc${m.mine && m.mine.v === c ? ' me' : ''}" data-do="${press}" data-v="${c}"><img src="${ROOT}img/c_${c}.webp" alt=""><span><b>${t('c_' + c)}</b><small>${d ? t('plus', { a: inr(d) }) : t('base_p')}</small><i class="faces">${(m.votes || []).filter(v => v.v === c).map(v => img(who(v.w), t('w_' + v.w))).join('')}</i></span>${m.mine && m.mine.v === c ? ic('tick') : ''}</button>`; }).join(''); };
+const cabins = (m, press) => { const base = price(m.book, { ...m.lift, cabin: 'good' }).total; return CABINS.map(c => { const d = price(m.book, { ...m.lift, cabin: c }).total - base; return `<button class="famc${m.mine && m.mine.v === c ? ' me' : ''}" data-do="${press}" data-v="${c}"><canvas data-cab="${c}" width="330" height="270" aria-hidden="true"></canvas><span><b>${t('c_' + c)}</b><small>${d ? t('plus', { a: inr(d) }) : t('base_p')}</small><i class="faces">${(m.votes || []).filter(v => v.v === c).map(v => img(who(v.w), t('w_' + v.w))).join('')}</i></span>${m.mine && m.mine.v === c ? ic('tick') : ''}</button>`; }).join(''); };
 PAGES.fam = {
   help: id => id ? 'fam' : 'fam0',
   html(id) {
@@ -90,7 +91,7 @@ PAGES.fam = {
         <div class="col" style="margin-top:12px">${m.sender ? `${ld ? `<button class="b gold" data-do="famtake" data-v="${ld}">${t('fa_take')}: ${t('c_' + ld)}</button>` : ''}${bellButton('m', m.id, '', t('fa_alert'))}` : `<button class="b line" data-do="go" data-v="">${t('see_price')}</button>`}</div></div><div class="dock">${waB('sendfam', t('send_fam'))}</div>`;
   },
   async load(id) { if (!id) return true; if (!/^[a-z0-9]{4,16}$/.test(id)) throw Object.assign(new Error('id'), { code: 'none' }); S.fam = await api('/fam/' + id, { a: me() }); seen.m = S.fam.votes.length; },
-  after(id) { FM.stop && FM.stop(); FM.stop = null; if (id && S.fam && S.fam.id === id) FM.stop = watch(async () => { const q = await api('/fam/' + id, { a: me() }, 9000); if (S.fam && S.fam.id === id && JSON.stringify(q.votes) !== JSON.stringify(S.fam.votes)) { S.fam = q; draw(true); } }); },
+  after(id) { drawCabins($('#app') || document, S.fam && S.fam.id === id ? S.fam.lift : S.lift); FM.stop && FM.stop(); FM.stop = null; if (id && S.fam && S.fam.id === id) FM.stop = watch(async () => { const q = await api('/fam/' + id, { a: me() }, 9000); if (S.fam && S.fam.id === id && JSON.stringify(q.votes) !== JSON.stringify(S.fam.votes)) { S.fam = q; draw(true); } }); },
   leave() { FM.stop && FM.stop(); FM.stop = null; S.famWho = ''; }
 };
 

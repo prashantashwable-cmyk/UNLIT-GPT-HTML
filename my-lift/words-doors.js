@@ -1,6 +1,9 @@
 /* words-doors.js: the words of the doors and of the list "all details of this lift". [English, Hindi, Marathi]. The names of the doors stand in doorway.js, because the agreement needs them too */
 import { W } from './words.js';
 export const T = {
+  dv_out: ['Outside', 'बाहर', 'बाहेर'], dv_in: ['Inside', 'अंदर', 'आत'], dv_go_in: ['The lift. Tap to step in', 'लिफ्ट। छुएँ और अंदर जाएँ', 'लिफ्ट. हात लावा आणि आत जा'], dv_go_out: ['The cabin. Tap to step out', 'केबिन। छुएँ और बाहर आएँ', 'केबिन. हात लावा आणि बाहेर या'],
+  dv_prev: ['The one before', 'पिछला', 'आधीचा'], dv_next: ['The next one', 'अगला', 'पुढचा'], dv_big: ['The door on the whole screen', 'दरवाज़ा पूरी स्क्रीन पर', 'दरवाजा पूर्ण स्क्रीनवर'],
+  dv_size: ['Floors', 'मंज़िलें', 'मजले'], dv_cabin: ['Cabin', 'केबिन', 'केबिन'], dv_door: ['Door', 'दरवाज़ा', 'दरवाजा'], dv_metal: ['Metal', 'धातु', 'धातू'], dv_glass: ['Glass', 'काँच', 'काच'],
   dr_big: ['On the whole screen', 'पूरी स्क्रीन पर', 'पूर्ण स्क्रीनवर'], dr_this: ['Choose this door', 'यही दरवाज़ा चुनें', 'हाच दरवाजा निवडा'], dr_next: ['Next door', 'अगला दरवाज़ा', 'पुढचा दरवाजा'], dr_prev: ['The door before', 'पिछला दरवाज़ा', 'आधीचा दरवाजा'],
   dr_pick: ['Choose the lift door', 'लिफ्ट का दरवाज़ा चुनें', 'लिफ्टचा दरवाजा निवडा'], dr_tap: ['Tap the door', 'दरवाज़े को छुएँ', 'दरवाजाला हात लावा'], dr_open: ['Open the door', 'दरवाज़ा खोलें', 'दरवाजा उघडा'], dr_shut: ['Close the door', 'दरवाज़ा बंद करें', 'दरवाजा बंद करा'],
   dr_top: ['Seen from above: where the panels go', 'ऊपर से: पल्ले कहाँ जाते हैं', 'वरून: झडपा कुठे जातात'], dr_all: ['All types. Tap one, it opens.', 'सारे प्रकार। छुएँ, खुल जाएगा।', 'सगळे प्रकार. हात लावा, उघडेल.'], dr_more: ['Glass, metal, colour, side', 'काँच, धातु, रंग, दिशा', 'काच, धातू, रंग, बाजू'],
