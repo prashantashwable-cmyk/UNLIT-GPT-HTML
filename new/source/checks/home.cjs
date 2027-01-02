@@ -2,7 +2,7 @@
    team: the practice company. One thing to do now, its button above the menu, four buttons that open what they say, numbers that agree with the page behind them,
          the right person named when somebody else must act, small phones and very big letters.
    new:  a company of today. The first steps go away when they are done, a worker without a lift can call the office, a customer without a lift can ask for one. */
-const { open, ready, practice, as, serve, CHECK } = require('./lib.cjs'), [part = 'team', lang = 'en'] = process.argv.slice(2);
+const { open, ready, practice, as, serve, CHECK, PALE } = require('./lib.cjs'), [part = 'team', lang = 'en'] = process.argv.slice(2);
 let bad = 0, good = 0; const ok = (c, m) => { if (c) good++; else { bad++; console.log('FAIL ' + m); } };
 /* what stands on the first page now */
 const LOOK = () => {
@@ -49,6 +49,11 @@ const RULES = () => { window.hmIsPaper = n => ['onb_profile', 'sign_contract', '
     for (const [st, id] of steps) { await p.evaluate(id => { const u = S.users.PCUST, P = S.projects[id]; u.projectId = id; P.customer = 'PCUST'; go('home', {}, { replace: true }); }, id); await wait(250); const s = await look(); await faults('customer, ' + st); ok(!s.go || s.go <= s.menu, `customer, ${st}: the main button stands above the menu (${s.go} of ${s.menu})`); if (st === 'lost') continue; await p.evaluate(() => go('hmWhen')); await wait(200); await faults('customer, when ready, ' + st); ok(await p.evaluate(() => document.querySelector('main .hm-calm b').innerText.trim().length > 3), 'customer, when ready: an answer in ' + st); }
     /* the planned day is tomorrow, today, or was yesterday */
     for (const [ago, k] of [[-1, 'n_hm_in1'], [0, 'n_today'], [1, 'n_hm_over']]) { await p.evaluate(([id, ago]) => { const P = S.projects[id]; S.users.PCUST.projectId = id; P.mhand.t = new Date(Date.now() - (+S.config.installDays + ago) * 864e5).toISOString(); go('hmWhen', {}, { replace: true }); }, [job, ago]); await wait(200); const a = await p.innerText('main .hm-calm'); ok(a.includes(await word(k)), `customer, when ready, the day ${k}: ${a.replace(/\s+/g, ' ')}`); await faults('customer, when ready, ' + k); }
+    /* the dark look comes on by itself on a phone in dark mode: every word must be readable, on the first page, behind it and on the papers */
+    await p.evaluate(() => ACT.setTheme('dark'));
+    for (const [who, ...more] of [['POWNER', 'waits'], ['PADMIN', 'nalerts'], ['PSALES', 'projects'], ['PFIN', 'ageing'], ['PSUP'], ['PPART1'], ['PSENIOR', 'contract'], ['PQC'], ['PFIELD'], ['PCUST', 'hmWhen', 'docs', 'paper']]) { await as(p, who, lang);
+      for (const r of ['home', ...more]) { await p.evaluate(([r, who]) => r === 'paper' ? ACT.openDocP(custPid(App.me) + '|nolicence') : r === 'contract' ? go(r, { uid: who }) : go(r), [r, who]); await wait(120); await p.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; })); await wait(150); const l = await p.evaluate(PALE); ok(!l.length, `${who} ${r}: readable in the dark look ${l.slice(0, 4).join(', ')}`); } }
+    await p.evaluate(() => ACT.setTheme('auto'));
     /* a name, a place or a note with code in it is shown as plain words, for everybody, also in "More" and behind "See all" */
     await p.evaluate(() => { const X = '<img src=x onerror="window.ran=1">\'"<b class=ran>Z</b>'; for (const P of Object.values(S.projects)) { P.contact.name = P.name = P.title = X; P.site.address = P.site.name = P.site.area = X; for (const b of P.blockers || []) b.text = X; for (const k of P.tickets || []) k.text = X; } for (const u of Object.values(S.users)) u.name = X; });
     const ran = () => p.evaluate(() => !!window.ran || !!document.querySelector('img[src="x"],.ran'));

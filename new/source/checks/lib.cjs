@@ -30,4 +30,15 @@ const CHECK = () => {
   const t = document.createTreeWalker(app, 4), g = document.createRange(); while (t.nextNode()) { const n = t.currentNode, p = n.parentElement; if (!n.nodeValue.trim() || p.closest('.wm,.sr,option,textarea,svg,script,style') || !vis(p)) continue; for (const x of n.nodeValue.matchAll(/[^\s\/\-\u2010-\u2015.@:_,()+]{4,}/g)) { g.setStart(n, x.index); g.setEnd(n, x.index + x[0].length); if (new Set([...g.getClientRects()].filter(r => r.width > 1).map(r => Math.round(r.top / 6))).size > 1) out.push('broken word: ' + x[0].slice(0, 26) + ' in ' + label(p)); } }
   return [...new Set(out)].slice(0, 8);
 };
-module.exports = { open, ready, till, practice, as, serve, CHECK, NEW, ROOT };
+/* words that are hardly different from what stands behind them: under 4.5 to 1, big letters under 3 to 1. Left out: words on a picture or a map, the watermark, a button that is switched off */
+const PALE = () => {
+  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), num = c => { if (/^rgb/.test(c)) { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] == null ? 1 : m[3]]; } cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, lum = c => .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]), over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), out = new Set(), w = document.createTreeWalker(document.getElementById('app'), 4), g = document.createRange();
+  while (w.nextNode()) {
+    const n = w.currentNode, e = n.parentElement; if (!/[\p{L}\p{N}]/u.test(n.nodeValue) || e.closest('svg,.wm,.n-new,[disabled]') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; g.selectNodeContents(n); if (!g.getBoundingClientRect().width) continue;
+    const back = []; let pic = false, op = 1, full = false; for (let x = e; x && !pic; x = x.parentElement) { const c = getComputedStyle(x), im = c.backgroundImage; op *= +c.opacity; if (full) continue; if (im !== 'none') { const q = (im.match(/(rgba?|color)\([^)]+\)/g) || []).map(num); if (im.includes('url(') || !q.length) pic = true; else { back.push([0, 1, 2, 3].map(i => q.reduce((a, b) => a + b[i], 0) / q.length)); full = back[back.length - 1][3] >= .99; } } if (!full && !pic) { const q = num(c.backgroundColor); if (q[3]) back.push(q); full = q[3] >= .99; } }
+    if (pic) continue; const c = getComputedStyle(e), bg = back.reduceRight((a, q) => over(q, a), [255, 255, 255, 1]), t = num(c.color), fg = over([t[0], t[1], t[2], t[3] * op], bg), [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x), r = (a + .05) / (b + .05), z = parseFloat(c.fontSize); if (r < (z >= 24 || (z >= 18.66 && +c.fontWeight >= 700) ? 3 : 4.5)) out.add(r.toFixed(1) + ' "' + n.nodeValue.trim().slice(0, 30) + '"');
+  }
+  return [...out];
+};
+module.exports = { open, ready, till, practice, as, serve, CHECK, PALE, NEW, ROOT };

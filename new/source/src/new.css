@@ -6,7 +6,7 @@
 @font-face{font-family:Anek;src:url(data:font/woff2;base64,__FONT_LAT__) format("woff2");font-weight:400 800;font-display:block;ascent-override:116%;descent-override:54%;line-gap-override:0%;unicode-range:U+0000-08FF,U+2000-200B,U+200E-20B8,U+20BA-2189,U+2212-2215}
 @font-face{font-family:Anek;src:url(data:font/woff2;base64,__FONT_DEV__) format("woff2");font-weight:400 800;font-display:block;ascent-override:116%;descent-override:54%;line-gap-override:0%;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
 
-:root,:root[data-theme="light"],:root[data-theme="color"]{color-scheme:light;
+:root,:root[data-theme="light"],:root[data-theme="color"],:root[data-theme="dark"] .doc{color-scheme:light;
   --n-navy:#0A2142;--n-navy2:#0F356B;--n-act:#0B3A78;--n-gold:#FFC23D;--n-soft:#F1F5F9;--n-line2:#E3E9F1;--k:#C98200;--g:#FFC23D;--n-bw:1px;
   --ink:#0D1C2E;--muted:#465A70;--bg:#EAEFF5;--card:#fff;--line:#CBD5E1;--graph:#0B3A78;--graph2:#1B4E92;--gold:#FFC23D;--gold-l:#FFF3D1;--gold-d:#6B4A00;
   --ok:#13703A;--ok-bg:#DDF3E4;--warn:#6B4300;--warn-bg:#FFE79C;--bad:#B4231A;--bad-bg:#FCE2DF;--info:#0B5CAD;--info-bg:#DFECFA;--r:18px;--shadow:none}
