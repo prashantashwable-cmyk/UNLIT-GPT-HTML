@@ -20,6 +20,20 @@ Both start at 75% screen size (Me, Settings, Screen size); each remembers its ow
 
 The new look is a layer over `AIEC-Elevator-OS.html`. Rules, prices, records and the server address are not changed by it.
 
+## The first page
+
+The same places for everybody, from the owner to the customer (`source/src/js/23-home.js`, the customer's part in `07-customer.js`):
+
+1. **Do this now.** One card, one big button. Somebody's own papers never stand in front of a lift. When somebody else must
+   act, the card says who.
+2. **Four buttons** for what this person wants to do. The last one is the phone. A customer has: when ready, photos, problem, ask.
+3. **After this.** Two lines and "See all".
+4. **My lifts,** each with its picture and the person who has it now. The office reads four numbers on top: lifts, late, at
+   work today, money to collect. Each number opens the list it was counted from.
+
+Everything else from the page before stands in "More". A new company finds its first steps in the
+big card: the team, the phone number, the first customer. Each one goes away when it is done.
+
 ## The easy door
 
 A new person gives a name and a number, and nothing else. The office sees one card with one button to call, and one
@@ -47,11 +61,11 @@ before, and **Me** tells the office so.
 
 ```
 npm ci && npx playwright install chromium     (once)
-node new/source/checks/run.mjs                 (about 8 minutes)
+node new/source/checks/run.mjs                 (about 10 minutes)
 ```
 
-They take one lift from the first visit to the handover as ten people would, bring two new people through the easy door,
-open every page for every kind of person, and
+They take one lift from the first visit to the handover as ten people would, bring two new people through the easy door, press every button
+and number on the first page of every person, open every page for every kind of person, and
 try it without internet, on a slow network, after an update and after the folder was deleted. They run on every pull request
 and every push to `main` (job `newlook` in `.github/workflows/test.yml`).
 

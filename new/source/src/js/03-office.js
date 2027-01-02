@@ -23,16 +23,13 @@ ACT.nDecide = async v => {
   await wiz('approve', pid); W.ctx.decision = what;
   if (what === 'approve') { const st = visSteps(); W.sid = st[st.length - 1].id; } await wizNext(); };
 
-/* who holds my lifts: every open job waits for one person */
+/* all open lifts on the seven floors, the late ones in red */
 function holdBoard(u) {
-  const ws = waitNow(); if (!ws.length) return '';
-  const lateDays = +S.config.escalateDays || 3, late = ws.filter(x => x.days >= lateDays), by = Array.from({ length: 7 }, () => ({ n: 0, late: 0 }));
-  ws.forEach(x => { const f = by[floorOf(x.P) - 1]; f.n++; if (x.days >= lateDays) f.late++; });
+  const ws = waitNow(), isLate = x => lateOf(x.P, listNeed(x.P)), by = Array.from({ length: 7 }, () => ({ n: 0, late: 0 })); if (ws.length < 2) return '';
+  ws.forEach(x => { const f = by[floorOf(x.P) - 1]; f.n++; if (isLate(x)) f.late++; });
   const sq = f => f.n ? Array.from({ length: Math.min(f.n, 9) }, (_, i) => `<i class="${i < f.late ? 'l' : ''}"></i>`).join('') + (f.n > 9 ? `<em>+${f.n - 9}</em>` : '') : '';
-  const rows = ws.slice(0, 4).map(({ P, days, n }) => { const d = Math.floor(days); return `<button class="n-row n-rfp" data-a="openProject" data-v="${P.id}">${floorPic(floorOf(P), 'sm')}<span class="n-rt"><b>${esc(projTitle(P))}</b><small>${esc(waitsWho(n))}${n ? ': ' + esc(taskName(n)) : ''}</small></span>${d >= 1 ? `<span class="n-tg ${d >= lateDays ? 'bad' : ''}">${t('n_d', { n: d })}</span>` : ''}${ic('chev', 'n-ch')}</button>`; });
-  return `<h2 class="sec">${t('n_holds', { n: ws.length })}</h2><section class="card n-brd"><div class="n-fl">${by.map((f, i) => [f, i]).reverse().map(([f, i]) => `<button data-a="nFloor" data-v="${i}" ${f.n ? '' : 'disabled'} aria-label="${esc(floorName(i + 1))}: ${f.n}"><b>${i + 1}</b><span>${floorName(i + 1)}</span><span class="q">${sq(f)}</span><strong>${f.n || ''}</strong></button>`).join('')}</div>
-    <p class="n-key"><i class="l"></i>${t('n_late_n', { n: late.length })}<i></i>${t('n_on_time')}</p></section>
-    <div class="n-list" style="margin-top:10px">${rows.join('')}</div>${ws.length > 4 ? `<button class="btn n-all" data-a="nav" data-v="waits">${t('n_who_all', { n: ws.length })}${ic('chev')}</button>` : ''}`;
+  return `<div class="n-brd"><div class="n-fl">${by.map((f, i) => [f, i]).reverse().map(([f, i]) => `<button data-a="nFloor" data-v="${i}" ${f.n ? '' : 'disabled'} aria-label="${esc(floorName(i + 1))}: ${f.n}"><b>${i + 1}</b><span>${floorName(i + 1)}</span><span class="q">${sq(f)}</span><strong>${f.n || ''}</strong></button>`).join('')}</div>
+    <p class="n-key"><i class="l"></i>${t('n_late_n', { n: ws.filter(isLate).length })}<i></i>${t('n_on_time')}</p></div>`;
 }
 ACT.nFloor = v => { App.form.pf = String(v); App.form.pq = ''; go('projects'); };
 

@@ -64,12 +64,10 @@ const eCard = x => { const c = x.kind === 'enq', late = Date.now() - Date.parse(
     <button class="e-who" data-a="jqOpen" data-v="${x.rid}">${c ? `<span class="n-ri e-big">${ob('home')}</span>` : face(x.role, 76)}<span><b class="e-nm">${esc(x.name)}</b><small>${[c ? esc(x.address) : t('jr_' + x.role), x.times > 1 ? t('n_e_times', { n: x.times }) : ''].filter(Boolean).join('. ')}</small></span></button>
     <a class="n-go ${x.called ? 'e-calm' : ''}" data-a="eCall" data-v="${x.rid}" href="tel:+91${esc(x.phone)}"><span>${t('n_e_callp', { p: e5(x.phone) })}${x.called ? `<small>${t('n_e_called', { t: fmtD(x.called, true) })}</small>` : ''}</span><i class="n-rg">${ic('phone')}</i></a>
     <div class="e-yn"><button class="btn btn-ok" data-a="${c ? 'eVisit' : 'eYes'}" data-v="${x.rid}">${ic(c ? 'cal' : 'send')} ${t(c ? 'n_e_visit' : 'n_e_yes')}</button><button class="btn" data-a="eNot" data-v="${x.rid}">${t('no')}</button></div></div></section>`; };
-const E_CARDS = 3;
-/* who has a card on the first page is not named a second time in the list of waiting people */
+/* the first page shows one request as a card: who is next. The others wait in the list under it, and nobody is named twice */
+const E_CARDS = 1;
 { const old = askRows; askRows = u => { const on = App.route && App.route.name === 'home' ? eOpen(u).slice(0, E_CARDS) : []; if (!on.length) return old(u); const keep = App.joinReqs; App.joinReqs = keep.filter(x => !on.includes(x)); try { return old(u); } finally { App.joinReqs = keep; } }; }
 const bellCard = () => `<section class="n-now e-bell"><div class="n-nb"><div class="e-who"><span class="n-ri e-big">${ob('bell')}</span><span><b class="e-nm">${t('n_e_b_t')}</b><small>${t('n_e_b_d')}</small></span></div>${goBtn('data-a="ntfAllow"', t('n_e_bell'), 'bell')}</div></section>`;
-{ const old = SCREENS.home; SCREENS.home = () => { const u = App.me, h = old(); if (!u || !['owner', 'admin'].includes(u.role)) return h; const all = eOpen(u).slice(0, E_CARDS).map(eCard), bell = App.mode === 'real' && officeOn() && jqWho(u) && Notify.perm() === 'default' ? bellCard() : '';
-  return all.length || bell ? h.replace('<main class="wrap n-home">', () => '<main class="wrap n-home">' + all.slice(0, 1).join('') + bell + all.slice(1).join('')) : h; }; }
 ACT.eCall = v => { const x = eReq(v); if (!x) return; x.called = nowISO(); jqSave(); setTimeout(() => { if (App.route.name === 'home') render(); }, 800); };
 /* no: one touch says why, so that nothing has to be typed */
 ACT.eNot = v => { const x = eReq(v); if (x) sheet(`<h2 style="margin-top:0">${t('n_e_no_t', { n: esc(x.name) })}</h2><div class="stack">${[1, 2, 3, 4].map(i => `<button class="btn btn-big" data-a="eNotGo" data-v="${v}|${i}">${t('n_e_no' + i)}</button>`).join('')}</div>`); };
@@ -101,15 +99,15 @@ const E_ONB = ['onb_profile', 'sign_contract', 'training'];
 /* lessons and papers never stand before a real job; the office is not asked to check papers of a person who is not inside yet */
 { const old = myTasks; myTasks = u => { const all = old(u), out = new Set(['owner', 'admin'].includes(u.role) ? neverCame().map(x => x.uid) : []), l = all.filter(n => n.pid || !(n.uid && out.has(n.uid))); return l.filter(n => !E_ONB.includes(n.k)).concat(l.filter(n => E_ONB.includes(n.k))); }; }
 const eSafeOn = u => !!((App.set.eSafe || {})[u.uid]), ePapers = u => (S.workers[u.uid] || {}).papers || {};
-{ const old = SCREENS.home; SCREENS.home = () => {
-  const u = App.me; if (!u || App.mode !== 'real' || !['tech', 'qc'].includes(u.role) || visibleProjects(u).length) return old();
-  const all = myTasks(u); if (all.some(n => !E_ONB.includes(n.k))) return old();
-  const w = ePapers(u), got = { face: w.face, id: w.id, safe: eSafeOn(u) }, n = Object.values(got).filter(Boolean).length, end = (k, s) => got[k] ? `<span class="n-tg ok">${ic('ok')}${t('n_e_done')}</span>` : `<span class="n-tg act">${s}</span>`;
-  App.tasks = all; App.pageSay = `${t('n_e_r_t')}. ${t('n_e_r_d')}`;
-  return topBar(t('n_today'), { scene: sceneTop(u, t('n_e_r_l')) }) + `<main class="wrap n-home"><section class="n-now n-calm e-calm1"><div class="n-nb">${obBig('bell', 'n-xl')}<h2>${t('n_e_r_t')}</h2><p>${t({ granted: 'n_e_r_d', default: 'n_e_r_d0' }[Notify.perm()] || 'n_e_r_dn')}</p>${Notify.perm() === 'default' ? goBtn('data-a="ntfAllow"', t('n_e_bell'), 'bell') : ''}</div></section>
-    <h2 class="sec">${t('n_e_two')}<small>${n} / 3</small></h2><div class="n-list">${row('data-a="ePaper" data-v="face"', ob('person'), t('n_e_r1'), t('n_e_r1d'), end('face', t('n_e_s10')))}${row('data-a="ePaper" data-v="id"', ob('id'), t('n_e_r2'), t('n_e_r2d'), end('id', t('n_e_s20')))}${row('data-a="nav" data-v="eSafe"', ob('helmet'), t('n_e_r3'), t('n_e_r3d'), end('safe', t('n_e_m1')))}</div>
-    ${all.length ? fold('elater', t('n_e_later'), `<div class="n-list">${all.map((x, i) => row(`data-a="openTask" data-v="${i}"`, TASK_ICON[x.k] || '▶', esc(workName(x)), esc(x.k === 'training' ? taskInfo(x) : ''))).join('')}</div>`, { icon: "🎓", sub: t("n_e_later_d") }) : ""}</main>` + nav("home");
-}; }
+/* the first page of a technician or checker who has no lift yet; empty for everybody else */
+function eFirst(u) {
+  if (App.mode !== 'real' || !['tech', 'qc'].includes(u.role) || visibleProjects(u).length) return '';
+  const all = myTasks(u); if (all.some(n => !E_ONB.includes(n.k))) return '';
+  const w = ePapers(u), got = { face: w.face, id: w.id, safe: eSafeOn(u) }, n = Object.values(got).filter(Boolean).length, end = (k, s) => got[k] ? `<span class="n-tg ok">${ic('ok')}${t('n_e_done')}</span>` : `<span class="n-tg act">${s}</span>`, say = t({ granted: 'n_e_r_d', default: 'n_e_r_d0' }[Notify.perm()] || 'n_e_r_dn');
+  App.tasks = all; App.pageSay = `${t('n_e_r_t')}. ${say}`;
+  const ready = `<h2 class="sec">${t('n_e_two')}<small>${n} / 3</small></h2><div class="n-list">${row('data-a="ePaper" data-v="face"', ob('person'), t('n_e_r1'), t('n_e_r1d'), end('face', t('n_e_s10')))}${row('data-a="ePaper" data-v="id"', ob('id'), t('n_e_r2'), t('n_e_r2d'), end('id', t('n_e_s20')))}${row('data-a="nav" data-v="eSafe"', ob('helmet'), t('n_e_r3'), t('n_e_r3d'), end('safe', t('n_e_m1')))}</div>`;
+  return topBar(t('n_today'), { scene: sceneTop(u, t('n_e_r_l')) }) + hmMain('', hmCalm(t('n_e_r_t'), say, 'bell') + (Notify.perm() === 'default' ? goBtn('data-a="ntfAllow"', t('n_e_bell'), 'bell', 'e-ring') : '') + ready, hmQuick(u) + (all.length ? fold('elater', t('n_e_later'), `<div class="n-list">${all.map((x, i) => row(`data-a="openTask" data-v="${i}"`, TASK_ICON[x.k] || '▶', esc(workName(x)), esc(x.k === 'training' ? taskInfo(x) : ''))).join('')}</div>`, { icon: '🎓', sub: t('n_e_later_d') }) : '')) + nav('home');
+}
 /* the person's own photo and ID: made small, a record of its own that goes to the office and to nobody else */
 ACT.ePaper = async k => {
   if (!['face', 'id'].includes(k)) return; const m = await Cam.open({ label: t(k === 'face' ? 'n_e_r1' : 'n_e_r2'), tag: 'paper_' + k, front: k === 'face' }); if (!m) { render(); return; }

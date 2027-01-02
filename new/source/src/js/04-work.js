@@ -126,6 +126,9 @@ SCREENS.done = p => {
     <div class="n-3">${P ? `<button data-a="openProject" data-v="${p.pid}">${ic('lift')}${t(cust ? 'open_project' : 'n_this_job')}</button>` : ''}<button data-a="nav" data-v="home">${ic('today')}${t(cust ? 'nav_mylift' : 'n_today')}</button></div></div></div></main>`;
 };
 /* the role that must act on a job now */
+/* who must act is never the person who only waits: for a missing permit it is the office, not the technician */
+const WAITS_FOR = { wait_permit: ['record_permit'], wait_serial: ['serial_mismatch'], wait_lot: ['pay_now', 'record_payment', 'verify_payment', 'dispatch_lot', 'lot_arrival'], wait_cabin_pay: ['pay_now', 'record_payment', 'verify_payment'], wait_prices: ['approve_prices'], wait_peer: ['peer_check'] };
+{ const old = mainNeed; mainNeed = function (P) { const n = old(P), w = n && WAITS_FOR[n.k]; return w && needs(P).find(x => w.includes(x.k) && (!x.lot || !n.lot || x.lot === n.lot)) || n; }; }
 function needRole(P, n) { if (!n) return P.stage === 'amc' ? 'customer' : 'admin'; const w = (n.who || n.roles || [])[0]; if (w) return w; const x = (n.whoUids || [])[0]; return x ? roleOf(x) : 'admin'; }
 
 /* a fault of the current app: the form "Pay share" asked for its person before it was open, so the button did nothing */

@@ -164,7 +164,7 @@ render = function () {
   /* SOS stays in the same corner of every screen */
   const top = app.querySelector('header.top'), sb = sos && $('#sosBtn'); if (top && sb) top.append(sb);
   /* help and language are at the end of every page, not in the header */
-  const main = app.querySelector('main'); if (main && App.me && !App.locked && !gated && !NO_END.includes(r.name) && !(wide() && app.querySelector(':scope > .nav'))) main.insertAdjacentHTML('beforeend', `<div class="n-end noprint"><button data-a="help">${ic('help')}${t('n_help')}</button><button data-a="langSheet">${ic('lang')}${LANG_NAME[LANG]}</button></div>`);
+  const main = app.querySelector('main'); if (main && App.me && !App.locked && !gated && !NO_END.includes(r.name) && !(wide() && app.querySelector(':scope > .nav'))) main.insertAdjacentHTML('beforeend', `<div class="n-end noprint"><button data-a="help">${ic('help')}${t('n_help')}</button><button data-a="hmSize">${ic('aa')}${t('n_hm_big')}</button><button data-a="langSheet">${ic('lang')}${LANG_NAME[LANG]}</button></div>`);
   document.body.dataset.scr = r.name; document.body.dataset.role = App.me && !App.locked ? App.me.role : '';
   try { linkify($('#app main')); } catch (e) { /* links are a help, never a blocker */ }
   Wake.sync();

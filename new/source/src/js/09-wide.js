@@ -8,14 +8,6 @@ WIDE.addEventListener('change', () => { if (App.route && App.route.name !== 'boo
   const h = old(['users', 'rules'].includes(App.route.name) && ['owner', 'admin'].includes(u.role) ? '' : active);
   const b = (k, i, l) => `<button class="${App.route.name === k ? 'on' : ''}" data-a="nav" data-v="${k}" ${App.route.name === k ? 'aria-current="page"' : ''}><span class="i" aria-hidden="true">${ob(i)}</span>${t(l)}</button>`, at = h.lastIndexOf('<button'), end = `<button class="n-low" data-a="help"><span class="i" aria-hidden="true">${ob('help')}</span>${t('help')}</button><button data-a="langSheet"><span class="i" aria-hidden="true">${ob('lang')}</span>${LANG_NAME[LANG]}</button>`;
   return (h.slice(0, at) + (['owner', 'admin'].includes(u.role) ? b('users', 'team', 'users') + b('rules', 'calc', 'business_rules') : '') + h.slice(at)).replace(/<\/div><\/nav>$/, end + '</div></nav>'); }; }
-/* Today in two columns: what to do now at the left, everything to look at on the right */
-const twoCols = (html, split) => {
-  const tp = document.createElement('template'); tp.innerHTML = html; const m = tp.content.querySelector('main'); if (!m) return html;
-  const kids = [...m.children], at = split(kids), L1 = document.createElement('div'), R1 = document.createElement('div'); if (at < 1 || at >= kids.length) return html;
-  kids.forEach((e, i) => (i < at ? L1 : R1).append(e)); L1.className = 'n-c1'; R1.className = 'n-c2'; m.append(L1, R1); m.classList.add('n-two'); return [...tp.content.childNodes].map(e => e.outerHTML || '').join('');
-};
-{ const old = SCREENS.home; SCREENS.home = p => { const h = old(p); if (!wide()) return h;
-  return twoCols(h, k => { const i = k.findIndex(e => e.matches('.n-now')), l = k.findIndex((e, j) => j > i && e.matches('.n-list')); return l < 0 ? i + 1 : k[l + 1] && k[l + 1].matches('.n-all') ? l + 2 : l + 1; }); }; }
 
 /* ---------- the board: every floor with its jobs ---------- */
 const tagShort = (n, P) => {
