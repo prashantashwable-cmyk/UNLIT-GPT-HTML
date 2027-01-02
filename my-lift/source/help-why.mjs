@@ -19,6 +19,7 @@ const QUO = ['quo', 'You can trust a quotation that was sent to you, because the
 const CARD = ['quo', 'You get a proper paper for the family or the society, without waiting for an office.', 'दफ़्तर का इंतज़ार किए बिना परिवार या सोसायटी के लिए ठीक से लिखा काग़ज़ मिल जाता है।', 'ऑफिसची वाट न पाहता घरच्यांसाठी किंवा सोसायटीसाठी नीट लिहिलेला कागद मिळतो.'];
 export const WHY = {
   home: ['quo', 'You get a price in a minute, without calling anybody and without giving your number.', 'किसी को फ़ोन किए बिना और अपना नंबर दिए बिना, एक मिनट में कीमत मिल जाती है।', 'कोणालाही फोन न करता आणि तुमचा नंबर न देता, एका मिनिटात किंमत कळते.'],
+  more: ['info', 'The first page stays short, and still nothing is lost.', 'पहला पेज छोटा रहता है, और फिर भी कुछ छूटता नहीं।', 'पहिलं पान छोटं राहतं, आणि तरीही काही हरवत नाही.'],
   lift: LIFT, lift_ask: LIFT, quo: QUO, quo_ask: QUO, quocard: CARD, quocard_ask: CARD,
   doors: ['quo', 'You choose the right door with your own eyes, and its price goes into your quotation.', 'आप अपनी आँखों से देखकर सही दरवाज़ा चुनते हैं, और उसकी कीमत आपके कोटेशन में जुड़ जाती है।', 'स्वतःच्या डोळ्यांनी पाहून तुम्ही योग्य दरवाजा निवडता, आणि त्याची किंमत तुमच्या कोटेशनमध्ये येते.'],
   quo_bad: ['quo', 'Nobody shall be misled by an old or a changed price.', 'पुरानी या बदली हुई कीमत से किसी को धोखा न हो।', 'जुन्या किंवा बदललेल्या किमतीमुळे कोणाची फसवणूक होऊ नये.'],

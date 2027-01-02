@@ -29,8 +29,10 @@ const MONTH = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 const WEEK = { en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'], mr: ['रविवार', 'सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] };
 const dayIn = (s, l) => { const d = new Date(s + 'T00:00:00Z'); return `${WEEK[l][d.getUTCDay()]} ${d.getUTCDate()} ${MONTH[l][d.getUTCMonth()]}`; };
 const say = n => `+91 ${n.slice(0, 5)} ${n.slice(5)}`, langOf = l => LANGS.includes(l) ? l : 'en';
+/* somebody who left only a number: the greeting has a word in place of the name, Meta takes no empty place */
+export const nameOf = (q, l) => q.name || { en: 'Sir/Madam', hi: 'जी', mr: 'सर/मॅडम' }[l];
 /* what is filled in, in the order of the text. q: the enquiry, tel: the number that customers call */
-export function values(k, q, tel) { const l = langOf(q.lang), first = [q.name, q.no]; return k === 'got' ? [...first, (CALL[q.when] || CALL.any)[LANGS.indexOf(l)], say(tel)] : k === 'won' ? [...first, say(tel)] : [...first, dayIn(q.visit, l), say(tel)]; }
+export function values(k, q, tel) { const l = langOf(q.lang), first = [nameOf(q, l), q.no]; return k === 'got' ? [...first, (CALL[q.when] || CALL.any)[LANGS.indexOf(l)], say(tel)] : k === 'won' ? [...first, say(tel)] : [...first, dayIn(q.visit, l), say(tel)]; }
 export const words = (k, q, tel) => { const v = values(k, q, tel); return TEXT[k][langOf(q.lang)].replace(/\{(\d)\}/g, (_, i) => v[i - 1]); };
 /* the same text as Meta wants it for approval, with an example */
 const EX = { no: '48213', name: 'Asha Patil', when: 'e', visit: '2027-01-09' };

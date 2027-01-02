@@ -9,7 +9,7 @@ const SITE = process.env.SITE || 'https://prashantashwable-cmyk.github.io/UNLIT-
 const LANG = ['en', 'hi', 'mr'];
 /* folder: headline, line below. [English, Hindi, Marathi] */
 const HEAD = {
-  a: [['Pull the lift up. See the price.', 'लिफ्ट ऊपर खींचिए। क़ीमत देखिए।', 'लिफ्ट वर ओढा. किंमत पहा.'], ['For your house or society. A selfie first.', 'घर या सोसायटी के लिए। पहले एक सेल्फ़ी।', 'घरासाठी, सोसायटीसाठी. आधी एक सेल्फी.']],
+  a: [['A lift at home? See the price now.', 'घर में लिफ्ट लगानी है? क़ीमत अभी देखें।', 'घरी लिफ्ट बसवायची? किंमत लगेच पहा.'], ['For your house or society. Say the floors, see the price.', 'घर या सोसायटी के लिए। मंज़िलें बताइए, क़ीमत सामने।', 'घरासाठी, सोसायटीसाठी. मजले सांगा, किंमत समोर.']],
   v: [['Should our society get a lift?', 'हमारी सोसायटी में लिफ्ट हो?', 'आपल्या सोसायटीला लिफ्ट हवी?'], ['Tap your window and vote. Your share is inside.', 'अपनी खिड़की दबाकर वोट दें। आपका हिस्सा अंदर है।', 'तुमची खिडकी दाबा, मत द्या. तुमचा वाटा आत आहे.']],
   s: [['Everest, climbed on our own stairs', 'अपनी ही सीढ़ियों से एवरेस्ट!', 'घराच्या जिन्यानेच एव्हरेस्ट!'], ['How high have you climbed? Four numbers show it.', 'आप कितना चढ़े? चार नंबर बता देंगे।', 'तुम्ही किती चढलात? चार आकड्यांत कळेल.']],
   f: [['A 15-second film: Mom climbs Everest', '15 सेकंड की फ़िल्म: मम्मी और एवरेस्ट', '15 सेकंदांची फिल्म: आई आणि एव्हरेस्ट'], ['Watch it, then make one of your own family.', 'देखिए, फिर अपने घर की बनाइए।', 'पहा, मग तुमच्या घरची बनवा.']],

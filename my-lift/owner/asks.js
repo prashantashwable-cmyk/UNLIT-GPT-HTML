@@ -9,7 +9,7 @@ import { saveFile } from '../share.js';
 import { sheet, shut } from '../sheet.js';
 import '../words-ask.js';
 import { waBox, waOf, wireWa, nextOf, auto } from './wa.js';
-import { words } from '../wa-texts.js';
+import { words, nameOf } from '../wa-texts.js';
 import '../words-legal.js';
 import { lawLines, which } from '../law.js';
 
@@ -30,13 +30,13 @@ const form = d => {
   return `<label class="f">${t('oa_name')}<input id="oa_name" data-oa="name" maxlength="80" autocomplete="organization" value="${v('name', (s.name || '').replace(/ \(practice\)$/, ''))}"></label><label class="f">${t('oa_tel')}<input id="oa_tel" data-oa="tel" maxlength="16" type="tel" inputmode="tel" autocomplete="tel-national" value="${v('tel', c.tel || s.tel)}"></label><label class="f">${t('oa_wa')}<input id="oa_wa" data-oa="wa" maxlength="16" type="tel" inputmode="tel" autocomplete="off" value="${v('wa', c.wa && c.wa !== c.tel ? c.wa : '')}"></label><p class="err" id="oa_err" role="alert" hidden></p><p class="mut sm" style="margin:10px 0 12px">${t('oa_pub')}</p>`;
 };
 const rough = d => d.cfg.sample ? `<p class="note" style="margin-bottom:12px">${img('t_calc')}<span>${t('oa_est')}</span></p>` : '';
-const waTo = (q, d) => { const k = nextOf(q), c = d.cfg.ask || {}; return k && c.tel ? `https://wa.me/91${q.phone}?text=${encodeURIComponent(words(k, q, c.tel))}` : wa(q.phone, tIn(q.lang, 'oa_hi', { name: q.name, s: d.cfg.seller.name, n: q.no })); };
+const waTo = (q, d) => { const k = nextOf(q), c = d.cfg.ask || {}; return k && c.tel ? `https://wa.me/91${q.phone}?text=${encodeURIComponent(words(k, q, c.tel))}` : wa(q.phone, tIn(q.lang, 'oa_hi', { name: nameOf(q, q.lang), s: d.cfg.seller.name, n: q.no })); };
 function one(q, i, d, open) {
   if (q.gone) return `<li class="off"><p class="mut sm" style="padding:12px 0"><b>${t('aq_no', { n: q.no })}</b>, ${dm(q.t)}. ${t(q.gone === 'cust' ? 'oa_gone' : 'aq_gone')}</p></li>`;
   const f = d.firms.find(x => x.on && x.phone && !/^SAMPLE/.test(x.lic)), n = '+91 ' + q.phone.slice(0, 5) + ' ' + q.phone.slice(5), id = `data-id="${esc(q.id)}"`, key = 'ask' + q.id, val = (k, was) => esc(typed[q.id + k] === undefined ? was || '' : typed[q.id + k]);
-  return `<li><details data-fold="${key}"${open[key] === undefined ? i === 0 && q.s === 'new' ? ' open' : '' : open[key] ? ' open' : ''}><summary><span><b>${esc(q.name)}</b><small>${esc(q.area)}, ${dm(q.t)}</small></span><span class="r"><i class="chip st_${q.s}">${t('oa_' + q.s)}</i></span></summary><div class="odd">
-      <p><b>${t('oa_call', { w: t('ak_' + q.when) })}</b></p>${meOf(q)}${q.visit ? `<p>${t('oa_day')}: <b>${on(q.visit)}</b></p>` : ''}<p>${esc(q.law ? lawLine(q.law) : liftLine(q.lift))}</p><p>${q.law ? '' : `${inr(q.est)}${q.rough ? ` (${t('est_w')})` : ''} · `}${t('aq_no', { n: q.no })}${q.quo ? ` · ${t('qn_no', { n: quoteNo(q.quo) })}` : ''}</p>${q.say ? `<p class="said">${esc(q.say)}</p>` : ''}
-      <div class="col" style="margin-top:10px"><a class="b gold" href="tel:+91${esc(q.phone)}">${ic('call')}${n}</a><div class="duo"><a class="b wa" target="_blank" rel="noopener" href="${esc(waTo(q, d))}">${ic('wa')}WhatsApp</a><a class="b line" target="_blank" rel="noopener" href="${esc(wa(f && f.phone, t('oa_ftx', { n: q.no, name: q.name, phone: q.phone, area: q.area, lift: plain(q.law ? lawLine(q.law) : liftLine(q.lift)).replace(/[.।]$/, '') })))}">${t('oa_firm')}</a></div></div>${waOf(q, d)}
+  return `<li><details data-fold="${key}"${open[key] === undefined ? i === 0 && q.s === 'new' ? ' open' : '' : open[key] ? ' open' : ''}><summary><span><b>${q.name ? esc(q.name) : n}</b><small>${q.area ? esc(q.area) + ', ' : ''}${dm(q.t)}</small></span><span class="r"><i class="chip st_${q.s}">${t('oa_' + q.s)}</i></span></summary><div class="odd">
+      <p><b>${t('oa_call', { w: t('ak_' + q.when) })}</b></p>${q.face || q.gps ? meOf(q) : ''}${q.visit ? `<p>${t('oa_day')}: <b>${on(q.visit)}</b></p>` : ''}<p>${esc(q.law ? lawLine(q.law) : liftLine(q.lift))}</p><p>${q.law ? '' : `${inr(q.est)}${q.rough ? ` (${t('est_w')})` : ''} · `}${t('aq_no', { n: q.no })}${q.quo ? ` · ${t('qn_no', { n: quoteNo(q.quo) })}` : ''}</p>${q.say ? `<p class="said">${esc(q.say)}</p>` : ''}
+      <div class="col" style="margin-top:10px"><a class="b gold" href="tel:+91${esc(q.phone)}">${ic('call')}${n}</a><div class="duo"><a class="b wa" target="_blank" rel="noopener" href="${esc(waTo(q, d))}">${ic('wa')}WhatsApp</a><a class="b line" target="_blank" rel="noopener" href="${esc(wa(f && f.phone, t('oa_ftx', { n: q.no, name: q.name || '–', phone: q.phone, area: q.area || '–', lift: plain(q.law ? lawLine(q.law) : liftLine(q.lift)).replace(/[.।]$/, '') })))}">${t('oa_firm')}</a></div></div>${waOf(q, d)}
       <div class="cabs three" style="margin-top:12px">${STEPS.map(s => `<button data-do="askstep" ${id} data-v="${s}" aria-pressed="${q.s === s}">${t('oa_' + s)}</button>`).join('')}</div>
       <label class="f">${t('oa_note')}<textarea class="ta" rows="2" maxlength="500" data-an="${esc(q.id)}note">${val('note', q.note)}</textarea></label><div class="duo" style="margin-top:10px"><button class="b pale" data-do="asknote" ${id}>${t('ow_save')}</button><button class="b line" data-do="askkill" ${id}>${t('aq_delb')}</button></div></div></details></li>`;
 }

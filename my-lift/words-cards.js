@@ -1,6 +1,25 @@
 /* words-cards.js: the words of everything people make and send: cards, films, the lift door, the builder's tools. key: [en, hi, mr]. Loaded only when needed. */
 import { W } from './words.js';
 export const C = {
+  /* the stairs, and the notice for the board */
+  s_ev: ['climbed Everest', 'एवरेस्ट चढ़ा', 'एव्हरेस्ट सर केला'],
+  s_ka: ['climbed Kalsubai', 'कलसुबाई चढ़ी', 'कळसूबाई सर केली'],
+  s_times: ['{n} times', '{n} बार', '{n} वेळा'],
+  s_who: ['On our stairs, {w}', '{w} घर की सीढ़ियों से', '{w} घराच्या जिन्याने'],
+  s_sum: ['Floor {f}, {t} times a day, {y} years', 'मंज़िल {f}, दिन में {t} बार, {y} साल', 'मजला {f}, दिवसातून {t} वेळा, {y} वर्षं'],
+  s_call: ['Time for a lift.', 'अब लिफ्ट चाहिए।', 'आता लिफ्ट हवी.'],
+  s_floor: ['Which floor?', 'कौन सी मंज़िल?', 'कितवा मजला?'],
+  s_trips: ['Times a day up?', 'दिन में कितनी बार?', 'दिवसातून किती वेळा?'],
+  s_years: ['For how many years?', 'कितने सालों से?', 'किती वर्षांपासून?'],
+  nt_scan: ['Point your phone’s camera here and vote', 'फ़ोन का कैमरा यहाँ दिखाएँ और वोट दें', 'फोनचा कॅमेरा इथे धरा आणि मत द्या'],
+  nt_1: ['The lift', 'लिफ्ट', 'लिफ्ट'],
+  nt_2: ['Price with GST', 'कीमत GST के साथ', 'किंमत GST सह'],
+  nt_3: ['Flats', 'घर', 'घरं'],
+  nt_4: ['Building work, extra', 'बांधकाम, अलग', 'बांधकाम, वेगळं'],
+  nt_5: ['Yearly service', 'साल की सर्विस', 'वर्षाची सर्व्हिस'],
+  nt_6: ['A first price. The final price comes after the engineer has measured the place.', 'यह पहली कीमत है। अंतिम कीमत इंजीनियर के नापने के बाद।', 'ही पहिली किंमत आहे. अंतिम किंमत इंजिनिअरने जागा मोजल्यावर.'],
+  nt_flat: ['Flat', 'घर', 'घर'],
+  nt_sign: ['Signature', 'सही', 'सही'],
   /* what the stairs carried */
   ca_up: ['{w} carried up the stairs', '{w} सीढ़ियों से ऊपर पहुँचाया', '{w} जिन्याने वर नेलं'], ca_n: ['{n} elephants', '{n} हाथी', '{n} हत्ती'], ca_1: ['One elephant', 'एक हाथी', 'एक हत्ती'], ca_kg: ['{n} kg', '{n} किलो', '{n} किलो'], ca_sum: ['{k} kg in {y} years. An elephant weighs about 4,000 kg.', '{y} साल में {k} किलो। एक हाथी क़रीब 4,000 किलो का होता है।', '{y} वर्षांत {k} किलो. एक हत्ती साधारण 4,000 किलोचा असतो.'],
   ca_cans: ['Water cans a week', 'हफ़्ते में पानी के कैन', 'आठवड्याला पाण्याचे कॅन'], ca_gas: ['Gas cylinders a month', 'महीने में गैस सिलेंडर', 'महिन्याला गॅस सिलेंडर'], ca_bags: ['Heavy bags a week', 'हफ़्ते में भारी थैले', 'आठवड्याला जड पिशव्या'], ca_call: ['Now it is the lift’s turn.', 'अब लिफ्ट की बारी।', 'आता लिफ्टची पाळी.'],

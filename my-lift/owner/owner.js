@@ -1,6 +1,6 @@
 /* owner.js: the owner's page. On a good day there is nothing to do here: the numbers of today, and below them everything that can be set.
    Only what stands outside the rules comes up as a question with two buttons. */
-import { price, quoteNo } from '../engine.js';
+import { price, quoteNo, pack, LIFT } from '../engine.js';
 import { $, $$, esc, t, inr, L, ic, img, day, dayOf, toast, lang, setLang, LANGS, LNAME, keep, mem, ROOT, waLink, brand, sizeRow, helpAt } from '../ui.js';
 import { explain, aloud, hear } from '../help.js';
 import '../words-order.js';
@@ -14,7 +14,7 @@ import '../words-doors.js';
 import { bellButton, seen } from '../bell.js';
 import { dm } from '../tower.js';
 import { book, cost, SLIDERS } from './rules.js';
-import { link, send as sendLink } from '../share.js';
+import { link, send as sendLink, copy } from '../share.js';
 import { askBox, isOn, news, wire } from './asks.js';
 
 const V = { d: null, err: null, first: false, set: {}, open: {}, add: false, link: null }, FLOORS = ['check', 'sign', 'draw', 'permit', 'rails', 'doors', 'motor', 'tests', 'lic', 'key'];
@@ -39,6 +39,16 @@ const probBox = p => {
 /* the first 20 links go out by hand: five kinds of people, four each. How many went out is kept on this phone only */
 const FIRST = [['stairs', 't_medal'], ['vote', 't_tower'], ['rush', 't_plan'], ['arch', 't_tape'], ['app', 't_team']], went = k => Math.min(4, (mem.first20 || {})[k] || 0);
 const firstBox = () => { const n = FIRST.reduce((a, [k]) => a + went(k), 0); return n >= 20 && !V.first20 ? '' : `<div class="card"><h2>${t('fl_t')} <i class="chip" id="fl_n">${n} / 20</i></h2><p class="mut sm" style="margin:-4px 0 6px">${t('fl_s')}</p>${FIRST.map(([k, p]) => `<div class="rowq fl">${img(p, '', 'width="40" height="40"')}<span>${t('fl_' + k)}<small class="mut sm" style="display:block" data-n="${k}">${went(k)} / 4</small></span><button class="b ${went(k) > 3 ? 'line' : 'wa'} mini" data-do="first" data-v="${k}">${t('send')}</button></div>`).join('')}</div>`; };
+/* what only the owner can do before real customers can come. Each opens the place where it is done */
+const open3 = d => [d.cfg.sample && ['costs', 't_calc', 'op_cost'], !V.old && !isOn(d) && ['asks', 't_bell', 'op_tel'], !d.firms.some(f => f.on && !/^SAMPLE/.test(f.lic)) && ['firms', 't_wrench', 'op_firm']].filter(Boolean);
+const openBox = l => l.length ? `<div class="card"><h2>${t('op_t')}</h2>${l.map(([v, p, w]) => `<button class="rowq op" data-do="opengo" data-v="${v}">${img(p, '', 'width="40" height="40"')}<span>${t(w)}</span>${ic('next')}</button>`).join('')}</div>` : '';
+/* how far people came on the first page in 30 days: numbers of phones, no names */
+const WENT = ['in', 'up', 'who', 'soc', 'wa', 'call', 'num', 'vote', 'more'];
+const stepBox = d => { if (!d.steps) return ''; const top = Math.max(1, ...WENT.map(k => d.steps[k])); return `<div class="card"><h2>${t('fu_t')}</h2><p class="mut sm" style="margin:-4px 0 8px">${t('fu_s')}</p>${WENT.map(k => `<div class="fu"><span>${t('fu_' + k)}</span><b>${d.steps[k]}</b><i style="--w:${Math.round(d.steps[k] / top * 100)}%"></i></div>`).join('')}</div>`; };
+/* a link that opens with the lift of one building, its price already there */
+const bl = () => V.bl = V.bl || { ...LIFT, stops: 5, per: 4 }, blRow = (k, w, v, a, b) => `<div class="rowq"><span>${t(w)}</span><span class="step"><button data-do="blset" data-id="${k}" data-v="-1" aria-label="${t('less1')}"${v <= a ? ' disabled' : ''}>${ic('minus')}</button><output>${v}</output><button data-do="blset" data-id="${k}" data-v="1" aria-label="${t('more')}"${v >= b ? ' disabled' : ''}>${ic('plus')}</button></span></div>`, blLink = () => link('app', pack(bl()));
+const blText = () => { const l = bl(); return t(l.for === 'soc' ? 'lk_soc' : 'lk_home', { g: gplus(l.stops), n: l.per * (l.stops - 1) }); };
+const linkBox = () => { const l = bl(); return `<div class="card" id="lk"><h2>${t('lk_t')}</h2><p class="mut sm" style="margin:-4px 0 10px">${t('lk_s')}</p><div class="seg small">${[['home', 'f_home'], ['soc', 'f_soc']].map(([v, w]) => `<button data-do="blset" data-id="for" data-v="${v}" aria-pressed="${l.for === v}">${t(w)}</button>`).join('')}</div>${blRow('stops', 'q_up', l.stops - 1, 1, 9)}${l.for === 'soc' ? blRow('per', 'q_per', l.per, 1, 12) : ''}<div class="duo" style="margin-top:12px"><button class="b line" data-do="blcopy">${t('lk_copy')}</button><button class="b wa" data-do="blsend">${ic('wa')}${t('send')}</button></div></div>`; };
 const stepOf = o => o.s === 'done' ? t('fo_done') : o.s === 'closed' ? `${t('end_t')}: ${t('why_' + (o.why || 'left'))}` : t('st_' + FLOORS[o.floor]);
 const orderBox = o => `<li><details><summary><span><b>${esc(o.name || '—')}</b><small>${stepOf(o)}</small></span><span class="r"><b>${inr(o.total)}</b>${o.s === 'closed' ? '' : `<small>${t('ow_left', { a: inr(o.left) })}</small>`}</span></summary><div class="odd"><p>${esc(o.addr)}</p><p>${gplus(o.lift.stops)}, ${t('ppl', { n: o.lift.cap })} · ${t('ow_first2', { a: inr(o.first) })} · ${t('ow_taps', { n: o.taps })}</p>${o.quo ? `<p>${t('qn_no', { n: quoteNo(o.quo) })}</p>` : ''}${o.phone ? `<a class="b pale" href="tel:+91${esc(o.phone)}" style="min-height:46px;margin-top:8px">${ic('call')}${t('p_call')}</a>` : ''}</div></details></li>`;
 const dueName = k => t({ visit: 'ow_visit', p1: 'st_rails', p2: 'st_doors', p3: 'st_motor', p4: 'st_key' }[k] || 'ow_visit');
@@ -56,18 +66,19 @@ const sayAll = m => self.msgText(m, t);
 const logBox = d => `<ul class="msgs">${d.msgs.map(m => `<li><small>${dm(m.t)}<br>${{ cust: t('ow_tocust'), firm: t('ow_tofirm'), owner: t('ow_toyou') }[m.who]}</small><span>${sayAll(m)}</span></li>`).join('')}</ul>`;
 
 function page() {
-  const d = V.d, c = d.cfg, w = d.today, n = d.probs.length + d.odd.length + news(d);
+  /* in practice an engineer never comes: those orders ask nothing of the owner, and stand folded below */
+  const d = V.d, c = d.cfg, w = d.today, idle = p => d.practice && p.k === 'novisit', probs = d.probs.filter(p => !idle(p)), rest = d.probs.filter(idle), todo = open3(d), n = probs.length + d.odd.length + news(d);
   return `${isOn(d) ? `<p class="prac asks">${t('oa_ok')}</p>` : strip()}<div style="background:var(--sky);padding-bottom:4px"><header class="bar"><span class="brand">${brand(t('app'))}</span><button class="ic" data-do="speak" aria-label="${t('speak')}">${ic('speak')}</button><button class="ic" data-do="lang" aria-label="${t('langb')}">${{ mr: 'म', hi: 'हि', en: 'EN' }[lang]}</button></header>
-      <div class="owh"><h1>${n ? t('ow_n', { n }) : t('ow_zero')}</h1>${img(n ? 't_bell' : 't_ok', '', 'width="92"')}</div></div>
-    <div class="pad">${c.open ? '' : `<p class="note" style="margin-bottom:14px">${img('t_stop')}<span>${t('ow_stopped')}</span></p>`}${d.probs.map(probBox).join('')}${d.odd.length ? `<div class="card prob"><h2>${t('ow_odd')}</h2>${d.odd.map(q => `<p class="q">${inr(q.n)}<small class="mut sm">${esc(q.ref || q.id)}</small></p><button class="b line" data-do="oddok" data-v="${esc(q.id)}">${t('ow_oddok')}</button>`).join('')}</div>` : ''}
+      <div class="owh"><h1>${n ? t('ow_n', { n }) : todo.length ? t('op_n', { n: todo.length }) : t('ow_zero')}</h1>${img(n ? 't_bell' : todo.length ? 't_key' : 't_ok', '', 'width="92"')}</div></div>
+    <div class="pad">${c.open ? '' : `<p class="note" style="margin-bottom:14px">${img('t_stop')}<span>${t('ow_stopped')}</span></p>`}${probs.map(probBox).join('')}${openBox(todo)}${d.odd.length ? `<div class="card prob"><h2>${t('ow_odd')}</h2>${d.odd.map(q => `<p class="q">${inr(q.n)}<small class="mut sm">${esc(q.ref || q.id)}</small></p><button class="b line" data-do="oddok" data-v="${esc(q.id)}">${t('ow_oddok')}</button>`).join('')}</div>` : ''}
       ${V.old ? '' : askBox(d, V.open, V.askmore)}<div style="margin:0 0 14px">${bellButton('w', '', mem.os, t('ow_alert'))}</div>
       <div class="big2"><div class="num"><b>${w.fresh}</b><small>${t('ow_new')}</small></div><div class="num"><b>${w.k}</b><small>${t('ow_k')}</small></div><div class="num"><b>${w.open}<span style="font-size:18px;color:#5B6F86"> / ${c.maxOpen}</span></b><small>${t('ow_open')}</small></div><div class="num"><b>${w.sent}</b><small>${t('ow_sent0')}</small></div></div>
-      <div style="height:14px"></div>${d.due.length ? payBox(d) : ''}
-      ${firstBox()}
+      <div style="height:14px"></div>${stepBox(d)}${d.due.length ? payBox(d) : ''}
+      ${linkBox()}${firstBox()}
       <div class="card"><h2>${t('ow_orders')}</h2>${d.orders.length ? `<ul class="ords">${d.orders.slice(0, V.more ? 200 : 8).map(orderBox).join('')}</ul>${d.orders.length > 8 && !V.more ? `<button class="b line" data-do="more" style="margin-top:10px">${t('mk_all')}</button>` : ''}` : `<p class="mut">${t('ow_noorders')}</p>`}</div>
       <div class="card"><h2>${t('ow_prices')}</h2><p class="mut sm" style="margin:-6px 0 2px">${t('ow_ex')}</p><div id="money">${money()}</div>
         ${slider('first', 'ow_first')}${slider('low', 'ow_low')}${slider('fee', 'ow_fee')}${slider('token', 'ow_tok')}${halves('tokenWhen', 'ow_when', [['sign', 'ow_wsign'], ['check', 'ow_wcheck']])}${halves('show', 'ow_show', [['exact', 'ow_exact'], ['range', 'ow_range']])}${slider('leave', 'ow_leave')}${slider('maxOpen', 'ow_max')}${slider('amc', 'ow_amc')}<p class="mut sm" style="margin-top:8px">${t('ow_newonly')}</p></div>
-      ${fold('ideas', t('ow_ideas'), () => ideas(d))}${fold('costs', t('ow_costs'), () => costBox(d), d.cfg.sample ? `<i class="chip">${t('ow_sample')}</i>` : '')}${fold('firms', t('ow_firms'), () => firmBox(d))}${fold('ready', t('ow_ready'), () => readyBox(d), `<i class="chip">${d.ready.filter(r => r.ok).length}/${d.ready.length}</i>`)}${d.msgs.length ? fold('log', t('ow_out2'), () => logBox(d)) : ''}
+      ${fold('ideas', t('ow_ideas'), () => ideas(d))}${fold('costs', t('ow_costs'), () => costBox(d), d.cfg.sample ? `<i class="chip">${t('ow_sample')}</i>` : '')}${fold('firms', t('ow_firms'), () => firmBox(d))}${fold('ready', t('ow_ready'), () => readyBox(d), `<i class="chip">${d.ready.filter(r => r.ok).length}/${d.ready.length}</i>`)}${rest.length ? fold('rest', t('op_rest'), () => `<p class="mut sm" style="margin-bottom:10px">${t('op_rest_s')}</p>` + rest.map(probBox).join(''), `<i class="chip">${rest.length}</i>`) : ''}${d.msgs.length ? fold('log', t('ow_out2'), () => logBox(d)) : ''}
       <button class="b ${c.open ? 'red' : 'gold'}" data-do="${c.open ? 'stopask' : 'opennow'}">${img(c.open ? 't_stop' : 't_ok', '', 'width="34"')}${t(c.open ? 'ow_stop' : 'ow_go')}</button><button class="b line" data-do="out" style="margin-top:12px">${ic('lock')}${t('ow_out')}</button></div>
     <div class="dock" id="save"${dirty() ? '' : ' hidden'}><button class="b gold" data-do="save">${t('ow_save')}</button></div>`;
 }
@@ -86,7 +97,7 @@ document.addEventListener('toggle', e => { const k = e.target.dataset && e.targe
 const take = d => { V.old = !d.asks; V.d = d = { asks: [], ...d };       // a server that is older than this page knows no enquiries: the page stands, without their card
    V.err = null; seen.w = d.now; S.shop = { practice: d.practice, ask: isOn(d) ? { ...d.cfg.ask, rough: d.cfg.sample } : null }; };
 const lost = e => { if (e.code !== 'login') return false; keep({ os: '' }); V.d = null; V.err = null; draw(false); toast(t('e_login')); return true; };
-async function load(first) { try { const was = V.d && JSON.stringify({ ...V.d, now: 0 }), had = V.d && new Set(V.d.asks.map(q => q.id)); take(await api('/owner', { s: mem.os })); if (had) { const n = V.d.asks.find(q => !had.has(q.id) && !q.gone); if (n) toast(t('al_ask', n)); } if (first || was !== JSON.stringify({ ...V.d, now: 0 }) && !dirty() && !$('dialog[open]') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) draw(!first); } catch (e) { if (lost(e)) return; if (first) { V.err = e; draw(false); } throw e; } }
+async function load(first) { try { const was = V.d && JSON.stringify({ ...V.d, now: 0 }), had = V.d && new Set(V.d.asks.map(q => q.id)); take(await api('/owner', { s: mem.os })); if (had) { const n = V.d.asks.find(q => !had.has(q.id) && !q.gone); if (n) toast(t('al_ask', { ...n, name: n.name || '+91 ' + n.phone }).replace(/, $/, '')); } if (first || was !== JSON.stringify({ ...V.d, now: 0 }) && !dirty() && !$('dialog[open]') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) draw(!first); } catch (e) { if (lost(e)) return; if (first) { V.err = e; draw(false); } throw e; } }
 const send = async (e, w = 'ow_saved') => { let r; try { r = await api('/owner/do', { s: mem.os, e }, 30000); } catch (x) { if (lost(x)) throw { shown: 1 }; if (x.code === 'bad_low') { toast(t('e_low')); throw { shown: 1 }; } if (x.code === 'gone') { await load().catch(() => {}); draw(true); throw { shown: 1 }; } throw x; } take(r); toast(t(w)); draw(true); return r; };
 const doing = f => (v, b) => busy(b, () => f(v, b)), wrong = s => { const e = $('#err'); e.textContent = s; e.hidden = false; }, digits = s => String(s || '').replace(/[०-९]/g, c => c.charCodeAt(0) - 0x966).replace(/\D/g, '');
 const parts = id => { const i = id.indexOf('.'); return { o: id.slice(0, i), id: id.slice(i + 1) }; };
@@ -115,6 +126,9 @@ Object.assign(DO, {
   firmkey: v => { const f = V.d.firms.find(q => q.id === v); if (f.link) return ask(t('ow_flink2'), 'firmkeynow', v, t('ow_flink')); return makeKey(v); }, firmkeynow: v => makeKey(v),
   sendlink: async () => { const url = V.link, text = t('p_jobs') + ': ' + url; if (navigator.share) { try { await navigator.share({ text }); } catch { /* closed */ } } else window.open(waLink(text), '_blank', 'noopener'); }, copylink: async () => { await navigator.clipboard.writeText(V.link); toast(t('copied')); },
   first: doing(async k => { const how = await sendLink(k, t('fm_' + k) + (V.d.practice && !isOn(V.d) ? '\n' + t('fm_prac') : ''), link(k)); if (!how) return; V.first20 = 1; keep({ first20: { ...mem.first20, [k]: ((mem.first20 || {})[k] || 0) + 1 } }); draw(true); }),
+  opengo: v => { if (v !== 'asks') { V.open[v] = true; draw(true); } const e = v === 'asks' ? $('#asks') : $(`[data-fold="${v}"]`); e.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (v === 'asks') $('#oa_tel')?.focus({ preventScroll: true }); },
+  blset: (v, b) => { const l = bl(), k = b.dataset.id; if (k === 'for') l.for = v; else l[k] += +v; const y = scrollY; $('#lk').outerHTML = linkBox(); $(`#lk [data-id="${k}"][data-v="${v}"]`)?.focus({ preventScroll: true }); scrollTo(0, y); },
+  blcopy: () => copy(blText() + '\n' + blLink()), blsend: doing(() => sendLink('app', blText(), blLink())),
   out: doing(async () => { await api('/owner/do', { s: mem.os, e: { k: 'out' } }).catch(() => {}); keep({ os: '' }); V.d = null; draw(false); })
 });
 wire(V, { send, doing, ask, draw });

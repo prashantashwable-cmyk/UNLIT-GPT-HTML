@@ -15,12 +15,6 @@ const KEY = 'mylift';
 function load() { if (DEMO) return DEMO.mem(window.name); try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }   // a private window: the app works without it
 export const mem = load();
 export function keep(o) { Object.assign(mem, o); if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* nothing to keep it in */ } }
-/* the door (selfie.js): a selfie at every opening. Going from page to page or reloading is the same visit; a new opening, or half an hour in another program, is a new one */
-const IN = 'mylift-in', AWAY = 18e5; let came = 0; try { came = +sessionStorage.getItem(IN) || 0; } catch { /* then only this page knows */ } if (Math.abs(Date.now() - came) > AWAY) came = 0;
-export const shut = () => !DEMO && !came;
-export const enter = yes => { came = yes ? Date.now() : 0; try { if (came) sessionStorage.setItem(IN, came); else sessionStorage.removeItem(IN); } catch { /* nothing to keep it in */ } };
-/* true: away for so long that the door is shut again */
-export const overdue = () => !DEMO && !!came && Math.abs(Date.now() - came) > AWAY;
 export const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 
 const phoneLang = { hi: 'hi', en: 'en' }[(navigator.language || 'mr').slice(0, 2)] || 'mr';
@@ -38,7 +32,7 @@ export { inr };
 
 /* signs */
 const P = {
-  back: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', tick: 'M5 12.5l4.5 4.5L19 7.5', cross: 'M7 7l10 10M17 7L7 17', up: 'M12 19V6M6 11l6-6 6 6', next: 'M5 12h13M12 6l6 6-6 6',
+  back: 'M15 5l-7 7 7 7', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', tick: 'M5 12.5l4.5 4.5L19 7.5', cross: 'M7 7l10 10M17 7L7 17', up: 'M12 19V6M6 11l6-6 6 6', next: 'M5 12h13M12 6l6 6-6 6', down: 'M6 9.500l6 6 6-6',
   speak: 'M4 10v4h3.5L12 18V6l-4.500 4zM15.500 9.200a4 4 0 010 5.600M18 6.800a7.500 7.500 0 010 10.400',
   call: 'M6.500 4h3l1.500 4-2 1.500a11 11 0 005.500 5.500l1.500-2 4 1.500v3a2 2 0 01-2 2A15.500 15.500 0 014.500 6a2 2 0 012-2z',
   pin: 'M12 21s-6.500-6-6.500-11a6.500 6.500 0 0113 0c0 5-6.500 11-6.500 11zM12 12.300a2.300 2.300 0 100-4.600 2.300 2.300 0 000 4.600z',
@@ -62,12 +56,15 @@ export const helpAt = () => '<section class="hlp" id="help" aria-labelledby="hlp
 /* the last lines of every page: what it is for, how big it is, whose app it is */
 export const cofoot = () => helpAt() + sizeRow() + '<button class="coft" data-do="go" data-v="about">' + '<img src="' + ROOT + 'icon.svg" alt=""><span><b>' + CO + '</b><small>AIEC. ' + t('co_in') + '</small></span>' + ic('next') + '</button>';
 
-/* the top bar: sign or back, voice, language. The sign leads home, on the first page to who we are */
+/* the top bar: sign or back, voice, language. The sign leads home, on the first page to who we are.
+   On the first page the language stands there by its name, with a list: a single letter on a button says nothing to somebody new */
 export function bar(back) {
   const left = back
     ? '<button class="ic" data-do="back" aria-label="' + t('back') + '">' + ic('back') + '</button><button class="brand in" data-do="home">' + brand() + '</button>'
     : '<button class="brand" data-do="go" data-v="about">' + brand(t('app')) + '</button>';
-  return '<header class="bar' + (back ? '' : ' first') + '">' + left + sizeB() + '<button class="ic" data-do="speak" aria-label="' + t('speak') + '">' + ic('speak') + '</button><button class="ic" data-do="lang" aria-label="' + t('langb') + '">' + { mr: 'म', hi: 'हि', en: 'EN' }[lang] + '</button></header>';
+  const tongue = back ? '<button class="ic" data-do="lang" aria-label="' + t('langb') + '">' + { mr: 'म', hi: 'हि', en: 'EN' }[lang] + '</button>'
+    : '<button class="ic lgb" data-do="langs" aria-expanded="false" aria-label="' + t('langb') + ': ' + LNAME[lang] + '">' + LNAME[lang] + ic('down') + '</button><div class="lgs" hidden>' + LANGS.map(l => '<button data-do="lang" data-v="' + l + '" lang="' + l + '" aria-pressed="' + (l === lang) + '">' + LNAME[l] + '</button>').join('') + '</div>';
+  return '<header class="bar' + (back ? '' : ' first') + '">' + left + (back ? sizeB() : '') + '<button class="ic" data-do="speak" aria-label="' + t('speak') + '">' + ic('speak') + '</button>' + tongue + '</header>';
 }
 export const stepper = (id, v, a, b) => '<span class="step"><button data-do="step" data-id="' + id + '" data-v="-1" aria-label="' + t('less1') + '"' + (v <= a ? ' disabled' : '') + '>' + ic('minus') + '</button><output id="' + id + '">' + v + '</output><button data-do="step" data-id="' + id + '" data-v="1" aria-label="' + t('more') + '"' + (v >= b ? ' disabled' : '') + '>' + ic('plus') + '</button></span>';
 export function toast(s) {

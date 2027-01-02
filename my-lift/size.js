@@ -1,9 +1,9 @@
-/* size.js: how big the app stands on this screen: 30 to 120 of 100, or "fit"; 70 until somebody moves the slider. It runs in the head, before anything is drawn, so a page never jumps.
+/* size.js: how big the app stands on this screen: 30 to 120 of 100, or "fit"; 100 until somebody moves the slider, because below that the small letters cannot be read on a phone. It runs in the head, before anything is drawn, so a page never jumps.
    Two ways. On a phone the page itself gets another width (the viewport), so words, pictures and the finger stay exact. A computer has no such thing: there the whole page is zoomed.
    Whether a phone did what it was asked is measured, not guessed; if not, the second way takes over.
    --z = the zoom, for heights that are counted from the screen; data-cols = how many cards stand side by side. */
 (() => {
-  const root = document.documentElement, meta = document.querySelector('meta[name=viewport]'), PLAIN = meta && meta.content, LOW = 30, HIGH = 120, FIRST = 70, framed = window.parent !== window, clean = v => v === 'fit' ? v : Math.max(LOW, Math.min(HIGH, Math.round(+v / 5) * 5)) || FIRST;
+  const root = document.documentElement, meta = document.querySelector('meta[name=viewport]'), PLAIN = meta && meta.content, LOW = 30, HIGH = 120, FIRST = 100, framed = window.parent !== window, clean = v => v === 'fit' ? v : Math.max(LOW, Math.min(HIGH, Math.round(+v / 5) * 5)) || FIRST;
   let kept = FIRST; try { kept = clean((JSON.parse(localStorage.getItem('mylift') || '{}') || {}).size || FIRST); } catch { /* a private window: always the first size */ }
   let bad = false; try { bad = !!sessionStorage.getItem('mylift-zoom'); } catch { /* measured again */ }
   let mode = meta && !bad && matchMedia('(pointer:coarse)').matches ? 'page' : 'zoom', want = framed ? 100 : kept, now = 100, timer = 0;

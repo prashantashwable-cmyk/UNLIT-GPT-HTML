@@ -21,7 +21,7 @@ export const restrip = lost => { S.lost = !!lost; for (const e of document.query
 /* the plate on a card or a paper: practice, or "estimate" where a price stands on it */
 export const plateW = priced => practice() ? t('prac_s') : priced && rough() ? t('est_w') : '';
 /* the price as the owner wants it shown: exact, or from the lowest to the first price */
-export const show = p => B().show === 'range' ? `₹${(p.lowTotal / 1e5).toFixed(2)}–${(p.fullTotal / 1e5).toFixed(2)} ${t('lakh')}` : L(p.total);
+export const rangeOf = p => `₹${(p.lowTotal / 1e5).toFixed(2)}–${(p.fullTotal / 1e5).toFixed(2)} ${t('lakh')}`, show = p => B().show === 'range' ? rangeOf(p) : L(p.total);
 export const quote = (l = S.lift, d = S.deals) => price(B(), l, d);
 export const save = () => keep({ lift: S.lift, stair: S.stair });
 
@@ -38,7 +38,7 @@ export const redraw = { f: () => {} }; export const draw = stay => redraw.f(stay
 
 export const wait = () => `${strip()}${bar(1)}<p class="pad mut" style="text-align:center;padding-top:80px" role="status"><img class="waits" src="${ROOT}icon.svg" alt="">${t('waitw')}</p>`;
 /* what went wrong, in the person's language, with a way on */
-const KNOWN = ['offline', 'name', 'phone', 'addr', 'slot', 'slow', 'full', 'stopped', 'setup', 'none', 'key', 'gone', 'taken', 'many', 'pic', 'gstin', 'area', 'off'];
+const KNOWN = ['offline', 'asleep', 'name', 'phone', 'addr', 'slot', 'slow', 'full', 'stopped', 'setup', 'none', 'key', 'gone', 'taken', 'many', 'pic', 'gstin', 'area', 'off'];
 export const why = e => t('e_' + (KNOWN.includes(e && e.code) ? e.code : 'server'));
 export const oops = e => `${strip()}${bar(1)}<div class="pad" style="text-align:center;padding-top:70px"><p class="q" style="justify-content:center;font-size:20px">${why(e)}</p><button class="b gold" data-do="again" style="margin-top:14px">${t('again')}</button><button class="b line" data-do="home" style="margin-top:10px">${t('home_b')}</button></div>`;
 export const fail = e => { console.warn(e && (e.code || e)); toast(why(e)); };

@@ -1,5 +1,6 @@
 /* vote.js: the pages where several people decide together: the society's vote, the family's cabin, the question for everybody.
    Nobody signs in. A flat answers by its window, and only windows that say yes get light: who has a question or says no is only counted, never shown. */
+import './words-fam.js';
 import { CABINS, MINSTOPS, MAXSTOPS, flatsOf, flatNames, price, shares, cleanLift, LIFT, inr } from './engine.js';
 import { $, $$, esc, t, L, img, bar, ic, mem, keep, lang, stepper, toast, day, dayOf, ROOT } from './ui.js';
 import { S, PAGES, DO, B, go, swap, gplus, strip, wait, save, busy, waB, draw, watch, bookW } from './state.js';
@@ -57,6 +58,12 @@ PAGES.v = {
 };
 const when = ms => { const d = day(dayOf(ms)); return `${d.n} ${d.m}`; };
 function take(p) { S.plan = p; seen.p = p.yes + p.ask + p.no; if (p.sender || p.voted) keep({ plans: [{ id: p.id, name: p.name }, ...(mem.plans || []).filter(q => q.id !== p.id)].slice(0, 6) }); }
+/* from the first page, in one tap: the vote is made (or the one of today for the same building is taken again) and goes to the group. A phone that wants its own tap for the sending finds the button on the page of the vote */
+PAGES.v.group = async () => {
+  toSoc(); const l = cleanLift({ ...LIFT, ...S.lift }), key = JSON.stringify(l); let id = mem.vote && mem.vote.key === key && mem.vote.day === dayOf(Date.now()) ? mem.vote.id : ''; if (id) try { take(await api('/plan/' + id, { a: me() })); } catch (e) { if (e.code !== 'none') throw e; id = ''; }
+  if (!id) { const p = await api('/plan', { lift: l, name: (mem.soc || '').trim(), lang, a: me() }); take(p); id = p.id; keep({ vote: { key, id, day: dayOf(Date.now()) } }); }
+  const s = share(S.plan); if (!navigator.userActivation || navigator.userActivation.isActive) await send('vote', (S.plan.name ? S.plan.name + ': ' : '') + t('m_grp', { g: gplus(l.stops), n: s.flats, e: inr(s.each) }), link('vote', id)); go('v/' + id);
+};
 /* new answers of the neighbours: only the windows that changed are touched, so nothing jumps under the finger */
 function fresh(p) {
   const was = new Set(S.plan.lit), n0 = S.plan.yes + S.plan.ask + S.plan.no; take(p); const on = new Set(p.lit), my = myOf(p), el = $('#tally'); if (!el) return; if (n0 === p.yes + p.ask + p.no && p.lit.every(f => was.has(f))) return;

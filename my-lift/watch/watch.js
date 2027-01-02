@@ -79,7 +79,7 @@ async function run() {
   const my = ++R.turn, step = async (n, i, f) => { finger.classList.remove('see'); say(n, i, i); await nap(750, my); await f(); }, d = q => `[data-do="${q}"]`, P = (n, q, w) => press(n, q, my, w), pay = async () => { await P('c', '.now ' + d('pay')); await P('c', 'dialog ' + d('paynow'), 700); }, pics = async () => { const had = doc('f').querySelectorAll('.card .thx').length; await P('f', d('samplepics'), 100); await until(() => doc('f').querySelectorAll('.card .thx').length > had, my); };
   Object.assign(R, { store: memStore(), add: 0, taps: { c: 0, f: 0, o: 0 }, mem: {}, pause: false }); R.mem.c = { ...window.myliftDemo.mem('c'), lift: { ...LIFT, stops: 3 } }; $('.endc')?.remove(); $('#day').textContent = t('wt_day', { n: 1 }); $('#play').textContent = t('wt_stop');
   stage.innerHTML = ['c', 'f', 'o'].map(n => `<div class="ph" id="ph-${n}"><span>${t('wt_' + n)}</span></div>`).join(''); put('c');
-  await step('c', 1, async () => { await until(() => doc('c').querySelector('#sum b'), my); await P('c', `.pm ${d('stops')}[data-v="1"]`, 900); await P('c', d('go') + '[data-v="lift"]', 700); });
+  await step('c', 1, async () => { await until(() => doc('c').querySelector('#sum b'), my); await P('c', `.sheet ${d('stops')}[data-v="1"]`, 900); await P('c', d('go') + '[data-v="lift"]', 700); });
   await step('c', 2, async () => { await P('c', d('cabin') + '[data-v="better"]', 600); await P('c', d('deal') + '[data-v="amc"]', 500); await P('c', d('go') + '[data-v="book"]', 500); });
   await step('c', 3, async () => { await P('c', d('sample'), 500); await P('c', d('booknow'), 900); await P('c', 'dialog ' + d('paynow'), 900); });
   const key = win('c').location.hash.replace('#/o/', ''), [id, k] = key.split('.'); put('f', '#o.' + key);
